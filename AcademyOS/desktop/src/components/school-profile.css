@@ -1,0 +1,22 @@
+.school-workspace .school-profile-form{padding:26px;background:#fafcf9f2;border:1px solid #e1e9de;border-radius:22px}
+.school-profile-form>.section-title{padding-bottom:22px;border-bottom:1px solid #e3eade;align-items:flex-start;gap:18px}
+.school-profile-controls{flex-shrink:0}
+.school-profile-details{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;margin-top:23px}
+.school-detail-section{min-width:0;padding:20px;border:1px solid #e3eade;border-radius:14px;background:#fff}
+.school-detail-section.school-identity,.school-detail-section.school-detail-location{grid-column:1/-1}
+.school-detail-section h3{display:flex;align-items:center;gap:9px;margin:0 0 20px;font-size:12px;line-height:1.5;font-weight:600;color:#375a40}
+.school-detail-section h3>svg{flex-shrink:0;color:#799171}
+.school-detail-section dl{display:grid;gap:19px;margin:0}
+.school-identity dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 30px}
+.school-detail-section dl>div{min-width:0}
+.school-detail-section dt{font-size:10px;line-height:1.5;color:#7a8b77;margin-bottom:7px}
+.school-detail-section dd{margin:0;color:#294b35;font-size:13px;font-weight:500;line-height:1.7;overflow-wrap:anywhere}
+.school-detail-url span{font-weight:400;color:#80917b}
+.school-detail-section a{color:inherit;text-underline-offset:3px}.school-detail-section a:hover{text-decoration:underline}
+.school-detail-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.school-detail-heading .text-button{padding:0;min-height:22px;font-size:10px}
+.school-detail-location p{margin:0;color:#4e6951;font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.school-profile-form.is-readonly .school-profile-view-footer{margin-top:22px;padding-top:17px;font-size:10px;color:#81917d}
+.school-profile-form.is-editing .school-profile-fields{margin-top:23px}
+.school-profile-form .school-profile-edit{border-radius:10px;background:#e6efdf;border-color:#d3e2cc;color:#3e6747}
+.school-profile-form .school-profile-edit:hover{background:#dbe9d3}
+@media(max-width:600px){.school-workspace .school-profile-form{padding:19px;border-radius:18px}.school-profile-form>.section-title{flex-wrap:wrap;gap:14px}.school-profile-controls{width:100%;justify-content:space-between}.school-profile-details{grid-template-columns:1fr;gap:12px;margin-top:18px}.school-detail-section{padding:17px}.school-identity dl{grid-template-columns:1fr;gap:17px}.school-detail-section h3{margin-bottom:17px}.school-profile-form.is-readonly .school-profile-view-footer{font-size:9px;line-height:1.7}}

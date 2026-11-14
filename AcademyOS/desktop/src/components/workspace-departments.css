@@ -1,4 +1,7 @@
 .department-toolbar>div{display:flex;gap:12px;align-items:center}.department-toolbar select{max-width:210px}
+.department-toolbar .workspace-filter-select{appearance:none;min-height:42px;width:205px;max-width:100%;padding:10px 35px 10px 14px;border:1px solid #dce6d8;border-radius:12px;background:#ffffffd9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236c8270' stroke-width='1.5' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 12px center;font:inherit;font-size:11px;color:#4e6b56;cursor:pointer;box-shadow:0 1px 2px #2e5d4e04}
+.department-toolbar .workspace-filter-select:focus-visible{outline:2px solid #779c7a;outline-offset:2px}
+@media(max-width:550px){.department-toolbar>div{flex-wrap:wrap;gap:10px}.department-toolbar .workspace-filter-select{width:100%;max-width:none}.department-toolbar>div>.button{width:100%;justify-content:center}}
 .department-empty{padding:55px 28px;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:350px;justify-content:center}
 .department-empty-icon{display:grid;place-items:center;width:74px;height:74px;border-radius:23px;border:1px solid #fff;background:#e3eddf;color:#64835c;margin-bottom:25px}
 .department-empty h2{font-size:26px;font-weight:550;letter-spacing:-.8px;color:#31513b;margin:13px 0 10px}.department-empty p{font-size:12px;line-height:1.8;max-width:390px;color:#758b76;margin-bottom:24px}
