@@ -1,19 +1,26 @@
 'use client';
 import Image from 'next/image';
-import {StaffActivityOverview,WorkspaceStaffActivity} from './workspace-staff-activity';
-import {WorkspaceCampuses} from './workspace-campuses';
+import dynamic from 'next/dynamic';
+import {StaffActivityOverview} from './staff-activity-overview';
 import Link from 'next/link';
 import {useState} from 'react';
 import {useSetup} from './setup-context';
 import {DashIcon as Icon} from './dashboard-icons';
-import {SchoolScreen,AcademicsScreen,BrandingScreen} from './setup-forms';
-import {PeopleScreen} from './setup-people';
-import {LaunchScreen,LifecycleScreen} from './setup-launch';
 import {workspacePages,workspaceHref} from '@/lib/workspace';
 import {setupSteps} from '@/lib/model';
 import {Badge} from './ui';
-import {WorkspaceDepartments} from './workspace-departments';
-import {WorkspaceInvite} from './workspace-invite';
+const WorkspaceInvite=dynamic(()=>import('./workspace-invite').then(module=>module.WorkspaceInvite));
+
+function SectionLoading(){return <div className="ws-section-loading" role="status"><span aria-hidden="true"/>Opening this section...</div>}
+const SchoolScreen=dynamic(()=>import('./setup-forms').then(module=>module.SchoolScreen),{loading:SectionLoading});
+const AcademicsScreen=dynamic(()=>import('./setup-forms').then(module=>module.AcademicsScreen),{loading:SectionLoading});
+const BrandingScreen=dynamic(()=>import('./setup-forms').then(module=>module.BrandingScreen),{loading:SectionLoading});
+const PeopleScreen=dynamic(()=>import('./setup-people').then(module=>module.PeopleScreen),{loading:SectionLoading});
+const LaunchScreen=dynamic(()=>import('./setup-launch').then(module=>module.LaunchScreen),{loading:SectionLoading});
+const LifecycleScreen=dynamic(()=>import('./setup-launch').then(module=>module.LifecycleScreen),{loading:SectionLoading});
+const WorkspaceDepartments=dynamic(()=>import('./workspace-departments').then(module=>module.WorkspaceDepartments),{loading:SectionLoading});
+const WorkspaceCampuses=dynamic(()=>import('./workspace-campuses').then(module=>module.WorkspaceCampuses),{loading:SectionLoading});
+const WorkspaceStaffActivity=dynamic(()=>import('./workspace-staff-activity').then(module=>module.WorkspaceStaffActivity),{loading:SectionLoading});
 
 export function WorkspacePage({section}:{section:string}){const {state}=useSetup();const meta=workspacePages.find(p=>p.id===section)!;return <>{section!=='overview'&&<div className="ws-page-heading"><div><span className="ws-eyebrow">YOUR SCHOOL · {meta.label.toUpperCase()}</span><h1>{meta.title}</h1><p>{meta.description}</p></div><span className="ws-year"><Icon name="book" size={15}/>{state.academic.name}</span></div>}{section==='overview'?<WorkspaceOverview/>:section==='school'?<SchoolScreen/>:section==='campuses'?<WorkspaceCampuses/>:section==='academics'?<AcademicsScreen/>:section==='people'?<PeopleScreen/>:section==='staff-activity'?<WorkspaceStaffActivity/>:section==='departments'?<WorkspaceDepartments/>:section==='branding'?<BrandingScreen/>:section==='launch'?<LaunchScreen basePath="/workspace"/>:<LifecycleScreen/>}</>}
 function WorkspaceOverview(){

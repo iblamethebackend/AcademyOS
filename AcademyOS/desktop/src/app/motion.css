@@ -1,30 +1,60 @@
-:root{--motion-fast:160ms;--motion-normal:280ms;--motion-ease:cubic-bezier(.22,1,.36,1)}
-/* Individual scale preserves each component's existing transform and positioning. */
-:where(button,.button,a.pill,a.demo-fill-button){transition:background-color var(--motion-fast),border-color var(--motion-fast),color var(--motion-fast),box-shadow var(--motion-fast),opacity var(--motion-fast),scale var(--motion-fast) var(--motion-ease)}
-:where(button,.button,a.pill,a.demo-fill-button):active:not(:disabled){scale:.975}
-:where(button,a):focus-visible{outline:2px solid #6f987e;outline-offset:3px}
-:where(.ws-section-bar a,.ws-primary a,.nav-item,.segmented button,[role="tab"],.register-progress>span){transition:background-color 220ms,color 220ms,box-shadow 220ms,border-color 220ms}
-:where(input,select,textarea,.login-input){transition:border-color 180ms,background-color 180ms,box-shadow 180ms}
-:where(.ws-stat,.ws-campus-card,.ws-department-card,.ws-foundation-list>a,.setup-step,.signup-choices>a){transition:translate 240ms var(--motion-ease),box-shadow 240ms,border-color 180ms,background-color 180ms}
-@media(hover:hover){:where(.ws-stat,.ws-campus-card,.ws-department-card,.ws-foundation-list>a,.setup-step):hover{translate:0 -2px}}
-.modal[open]{animation:app-dialog-in 240ms var(--motion-ease) both}
-.modal[open]::backdrop{animation:app-backdrop-in 200ms ease-out both}
-.login-form-error,.login-field-error,.info-note[role="status"],.ws-storage-warning,.storage-banner{animation:app-feedback-in 220ms ease-out both}
-.toast{transition:opacity 220ms,transform 280ms var(--motion-ease)}
-.ws-save-state>i{transition:background-color 220ms,box-shadow 220ms}
-.ws-save-state[data-saving="true"]>i{animation:app-saving 1.3s ease-in-out infinite}
-details[open]>:not(summary){animation:app-feedback-in 220ms ease-out both}
-@keyframes app-dialog-in{from{opacity:0;translate:0 12px;scale:.98}to{opacity:1;translate:0 0;scale:1}}
-@keyframes app-backdrop-in{from{opacity:0}to{opacity:1}}
-@keyframes app-feedback-in{from{opacity:0;translate:0 4px}to{opacity:1;translate:0 0}}
-@keyframes app-saving{50%{opacity:.4;box-shadow:0 0 0 3px #8fae8320}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}button:active,.button:active{scale:1!important}}
+:root{
+ --motion-fast:150ms;
+ --motion-normal:240ms;
+ --motion-slow:360ms;
+ --motion-ease:cubic-bezier(.22,.68,0,1);
+}
 
-.modal.is-closing{pointer-events:none}.modal.is-closing::backdrop{animation:app-backdrop-in 160ms ease-in reverse forwards}
-.lenis.lenis-smooth{scroll-behavior:auto!important}
+/* Native scrolling retains trackpad, touch, keyboard and browser scroll behavior. */
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+:where(button,.button,a.pill,a.demo-fill-button){transition:background-color var(--motion-fast),border-color var(--motion-fast),color var(--motion-fast),box-shadow var(--motion-fast),opacity var(--motion-fast),scale var(--motion-fast) var(--motion-ease)}
+:where(button,.button,a.pill,a.demo-fill-button):active:not(:disabled){scale:.98}
+:where(button,a,input,select,textarea,summary):focus-visible{outline:2px solid #6f987e;outline-offset:3px}
+:where(.ws-navigation-group>a,.ws-primary a,.nav-item,.segmented button,[role="tab"],.register-progress>span){transition:background-color 200ms,color 200ms,border-color 200ms}
+:where(input,select,textarea,.login-input,.search-input){transition:border-color var(--motion-fast),background-color var(--motion-fast),box-shadow var(--motion-fast)}
+:where(.ws-stat,.ws-campus-card,.ws-department-card,.ws-foundation-list>a,.setup-step,.signup-choices>a){transition:translate var(--motion-normal) var(--motion-ease),box-shadow var(--motion-normal),border-color var(--motion-fast),background-color var(--motion-fast)}
+@media(hover:hover) and (pointer:fine){
+ :where(.ws-stat,.ws-campus-card,.ws-department-card,.ws-foundation-list>a,.setup-step):hover{translate:0 -3px}
+ :where(.button,.login-submit,.department-submit) svg:last-child{transition:translate var(--motion-fast) var(--motion-ease)}
+ :where(.button,.login-submit,.department-submit):hover:not(:disabled) svg:last-child{translate:2px 0}
+}
+
+/* Entrances run once when a view mounts, rather than on every DOM mutation. */
+.login-card{animation:app-view-in var(--motion-slow) var(--motion-ease) both}
+[role="tabpanel"]:not([hidden]),.table-scroll[data-motion-panel],.modal [data-motion-panel]{animation:app-panel-in var(--motion-normal) var(--motion-ease) both}
+.register-step-1,.register-step-3,.signup-account{animation:app-step-in-a var(--motion-normal) var(--motion-ease) both}
+.register-step-2,.signup-done{animation:app-step-in-b var(--motion-normal) var(--motion-ease) both}
+.modal[open]{animation:app-dialog-in var(--motion-normal) var(--motion-ease) both}
+.modal[open]::backdrop{animation:app-backdrop-in 180ms ease-out both}
+.modal.is-closing{pointer-events:none}
+.modal.is-closing::backdrop{animation:app-backdrop-in 150ms ease-in reverse forwards}
+.workspace-profile-dialog,.workspace-invite-dialog{transform-origin:50% 42%}
+.login-form-error,.login-field-error,.info-note[role="status"],.ws-storage-warning,.storage-banner{animation:app-feedback-in 200ms ease-out both}
+.workspace-activity-popup{animation:app-popover-in 200ms var(--motion-ease) both}
+details[open]>:not(summary){animation:app-feedback-in 200ms ease-out both}
+.toast{transition:opacity 200ms,transform var(--motion-normal) var(--motion-ease)}
+.ws-save-state>i{transition:background-color 200ms}
+.ws-save-state[data-saving="true"]>i{animation:app-saving 1.3s ease-in-out infinite}
 
 .save-action-status{display:flex;align-items:center;gap:7px;line-height:1.7}
 .button.primary.is-saved:disabled{background:#e5eee1;border-color:#d7e3d2;color:#63845c;opacity:1;box-shadow:none;cursor:default}
 .save-action-spinner{height:14px;width:14px;flex-shrink:0;border:2px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:save-action-spin .8s linear infinite}
+
+@keyframes app-view-in{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+@keyframes app-panel-in{from{opacity:.5;translate:0 6px}to{opacity:1;translate:0 0}}
+@keyframes app-step-in-a{from{opacity:.25;translate:8px 0}to{opacity:1;translate:0 0}}
+@keyframes app-step-in-b{from{opacity:.25;translate:8px 0}to{opacity:1;translate:0 0}}
+@keyframes app-dialog-in{from{opacity:0;translate:0 12px;scale:.985}to{opacity:1;translate:0 0;scale:1}}
+@keyframes app-popover-in{from{opacity:0;translate:0 -5px}to{opacity:1;translate:0 0}}
+@keyframes app-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes app-feedback-in{from{opacity:0;translate:0 4px}to{opacity:1;translate:0 0}}
+@keyframes app-saving{50%{opacity:.4}}
 @keyframes save-action-spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.save-action-spinner{animation:none}}
+
+/* A hidden tab should consume no frames for CSS animations. */
+html[data-motion="paused"] *,html[data-motion="paused"] *::before,html[data-motion="paused"] *::after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ button:active,.button:active{scale:1!important}
+ :where(.ws-stat,.ws-campus-card,.ws-department-card,.ws-foundation-list>a,.setup-step):hover{translate:none}
+}

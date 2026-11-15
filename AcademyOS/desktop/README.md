@@ -1,6 +1,6 @@
 # AcademyOS desktop
 
-Next.js App Router + TypeScript, with local Inter fonts, the supplied green branding, an SVG open-book identity and responsive glass surfaces. All current records and authentication flows are demonstrations. No database or external application is connected.
+Next.js App Router + TypeScript, with local Inter fonts, forest-green branding, an SVG open-book identity and responsive card layouts.
 
 ## Local development
 
@@ -16,7 +16,7 @@ Open **http://localhost:3000**. The app starts at `/login`.
 - `/dashboard` — School Admin dashboard with campus selection, chart period, announcements, search, schedule details and local quick-action previews.
 - `/setup` — school onboarding: school/campuses, academic foundations, people/imports, branding, launch checks and lifecycle previews.
 
-Both authentication pages are designed to occupy one viewport. Shorter screens use tighter vertical spacing and fewer decorative elements; sign-up is split into two steps. Help dialogs can scroll independently when necessary.
+Authentication pages adapt to the available viewport. Shorter screens scroll naturally so text and controls remain legible. Help dialogs can scroll independently when necessary.
 
 ## Demo sign-in and sign-up
 
@@ -56,6 +56,19 @@ node scripts/review.mjs
 ```
 
 Results and screenshots are written to the ignored `test-results/` directory. The login checks cover demo sessions, redirects, recovery, visibility, persistence, sign-out, and disabled browser storage. The sign-up checks cover invitation states, immutable invited email, password validation, no password persistence and no automatic privilege grant. Layout checks verify viewport dimensions and visible controls through validation states at desktop, tablet and phone sizes.
+
+### Site design and motion checks
+
+The public page uses static markup and local assets with native scrolling and one-time section reveals. Workspace screens and dialogs load on demand. Shared motion uses opacity and transforms, pauses in hidden tabs, and respects the system's reduced-motion preference; no JavaScript animation loop runs while the workspace is idle.
+
+Run the current site regression check against a local **demo-mode** server (`NEXT_PUBLIC_SUPABASE_ENABLED=false`):
+
+```powershell
+$env:BASE_URL='http://127.0.0.1:3000'
+node scripts/site-ui-review.mjs
+```
+
+This check covers the public page, workspace routes, mobile navigation, profile editing, dialog dismissal, reduced motion, and idle animation frames. It uses local fixtures and does not create real school accounts or send emails.
 
 ## Assets
 

@@ -1,4 +1,5 @@
 'use client';
+import '@/app/login/auth-theme.css';
 import Image from 'next/image';
 import Link from 'next/link';
 import {SchoolRegistrationForm} from './school-registration-form';
