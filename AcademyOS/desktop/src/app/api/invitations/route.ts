@@ -3,11 +3,33 @@ import {cookies} from 'next/headers';
 import {serverSupabase} from '@/lib/supabase/server';
 import {adminSupabase} from '@/lib/supabase/admin';
 import {invitationDepartment} from '@/lib/invitation-department';
-import {invitationSite} from '@/lib/invitations';
+import {invitationSite,InvitationConfigurationError} from '@/lib/invitations';
 import {roles,type State} from '@/lib/model';
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
+// Read-only diagnostics for verified owners. Never return credentials or roster data.
+export async function GET(){
+ try{
+  const client=await serverSupabase();
+  const {data:{user},error:authError}=await client.auth.getUser();
+  if(authError||!user?.email_confirmed_at)return reply({error:'Sign in with a verified school-owner account.'},401);
+  const {data:owned,error:ownerError}=await client.from('academyos_workspaces').select('id').eq('owner_id',user.id).limit(1).maybeSingle();
+  if(ownerError||!owned)return reply({error:'Only a school owner can check invitation configuration.'},403);
+  const site=invitationSite(),admin=adminSupabase();
+  const {error,status}=await admin.from('academyos_invitations').select('id').limit(0);
+  if(error){
+   if(status===401||status===403||error.code==='42501')return reply({configured:false,code:'INVITATION_SERVER_KEY_REJECTED',error:'Supabase rejected the invitation server key. Use the service_role key from the same project as NEXT_PUBLIC_SUPABASE_URL, then redeploy Vercel Production.'},503);
+   if(error.code==='PGRST205'||error.code==='42P01')return reply({configured:false,code:'INVITATION_SCHEMA_MISSING',error:'The invitation database setup is missing. Apply supabase/invitations.sql to this Supabase project.'},503);
+   return reply({configured:false,code:'INVITATION_DATABASE_UNAVAILABLE',error:'The invitation database check failed. Check Supabase availability.'},503);
+  }
+  return reply({configured:true,site,message:'The private invitation key and database access work. No email was sent.'});
+ }catch(error){
+  if(error instanceof InvitationConfigurationError)return reply({configured:false,error:error.message,code:error.code},503);
+  return reply({configured:false,code:'INVITATION_CHECK_UNAVAILABLE',error:'The server could not verify invitation configuration.'},503);
+ }
+}
 export async function POST(request:NextRequest){
  if(request.headers.get('origin')!==request.nextUrl.origin)return reply({error:'Invalid request origin.'},403);
+ let stage='authentication';
  try{
   const client=await serverSupabase();const {data:{user},error:authError}=await client.auth.getUser();
   if(authError||!user?.email_confirmed_at)return reply({error:'Sign in with a verified school-owner account.'},401);
@@ -20,10 +42,15 @@ export async function POST(request:NextRequest){
   if(name.length<2||name.length>70||email.length>254||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email)||!roles.includes(body.role)||typeof body.departmentId!=='string')return reply({error:'Check the name, email, role and department.'},400);
   if(email===user.email?.toLowerCase())return reply({error:'You already own this school workspace.'},400);
   if(body.revision!==w.revision)return reply({error:'The workspace changed. Reload before sending the invitation.'},409);
-  const assignment=invitationDepartment(state.departments||[],body.departmentId),admin=adminSupabase();
+  let assignment:ReturnType<typeof invitationDepartment>;
+  try{assignment=invitationDepartment(state.departments||[],body.departmentId)}catch{return reply({error:'Choose an available school department and try again.'},400)}
+  stage='configuration';
+  const admin=adminSupabase(),site=invitationSite();
+  stage='prepare';
   const {data:invite,error:prepareError}=await admin.rpc('academyos_prepare_invitation',{p_owner:user.id,p_workspace:w.id,p_revision:w.revision,p_member:{id:crypto.randomUUID(),name,email,role:body.role,departmentId:assignment.departmentId},p_departments:assignment.departments});
   if(prepareError)return reply({error:prepareError.message},409);
-  const redirectTo=invitationSite()+'/invite/accept?invitation='+invite.id;
+  const redirectTo=site+'/invite/accept?invitation='+invite.id;
+  stage='email';
   let {error:sendError}=await admin.auth.admin.inviteUserByEmail(email,{redirectTo});
   // Existing accounts receive a verified email link to the same acceptance flow.
   if(sendError?.code==='email_exists'||sendError?.code==='user_already_exists'){
@@ -33,5 +60,10 @@ export async function POST(request:NextRequest){
   const {data:workspace}=await client.from('academyos_workspaces').select('id,slug,school_name,configuration,revision').eq('id',w.id).single();
   if(sendError)return reply({error:'The invitation email could not be sent. Check your email settings or wait a minute and resend.',workspace},502);
   return reply({ok:true,message:'Invitation email sent to '+email+'.',workspace});
- }catch{return reply({error:'Unable to send the invitation. Check that the invitation service is configured.'},503)}
+ }catch(error){
+  if(error instanceof InvitationConfigurationError)return reply({error:error.message,code:error.code},503);
+  // Never log credentials, recipient addresses, verification links, or raw provider errors.
+  console.error('Invitation request failed',{stage,errorType:error instanceof Error?error.name:'UnknownError'});
+  return reply({error:'The invitation service could not complete this request. Please retry. If it continues, check the Vercel function logs.',code:'INVITATION_SERVICE_UNAVAILABLE'},503);
+ }
 }
