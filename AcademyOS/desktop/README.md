@@ -20,19 +20,13 @@ Open **http://localhost:3000**. The app starts at `/login`.
 
 Authentication pages adapt to the available viewport. Shorter screens scroll naturally so text and controls remain legible. Help dialogs can scroll independently when necessary.
 
-## Demo sign-in and sign-up
+## Sign-in and local previews
 
-On login, click **Fill demo account**, then **Sign in**:
+School sign-in uses connected Supabase accounts. There are no built-in demo credentials or named teacher accounts. The teacher routes remain an anonymous UI preview with illustrative school data.
 
-- School: `greenfield`
-- Email: `ananya@greenfield.example`
-- Password: `Academy@2026`
+When Supabase is disabled, register a school at `/register-school` to start a browser-local preview. Only sessions created by that registration flow are accepted. Previously stored built-in demo sessions are invalidated; password sign-in and the fill-demo action are unavailable. Local preview sessions are a UI convenience, **not production authentication or an authorization boundary**.
 
-On sign-up, click **Use demo invitation**, then **Continue**. The public demo code is `GF-TEACHER-26`; it previews a Teacher invitation for `new.teacher@greenfield.example`. `GF-EXPIRED-26` demonstrates the expired-invitation state. Fill a name, password and confirmation to review the completion state. No real account, session or email is created by sign-up; it does not grant School Admin access.
-
-Sign-in stores a mock navigation session in sessionStorage, or localStorage when remembering the demo. Passwords are never persisted. The session lasts eight hours, or seven days for a remembered demo. The client gate is solely a UI flow, **not production authentication or an authorization boundary**. The public demo password is intentionally present in the client bundle. Backend authentication must replace this module before real school data is introduced.
-
-Account recovery shows an explicit no-email preview. Sign out through the dashboard profile or setup profile. Browser storage failures fall back to the current tab's in-memory sign-in; setup changes may then be session-only.
+The local invitation and recovery screens remain explicitly labeled UI previews. They do not create live users or send email.
 
 ## Data and implemented scope
 
@@ -91,9 +85,9 @@ The school registration preview has four steps: owner account details, simulated
 
 Creation saves a separate browser-local school workspace with the owner as its only staff member, one main campus, no students, and no completed setup steps. It then opens `/setup`. The previous Greenfield fixture and other registered schools remain separate. A workspace address must be unique within this browser. Real global uniqueness and email verification need a backend.
 
-To return after signing out, use the registered school code and owner email with the public UI-preview password `Academy@2026`. This deliberately remains a mock sign-in; the owner password entered during registration is never saved. Resetting a registered school's demo keeps its original identity while restoring its empty onboarding state.
+After signing out of a local preview, password sign-in requires a connected account service. Existing registered school data stays in the browser, but there is no shared preview password. Resetting a registered school preview keeps its original identity while restoring its empty onboarding state.
 
-Run `node scripts/registration-review.mjs` with the local server running to verify the owner-to-setup flow, isolation, duplicate addresses, password non-persistence, returning sign-in, and one-screen layouts through validation states.
+Run `node scripts/registration-review.mjs` with the local server running to verify the owner-to-setup flow, isolation, duplicate addresses, password non-persistence, rejection of retired demo credentials, and one-screen layouts through validation states.
 
 
 ## Unified school workspace and Supabase preparation
@@ -152,3 +146,13 @@ Assigned work can also be filtered by department alongside staff, status and sea
 The staff task filter includes Add new staff member, opening a standalone roster form without creating a task. On save, the new person is selected in the staff filter and preselected if Assign task is opened. Staff creation shares validation with inline task creation; cancellation and duplicate emails do not create records. Clear-filter labels are No assigned staff, No assigned department and No assigned status. Filters continue to combine normally.
 
 After a task is assigned, staff/department/status filters select the saved assignee, their current department (or No department), and Assigned; stale search text is cleared so the new task is visible. The automatically focused task stays visible as it is submitted, completed or reopened. Manually changing any filter or search stops automatic tracking, preserving user control. Cancelling assignment leaves the existing filters unchanged.
+
+## Email invitations
+
+School owners can send or resend invitations from People & invitations. Supabase Auth delivers them using the project's configured Resend SMTP provider. The recipient verifies their email, sets a password, and opens /staff with their own school assignments. School-owner access remains separate.
+
+Deployment requires supabase/invitations.sql and these server environment variables: SUPABASE_SERVICE_ROLE_KEY and APP_URL=https://www.academy-os.live. Keep the service-role key private; never prefix it with NEXT_PUBLIC_. Configure Supabase Auth's site URL and allowlist to include the public /invite/accept route. The invite email template must link to {{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}&amp;type=invite; the magic-link template uses type=email. RedirectTo includes the invitation query parameter.
+
+The invitation expires in 24 hours; Auth verification tokens can expire sooner. Resend is limited to once per minute per invitation, plus the project's SMTP rate limit. A sent response means the provider accepted the request, not that inbox delivery was confirmed. Revoking the roster invitation blocks acceptance.
+
+Validation: npm run check, npm run build, node --env-file=.env.local scripts/invitations-db-review.cjs, and node scripts/invitations-ui-review.cjs with the local server running. The database review rolls all test writes back and uses two existing verified account IDs without sending mail or changing passwords. The browser review mocks email verification; complete an inbox test after deploying.

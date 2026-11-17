@@ -30,7 +30,7 @@ export function TeacherToday() {
   ];
 
   return <>
-    <TeacherHeading eyebrow="YOUR DAILY OVERVIEW" title="Welcome back, Priya" description="Everything you need for a productive teaching day.">
+    <TeacherHeading eyebrow="YOUR DAILY OVERVIEW" title="Your teaching workspace" description="Explore a typical teaching day in this anonymous preview.">
       <span className="tr-date-pill"><Icon name="calendar" size={16}/>{dateLabel(state.referenceDate,{weekday:'short',day:'numeric',month:'short'})}</span>
       <Link className="button" href="/teacher/timetable">Timetable<Icon name="arrow" size={15}/></Link>
     </TeacherHeading>

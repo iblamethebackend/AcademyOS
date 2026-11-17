@@ -53,7 +53,7 @@ export function LandingVisual({mode='dark',className='',paused=false}:{mode?:'li
       <circle cx="300" cy="300" r="49" fill="#d2e9b0" fillOpacity=".035" stroke="#cce7a3" strokeOpacity=".35"/>
       <path d="M276 282c9 0 17 2 24 9 7-7 15-9 24-9v34c-9 0-17 2-24 9-7-7-15-9-24-9v-34Zm24 9v34" stroke="#d6edb1" strokeWidth="2.5" strokeLinejoin="round"/>
     </svg>
-    {active&&!failed&&!paused&&<VisualBoundary onFailure={()=>setFailed(true)}><div className="threeui-visual-renderer"><OrbitalSphere hue={-170} speed={.32} scale={1.38} particleSize={.012} particleOpacity={.78} orbitOpacity={.36} haloOpacity={.3}/></div></VisualBoundary>}
+    {active&&!failed&&!paused&&<VisualBoundary onFailure={()=>setFailed(true)}><div className="threeui-visual-renderer"><OrbitalSphere hue={-155} speed={1.8} scale={1.26} particleSize={.016} particleOpacity={.95} orbitOpacity={.6} haloOpacity={.42}/></div></VisualBoundary>}
   </div>;
 }
 

@@ -19,7 +19,7 @@ export async function proxy(request:NextRequest){
  let authenticated=false;
  try{const {data,error}=await client.auth.getUser();authenticated=!!data.user&&!error}
  catch{/* Fail closed when the Auth service is unavailable. */}
- const protectedPath=/^\/(workspace|setup|dashboard)(\/|$)/.test(request.nextUrl.pathname);
+ const protectedPath=/^\/(workspace|setup|dashboard|staff)(\/|$)/.test(request.nextUrl.pathname);
  if(protectedPath&&!authenticated){
   const target=new URL('/login',request.url);target.searchParams.set('next',request.nextUrl.pathname);
   const redirect=NextResponse.redirect(target);
@@ -28,4 +28,4 @@ export async function proxy(request:NextRequest){
  }
  response.headers.set('Cache-Control','private, no-store');return response;
 }
-export const config={matcher:['/workspace/:path*','/setup/:path*','/dashboard/:path*','/login','/register-school','/reset-password','/auth/:path*','/api/workspace/:path*']};
+export const config={matcher:['/staff/:path*','/invite/:path*','/api/invitations/:path*','/api/account/:path*','/workspace/:path*','/setup/:path*','/dashboard/:path*','/login','/register-school','/reset-password','/auth/:path*','/api/workspace/:path*']};

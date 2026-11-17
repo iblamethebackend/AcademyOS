@@ -1,6 +1,7 @@
 // Synthetic teacher workspace data. Never reads school-owner or live student records.
 export type ClassId='6a'|'7b'|'8a';
-export const teacher={name:'Priya Menon',initials:'PM',subject:'Mathematics',school:'Greenfield School',campus:'Main campus',year:'2026–27',email:'priya@greenfield.example'};
+// Context for the anonymous UI preview; no account or signed-in identity is seeded.
+export const teacher={subject:'Mathematics',school:'Greenfield School',campus:'Main campus',year:'2026–27'};
 export const classes=[
  {id:'6a',name:'Grade 6 A',subject:'Mathematics',room:'Room 201',role:'Class teacher',tone:'sage',unit:'Fractions & decimals'},
  {id:'7b',name:'Grade 7 B',subject:'Mathematics',room:'Room 204',role:'Subject teacher',tone:'lilac',unit:'Algebraic expressions'},
@@ -71,10 +72,16 @@ export function createTeacherState(referenceDate=today()):TeacherState{
   {id:'l4',classId:'6a',title:'Fractions on a number line',unit:'Fractions & decimals',objective:'Locate proper and improper fractions on a number line.',activities:'Build a classroom number line\nIndependent practice',resource:'Number-line template',date:addDays(referenceDate,-2),status:'Taught'},
  ],sheets:Object.fromEntries(classes.map(group=>[group.id,{classId:group.id,title:'Term 2 · Formative assessment',max:20,status:'Draft',marks:Object.fromEntries(roster(group.id).map((student,index)=>[student.id,{kind:index===3?'Missing':'Score',value:index===3?'':String(12+index%9),remark:''}]))}])) as TeacherState['sheets'],
  messages:[
-  {id:'m1',classId:'6a',from:'Kavya Mehta',student:'Aarav Mehta',subject:'A little help with fractions',body:'Good morning, Ms Menon. Could you suggest an activity we can try at home to help Aarav practise equivalent fractions?',time:'09:10',unread:true,replies:[]},
+  {id:'m1',classId:'6a',from:'Kavya Mehta',student:'Aarav Mehta',subject:'A little help with fractions',body:'Good morning. Could you suggest an activity we can try at home to help Aarav practise equivalent fractions?',time:'09:10',unread:true,replies:[]},
   {id:'m2',classId:'7b',from:'Neha Jain',student:'Reyansh Jain',subject:'Parent–teacher meeting',body:'Thank you for the update. The Thursday office-hours slot works for us. We look forward to discussing Reyansh’s progress.',time:'Yesterday',unread:true,replies:[]},
   {id:'m3',classId:'6a',from:'Ritu Rao',student:'Diya Rao',subject:'Approved leave today',body:'Diya has a family appointment today. Her leave request has been approved by the school office. She will catch up on the lesson tomorrow.',time:'Yesterday',unread:false,replies:[]},
  ],drafts:[],leave:[],completedTasks:[],cover:'Pending'};
+}
+/** Remove the former seeded greeting without changing device drafts or replies. */
+export function removeLegacyTeacherIdentity(state:TeacherState):TeacherState{
+ const legacyGreeting='Good morning, Ms Menon. Could you suggest an activity we can try at home to help Aarav practise equivalent fractions?';
+ const messages=state.messages.map(message=>message.id==='m1'&&message.classId==='6a'&&message.from==='Kavya Mehta'&&message.body===legacyGreeting?{...message,body:'Good morning. Could you suggest an activity we can try at home to help Aarav practise equivalent fractions?'}:message);
+ return messages.some((message,index)=>message!==state.messages[index])?{...state,messages}:state;
 }
 export function validTeacherState(value:unknown):value is TeacherState{
  if(!value||typeof value!=='object')return false;const state=value as TeacherState;

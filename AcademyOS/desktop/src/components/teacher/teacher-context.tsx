@@ -1,6 +1,6 @@
 'use client';
 import {createContext,useContext,useEffect,useState,type ReactNode} from 'react';
-import {createTeacherState,validTeacherState,type TeacherState} from '@/lib/teacher/model';
+import {createTeacherState,removeLegacyTeacherIdentity,validTeacherState,type TeacherState} from '@/lib/teacher/model';
 
 const storageKey='academyos.teacher-preview.v1';
 type Store={state:TeacherState;ready:boolean;online:boolean;storageError:string;toast:string;update:(change:(state:TeacherState)=>TeacherState,message?:string)=>void;notify:(message:string)=>void};
@@ -8,7 +8,7 @@ const Context=createContext<Store|null>(null);
 export function TeacherProvider({children}:{children:ReactNode}){
  const [state,setState]=useState(createTeacherState),[ready,setReady]=useState(false),[online,setOnline]=useState(true),[storageError,setStorageError]=useState(''),[toast,notify]=useState('');
  useEffect(()=>{
-  try{const raw=localStorage.getItem(storageKey);if(raw){const saved=JSON.parse(raw);if(validTeacherState(saved))setState(saved);else notify('An older teacher preview could not be restored. A fresh sample workspace is ready.')}}catch{setStorageError('Device storage is unavailable. Changes will last for this tab only.')}
+  try{const raw=localStorage.getItem(storageKey);if(raw){const saved=JSON.parse(raw);if(validTeacherState(saved))setState(removeLegacyTeacherIdentity(saved));else notify('An older teacher preview could not be restored. A fresh sample workspace is ready.')}}catch{setStorageError('Device storage is unavailable. Changes will last for this tab only.')}
   setReady(true);const connection=()=>setOnline(navigator.onLine);connection();window.addEventListener('online',connection);window.addEventListener('offline',connection);return()=>{window.removeEventListener('online',connection);window.removeEventListener('offline',connection)};
  },[]);
  useEffect(()=>{if(ready)try{localStorage.setItem(storageKey,JSON.stringify(state));setStorageError('')}catch{setStorageError('Your changes could not be saved on this device. Keep this tab open.')}},[state,ready]);

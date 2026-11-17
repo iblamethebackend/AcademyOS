@@ -7,7 +7,7 @@ import {WorkspaceSectionNavigation} from '../workspace-navigation';
 import {DashIcon as Icon} from '../dashboard-icons';
 import {classes,teacher,teacherPages} from '@/lib/teacher/model';
 import {useTeacher} from './teacher-context';
-import {TeacherAvatar,TeacherDialog,TeacherEmpty,TeacherLoading,TeacherSearch} from './teacher-ui';
+import {TeacherDialog,TeacherEmpty,TeacherLoading,TeacherSearch} from './teacher-ui';
 
 export function TeacherShell({children}:{children:ReactNode}){
  const path=usePathname(),{state,ready,online,storageError,toast}=useTeacher();
@@ -27,7 +27,7 @@ export function TeacherShell({children}:{children:ReactNode}){
    <div className="ws-header-tools">
     <button className="ws-search" aria-label="Search teacher workspace" aria-haspopup="dialog" aria-expanded={panel==='search'} onClick={()=>{setQuery('');setPanel('search')}}><Icon name="search" size={17}/><span>Find something…</span><kbd>Ctrl K</kbd></button>
     <Link href="/teacher/inbox" className="ws-icon-button" aria-label={'Teacher inbox'+(unread?', '+unread+' unread':'')}><Icon name="bell" size={21}/>{unread>0&&<i/>}</Link>
-    <button className="ws-owner" aria-label="Open teacher profile" aria-haspopup="dialog" aria-expanded={panel==='profile'} onClick={()=>setPanel('profile')}><span>{teacher.initials}</span><div><strong>{teacher.name}</strong><small>Mathematics teacher</small></div><Icon name="down" size={13}/></button>
+    <button className="ws-owner" aria-label="About teacher preview" aria-haspopup="dialog" aria-expanded={panel==='profile'} onClick={()=>setPanel('profile')}><span><Icon name="book" size={20}/></span><div><strong>Teacher preview</strong><small>No account connected</small></div><Icon name="down" size={13}/></button>
    </div>
   </header>
   <div className="ws-body">
@@ -43,6 +43,6 @@ export function TeacherShell({children}:{children:ReactNode}){
   </div>
   <div className={'tr-toast'+(toast?' is-visible':'')} role="status" aria-live="polite">{toast&&<><Icon name="check" size={17}/>{toast}</>}</div>
   {panel==='search'&&<TeacherDialog title="Find your next step" onClose={()=>setPanel(null)}><TeacherSearch label="Search teacher pages and classes" placeholder="Attendance, lesson plans, classes…" value={query} onChange={setQuery}/><div className="tr-search-results">{matches.map(item=><Link key={item.id} href={item.path} onClick={()=>setPanel(null)}><Icon name={item.icon} size={20}/><span>{item.label}</span><Icon name="arrow" size={16}/></Link>)}{classMatches.map(group=><Link key={group.id} href={'/teacher/classes?class='+group.id} onClick={()=>setPanel(null)}><Icon name="cap" size={20}/><span>{group.name}<small>{group.subject} · {group.room}</small></span><Icon name="arrow" size={16}/></Link>)}{!matches.length&&!classMatches.length&&<TeacherEmpty title="No matching pages" description="Try attendance, classes or assignments."/>}</div></TeacherDialog>}
-  {panel==='profile'&&<TeacherDialog title="Your teaching space" onClose={()=>setPanel(null)}><div className="tr-profile-summary"><TeacherAvatar name={teacher.name}/><div><h3>{teacher.name}</h3><p>{teacher.subject} teacher · {teacher.campus}</p></div></div><div className="tr-profile-details"><span>School<strong>{teacher.school}</strong></span><span>Academic year<strong>{teacher.year}</strong></span><span>Teaching assignments<strong>{classes.map(group=>group.name).join(' · ')}</strong></span><span>Preview identity<strong>{teacher.email}</strong></span></div><p className="tr-form-help">This is a sample teaching workspace. Live teacher accounts will be linked to school-managed invitations and class assignments.</p><div className="tr-dialog-actions"><Link className="button" href="/" onClick={()=>setPanel(null)}>Exit preview<Icon name="logout" size={16}/></Link><Link className="button primary" href="/teacher/work" onClick={()=>setPanel(null)}>My tasks & leave<Icon name="arrow" size={16}/></Link></div></TeacherDialog>}
+  {panel==='profile'&&<TeacherDialog title="About this teaching preview" onClose={()=>setPanel(null)}><div className="tr-profile-summary"><span className="tr-avatar sage" aria-hidden="true"><Icon name="book" size={24}/></span><div><h3>Teacher preview</h3><p>{teacher.subject} · {teacher.campus}</p></div></div><div className="tr-profile-details"><span>School<strong>{teacher.school}</strong></span><span>Academic year<strong>{teacher.year}</strong></span><span>Sample classes<strong>{classes.map(group=>group.name).join(' · ')}</strong></span></div><p className="tr-form-help">No teacher account is connected. This anonymous preview uses sample classes and saves drafts only on this device.</p><div className="tr-dialog-actions"><Link className="button" href="/" onClick={()=>setPanel(null)}>Exit preview<Icon name="logout" size={16}/></Link><Link className="button primary" href="/teacher/work" onClick={()=>setPanel(null)}>My tasks & leave<Icon name="arrow" size={16}/></Link></div></TeacherDialog>}
  </div>;
 }

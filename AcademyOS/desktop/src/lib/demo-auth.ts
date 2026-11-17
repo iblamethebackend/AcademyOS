@@ -1,16 +1,23 @@
 /** UI-only navigation state. This is not authentication or an authorization boundary. */
 import {findRegisteredSchool,type RegisteredSchool} from './school-registration';
-export const DEMO_LOGIN={school:'greenfield',email:'ananya@greenfield.example',password:'Academy@2026'} as const;
 export const SESSION_KEY='academyos.demo-session.v1';
-export type DemoSession={version:1;email:string;role:'school-admin';school:string;expiresAt:number;source?:'registration'};
+export type DemoSession={version:1;email:string;role:'school-admin';school:string;expiresAt:number;source:'registration'};
 let memorySession:DemoSession|null=null;
+function registeredSession(value:unknown):value is DemoSession{
+ if(!value||typeof value!=='object')return false;
+ const session=value as Partial<DemoSession>;
+ return session.version===1&&session.source==='registration'&&session.role==='school-admin'&&typeof session.email==='string'&&typeof session.school==='string'&&typeof session.expiresAt==='number'&&session.expiresAt>Date.now()&&!!findRegisteredSchool(session.school,session.email);
+}
 export function getDemoSession():DemoSession|null{
  if(typeof window==='undefined')return null;
- for(const storage of ['sessionStorage','localStorage'] as const){try{const raw=window[storage].getItem(SESSION_KEY);if(!raw)continue;const value=JSON.parse(raw);const known=value.source==='registration'?!!findRegisteredSchool(value.school,value.email):value.email===DEMO_LOGIN.email&&value.school===DEMO_LOGIN.school;if(value.version===1&&known&&value.role==='school-admin'&&typeof value.expiresAt==='number'&&value.expiresAt>Date.now()){memorySession=value;return value}window[storage].removeItem(SESSION_KEY)}catch{/* Storage may be disabled; use this tab's in-memory preview. */}}
- return memorySession&&memorySession.expiresAt>Date.now()?memorySession:null;
+ let saved:DemoSession|null=null;
+ for(const storage of ['sessionStorage','localStorage'] as const){try{const raw=window[storage].getItem(SESSION_KEY);if(!raw)continue;let value:unknown;try{value=JSON.parse(raw)}catch{window[storage].removeItem(SESSION_KEY);continue}if(registeredSession(value)){saved??=value}else window[storage].removeItem(SESSION_KEY)}catch{/* Storage may be disabled; use this tab's in-memory preview. */}}
+ memorySession=saved||(registeredSession(memorySession)?memorySession:null);
+ return memorySession;
 }
-export function startDemoSession(remember:boolean,owner?:RegisteredSchool){
- const session:DemoSession={version:1,email:owner?.email||DEMO_LOGIN.email,role:'school-admin',school:owner?.slug||DEMO_LOGIN.school,expiresAt:Date.now()+(remember?7*24:8)*60*60*1000,...(owner?{source:'registration' as const}:{})};
+export function startDemoSession(remember:boolean,owner:RegisteredSchool){
+ if(!owner||!findRegisteredSchool(owner.slug,owner.email))throw new Error('Register a school preview before opening its workspace.');
+ const session:DemoSession={version:1,email:owner.email,role:'school-admin',school:owner.slug,expiresAt:Date.now()+(remember?7*24:8)*60*60*1000,source:'registration'};
  clearDemoSession();memorySession=session;
  try{(remember?localStorage:sessionStorage).setItem(SESSION_KEY,JSON.stringify(session));return true}catch{return false}
 }
