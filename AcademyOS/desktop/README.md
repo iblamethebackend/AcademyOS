@@ -2,6 +2,8 @@
 
 Next.js App Router + TypeScript, with local Inter fonts, forest-green branding, an SVG open-book identity and responsive card layouts.
 
+The teacher UI preview is available at `/teacher`: nine connected views covering classes, timetable, attendance, lessons, assignments, marks, inbox and personal tasks/leave. It uses separate fictional, browser-local data. See [teacher requirements and implementation notes](docs/teacher-panel.md) for document traceability, validation and live-integration boundaries.
+
 ## Local development
 
 ```powershell
@@ -59,7 +61,7 @@ Results and screenshots are written to the ignored `test-results/` directory. Th
 
 ### Site design and motion checks
 
-The public page uses static markup and local assets with native scrolling and one-time section reveals. Workspace screens and dialogs load on demand. Shared motion uses opacity and transforms, pauses in hidden tabs, and respects the system's reduced-motion preference; no JavaScript animation loop runs while the workspace is idle.
+The public page is a native React experience with ThreeUI Community 1.2.0: OrbitalSphereBackground supplies the interactive hero and CircleButtons supplies the tactile primary controls. It includes light/dark modes, an illustrative interactive workspace, searchable feature groups, a setup walkthrough and FAQs. The 3D renderer loads on demand and is disposed when offscreen, hidden or paused; reduced motion uses static artwork. Workspace screens and dialogs also load on demand. Shared application motion uses opacity and transforms, with no JavaScript animation loop while the workspace is idle. ThreeUI source provenance and license references are recorded in `vendor/threeui-integration.json`.
 
 Run the current site regression check against a local **demo-mode** server (`NEXT_PUBLIC_SUPABASE_ENABLED=false`):
 
@@ -115,7 +117,7 @@ New school registration requires a physical school address in the School step. T
 
 The overview includes staff submission counts and links to `/workspace/staff-activity`. School owners can assign tasks to active roster members with a due date and instructions, record received work as notes and/or files, review submissions, complete tasks, and reopen them. Filters cover member, status, overdue work and search. Staff activity means a recorded submission in the last seven days, not online presence. Each record explicitly identifies the school owner as its recorder. No notifications or staff self-service access are created.
 
-Task records use the existing school configuration persistence and are optional for older workspaces. Daily overdue status uses the school's selected timezone. Attachments accept PDF, CSV, TXT, DOCX, XLSX, PNG and JPEG, up to 10 MB. In local preview, actual files live in IndexedDB and are available only in that browser; JSON configuration exports include attachment metadata, not file bytes. Browser data cleanup removes local files. Live uploads use a private Supabase Storage bucket with school-owner policies; apply `supabase/staff-task-storage.sql` to enable them. Upload errors remain visible and do not create a submitted task. That storage migration has not been applied or verified remotely in this session.
+Task records use the existing school configuration persistence and are optional for older workspaces. Daily overdue status uses the school's selected timezone. Attachments accept PDF, CSV, TXT, DOCX, XLSX, PNG and JPEG, up to 10 MB. In local preview, actual files live in IndexedDB and are available only in that browser; JSON configuration exports include attachment metadata, not file bytes. Browser data cleanup removes local files. Live uploads use a private Supabase Storage bucket with school-owner policies; apply `supabase/staff-task-storage.sql` to enable them in a new project. Upload errors remain visible and do not create a submitted task. The existing target project's missing storage migration was applied on 2026-11-16; the private bucket and owner-scoped INSERT/SELECT policies were verified remotely.
 
 Validation: `node scripts/staff-tasks-review.cjs` covers old workspace compatibility, task/submission validation, completion evidence, staff activity windows, overdue status, school timezones and upload limits.
 
@@ -123,7 +125,7 @@ Validation: `node scripts/staff-tasks-review.cjs` covers old workspace compatibi
 
 School profile includes Achievements & certificates above the campus list. Owners can add or edit achievements and certificate entries with a title, issuer, date and description. Certificate entries require a PDF, PNG or JPEG file (up to 10 MB); achievement entries may omit the file. Cards support search, a details/certificate preview and download. Replacing a file while editing does not discard the existing reference if upload fails.
 
-Records persist inside the school configuration, with optional-field compatibility for older workspaces and validation on workspace saves. Files use the existing private school-owner storage configured by `supabase/staff-task-storage.sql`. Apply that migration once if the shared file bucket is not yet configured. Preview mode stores file bytes in IndexedDB; JSON exports contain metadata only. Live bucket setup, remote upload and cross-owner policies remain unverified in this environment. Existing files are retained when a record's file is replaced; file deletion is not exposed.
+Records persist inside the school configuration, with optional-field compatibility for older workspaces and validation on workspace saves. Files use the existing private school-owner storage configured by `supabase/staff-task-storage.sql`. Apply that migration once if the shared file bucket is not yet configured. Preview mode stores file bytes in IndexedDB; JSON exports contain metadata only. The target project's private bucket and owner-scoped policies are configured; a real signed-in upload/download still requires verification in the owner's session. Existing files are retained when a record's file is replaced; file deletion is not exposed.
 
 Run `node scripts/school-achievements-review.cjs` for metadata, file type/size, date, duplicate and compatibility checks.
 
@@ -135,7 +137,7 @@ Invitations offer existing school departments and suggested departments, includi
 
 Every campus has its own photo, physical address, in-charge, staff mapping and student mapping. The Campuses page and the campus cards in School profile use the same management form. A selected in-charge is included in that campus's staff mapping. Staff and students may be explicitly mapped to more than one campus; changing one campus does not remove mappings elsewhere. Counts and the in-charge's name appear on every campus card. New registrations copy the entered school address to their primary campus; existing campuses remain compatible and can be completed in Manage campus.
 
-Photos accept valid JPG/PNG images up to 5 MB, with preview and replacement. They use the existing private school-owner file bucket (`supabase/staff-task-storage.sql`) in live mode and IndexedDB in preview mode. The campus UUID scopes each photo independently. Live storage setup and cross-owner Storage access could not be verified remotely. Replaced/removed photo references do not delete retained file objects.
+Photos accept valid JPG/PNG images up to 5 MB, with preview and replacement. They use the existing private school-owner file bucket (`supabase/staff-task-storage.sql`) in live mode and IndexedDB in preview mode. The campus UUID scopes each photo independently. The missing bucket and owner-scoped upload/read policies were applied and verified remotely on 2026-11-16. Upload errors distinguish missing storage, expired sessions, access denial, file limits and connection problems. A real signed-in upload/download still requires verification in the owner's session. Replaced/removed photo references do not delete retained file objects.
 
 Saving validates campus codes, people references and mapping consistency on the server as well as in the UI. Removing an additional campus requires confirmation, preserves school staff/student records and leaves other campuses untouched. The primary campus cannot be removed. Campus in-charge is an organisational assignment, not a change to account permissions. Run `node scripts/campus-management-review.cjs` for multi-campus, mapping, compatibility, photo, duplicate-code and deletion checks.
 

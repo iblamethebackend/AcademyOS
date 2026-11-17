@@ -1,0 +1,27 @@
+{
+  "package": "@designcodeio/threeui",
+  "version": "1.2.0",
+  "source": "https://github.com/MengTo/threeui",
+  "license": "MIT",
+  "licenseFile": "public/third-party/threeui-LICENSE.txt",
+  "components": [
+    "@designcodeio/threeui/components/OrbitalSphereBackground",
+    "@designcodeio/threeui/components/CircleButtons"
+  ],
+  "theme": {
+    "libraryModes": [
+      "light",
+      "dark"
+    ],
+    "adaptation": "AcademyOS forest, sage and lime palette; the native CircleButtons layers are shaped into pill controls."
+  },
+  "performance": {
+    "visualPolicy": "Unmount and dispose the library renderer when offscreen, hidden, manually paused or reduced motion is requested. Render a static SVG fallback.",
+    "rasterPolicy": "Renderer host measures 70% of displayed dimensions, then CSS expands only its canvas; library maximum DPR 2 therefore becomes maximum effective displayed DPR 1.4."
+  },
+  "notices": [
+    "public/third-party/threeui-FONT-LICENSES.md",
+    "public/third-party/threeui-THIRD-PARTY-NOTICES.md",
+    "public/third-party/threeui-ASSET-LICENSES.md"
+  ]
+}

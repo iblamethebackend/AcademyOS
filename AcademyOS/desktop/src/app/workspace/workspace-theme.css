@@ -180,6 +180,9 @@
   .school-workspace :is(.staff-filters select, .department-toolbar .workspace-filter-select, .people-department-select, .table-toolbar select) { font-size: 16px; }
   .school-workspace :is(.staff-overview, .staff-team, .staff-task-panel) { padding: 19px; }
 }
+.school-workspace .modal.workspace-search-dialog { scrollbar-width: none; }
+.school-workspace .modal.workspace-search-dialog::-webkit-scrollbar { display: none; }
+
 @media (max-width: 420px) {
   .school-workspace { padding-inline: 10px; }
   .school-workspace .ws-stat-grid { gap: 10px; }

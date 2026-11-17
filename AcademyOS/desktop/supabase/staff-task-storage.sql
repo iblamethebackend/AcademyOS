@@ -1,5 +1,5 @@
 -- Run in the existing AcademyOS project's SQL editor to enable owner uploads.
--- Shared by staff task submissions and school achievement certificates.
+-- Shared by staff task submissions, school achievement certificates and campus photos.
 -- Uses the existing school-owner policies; this does not activate staff logins.
 begin;
 insert into storage.buckets(id,name,public,file_size_limit)

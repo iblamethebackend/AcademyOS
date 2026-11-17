@@ -6,6 +6,8 @@ The project URL and supplied public anon key are configured in ignored `.env.loc
 
 ## Current verification status
 
+- **2026-11-16 storage repair:** administrative project access is now available. The missing private `staff-task-submissions` bucket and owner-scoped INSERT/SELECT policies were created using `staff-task-storage.sql`. Remote inspection confirmed `public=false` and a 10 MB bucket limit; campus photos retain their separate 5 MB application limit. An end-to-end upload/download in the owner's signed-in session remains to be verified.
+- The connection notes below describe the earlier initial setup and its limitations; they do not supersede this storage repair.
 - Official `@supabase/supabase-js` 2.119.0 and `@supabase/ssr` 0.12.7 installed and pinned; registry archive integrity verified.
 - Next.js production build and TypeScript checks pass.
 - The project's HTTP gateway responds to an unauthenticated health request with the expected missing-key response.
@@ -61,7 +63,7 @@ See [SMTP configuration](https://supabase.com/docs/guides/auth/auth-smtp) and [e
 
 Run `staff-task-storage.sql` in this project's SQL editor to create the private `staff-task-submissions` bucket and owner-scoped INSERT/SELECT policies. This is a separate additive migration; the base workspace schema does not create Storage. Objects use `<workspace UUID>/<task UUID>/<file UUID>.<extension>`. Task/submission metadata remains inside owner-scoped workspace configuration. Staff membership and self-service logins are not enabled by this migration.
 
-Test file upload/download as the owner and verify another school owner and an unauthenticated client cannot read or insert under that workspace's prefix. Public URLs are not used. No remote storage migration or cross-owner storage test was possible from this environment.
+Test file upload/download as the owner and verify another school owner and an unauthenticated client cannot read or insert under that workspace's prefix. Public URLs are not used. The migration was applied to the target project on 2026-11-16 after confirming the bucket and policies were absent. The private bucket and owner-scoped policy definitions were verified remotely; real owner upload/download remains to be verified.
 
 School achievement certificates reuse the same private bucket and owner policies. Their paths use the achievement UUID in the middle segment. No additional table or public bucket is required. Certificate metadata is validated with workspace updates.
 

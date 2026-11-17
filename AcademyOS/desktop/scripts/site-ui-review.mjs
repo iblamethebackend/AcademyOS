@@ -17,6 +17,7 @@ require.extensions['.ts']=(module,filename)=>module._compile(ts.transpileModule(
 }).outputText,filename);
 const {initialState}=require('../src/lib/model.ts');
 const {workspacePages,workspaceHref}=require('../src/lib/workspace.ts');
+const {featureGroups}=require('../src/components/landing/feature-catalog.ts');
 const out=new URL('../test-results/',import.meta.url);
 fs.mkdirSync(out,{recursive:true});
 const artifact=name=>fileURLToPath(new URL(name,out));
@@ -40,7 +41,7 @@ await context.route('**/*',async route=>{
 });
 
 await context.addInitScript(state=>{
-  // The public page is sandboxed; session storage belongs only to the parent.
+  // Fixtures belong to the app, never an embedded third-party component.
   if(window===window.top){
     sessionStorage.setItem('academyos.demo-session.v1',JSON.stringify({
       version:1,email:'ananya@greenfield.example',role:'school-admin',school:'greenfield',expiresAt:Date.now()+3600000,
@@ -81,11 +82,11 @@ async function readyWorkspace(section='overview'){
 
 async function readyPublic(){
   await page.goto(url('/'),{waitUntil:'domcontentloaded'});
-  await page.frameLocator('iframe').getByRole('heading',{level:1}).waitFor();
-  const frame=page.frames().find(item=>new URL(item.url()).pathname==='/landing-pages/forma-ai.html');
-  assert(frame,'Public landing iframe was not found.');
-  await frame.evaluate(()=>document.fonts.ready);
-  return frame;
+  await page.locator('.lp-root #landing-main h1').waitFor();
+  await page.waitForLoadState('networkidle');
+  assert.equal(await page.locator('iframe[src*="forma-ai.html"]').count(),0,'The public page must use the native landing components.');
+  await page.evaluate(()=>document.fonts.ready);
+  return page;
 }
 
 async function settleMotion(surface){
@@ -154,7 +155,7 @@ try{
   await page.getByRole('button',{name:'Edit',exact:true}).click();
   await page.getByLabel('School display name',{exact:true}).fill(newName);
   await page.getByRole('button',{name:/^(Save changes|Save & complete step)$/}).click();
-  await page.getByRole('button',{name:'Done',exact:true}).click();
+  await page.getByRole('button',{name:'Done',exact:true}).first().click();
   await page.locator('.school-profile-details').getByText(newName,{exact:true}).waitFor();
   await page.reload();
   await page.locator('.school-profile-details').getByText(newName,{exact:true}).waitFor();
@@ -194,36 +195,62 @@ try{
   for(const width of [1440,768,390,320]){
     phase=`Public landing at ${width}px`;
     await page.setViewportSize({width,height:900});
-    const frame=await readyPublic();
+    await readyPublic();
     await assertNoOverflow(phase);
-    await assertNoOverflow(phase,{frame});
-    assert.equal(await frame.locator('.fx-module').count(),29,'All feature modules must remain available.');
-    const tabs=frame.getByRole('tab'),count=await tabs.count();
+    const features=page.locator('#features');
+    const tabs=features.getByRole('tablist',{name:'Feature categories'}).getByRole('tab'),count=await tabs.count();
     assert.equal(count,6);
+    let moduleCount=0;
     for(let index=0;index<count;index++){
       const tab=tabs.nth(index);
       await tab.click();
       assert.equal(await tab.getAttribute('aria-selected'),'true');
-      assert.equal(await frame.locator('[role="tabpanel"]:visible').count(),1);
-      const panel=frame.locator('#'+await tab.getAttribute('aria-controls'));
+      assert.equal(await features.getByRole('tabpanel').count(),1);
+      const panel=features.locator('#'+await tab.getAttribute('aria-controls'));
       assert.equal(await panel.isVisible(),true);
-      await assertNoOverflow(`${phase}, feature group ${index+1}`,{frame});
+      await panel.getByText(featureGroups[index].features[0].name,{exact:true}).waitFor();
+      const moduleCards=panel.locator('details.lp-module');
+      assert.equal(await moduleCards.count(),featureGroups[index].features.length);
+      moduleCount+=await moduleCards.count();
+      await assertNoOverflow(`${phase}, feature group ${index+1}`);
     }
+    assert.equal(moduleCount,29,'All 29 feature modules must remain available.');
     await tabs.first().focus();
     await page.keyboard.press('ArrowRight');
     assert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true','Feature tabs must support arrow-key navigation.');
     await page.keyboard.press('Home');
     assert.equal(await tabs.first().getAttribute('aria-selected'),'true');
+    const search=features.getByRole('searchbox',{name:'Search all features',exact:true});
+    await search.fill('transport');
+    await features.getByText('Transport & pickup',{exact:true}).waitFor();
+    assert.equal(await features.locator('details.lp-module').count(),1,'Search must include other categories.');
+    await search.fill('');
+    const menu=page.locator('.lp-menu-toggle');
+    if(await menu.isVisible()){
+      await menu.click();await page.waitForFunction(()=>document.querySelector('.lp-menu-toggle')?.getAttribute('aria-expanded')==='true');
+      await page.locator('#lp-navigation').getByRole('link',{name:'What connects us',exact:true}).click();
+      await page.waitForFunction(()=>document.querySelector('.lp-menu-toggle')?.getAttribute('aria-expanded')==='false');
+      await menu.click();await page.waitForFunction(()=>document.querySelector('.lp-menu-toggle')?.getAttribute('aria-expanded')==='true');
+      await page.keyboard.press('Escape');await page.waitForFunction(()=>document.querySelector('.lp-menu-toggle')?.getAttribute('aria-expanded')==='false');
+    }else assert.equal(await page.locator('#lp-navigation').isVisible(),true,'Desktop landing navigation must remain available.');
     checks.push(phase);
   }
+  phase='Pill navigation active section';
+  await page.setViewportSize({width:1440,height:900});await readyPublic();
+  await page.locator('#lp-navigation').getByRole('link',{name:'What connects us',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('#lp-navigation a[href="#features"]')?.getAttribute('aria-current')==='location');
+  await page.locator('#getting-started').evaluate(element=>element.scrollIntoView({block:'start',behavior:'instant'}));
+  await page.waitForFunction(()=>document.querySelector('#lp-navigation a[href="#getting-started"]')?.getAttribute('aria-current')==='location');
+  assert.equal(await page.locator('#lp-navigation [aria-current="location"]').count(),1);
+  checks.push(phase);
   phase='Public call-to-action navigation';
-  let frame=await readyPublic();
-  for(const path of ['/register-school','/login']){
-    await frame.locator(`a[data-route="${path}"]:visible`).first().click();
-    await page.waitForURL(url(path));
-    await page.locator('.login-card').waitFor();
-    if(path==='/register-school')frame=await readyPublic();
-  }
+  await page.setViewportSize({width:1440,height:900});
+  await readyPublic();
+  await page.locator('.lp-hero-actions').getByRole('button',{name:'Register your school',exact:true}).click();
+  await page.waitForURL(url('/register-school'));await page.locator('.login-card').waitFor();
+  await readyPublic();
+  await page.locator('.lp-header').getByRole('link',{name:'Sign in',exact:true}).click();
+  await page.waitForURL(url('/login'));await page.locator('.login-card').waitFor();
   checks.push(phase);
   console.log('PASS: public landing responsiveness, all 29 modules, feature tabs, keyboard interaction and account links.');
 
@@ -231,8 +258,11 @@ try{
   await page.setViewportSize({width:1440,height:1000});
   await readyWorkspace();
   await idleRaf(page,'Workspace');
-  frame=await readyPublic();
-  await idleRaf(frame,'Public landing');
+  await readyPublic();
+  // The visible ThreeUI scene animates intentionally; its pause control must stop it.
+  await page.getByRole('button',{name:'Turn animations off',exact:true}).click();
+  await page.locator('.threeui-visual-renderer').waitFor({state:'detached'});
+  await idleRaf(page,'Paused public landing');
 
   phase='Reduced motion';
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -241,17 +271,18 @@ try{
   await settleMotion(page);
   assert.equal(await page.evaluate(()=>document.getAnimations().filter(animation=>animation.playState==='running').length),0,
     'Reduced-motion workspace must not run CSS or Web Animations.');
-  frame=await readyPublic();
-  assert.equal(await frame.locator('html').evaluate(element=>element.classList.contains('motion-paused')),true);
-  assert.equal(await frame.evaluate(()=>document.getAnimations().filter(animation=>animation.playState==='running').length),0,
+  await readyPublic();
+  assert.equal(await page.locator('.lp-root').getAttribute('data-motion'),'off');
+  await settleMotion(page);
+  assert.equal(await page.evaluate(()=>document.getAnimations().filter(animation=>animation.playState==='running').length),0,
     'Reduced-motion landing must not run CSS or Web Animations.');
-  await idleRaf(frame,'Reduced-motion public landing');
+  await idleRaf(page,'Reduced-motion public landing');
   checks.push(phase);
 
   assert.deepEqual(unexpectedRequests,[],'Demo UI attempted unexpected backend/external requests.');
   assert.deepEqual(errors,[],'Browser runtime errors occurred.');
   fs.writeFileSync(artifact('site-ui-report.json'),JSON.stringify({passed:true,checks,browserErrors:errors},null,2));
-  console.log(`PASS: ${checks.length} site UI checks. No runtime errors, live account actions or continuous idle animation loops.`);
+  console.log(`PASS: ${checks.length} site UI checks. No runtime errors or live account actions; paused and reduced-motion animation loops stop.`);
 }catch(error){
   console.error(`FAILED: ${phase}`);
   await page.screenshot({path:artifact('site-ui-failure.png'),fullPage:true}).catch(()=>{});

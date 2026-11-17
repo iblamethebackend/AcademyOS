@@ -4,6 +4,16 @@ import {loadCloudWorkspace} from './supabase/workspace';
 import {validSubmissionFile,type TaskAttachment} from './staff-tasks';
 
 const bucket='staff-task-submissions';
+function uploadError(error:unknown):Error{
+ const detail=error&&typeof error==='object'?error as {code?:string;status?:number;statusCode?:string;message?:string}:{};
+ const status=Number(detail.statusCode||detail.status),code=detail.code,message=detail.message||'';
+ if(code==='NoSuchBucket'||/bucket not found/i.test(message))return new Error('School file storage is not configured. Ask your administrator to enable private file uploads.');
+ if(status===401||code==='InvalidJWT')return new Error('Your upload session has expired. Sign in again, then retry the upload.');
+ if(status===403||code==='AccessDenied'||/row.level security/i.test(message))return new Error('You do not have permission to upload to this school. Sign in as the school owner or ask your administrator to check file access.');
+ if(status===413||code==='EntityTooLarge')return new Error('This file exceeds the school storage upload limit. Choose a smaller file.');
+ if(code==='InvalidMimeType')return new Error('This file type is not allowed by school file storage. Choose a supported file.');
+ return new Error('The file could not be uploaded. Check your connection and try again.');
+}
 function localFiles():Promise<IDBDatabase>{return new Promise((resolve,reject)=>{
  const request=indexedDB.open('academyos.staff-task-files.v1',1);
  request.onupgradeneeded=()=>request.result.createObjectStore('files');
@@ -14,7 +24,11 @@ export async function uploadTaskFile(file:File,taskId:string,schoolSlug:string,c
  if(!validSubmissionFile(file))throw new Error('Choose a PDF, CSV, TXT, DOCX, XLSX or image file, up to 10 MB.');
  const fileId=crypto.randomUUID(),extension=file.name.split('.').pop()!.toLowerCase();
  let path=schoolSlug+'/'+taskId+'/'+fileId+'.'+extension;
- if(cloud){const workspace=await loadCloudWorkspace();path=workspace.id+'/'+taskId+'/'+fileId+'.'+extension;const {error}=await browserSupabase().storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});if(error)throw new Error('The file was not uploaded. Check your connection and ask your administrator to configure school file storage.');}
+ if(cloud){
+  const workspace=await loadCloudWorkspace();path=workspace.id+'/'+taskId+'/'+fileId+'.'+extension;
+  try{const {error}=await browserSupabase().storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});if(error)throw error;}
+  catch(error){throw uploadError(error)}
+ }
  else await saveLocal(path,file);
  return {id:fileId,name:file.name,size:file.size,type:file.type,path,storage:cloud?'cloud':'local'};
 }

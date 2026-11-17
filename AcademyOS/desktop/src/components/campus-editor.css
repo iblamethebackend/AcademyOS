@@ -126,3 +126,43 @@
   .campus-editor-summary > .badge { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .campus-photo-choose, .campus-editor .campus-person { transition: none; } }
+
+.campus-editor .campus-roster-grid { align-items:stretch; }
+.campus-roster { min-width:0; display:flex; flex-direction:column; border:1px solid #e0e7d8; border-radius:15px; background:#fff; overflow:hidden; }
+.campus-roster-heading { display:flex; align-items:center; gap:10px; padding:18px; border-bottom:1px solid #edf0e7; background:#fafcf6; }
+.campus-roster-icon { display:grid; place-items:center; width:35px; height:36px; border:1px solid #e3eada; border-radius:10px; color:#7e9a65; background:#f0f5e9; flex-shrink:0; }
+.campus-roster-heading>div { min-width:0; flex:1; }
+.campus-roster-heading h4 { display:flex; align-items:center; gap:8px; margin:0; font-size:13px; font-weight:600; color:#365335; }
+.campus-roster-heading h4>span { display:grid; place-items:center; min-width:20px; height:20px; padding-inline:5px; font-size:10px; font-weight:500; border-radius:6px; background:#e9f0e0; color:#5f7e48; }
+.campus-roster-heading p { font-size:10px; margin:4px 0 0; line-height:1.6; color:#75866a; }
+.campus-roster-manage { display:inline-flex; align-items:center; justify-content:center; gap:5px; padding:7px 9px; min-height:32px; border:1px solid #dce6d2; border-radius:8px; background:#fff; font-size:10px; color:#527241; flex-shrink:0; }
+.campus-roster-manage:hover { background:#edf4e3; border-color:#c4d5b5; }
+.campus-roster-list { padding:8px 15px; max-height:260px; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain; }
+.campus-roster-person { display:flex; align-items:center; gap:10px; padding:14px 0; }
+.campus-roster-person+.campus-roster-person { border-top:1px solid #edf1e5; }
+.campus-person-avatar { width:36px; height:37px; flex-shrink:0; display:grid; place-items:center; border-radius:11px; background:#eaf0df; color:#6b8853; font-size:11px; font-weight:550; }
+.campus-person-avatar.is-student { background:#eaf0ef; color:#6a918c; }
+.campus-roster-person>div { flex:1; min-width:0; }
+.campus-roster-person strong { font-size:12px; color:#3e5a39; font-weight:550; line-height:1.6; overflow-wrap:anywhere; display:block; }
+.campus-roster-person small { display:block; font-size:10px; color:#738568; margin-top:3px; line-height:1.6; }
+.campus-person-status { display:flex; align-items:center; gap:4px; font-size:9px; color:#73915e; flex-shrink:0; }
+.campus-roster-caption { display:flex; align-items:center; gap:6px; padding:11px 18px; margin-top:auto; border-top:1px solid #edf0e7; font-size:10px; color:#7c8e6e; background:#fcfdf9; }
+.campus-roster-caption>i { height:4px; width:4px; border-radius:50%; background:#9ab580; }
+.campus-roster-empty { min-height:175px; padding:20px 12px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+.campus-roster-empty>span { height:40px; width:40px; display:grid; place-items:center; background:#f0f5e9; color:#97ae80; border-radius:12px; margin-bottom:11px; }
+.campus-roster-empty>strong { color:#607b50; font-size:12px; font-weight:550; line-height:1.7; }
+.campus-roster-empty>p { color:#7a8b6c; font-size:11px; line-height:1.8; max-width:250px; margin:5px 0 0; }
+.campus-roster-empty>button { display:flex; align-items:center; gap:7px; border:0; background:none; color:#547a40; font-size:11px; font-weight:550; padding:8px; margin-top:8px; }
+.campus-roster-picker { padding:13px 16px 2px; }
+.campus-roster-picker>p { margin:0; color:#708462; font-size:10px; line-height:1.8; }
+.campus-roster-picker .campus-search-control { margin:9px 0 0; }
+.campus-roster-toggle { display:flex; align-items:center; justify-content:center; gap:4px; min-width:55px; padding:6px 8px; min-height:31px; border:1px solid #dae5cf; background:#f2f7e9; color:#5b7d46; border-radius:7px; font-size:10px; flex-shrink:0; }
+.campus-roster-toggle.is-assigned { border-color:#e4e8de; color:#849278; background:#fff; }
+.campus-roster-toggle:hover { background:#eaf3de; }.campus-roster-toggle.is-assigned:hover { background:#fcf2ec; color:#a06750; border-color:#ecd9cb; }
+@media(max-width:650px) {
+ .campus-roster-heading { padding:15px; gap:8px; }.campus-roster-heading p { font-size:10px; }
+ .campus-roster-list { padding-inline:14px; }.campus-roster-person strong { font-size:13px; }.campus-roster-person small { font-size:11px; }
+ .campus-roster-manage { font-size:10px; padding-inline:7px; }.campus-roster-toggle { min-height:35px; }
+ .campus-person-status { font-size:9px; }.campus-roster-empty { min-height:157px; }
+ .campus-roster-heading .campus-roster-icon { display:none; }
+}
