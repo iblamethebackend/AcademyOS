@@ -1,5 +1,7 @@
 import {createServerClient} from '@supabase/ssr';
 import {NextResponse,type NextRequest} from 'next/server';
+import type {User} from '@supabase/supabase-js';
+import {checkSessionActivity} from '@/lib/supabase/session-activity';
 import {liveSupabase,supabaseConfig} from '@/lib/supabase/config';
 export async function proxy(request:NextRequest){
  if(!liveSupabase)return NextResponse.next();
@@ -16,12 +18,22 @@ export async function proxy(request:NextRequest){
    }
   }
  });
- let authenticated=false;
- try{const {data,error}=await client.auth.getUser();authenticated=!!data.user&&!error}
+ let authenticated=false,inactive=false;let user:User|null=null;
+ try{const {data,error}=await client.auth.getUser();user=data.user;authenticated=!!user&&!error}
  catch{/* Fail closed when the Auth service is unavailable. */}
+ if(authenticated&&user&&request.nextUrl.pathname!=='/api/account/activity'){
+  try{
+   const touch=request.headers.get('sec-fetch-dest')==='document'&&!request.headers.has('next-router-prefetch')&&request.headers.get('purpose')!=='prefetch';
+   const activity=await checkSessionActivity(client,user,touch);
+   if(!activity.active){inactive=true;authenticated=false;await client.auth.signOut({scope:'local'})}
+  }catch{
+   const failed=NextResponse.json({error:'Unable to verify your session. Please retry.'},{status:503});response.cookies.getAll().forEach(c=>failed.cookies.set(c));failed.headers.set('Cache-Control','private, no-store');return failed;
+  }
+ }
+ if(inactive&&request.nextUrl.pathname.startsWith('/api/')){const denied=NextResponse.json({code:'SESSION_INACTIVE',error:'You have been signed out after three days of inactivity.'},{status:401});response.cookies.getAll().forEach(c=>denied.cookies.set(c));denied.headers.set('Cache-Control','private, no-store');return denied}
  const protectedPath=/^\/(workspace|setup|dashboard|staff|teacher)(\/|$)/.test(request.nextUrl.pathname);
  if(protectedPath&&!authenticated){
-  const target=new URL('/login',request.url);target.searchParams.set('next',request.nextUrl.pathname);
+  const target=new URL('/login',request.url);target.searchParams.set('next',request.nextUrl.pathname);if(inactive)target.searchParams.set('reason','inactive');
   const redirect=NextResponse.redirect(target);
   response.cookies.getAll().forEach(c=>redirect.cookies.set(c));
   redirect.headers.set('Cache-Control','private, no-store');return redirect;

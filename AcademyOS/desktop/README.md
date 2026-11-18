@@ -164,3 +164,13 @@ The root layout mounts a site-wide update notice in production. The build embeds
 A different deployed version offers Reload now or Later. Reload preserves the current URL, never happens automatically, and is blocked while a workspace save or marked busy form is in progress. Later suppresses that specific version for the tab session; a subsequent deployment can notify again. Existing tabs loaded before this feature was deployed must reload once to receive the checker. No GitHub webhook or new environment variable is required on Vercel. Development mode disables the notice.
 
 Validation: node scripts/app-update-review.cjs against a production preview on localhost:3002 (or set REVIEW_URL). The browser check mocks newer version responses and verifies detection, dismissal, saving, reload, network failures and hidden-tab behaviour.
+
+## Returning users and three-day inactivity
+
+The landing page resolves the signed-in account and shows Go to dashboard for school owners, teachers and staff, across desktop/mobile navigation and primary calls to action. Signed-in users without a school can continue setup. /login also redirects verified, active accounts to their role dashboard.
+
+Apply supabase/session-activity.sql for new projects (already applied to the connected project). It stores activity per verified Supabase Auth session, with RLS and server-role-only access. The server checks inactivity before touching a session. Three days without activity permanently expires that session; a fresh login creates a new Auth session. Existing sessions are initially dated from their Auth session creation, so an older session may need one fresh sign-in after rollout. Other devices have independent sessions.
+
+Real pointer/key/wheel/touch interactions and returning to a visible tab update activity at most once a minute; document navigation also counts. Periodic status checks, link prefetches, automatic token refresh and app-version polling do not extend expiry. Protected pages/APIs enforce the timeout on the server. Network failures do not clear valid credentials; protected requests fail closed if session checks are unavailable. Local previews use the same three-day rolling window in browser storage.
+
+Validation: node --env-file=.env.local scripts/session-activity-db-review.cjs rolls back test writes to an existing session; node scripts/session-access-review.cjs checks redirects and API enforcement. Run node scripts/landing-account-review.cjs against a live-mode production preview on localhost:3002 to test account-aware landing links with mocked destination responses. No real email or test account is created.
