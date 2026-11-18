@@ -26,7 +26,7 @@
 .department-dialog .modal-body{padding-top:22px;gap:20px}
 .department-dialog .field{position:relative;gap:8px}
 .department-dialog .field>span{font-size:11px;font-weight:550;color:#4a6251}
-.department-dialog .field>small{position:absolute;right:0;top:0;font-size:10px;color:#92a08f;line-height:1.5;margin:0}
+.department-dialog .field>small{position:static;display:block;max-width:100%;font-size:10px;color:#92a08f;line-height:1.6;margin:0;white-space:normal;overflow-wrap:anywhere}
 .department-dialog .field input,.department-dialog .field textarea{background:#fff;border:1px solid #d9e3d9;border-radius:10px;padding:12px 13px;font-size:12px;line-height:1.6;color:#34523d;min-height:46px}
 .department-dialog .field textarea{min-height:104px;max-height:220px}
 .department-dialog .field input::placeholder,.department-dialog .field textarea::placeholder{color:#9ba89d;font-size:11px}
