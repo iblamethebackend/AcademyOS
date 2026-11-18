@@ -156,3 +156,11 @@ Deployment requires supabase/invitations.sql and these server environment variab
 The invitation expires in 24 hours; Auth verification tokens can expire sooner. Resend is limited to once per minute per invitation, plus the project's SMTP rate limit. A sent response means the provider accepted the request, not that inbox delivery was confirmed. Revoking the roster invitation blocks acceptance.
 
 Validation: npm run check, npm run build, node --env-file=.env.local scripts/invitations-db-review.cjs, and node scripts/invitations-ui-review.cjs with the local server running. The database review rolls all test writes back and uses two existing verified account IDs without sending mail or changing passwords. The browser review mocks email verification; complete an inbox test after deploying.
+
+## New-version notice
+
+The root layout mounts a site-wide update notice in production. The build embeds an opaque version derived from the Git commit and Vercel deployment identity. A public, uncached /api/version endpoint reports the active deployment. Visible online tabs check after five seconds, then once per minute, and recheck on focus or reconnection with a 15-second throttle. Requests time out after eight seconds. Hidden tabs do not poll.
+
+A different deployed version offers Reload now or Later. Reload preserves the current URL, never happens automatically, and is blocked while a workspace save or marked busy form is in progress. Later suppresses that specific version for the tab session; a subsequent deployment can notify again. Existing tabs loaded before this feature was deployed must reload once to receive the checker. No GitHub webhook or new environment variable is required on Vercel. Development mode disables the notice.
+
+Validation: node scripts/app-update-review.cjs against a production preview on localhost:3002 (or set REVIEW_URL). The browser check mocks newer version responses and verifies detection, dismissal, saving, reload, network failures and hidden-tab behaviour.
