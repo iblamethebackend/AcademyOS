@@ -1,6 +1,8 @@
 'use client';
 import Link from 'next/link';
 import {useRef,useState,type ReactNode} from 'react';
+import {departmentHref,departmentTemplate} from '@/lib/department-workspaces';
+import type {Department} from '@/lib/model';
 import {workspacePages,workspaceHref} from '@/lib/workspace';
 import {DashIcon as Icon} from './dashboard-icons';
 import './workspace-navigation.css';
@@ -12,8 +14,8 @@ const groups=[
  {label:'Manage',pages:['branding','launch','settings']},
 ];
 
-export function WorkspaceNavigation({currentId,completed,schoolName,schoolCode}:{currentId:string;completed:string[];schoolName:string;schoolCode:string}){
- return <WorkspaceSectionNavigation currentId={currentId} schoolName={schoolName||'Your school'} schoolDetail={(schoolCode||'School')+' workspace'} groups={groups.map(group=>({label:group.label,pages:group.pages.map(id=>{const page=workspacePages.find(item=>item.id===id)!;return {...page,href:workspaceHref(page.id),complete:completed.includes(page.id)}})}))} navigationId="workspace-section-navigation" navigationLabel="School workspace sections" footer={<>Your school.<br/><strong>One connected workspace.</strong></>}/>;
+export function WorkspaceNavigation({currentId,completed,schoolName,schoolCode,departments=[]}:{currentId:string;completed:string[];schoolName:string;schoolCode:string;departments?:Department[]}){
+ return <WorkspaceSectionNavigation currentId={currentId} schoolName={schoolName||'Your school'} schoolDetail={(schoolCode||'School')+' workspace'} groups={[...groups.map(group=>({label:group.label,pages:group.pages.map(id=>{const page=workspacePages.find(item=>item.id===id)!;return {...page,href:workspaceHref(page.id),complete:completed.includes(page.id)}})})),...(departments.length?[{label:'Department workspaces',pages:departments.map(d=>({id:'department:'+d.id,label:d.name,icon:departmentTemplate(d).icon,href:departmentHref(d.id)}))}]:[])]} navigationId="workspace-section-navigation" navigationLabel="School workspace sections" footer={<>Your school.<br/><strong>One connected workspace.</strong></>}/>;
 }
 
 type NavigationItem={id:string;label:string;icon:string;href:string;complete?:boolean;count?:number};
