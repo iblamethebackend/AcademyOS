@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useId,cloneElement,isValidElement,type ReactElement,type ReactNode} from 'react';
 import {Icon} from './icons';
-export function Modal({title,children,onClose,wide=false,className='',eyebrow='ACADEMYOS WORKSPACE'}:{title:string;children:ReactNode;onClose:()=>void;wide?:boolean;className?:string;eyebrow?:string}){
+export function Modal({title,children,onClose,wide=false,className='',eyebrow='ACADEMYOS WORKSPACE',closeOnBackdrop=true}:{title:string;children:ReactNode;onClose:()=>void;wide?:boolean;className?:string;eyebrow?:string;closeOnBackdrop?:boolean}){
  const titleId=useId(),closing=useRef(false),ref=useRef<HTMLDialogElement>(null),closeAnimation=useRef<Animation|null>(null);
  useEffect(()=>{
   const el=ref.current;
@@ -23,7 +23,7 @@ export function Modal({title,children,onClose,wide=false,className='',eyebrow='A
   }
   void animation.finished.then(finish,finish);
  }
- return <dialog ref={ref} className={'modal'+(wide?' wide':'')+(className?' '+className:'')} aria-labelledby={titleId} data-lenis-prevent onCancel={event=>{event.preventDefault();close()}} onClick={event=>{if(event.target===event.currentTarget)close()}}><div className="modal-head"><div><span className="eyebrow">{eyebrow}</span><h2 id={titleId}>{title}</h2></div><button type="button" className="icon-button" aria-label="Close dialog" onClick={close}><Icon name="close"/></button></div>{children}</dialog>
+ return <dialog ref={ref} className={'modal'+(wide?' wide':'')+(className?' '+className:'')} aria-labelledby={titleId} data-lenis-prevent onCancel={event=>{event.preventDefault();close()}} onClick={event=>{if(!closeOnBackdrop||event.target!==event.currentTarget)return;const bounds=event.currentTarget.getBoundingClientRect();if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)close()}}><div className="modal-head"><div><span className="eyebrow">{eyebrow}</span><h2 id={titleId}>{title}</h2></div><button type="button" className="icon-button" aria-label="Close dialog" onClick={close}><Icon name="close"/></button></div>{children}</dialog>
 }
 export function Field({label,children,hint}:{label:string;children:ReactNode;hint?:string}){const hintId=useId();const control=isValidElement(children)?cloneElement(children as ReactElement<Record<string,unknown>>,{'aria-label':label,'aria-describedby':hint?hintId:undefined}):children;return <label className="field"><span>{label}</span>{control}{hint&&<small id={hintId} aria-hidden="true">{hint}</small>}</label>}
 export function Badge({children,tone='sage'}:{children:ReactNode;tone?:string}){return <span className={'badge '+tone}>{children}</span>}

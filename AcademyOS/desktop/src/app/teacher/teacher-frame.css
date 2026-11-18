@@ -62,3 +62,5 @@
   .teacher-app .ws-body, .teacher-app .ws-main-area, .teacher-app .ws-page-scroll { display: block; overflow: visible; }
   .school-workspace.teacher-app .tr-main.ws-page-content { padding: 0; }
 }
+
+.tr-connected-welcome{min-height:190px;margin-top:24px}.tr-connected-task{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 0;border-top:1px solid var(--tr-line)}.tr-connected-task h3{font-size:14px}.tr-connected-task p{font-size:12px;color:var(--tr-muted);margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere}.tr-connected-task small{font-size:10px;color:var(--tr-muted)}

@@ -2,18 +2,21 @@
 import {createContext,useContext,useEffect,useState,type ReactNode} from 'react';
 import {createTeacherState,removeLegacyTeacherIdentity,validTeacherState,type TeacherState} from '@/lib/teacher/model';
 
+import type {StaffAccount} from '@/lib/supabase/staff';
+
 const storageKey='academyos.teacher-preview.v1';
-type Store={state:TeacherState;ready:boolean;online:boolean;storageError:string;toast:string;update:(change:(state:TeacherState)=>TeacherState,message?:string)=>void;notify:(message:string)=>void};
+type Store={account:StaffAccount|null;state:TeacherState;ready:boolean;online:boolean;storageError:string;toast:string;update:(change:(state:TeacherState)=>TeacherState,message?:string)=>void;notify:(message:string)=>void};
 const Context=createContext<Store|null>(null);
-export function TeacherProvider({children}:{children:ReactNode}){
+export function TeacherProvider({children,account=null}:{children:ReactNode;account?:StaffAccount|null}){
  const [state,setState]=useState(createTeacherState),[ready,setReady]=useState(false),[online,setOnline]=useState(true),[storageError,setStorageError]=useState(''),[toast,notify]=useState('');
  useEffect(()=>{
+  if(account){setReady(true);return}
   try{const raw=localStorage.getItem(storageKey);if(raw){const saved=JSON.parse(raw);if(validTeacherState(saved))setState(removeLegacyTeacherIdentity(saved));else notify('An older teacher preview could not be restored. A fresh sample workspace is ready.')}}catch{setStorageError('Device storage is unavailable. Changes will last for this tab only.')}
   setReady(true);const connection=()=>setOnline(navigator.onLine);connection();window.addEventListener('online',connection);window.addEventListener('offline',connection);return()=>{window.removeEventListener('online',connection);window.removeEventListener('offline',connection)};
  },[]);
- useEffect(()=>{if(ready)try{localStorage.setItem(storageKey,JSON.stringify(state));setStorageError('')}catch{setStorageError('Your changes could not be saved on this device. Keep this tab open.')}},[state,ready]);
+ useEffect(()=>{if(ready&&!account)try{localStorage.setItem(storageKey,JSON.stringify(state));setStorageError('')}catch{setStorageError('Your changes could not be saved on this device. Keep this tab open.')}},[state,ready]);
  useEffect(()=>{if(toast){const timer=setTimeout(()=>notify(''),4200);return()=>clearTimeout(timer)}},[toast]);
  function update(change:(current:TeacherState)=>TeacherState,message=''){setState(current=>change(current));if(message)notify(message)}
- return <Context.Provider value={{state,ready,online,storageError,toast,update,notify}}>{children}</Context.Provider>;
+ return <Context.Provider value={{account,state,ready,online,storageError,toast,update,notify}}>{children}</Context.Provider>;
 }
 export function useTeacher(){const store=useContext(Context);if(!store)throw new Error('TeacherProvider is missing');return store}

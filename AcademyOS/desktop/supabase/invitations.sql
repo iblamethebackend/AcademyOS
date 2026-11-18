@@ -19,6 +19,9 @@ create table if not exists public.academyos_invitations (
 alter table public.academyos_invitations enable row level security;
 revoke all on public.academyos_invitations from public,anon,authenticated;
 grant all on public.academyos_invitations to service_role;
+-- The invoker RPC verifies the authenticated account against Auth records.
+-- Only the private server role can read the three fields it requires.
+grant select (id,email,email_confirmed_at) on auth.users to service_role;
 create index if not exists academyos_invitation_user on public.academyos_invitations(user_id);
 
 -- Only server code may prepare invitations. The owner and revision are checked under a row lock.

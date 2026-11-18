@@ -1,9 +1,10 @@
 ﻿const sql=`begin;
+set local role service_role;
 do $$
 declare owner_user uuid; recipient uuid; mail text; w uuid; inv public.academyos_invitations; denied boolean; slug_value text:='invite-test-'||substr(replace(gen_random_uuid()::text,'-',''),1,20);
 begin
- select id into owner_user from auth.users where email_confirmed_at is not null order by created_at limit 1;
- select id,email into recipient,mail from auth.users where email_confirmed_at is not null and id<>owner_user order by created_at limit 1;
+ select id into owner_user from auth.users where email_confirmed_at is not null order by id limit 1;
+ select id,email into recipient,mail from auth.users where email_confirmed_at is not null and id<>owner_user order by id limit 1;
  if recipient is null then raise exception 'Need two existing confirmed accounts'; end if;
  insert into public.academyos_workspaces(owner_id,slug,school_name,configuration) values(owner_user,slug_value,'Invitation rollback test',jsonb_build_object('version',1,'school',jsonb_build_object('slug',slug_value),'members','[]'::jsonb,'departments','[]'::jsonb)) returning id into w;
  denied:=false;begin perform public.academyos_prepare_invitation(recipient,w,1,'{}','[]');exception when others then denied:=true;end;if not denied then raise exception 'Wrong owner accepted';end if;

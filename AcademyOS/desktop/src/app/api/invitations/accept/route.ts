@@ -1,4 +1,5 @@
 import {NextResponse,type NextRequest} from 'next/server';
+import {staffDestination} from '@/lib/account-routing';
 import {cookies} from 'next/headers';
 import {serverSupabase} from '@/lib/supabase/server';
 import {adminSupabase} from '@/lib/supabase/admin';
@@ -18,7 +19,7 @@ export async function POST(request:NextRequest){
   if(authError||!user?.email_confirmed_at)return reply({error:'Open the verification link in your invitation email.'},401);
   const {data:invite}=await admin.from('academyos_invitations').select('*').eq('id',body.invitation).eq('email',user.email!.toLowerCase()).maybeSingle();
   if(!invite||invite.status==='revoked')return reply({error:'This invitation is not available for your account.'},403);
-  if(invite.status==='accepted'&&invite.user_id===user.id){(await cookies()).set('academyos-staff-workspace',invite.workspace_id,{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',path:'/',maxAge:604800});return reply({accepted:true,destination:'/staff'});}
+  if(invite.status==='accepted'&&invite.user_id===user.id){(await cookies()).set('academyos-staff-workspace',invite.workspace_id,{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',path:'/',maxAge:604800});return reply({accepted:true,destination:staffDestination(invite.role)});}
   if(Date.parse(invite.expires_at)<=Date.now())return reply({error:'This invitation has expired. Ask your school to resend it.'},410);
   const {data:workspace}=await admin.from('academyos_workspaces').select('school_name,configuration').eq('id',invite.workspace_id).single();
   const member=workspace?.configuration?.members?.find((m:{id:string;status:string;email:string})=>m.id===invite.member_id&&m.status==='Invited'&&m.email.toLowerCase()===invite.email);
@@ -30,6 +31,6 @@ export async function POST(request:NextRequest){
   const {error:acceptError}=await admin.rpc('academyos_accept_invitation',{p_invitation:invite.id,p_user:user.id});
   if(acceptError)return reply({error:'Your password was saved, but the membership could not be activated. Retry to finish joining your school.'},409);
   (await cookies()).set('academyos-staff-workspace',invite.workspace_id,{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',path:'/',maxAge:604800});
-  return reply({accepted:true,destination:'/staff'});
+  return reply({accepted:true,destination:staffDestination(invite.role)});
  }catch{return reply({error:'Unable to complete your invitation. Please try again.'},503)}
 }

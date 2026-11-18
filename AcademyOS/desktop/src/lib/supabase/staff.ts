@@ -18,3 +18,5 @@ export async function staffAccount(userId:string,slug?:string,workspaceId?:strin
  }
  return null;
 }
+
+export type StaffAccount=NonNullable<Awaited<ReturnType<typeof staffAccount>>>;
