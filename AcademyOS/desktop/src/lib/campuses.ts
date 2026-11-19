@@ -6,6 +6,12 @@ export function validCampusPhoto(file:{name:string;size:number}){
  return typeof file.name==='string'&&file.name.length<=180&&Number.isInteger(file.size)&&file.size>0&&file.size<=5*1024*1024&&['png','jpg','jpeg'].includes(file.name.split('.').pop()?.toLowerCase()||'');
 }
 const text=(value:unknown,max:number,min=0):value is string=>typeof value==='string'&&value.length<=max&&value.trim().length>=min;
+export function validSchoolImage(value:unknown){
+ if(value==null)return true;
+ if(typeof value!=='object')return false;
+ const image=value as NonNullable<Campus['logo']>;
+ return text(image.id,64,1)&&validCampusPhoto(image)&&text(image.type,150)&&text(image.path,300,1)&&['local','cloud'].includes(image.storage);
+}
 function validIds(value:unknown,allowed:Set<string>){return value===undefined||(Array.isArray(value)&&value.length<=2000&&new Set(value).size===value.length&&value.every(key=>typeof key==='string'&&allowed.has(key)))}
 export function validCampusConfiguration(value:unknown):boolean{
  if(!value||typeof value!=='object')return false;
@@ -18,8 +24,7 @@ export function validCampusConfiguration(value:unknown):boolean{
   if(campus.address!==undefined&&!text(campus.address,500))return false;
   if(!validIds(campus.staffIds,staff)||!validIds(campus.studentIds,students))return false;
   if(campus.inChargeId!==undefined&&campus.inChargeId!==''&&(!text(campus.inChargeId,64,1)||!staff.has(campus.inChargeId)||!campus.staffIds?.includes(campus.inChargeId)))return false;
-  const photo=campus.photo;
-  return !photo||(text(photo.id,64,1)&&validCampusPhoto(photo)&&text(photo.type,150)&&text(photo.path,300,1)&&['local','cloud'].includes(photo.storage));
+  return validSchoolImage(campus.photo)&&validSchoolImage(campus.logo);
  });
 }
 export function saveCampus(state:State,campus:Campus):State{

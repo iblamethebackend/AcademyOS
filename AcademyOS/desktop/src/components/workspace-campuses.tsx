@@ -41,6 +41,7 @@ export function CampusEditor({campus,onClose,focusInCharge=false}:{campus:Campus
  const {state,update,saving,storageError,cloud}=useSetup();
  const [draft,setDraft]=useState<Campus>(()=>({...campus,address:campus.address||'',inChargeId:campus.inChargeId||'',staffIds:[...(campus.staffIds||[])],studentIds:[...(campus.studentIds||[])]}));
  const [addingInCharge,setAddingInCharge]=useState(false),[newInCharge,setNewInCharge]=useState(()=>({id:id(),name:'',email:''}));
+ const [logoFile,setLogoFile]=useState<File|null>(null);
  const [photoError,setPhotoError]=useState('');const fileInput=useRef<HTMLInputElement>(null),inChargeSelect=useRef<HTMLSelectElement>(null),removeConfirmation=useRef<HTMLDivElement>(null),photoHint=useId(),photoErrorId=useId();
  const [file,setFile]=useState<File|null>(null),[preview,setPreview]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[confirmRemove,setConfirmRemove]=useState(false);
  const existing=state.campuses.some(item=>item.id===campus.id),primary=state.campuses[0]?.id===campus.id,blocked=busy||!!saving||storageError;
@@ -55,9 +56,17 @@ export function CampusEditor({campus,onClose,focusInCharge=false}:{campus:Campus
   if(file&&!validCampusPhoto(file)){setError('Choose a JPG or PNG campus photo, up to 5 MB.');return}
   setBusy(true);setError('');
   try{
-   if(file){const image=new window.Image();const url=URL.createObjectURL(file);try{image.src=url;await image.decode()}catch{throw new Error('This file could not be read as a photo. Choose a valid JPG or PNG image.')}finally{URL.revokeObjectURL(url)}}
+   for(const [imageFile,label] of [[file,'photo'],[logoFile,'logo']] as const){
+    if(!imageFile)continue;
+    const image=new window.Image();
+    const url=URL.createObjectURL(imageFile);
+    try{image.src=url;await image.decode()}
+    catch{throw new Error('The campus '+label+' could not be read. Choose a valid JPG or PNG image.')}
+    finally{URL.revokeObjectURL(url)}
+   }
    const photo=file?await uploadTaskFile(file,draft.id,state.school.slug,!!cloud):draft.photo;
-   const value={...draft,...(photo?{photo}:{})};
+   const logo=logoFile?await uploadTaskFile(logoFile,draft.id,state.school.slug,!!cloud):draft.logo;
+   const value={...draft,photo,logo};
    update(current=>saveCampusWithInCharge(current,value,addingInCharge?newInCharge:undefined),'Campus saved: '+draft.name.trim()+'.');onClose();
   }catch(error){setError((error as Error).message)}finally{setBusy(false)}
  }
@@ -87,6 +96,19 @@ export function CampusEditor({campus,onClose,focusInCharge=false}:{campus:Campus
     <section className="campus-editor-section campus-editor-photo-section" aria-label="Campus photo">
      <div className="campus-photo-preview">{preview?<img src={preview} alt="Selected campus photo"/>:<CampusPhoto photo={draft.photo} name={draft.name||'Your school'}/>}</div>
      <div className="campus-photo-copy"><h3>Campus photo</h3><p>A familiar view to help everyone recognise this location.</p><div className="campus-photo-controls"><label className={'campus-photo-choose'+(blocked?' is-disabled':'')}><input ref={fileInput} type="file" accept=".jpg,.jpeg,.png" aria-label={draft.photo?'Replace campus photo':'Upload campus photo'} aria-invalid={!!photoError} aria-describedby={photoError?photoErrorId:photoHint} disabled={blocked} onChange={event=>choosePhoto(event.target.files?.[0]||null)}/><Icon name="upload" size={15}/><span>{file||draft.photo?'Change photo':'Choose photo'}</span></label>{file&&<button type="button" className="text-button campus-photo-reset" aria-label="Clear selected photo" disabled={blocked} onClick={clearPhoto}>Undo</button>}</div><small id={photoHint} className="campus-photo-hint">JPG or PNG / Up to 5 MB</small>{(file||draft.photo)&&<span className="campus-photo-filename" role="status">{file?.name||draft.photo?.name}</span>}{photoError&&<p id={photoErrorId} className="campus-photo-error-message" role="alert">{photoError}</p>}</div>
+    </section>
+    <section className="campus-editor-section" aria-label="Campus logo">
+     <div className="campus-section-heading"><span><Icon name="school" size={17}/></span><div><h3>Campus logo</h3><p>Shown when this campus is selected in the sidebar.</p></div></div>
+     <Field label="Upload campus logo" hint="JPG or PNG, up to 5 MB">
+      <input type="file" accept=".jpg,.jpeg,.png" disabled={blocked} onChange={event=>{
+       const next=event.target.files?.[0];
+       event.target.value='';
+       if(!next)return;
+       if(!validCampusPhoto(next)){setError('Choose a JPG or PNG campus logo up to 5 MB.');return}
+       setLogoFile(next);setError('');
+      }}/>
+     </Field>
+     {logoFile?<p role="status">{logoFile.name} selected. <button type="button" className="text-button" disabled={blocked} onClick={()=>setLogoFile(null)}>Undo selection</button></p>:draft.logo&&<p>{draft.logo.name} <button type="button" className="text-button" disabled={blocked} onClick={()=>setDraft(current=>({...current,logo:undefined}))}>Remove logo</button></p>}
     </section>
     <section className="campus-editor-section" aria-label="People at this campus">
      <div className="campus-section-heading"><span><Icon name="people" size={18}/></span><div><h3>People at this campus</h3><p>Your campus roster, at a glance. Manage assignments without changing school records.</p></div></div>

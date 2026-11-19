@@ -211,6 +211,15 @@
 }
 .school-workspace .ws-sidebar-school { padding: 16px 14px; }
 .school-workspace .ws-sidebar-emblem { width: 36px; height: 36px; border-radius: 10px; }
+.school-workspace .ws-sidebar-school[data-campus-header="true"] { padding: 20px 14px; gap: 12px; }
+.school-workspace [data-campus-header="true"] .ws-sidebar-emblem { width: 46px; height: 46px; border-radius: 12px; }
+.school-workspace [data-campus-header="true"] .ws-sidebar-emblem[data-has-logo="true"] { background: var(--surface); border-color: var(--line); }
+.school-workspace [data-campus-header="true"] .ws-sidebar-emblem { font-weight: 650; }
+.ws-sidebar-campus-picker { display: grid; gap: 5px; padding: 9px 14px; color: var(--muted); font-size: 11px; }
+.ws-sidebar-campus-picker select { width: 100%; min-width: 0; min-height: 34px; padding: 5px 8px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 7px; }
+@media (max-width: 980px) {
+  .school-workspace .ws-sidebar-school[data-campus-header="true"] { display: flex; padding: 10px 14px; }
+}
 .school-workspace .ws-sidebar nav { padding: 12px 10px; scrollbar-width: thin; }
 .school-workspace .ws-navigation-group + .ws-navigation-group { margin-top: 14px; }
 .ws-navigation-group-toggle {
