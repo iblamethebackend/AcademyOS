@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import {TeacherTabLink as Link} from './teacher-tab-link';
 import type {StaffAccount} from '@/lib/supabase/staff';
 import {teacherPages,type TeacherPageId} from '@/lib/teacher/model';
 import {DashIcon as Icon} from '../dashboard-icons';

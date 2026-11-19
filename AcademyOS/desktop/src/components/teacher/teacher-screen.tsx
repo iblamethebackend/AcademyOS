@@ -1,5 +1,7 @@
 'use client';
 import dynamic from 'next/dynamic';
+import {usePathname} from 'next/navigation';
+import {teacherPages} from '@/lib/teacher/model';
 import type {ClassId,TeacherPageId} from '@/lib/teacher/model';
 import {useTeacher} from './teacher-context';
 import {ConnectedTeacherScreen} from './connected-teacher-screen';
@@ -15,6 +17,7 @@ const Inbox=dynamic(()=>import('./teacher-inbox').then(module=>module.TeacherInb
 const Work=dynamic(()=>import('./teacher-work').then(module=>module.TeacherWork),{loading:()=> <TeacherLoading/>});
 export function TeacherScreen({screen,initialClass}:{screen:TeacherPageId;initialClass?:ClassId}){
  const {account}=useTeacher();
- if(account)return <ConnectedTeacherScreen account={account} screen={screen}/>;
+ const path=usePathname();
+ if(account)return <ConnectedTeacherScreen account={account} screen={teacherPages.find(page=>page.path===path)?.id??screen}/>;
  switch(screen){case 'classes':return <Classes key={initialClass} initialClass={initialClass}/>;case 'timetable':return <Timetable/>;case 'attendance':return <Attendance key={initialClass} initialClass={initialClass}/>;case 'lessons':return <Lessons key={initialClass} initialClass={initialClass}/>;case 'assignments':return <Assignments key={initialClass} initialClass={initialClass}/>;case 'assessments':return <Assessments key={initialClass} initialClass={initialClass}/>;case 'inbox':return <Inbox/>;case 'work':return <Work/>;default:return <Today/>}
 }

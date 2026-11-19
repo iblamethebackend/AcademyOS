@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import {TeacherTabLink as Link} from './teacher-tab-link';
 import {usePathname} from 'next/navigation';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {DemoSignOut} from '../demo-session-gate';
@@ -32,12 +32,12 @@ export function TeacherShell({children}:{children:ReactNode}){
    </div>
   </header>
   <div className="ws-body">
-   <WorkspaceSectionNavigation currentId={current.id} schoolName={account?.school||teacher.school} schoolDetail={account?account.department+' / '+account.academicYear:teacher.campus+' / '+teacher.year} groups={navigationGroups} navigationId="teacher-section-navigation" navigationLabel="Teacher navigation" toggleLabel="Open teacher navigation" footer={account?<>{account.member.role}<br/><strong>{account.member.email}</strong></>:<>Teacher UI preview.<br/><strong>Sample data. Device-only drafts.</strong></>}/>
+   <WorkspaceSectionNavigation SectionLink={Link} currentId={current.id} schoolName={account?.school||teacher.school} schoolDetail={account?account.department+' / '+account.academicYear:teacher.campus+' / '+teacher.year} groups={navigationGroups} navigationId="teacher-section-navigation" navigationLabel="Teacher navigation" toggleLabel="Open teacher navigation" footer={account?<>{account.member.role}<br/><strong>{account.member.email}</strong></>:<>Teacher UI preview.<br/><strong>Sample data. Device-only drafts.</strong></>}/>
    <section className="ws-main-area">
     <div className="ws-context-bar"><div><span>Teacher workspace</span><Icon name="chevron" size={12}/><strong>{current.label}</strong></div><span className="ws-save-state" role="status"><i className={online?'':'offline'}/>{account?'School workspace':storageError?'Changes not saved':online?'Saved on this device':'Offline / device drafts'}</span></div>
     {storageError&&<div className="tr-storage-error" role="alert">{storageError}</div>}
     <div className="ws-page-scroll" ref={scroll}><div className="ws-scroll-content">
-     <main id="teacher-main" className="tr-main ws-page-content" tabIndex={-1}><div key={path} className="tr-view">{ready?children:<TeacherLoading/>}</div></main>
+     <main id="teacher-main" className="tr-main ws-page-content" tabIndex={-1}><div key={path} className={account?undefined:"tr-view"}>{account||ready?children:<TeacherLoading/>}</div></main>
      <footer className="ws-footer"><span>AcademyOS · Teacher workspace</span><span>UI preview · Fictional data</span></footer>
     </div></div>
    </section>
