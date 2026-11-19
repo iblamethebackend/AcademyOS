@@ -228,25 +228,29 @@ try{
     const menu=page.locator('.lp-menu-toggle');
     if(await menu.isVisible()){
       await menu.click();await page.waitForFunction(()=>document.querySelector('.lp-menu-toggle')?.getAttribute('aria-expanded')==='true');
-      await page.locator('#lp-navigation').getByRole('link',{name:'What connects us',exact:true}).click();
+      await page.locator('#lp-navigation').getByRole('link',{name:'Pricing',exact:true}).click();
+      await page.waitForURL(url('/pricing'));
       await page.waitForFunction(()=>document.querySelector('.lp-menu-toggle')?.getAttribute('aria-expanded')==='false');
       await menu.click();await page.waitForFunction(()=>document.querySelector('.lp-menu-toggle')?.getAttribute('aria-expanded')==='true');
       await page.keyboard.press('Escape');await page.waitForFunction(()=>document.querySelector('.lp-menu-toggle')?.getAttribute('aria-expanded')==='false');
     }else assert.equal(await page.locator('#lp-navigation').isVisible(),true,'Desktop landing navigation must remain available.');
     checks.push(phase);
   }
-  phase='Pill navigation active section';
+  phase='Desktop product menu keyboard navigation';
   await page.setViewportSize({width:1440,height:900});await readyPublic();
-  await page.locator('#lp-navigation').getByRole('link',{name:'What connects us',exact:true}).click();
-  await page.waitForFunction(()=>document.querySelector('#lp-navigation a[href="#features"]')?.getAttribute('aria-current')==='location');
-  await page.locator('#getting-started').evaluate(element=>element.scrollIntoView({block:'start',behavior:'instant'}));
-  await page.waitForFunction(()=>document.querySelector('#lp-navigation a[href="#getting-started"]')?.getAttribute('aria-current')==='location');
-  assert.equal(await page.locator('#lp-navigation [aria-current="location"]').count(),1);
+  const productMenu=page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Product'});
+  await productMenu.click();
+  const products=page.locator('#public-menu-Product');
+  assert.equal(await products.getByRole('link').count(),featureGroups.length);
+  await products.getByRole('link').first().focus();
+  await page.keyboard.press('Escape');
+  await products.waitFor({state:'hidden'});
+  assert(await productMenu.evaluate(button=>button===document.activeElement));
   checks.push(phase);
   phase='Public call-to-action navigation';
   await page.setViewportSize({width:1440,height:900});
   await readyPublic();
-  await page.locator('.lp-hero-actions').getByRole('button',{name:'Register your school',exact:true}).click();
+  await page.locator('.lp-hero-actions').getByRole('link',{name:'Register your school',exact:true}).click();
   await page.waitForURL(url('/register-school'));await page.locator('.login-card').waitFor();
   await readyPublic();
   await page.locator('.lp-header').getByRole('link',{name:'Sign in',exact:true}).click();
@@ -259,9 +263,8 @@ try{
   await readyWorkspace();
   await idleRaf(page,'Workspace');
   await readyPublic();
-  // The visible ThreeUI scene animates intentionally; its pause control must stop it.
-  await page.getByRole('button',{name:'Turn animations off',exact:true}).click();
-  await page.locator('.threeui-visual-renderer').waitFor({state:'detached'});
+  await page.getByRole('button',{name:'Reduce motion',exact:true}).click();
+  await page.locator('.lp-root[data-motion="off"]').waitFor();
   await idleRaf(page,'Paused public landing');
 
   phase='Reduced motion';

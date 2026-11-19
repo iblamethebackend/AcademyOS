@@ -5,31 +5,31 @@
   min-height: 0;
   height: 100dvh;
   padding: 18px 22px 0;
-  background: #f4f6f1;
-  --tr-ink: #233e35;
-  --tr-line: #e1e7da;
+  background: var(--canvas);
+  --tr-ink: var(--ink);
+  --tr-line: var(--line);
 }
 .school-workspace.teacher-app .tr-main.ws-page-content { min-height: 0; max-width: none; margin: 0; padding: 26px 20px 28px; }
-.teacher-app .ws-navigation-badge { display: grid; place-items: center; flex: 0 0 auto !important; min-width: 20px; height: 20px; padding-inline: 5px; border-radius: 6px; background: #ffffff12; color: #c4dcb0; font-size: 10px; }
+.teacher-app .ws-navigation-badge { display: grid; place-items: center; flex: 0 0 auto !important; min-width: 20px; height: 20px; padding-inline: 5px; border-radius: 6px; background: var(--sage); color: #45634d; font-size: 10px; }
 .teacher-app .ws-save-state > i.offline { background: #a77724; }
 .teacher-app .tr-storage-error { margin: 12px 20px 0; }
 .teacher-app .tr-toast { left: 50%; bottom: 24px; }
 .teacher-app h1 { font-size: clamp(29px, 2.5vw, 38px); font-weight: 600; letter-spacing: -1.5px; margin-top: 12px; }
-.teacher-app .tr-eyebrow { font-size: 9px; letter-spacing: 1.65px; color: #65765e; }
+.teacher-app .tr-eyebrow { font-size: 9px; letter-spacing: 1.65px; color: var(--muted); }
 .teacher-app .tr-page-heading { margin-bottom: 28px; }
-.teacher-app .tr-page-heading p { font-size: 13px; color: #65765e; line-height: 1.8; }
+.teacher-app .tr-page-heading p { font-size: 13px; color: var(--muted); line-height: 1.8; }
 .teacher-app :is(.tr-panel, .tr-class-card, .tr-lesson-card, .tr-assignment-card, .tr-preparation-card, .tr-day-focus) { border-radius: 20px; }
 .teacher-app .tr-stat { border-radius: 17px; }
 .teacher-app .tr-classroom-link { border-radius: 15px; }
-.teacher-app .tr-panel-heading h2 { font-size: 19px; letter-spacing: -.5px; color: #2f4d34; }
-.teacher-app .tr-section-heading h2 { font-size: 19px; letter-spacing: -.5px; color: #2f4d34; }
+.teacher-app .tr-panel-heading h2 { font-size: 19px; letter-spacing: -.5px; color: var(--ink); }
+.teacher-app .tr-section-heading h2 { font-size: 19px; letter-spacing: -.5px; color: var(--ink); }
 .teacher-app .tr-day-focus { background: #e8efdf; border-color: #dde6d3; }
 .teacher-app .tr-focus-kicker { color: #526e45; }
 .teacher-app .tr-focus-kicker > span { background: #71945a; }
 .teacher-app .tr-day-focus h2 { color: #2b4e36; font-size: 27px; }
 .teacher-app .tr-day-focus p { color: #576f4d; }
-.teacher-app .tr-focus-button { background: #2e5d4e; border-color: #2e5d4e; color: #fff; min-height: 43px; border-radius: 11px; }
-.teacher-app .tr-focus-button:hover { background: #244c3e; border-color: #244c3e; }
+.teacher-app .tr-focus-button { background: var(--action); border-color: var(--action); color: #fff; min-height: 43px; border-radius: 11px; }
+.teacher-app .tr-focus-button:hover { background: var(--action-hover); border-color: var(--action-hover); }
 .teacher-app .tr-first-lesson { background: #f8fbf2a6; border-color: #d3dfc6; border-radius: 12px; }
 .teacher-app .tr-first-lesson:hover { background: #fbfdf7; border-color: #b6cba5; }
 .teacher-app .tr-first-label, .teacher-app .tr-first-room { color: #5d7650; }

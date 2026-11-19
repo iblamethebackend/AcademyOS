@@ -1,5 +1,5 @@
 /* Shared product tokens also apply to the teacher dialogs in the top layer. */
-.teacher-app, .teacher-dialog { --tr-ink:#202e29; --tr-green:#24634d; --tr-muted:#65736d; --tr-line:#e2e8e4; --tr-sage:#edf5f0; --green:#24634d; --muted:#65736d; color:var(--tr-ink); font-size:14px; }
+.teacher-app, .teacher-dialog { --tr-ink:var(--ink); --tr-green:#24634d; --tr-muted:var(--muted); --tr-line:var(--line); --tr-sage:#edf5f0; --green:#24634d;  color:var(--tr-ink); font-size:14px; }
 .teacher-app { display:block; padding:0; background:#f7f9f8; }
 :is(.teacher-app,.teacher-dialog) :is(button,a,input,select,textarea):focus-visible { outline:2px solid #2d785c; outline-offset:3px; }
 .tr-preview-dot { width:6px; height:6px; background:#b5d3b0; border-radius:50%; margin-top:5px; flex-shrink:0; }
@@ -12,9 +12,9 @@
 .tr-heading-actions { padding:0; gap:10px; }
 .tr-year,.tr-date-pill { display:inline-flex; align-items:center; gap:8px; padding:10px 12px; min-height:39px; border:1px solid var(--tr-line); border-radius:8px; background:#fff; color:#526458; font-size:12px; white-space:nowrap; }
 .teacher-app .button,.teacher-dialog .button { min-height:40px; border-radius:8px; padding:9px 14px; gap:8px; font-size:12px; font-weight:550; border-color:#dce4de; box-shadow:0 1px 2px #1b332b06; transition:background-color 150ms,border-color 150ms,box-shadow 150ms; }
-.teacher-app .button.primary,.teacher-dialog .button.primary { background:#24634d; border-color:#24634d; color:#fff; box-shadow:0 1px 2px #12332720,inset 0 1px #ffffff12; }
+.teacher-app .button.primary,.teacher-dialog .button.primary { background:var(--action); border-color:var(--action); color:#fff; box-shadow:0 1px 2px #12332720,inset 0 1px #ffffff12; }
 :is(.teacher-app,.teacher-dialog) .button:hover:not(:disabled) { transform:none; }
-:is(.teacher-app,.teacher-dialog) .button.primary:hover:not(:disabled) { background:#1b503d; border-color:#1b503d; }
+:is(.teacher-app,.teacher-dialog) .button.primary:hover:not(:disabled) { background:var(--action-hover); border-color:var(--action-hover); }
 :is(.teacher-app,.teacher-dialog) .text-button { font-size:12px; }
 .tr-badge { border-radius:5px; padding:4px 8px; font-size:11px; font-weight:550; background:#edf5ec; color:#456b3c; }
 .tr-badge.neutral { background:#f0f3f1; color:#5d6c63; }

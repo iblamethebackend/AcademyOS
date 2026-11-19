@@ -1,19 +1,23 @@
 /* Shared foundations for every AcademyOS application page. */
 :root {
-  --ink: #203c32;
-  --muted: #65765e;
+  --ink: #25221f;
+  --muted: #655f59;
   --green: #285d49;
-  --canvas: #f5f6f2;
-  --line: #e1e7de;
-  --sage: #e9f0e2;
+  --canvas: #fbf8f4;
+  --line: #e7dfd6;
+  --sage: #e7ede4;
+  --action: #ae4934;
+  --action-hover: #913a2a;
+  --action-soft: #f8e7df;
+  --sand: #f7ead0;
   --radius: 18px;
   --surface: #fff;
-  --shadow-sm: 0 2px 4px #203c3204, 0 8px 24px #203c3205;
+  --shadow-sm: 0 2px 5px #50392706, 0 8px 22px #50392706;
   --shadow-lg: 0 20px 70px #16382b1f;
 }
 
 body { text-rendering: optimizeLegibility; }
-::selection { background: #dbe9cf; color: #1c4231; }
+::selection { background: #f1d7c8; color: var(--ink); }
 :where(button, a, input, select, textarea):focus-visible { outline: 2px solid #6c956e; outline-offset: 4px; }
 :where(input, select, textarea) { accent-color: var(--green); }
 .button { min-height: 44px; border-radius: 11px; font-size: 13px; }
@@ -22,12 +26,12 @@ body { text-rendering: optimizeLegibility; }
 .badge { font-size: 11px; padding: 5px 10px; }
 .badge.neutral { background: #f0f3ed; color: #647261; }
 .eyebrow { color: #748572; }
-.field > span { font-size: 12px; color: #4e6655; }
-.field small { font-size: 11px; color: #65765e; }
+.field > span { font-size: 12px; color: var(--ink); }
+.field small { font-size: 11px; color: var(--muted); }
 .field :is(input, select, textarea), .inline-input input, .table-toolbar select {
   min-height: 45px;
-  border-color: #dce4d8;
-  background: #fcfdfb;
+  border-color: var(--line);
+  background: #fdfbf8;
   font-size: 13px;
   border-radius: 10px;
 }
@@ -39,9 +43,9 @@ body { text-rendering: optimizeLegibility; }
 .search-input:focus-within { border-color: #91ac86; box-shadow: 0 0 0 3px #7390650d; }
 .empty { padding: 48px 24px; color: #899b7e; }
 .empty h3 { color: #3d5c41; font-size: 17px; }
-.empty p { max-width: 440px; margin-inline: auto; font-size: 13px; color: #65765e; }
+.empty p { max-width: 440px; margin-inline: auto; font-size: 13px; color: var(--muted); }
 dialog.modal {
-  background: #fcfdf9;
+  background: var(--surface);
   border: 1px solid #e0e8da;
   border-radius: 22px;
   box-shadow: var(--shadow-lg);

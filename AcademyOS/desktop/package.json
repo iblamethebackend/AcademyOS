@@ -11,6 +11,9 @@
   },
   "dependencies": {
     "@designcodeio/threeui": "1.2.0",
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.2",
+    "@react-three/rapier": "2.2.0",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.119.0",
     "country-flag-icons": "1.6.20",

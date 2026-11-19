@@ -32,7 +32,7 @@ export const featureGroups:LandingFeatureGroup[]=[
    {id:'campuses',name:'School profile & campuses',description:'School identity, contact details, achievements and campus profiles, with photos, in-charge assignments and people mapping.',status:'available'},
    {id:'appearance',name:'Brand & preferences',description:'School colours, initials, date and number formats, document prefixes and portal preferences.',status:'available'},
    {id:'setup',name:'Guided setup & workspace overview',description:'A foundation checklist, setup progress and school records, alongside owner-managed staff tasks and recorded submissions.',status:'available'},
-   {id:'access',name:'Access, approvals & school lifecycle',description:'Invitation activation, scoped roles, approval workflows, custom domains and managed retention.',status:'planned'},
+   {id:'access',name:'Access, approvals & school lifecycle',description:'Planned extensions include approval workflows, custom domains and managed retention.',status:'planned'},
   ],
  },
  {
@@ -98,7 +98,7 @@ export const landingFeatures=featureGroups.flatMap(group=>group.features.map(fea
 export const landingFaqs=[
  {question:'What can my school use today?',answer:'The school owner workspace includes school profiles, campuses, academic foundations, student and staff directories, departments, branding, a setup checklist, and owner-managed staff activity records. The feature explorer clearly marks what is available and what is planned.'},
  {question:'How do I register my school?',answer:'Choose Register your school, create your school owner account, verify your email and add your school details. Your workspace then guides you through the next setup steps.'},
- {question:'Can parents, students and teachers sign in?',answer:'Dedicated parent, student and staff account experiences and invitation activation are planned. Owners can manage school records today; the mobile interface is currently a prototype.'},
+ {question:'Can parents, students and teachers sign in?',answer:'Invited teachers can verify their email, choose a password and enter the teacher workspace. Other invited staff open their staff dashboard. Parent and student web portals are planned, and the mobile app is a prototype.'},
  {question:'Can I manage more than one campus?',answer:'Yes. Each campus can have its own address, photo, in-charge and selected staff and students. A person can belong to more than one campus, and each location keeps its own assignments.'},
  {question:'When will the planned modules be available?',answer:'AcademyOS is being built module by module. The roadmap separates the available school foundations, planned operational modules and mobile prototype. Release dates have not been announced.'},
 ];

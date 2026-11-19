@@ -2,6 +2,7 @@
   --lp-paper:#f7f8f2; --lp-surface:#fff; --lp-ink:#203d2e; --lp-muted:#6b7d61;
   --lp-line:#dfe6d5; --lp-soft:#edf2e5; --lp-accent:#c6dc9e; --lp-forest:#1b392b;
   --lp-ease:cubic-bezier(.22,.68,0,1);
+  display:flow-root;
   background:var(--lp-paper); color:var(--lp-ink); overflow-x:clip; isolation:isolate;
   font-size:14px; transition:background-color 250ms,color 250ms;
 }

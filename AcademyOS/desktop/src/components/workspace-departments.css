@@ -34,7 +34,7 @@
 .department-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;border-top:1px solid #e1e9de;padding-top:19px;margin-top:2px}
 .department-actions>.danger-text{margin-right:auto;font-size:10px}
 .department-cancel{border:1px solid #dce6da;background:#ffffff8c;border-radius:9px;padding:11px 16px;min-height:42px;font-size:11px;color:#65805e}.department-cancel:hover{background:#eaf1e5}
-.department-submit{display:flex;align-items:center;justify-content:center;gap:12px;min-height:42px;padding:11px 17px;border:1px solid #285341;border-radius:9px;background:linear-gradient(180deg,#356b55,#2c5947);color:#fff;font-size:11px;font-weight:550;box-shadow:inset 0 1px 0 #ffffff18,0 2px 4px #193e2914}
+.department-submit{display:flex;align-items:center;justify-content:center;gap:12px;min-height:42px;padding:11px 17px;border:1px solid var(--action);border-radius:9px;background:var(--action);color:#fff;font-size:11px;font-weight:550;box-shadow:inset 0 1px 0 #ffffff18,0 2px 4px #193e2914}
 .department-submit:hover:not(:disabled){background:#285340}.department-submit:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 .department-dialog .modal-body>p{font-size:11px;line-height:1.7;color:#7d9277}
 .department-dialog .search-input{min-height:43px;border-radius:10px;font-size:12px}.department-dialog .search-input input{font-size:12px}

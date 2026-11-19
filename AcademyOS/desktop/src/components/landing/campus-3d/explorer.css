@@ -1,0 +1,260 @@
+.cx {
+  position: relative;
+  overflow: hidden;
+  text-align: left;
+  border: 1px solid var(--lp-line);
+  border-radius: var(--os-radius, 16px);
+  background: var(--lp-surface);
+  color: var(--lp-ink);
+}
+.cx-viewport {
+  height: clamp(390px, 43vw, 590px);
+  position: relative;
+  isolation: isolate;
+  background: #cad1bf;
+}
+.cx-poster,
+.cx-play,
+.cx-loading {
+  position: absolute;
+  inset: 0;
+}
+.cx-poster {
+  background: center 53% / cover url("/images/campus-explorer.webp");
+}
+.cx-poster::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #202e2b55, transparent 34%);
+}
+.cx-play {
+  touch-action: none;
+  outline-offset: -3px;
+  cursor: grab;
+}
+.cx-play:active {
+  cursor: grabbing;
+}
+.cx-title,
+.cx-tools,
+.cx-start,
+.cx-inspect,
+.cx-pad {
+  position: absolute;
+  z-index: 1;
+}
+.cx-title {
+  top: 16px;
+  left: 16px;
+  padding: 10px 14px;
+  background: #fffdf6ed;
+  border: 1px solid #d6d8cc;
+  border-radius: 10px;
+  color: #23392e;
+  pointer-events: none;
+}
+.cx-title strong,
+.cx-title small {
+  display: block;
+}
+.cx-title small {
+  font-size: 11px;
+  color: #586456;
+  margin-top: 2px;
+}
+.cx-start {
+  bottom: 24px;
+  left: 24px;
+}
+.cx-start p {
+  background: var(--lp-surface);
+  border-radius: 8px;
+  padding: 12px;
+}
+.cx button {
+  font: inherit;
+  cursor: pointer;
+}
+.cx-start button,
+.cx button.cx-inspect {
+  min-height: 44px;
+  padding: 10px 18px;
+  background: #91412e;
+  color: white;
+  border: 1px solid #fff7;
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.cx-start span {
+  margin-left: 12px;
+}
+.cx-tools {
+  right: 12px;
+  top: 12px;
+  display: flex;
+  gap: 4px;
+}
+.cx-tools button,
+.cx-pad button {
+  color: #293b30;
+  background: #fffdf5f2;
+  border: 1px solid #a4ac9d;
+  border-radius: 8px;
+  min-height: 42px;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+.cx-loading {
+  display: grid;
+  place-items: center;
+  background: #e7e8df;
+  color: #344436;
+}
+.cx-inspect {
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.cx-inspect kbd {
+  margin-left: 6px;
+}
+.cx-pad {
+  display: none;
+  left: 12px;
+  bottom: 12px;
+  grid-template-columns: repeat(3, 44px);
+  gap: 3px;
+  touch-action: none;
+  user-select: none;
+}
+.cx-pad button {
+  min-height: 44px;
+  font-size: 18px;
+  touch-action: none;
+}
+.cx-pad button:first-child {
+  grid-column: 2;
+}
+.cx-pad button:nth-child(2) {
+  grid-column: 1;
+}
+.cx footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  font-size: 12px;
+  color: var(--lp-muted);
+}
+.cx footer button {
+  border: 0;
+  text-decoration: underline;
+  background: transparent;
+  color: var(--lp-ink);
+  padding: 6px 0;
+}
+.cx-dialog {
+  width: min(390px, 90vw);
+  max-height: 85dvh;
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--lp-line);
+  border-radius: 16px;
+  background: var(--lp-surface, #fffaf5);
+  color: var(--lp-ink, #242321);
+  box-shadow: 0 12px 40px #151a1629;
+}
+.cx-dialog::backdrop {
+  background: #18282166;
+}
+.cx-dialog header,
+.cx-dialog li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.cx-dialog header button {
+  border: 1px solid var(--lp-line);
+  border-radius: 50%;
+  background: var(--lp-soft);
+  color: inherit;
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+}
+.cx-dialog h3 {
+  font-size: 26px;
+  margin-top: 4px;
+}
+.cx-dialog h4 {
+  font-size: 13px;
+  margin: 18px 0 7px;
+}
+.cx-dialog small,
+.cx-dialog li span {
+  color: var(--lp-muted);
+  font-size: 12px;
+}
+.cx-dialog ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cx-dialog li {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--lp-line);
+}
+.cx-dialog li strong,
+.cx-dialog p {
+  font-size: 14px;
+}
+.cx:fullscreen {
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  border-radius: 0;
+}
+.cx:fullscreen .cx-viewport {
+  flex: 1;
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .cx-pad {
+    display: grid;
+  }
+  .cx-tools {
+    top: 67px;
+    left: 12px;
+    right: auto;
+  }
+  .cx-title {
+    top: 10px;
+    left: 12px;
+  }
+  .cx-inspect {
+    left: auto;
+    right: 8px;
+    transform: none;
+    max-width: calc(100% - 158px);
+    white-space: normal;
+  }
+  .cx footer {
+    flex-wrap: wrap;
+  }
+  .cx-viewport {
+    height: 440px;
+  }
+  .cx-start {
+    left: 16px;
+    bottom: 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cx-dialog[open] {
+    animation: os-enter 0.16s ease-out;
+  }
+}
