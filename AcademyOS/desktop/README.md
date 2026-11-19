@@ -1,38 +1,20 @@
 # AcademyOS desktop
 
-Next.js App Router + TypeScript, with local Inter fonts, forest-green branding, an SVG open-book identity and responsive card layouts.
+## Current feature status
 
-The teacher UI preview is available at `/teacher`: nine connected views covering classes, timetable, attendance, lessons, assignments, marks, inbox and personal tasks/leave. It uses separate fictional, browser-local data. See [teacher requirements and implementation notes](docs/teacher-panel.md) for document traceability, validation and live-integration boundaries.
+| Workspace | Connected school accounts | Preview or planned |
+| --- | --- | --- |
+| School owner | School registration, campus and academic setup, staff invitations, department records, branding and staff task review | Release checklists include illustrative activities |
+| Director | Admin-invited, read-only oversight of active teachers, their departments, campuses and assigned work at the invited school | Teacher assignment and school configuration are managed by the school owner |
+| Teacher | School directory, personal profile, assigned campuses and assigned staff tasks | Classroom rosters, timetables, attendance, lesson planning, assignments, assessments, inbox and leave use fictional data in the teacher preview |
+| Departments | Team membership and specialized planning records | An admissions record does not create a student enrollment. Finance records track planning and reviews. Payment collection and settlement require a ledger |
+| Mobile | The Expo app currently runs as an interactive prototype | Role switching and school records are illustrative |
+
+School setup uses an owner-controlled workspace document with revision checks. Staff access requires an active roster entry and accepted invitation. A member currently has one role and one department per roster entry. Class-scoped permissions, concurrent role grants and historical enrollment are pending.
 
 ## Local development
 
-```powershell
-npm ci
-npm run dev -- --port 3000
-```
-
-Open **http://localhost:3000**. The app starts at `/login`.
-
-- `/login` — shared school sign-in, validation, password visibility, recovery preview, optional remembered demo session.
-- `/signup` — school-invitation sign-up: invitation check → account details → confirmation preview. Roles and invited email come from the invitation, not a privilege selector.
-- `/dashboard` — School Admin dashboard with campus selection, chart period, announcements, search, schedule details and local quick-action previews.
-- `/setup` — school onboarding: school/campuses, academic foundations, people/imports, branding, launch checks and lifecycle previews.
-
-Authentication pages adapt to the available viewport. Shorter screens scroll naturally so text and controls remain legible. Help dialogs can scroll independently when necessary.
-
-## Sign-in and local previews
-
-School sign-in uses connected Supabase accounts. There are no built-in demo credentials or named teacher accounts. The teacher routes remain an anonymous UI preview with illustrative school data.
-
-When Supabase is disabled, register a school at `/register-school` to start a browser-local preview. Only sessions created by that registration flow are accepted. Previously stored built-in demo sessions are invalidated; password sign-in and the fill-demo action are unavailable. Local preview sessions are a UI convenience, **not production authentication or an authorization boundary**.
-
-The local invitation and recovery screens remain explicitly labeled UI previews. They do not create live users or send email.
-
-## Data and implemented scope
-
-`src/lib/model.ts` supplies typed school fixtures. `src/lib/dashboard-data.ts` supplies illustrative campus aggregates, schedules and announcements. The dashboard totals illustrate a whole campus; editable sample rosters contain only a few records. Browser storage keys are versioned and separate for setup, dashboard and demo navigation sessions.
-
-Setup includes validated editable forms, campus management, academic calendar, CSV review with error and duplicate detection, local demo invitations, document previews, launch dependencies, JSON export and reversible lifecycle states. Dashboard quick actions create local records or previews only. No messages, payments, DNS changes or actual account deletions occur.
+Run `npm ci` and `npm run dev` from this directory. Open `http://localhost:3000`. Connected mode requires the Supabase configuration described in [the backend setup guide](supabase/README.md). Browser-local preview mode uses fictional records and device storage.
 
 ## Validation
 
@@ -77,7 +59,7 @@ Final campus image prompt:
 > Photorealistic architectural photograph for a school software dashboard welcome banner. A beautiful contemporary K-12 school campus in India, elegant cream-white three-storey building with large glass windows and subtle stone panels, lush landscaped green lawn and small trees, gently blurred green leaves in upper right foreground, sunny soft morning daylight, calm pale blue white sky. Horizontal wide composition, main school building on the right two thirds, open soft sky and pale garden on left suitable to fade into white UI. No people, no signs, no lettering, no logos, no watermarks. Natural understated premium architecture photography, realistic, gently muted sage-green colors, not futuristic, no dark shadows.
 
 
-## Register your school
+## Local registration preview
 
 `/signup` now offers two entries: **Register your school** and **Join your school**. Existing invitation sign-up is at `/signup/join`. School registration is at `/register-school`.
 
@@ -90,9 +72,11 @@ After signing out of a local preview, password sign-in requires a connected acco
 Run `node scripts/registration-review.mjs` with the local server running to verify the owner-to-setup flow, isolation, duplicate addresses, password non-persistence, rejection of retired demo credentials, and one-screen layouts through validation states.
 
 
-## Unified school workspace and Supabase preparation
+## Historical setup notes
 
-School management now lives at `/workspace`, with horizontal navigation and glass panels. `/dashboard` and legacy `/setup` routes redirect to the appropriate workspace page. There is no separate Campus dashboard entry or traditional left navigation panel. Registration and owner sign-in lead to the School Workspace.
+The following describes the initial preview release. See the current feature status above for connected behavior.
+
+School management originally lived at `/workspace`, with horizontal navigation and glass panels. `/dashboard` and legacy `/setup` routes redirect to the appropriate workspace page. There is no separate Campus dashboard entry or traditional left navigation panel. Registration and owner sign-in lead to the School Workspace.
 
 Workspace pages: overview, school profile, campuses, academic year, people/invitations, departments, branding, launch and settings. Counts use the current local roster, and newly registered schools begin empty.
 

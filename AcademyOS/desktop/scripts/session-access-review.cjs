@@ -5,7 +5,7 @@ let signedIn=true,active=true,unavailable=false,signouts=0,touches=[];
 const client={auth:{getUser:async()=>({data:{user:signedIn?{id:'user',email_confirmed_at:'2026-11-01T00:00:00Z'}:null},error:null}),signOut:async()=>{signouts++}}};
 const {proxy}=load('src/proxy.ts',{'@supabase/ssr':{createServerClient:()=>client},'@/lib/supabase/config':{liveSupabase:true,supabaseConfig:()=>({url:'https://example.invalid',key:'public-placeholder'})},'@/lib/supabase/session-activity':{checkSessionActivity:async(c,u,touch)=>{touches.push(touch);if(unavailable)throw Error('Offline');return {active}}}});
 (async()=>{
- for(const path of ['/workspace','/teacher','/staff']){active=false;const response=await proxy(new NextRequest('https://example.invalid'+path));assert.equal(response.status,307);assert(response.headers.get('location').includes('reason=inactive'))}
+ for(const path of ['/workspace','/director','/teacher','/staff']){active=false;const response=await proxy(new NextRequest('https://example.invalid'+path));assert.equal(response.status,307);assert(response.headers.get('location').includes('reason=inactive'))}
  const response=await proxy(new NextRequest('https://example.invalid/api/workspace'));assert.equal(response.status,401);assert.equal((await response.json()).code,'SESSION_INACTIVE');
  active=true;await proxy(new NextRequest('https://example.invalid/workspace',{headers:{'sec-fetch-dest':'document'}}));assert.equal(touches.at(-1),true);
  await proxy(new NextRequest('https://example.invalid/workspace',{headers:{'sec-fetch-dest':'document','next-router-prefetch':'1'}}));assert.equal(touches.at(-1),false);
@@ -14,7 +14,7 @@ const {proxy}=load('src/proxy.ts',{'@supabase/ssr':{createServerClient:()=>clien
  unavailable=false;signedIn=false;assert.equal((await proxy(new NextRequest('https://example.invalid/workspace'))).status,307);
  signedIn=true;let destination='/workspace';
  const {default:login}=load('src/app/login/page.tsx',{'next/navigation':{redirect:path=>{throw Error('REDIRECT '+path)}},'@/lib/supabase/config':{liveSupabase:true},'@/lib/supabase/server':{serverSupabase:async()=>client},'@/lib/supabase/account-access':{accountAccess:async()=>({destination})},'@/components/login-screen':{LoginScreen:'login-screen'},'@/lib/demo-auth':{safeDestination:()=>'/workspace'}});
- for(destination of ['/workspace','/teacher','/staff'])await assert.rejects(()=>login({searchParams:Promise.resolve({})}),error=>error.message==='REDIRECT '+destination);
+ for(destination of ['/workspace','/director','/teacher','/staff'])await assert.rejects(()=>login({searchParams:Promise.resolve({})}),error=>error.message==='REDIRECT '+destination);
  signedIn=false;assert.equal((await login({searchParams:Promise.resolve({})})).type,'login-screen');
  // Reproduce a member teaching at one school who also owns a different school.
  const selections=new Map([['academyos-workspace','owned-school'],['academyos-staff-view','user']]);

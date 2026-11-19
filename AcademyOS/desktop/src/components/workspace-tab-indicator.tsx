@@ -1,7 +1,7 @@
 ﻿'use client';
 import {useLayoutEffect,useRef} from 'react';
 
-export function TeacherTabIndicator({currentId}:{currentId:string}){
+export function WorkspaceTabIndicator({currentId}:{currentId:string}){
  const indicator=useRef<HTMLSpanElement>(null);
  const previous=useRef<HTMLAnchorElement|null>(null);
  const flight=useRef<Animation|null>(null);
@@ -16,7 +16,7 @@ export function TeacherTabIndicator({currentId}:{currentId:string}){
   flight.current?.cancel();
   flight.current=null;
   nav.removeAttribute('data-tab-flow');
-  if(!from?.height||source===target||!nav.clientHeight||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(typeof drop.animate!=='function'||!from?.height||source===target||!nav.clientHeight||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const to=target.getBoundingClientRect(),bounds=nav.getBoundingClientRect();
   const dx=from.x+from.width/2-to.x-to.width/2,dy=from.y+from.height/2-to.y-to.height/2;
   if(!to.height||!to.width||Math.hypot(dx,dy)<1)return;
@@ -33,5 +33,5 @@ export function TeacherTabIndicator({currentId}:{currentId:string}){
   animation.onfinish=()=>{if(flight.current===animation){flight.current=null;nav.removeAttribute('data-tab-flow')}};
  },[currentId]);
  useLayoutEffect(()=>()=>{flight.current?.cancel();flight.current=null},[]);
- return <span ref={indicator} className="tr-tab-drop" aria-hidden="true"/>;
+ return <span ref={indicator} className="ws-tab-drop" aria-hidden="true"/>;
 }

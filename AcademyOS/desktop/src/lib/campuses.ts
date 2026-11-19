@@ -12,6 +12,13 @@ export function validSchoolImage(value:unknown){
  const image=value as NonNullable<Campus['logo']>;
  return text(image.id,64,1)&&validCampusPhoto(image)&&text(image.type,150)&&text(image.path,300,1)&&['local','cloud'].includes(image.storage);
 }
+export function schoolLogoObjectPath(logo:Campus['logo'],workspaceId:string){
+ if(logo?.storage!=='cloud'||!validSchoolImage(logo))return;
+ const prefix=workspaceId+'/school-logo/';
+ if(!logo.path.startsWith(prefix))return;
+ const filename=logo.path.slice(prefix.length);
+ if(/^[a-f0-9-]{36}\.(png|jpg|jpeg)$/i.test(filename))return logo.path;
+}
 function validIds(value:unknown,allowed:Set<string>){return value===undefined||(Array.isArray(value)&&value.length<=2000&&new Set(value).size===value.length&&value.every(key=>typeof key==='string'&&allowed.has(key)))}
 export function validCampusConfiguration(value:unknown):boolean{
  if(!value||typeof value!=='object')return false;

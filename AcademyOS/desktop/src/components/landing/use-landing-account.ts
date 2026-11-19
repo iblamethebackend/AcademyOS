@@ -13,7 +13,7 @@ export function useLandingAccount(){
    try{
     const response=await fetch('/api/account/destination',{cache:'no-store'}),data=await response.json();
     if(stopped||current!==sequence)return;
-    if(response.ok&&['/workspace','/teacher','/staff','/register-school'].includes(data.destination))setAccount({loading:false,destination:data.destination});
+    if(response.ok&&['/workspace','/teacher','/director','/staff','/register-school'].includes(data.destination))setAccount({loading:false,destination:data.destination});
     else if(response.status===401)setAccount({loading:false,destination:null});
     else setAccount({loading:false,destination:'/login'});
    }catch{if(!stopped&&current===sequence)setAccount({loading:false,destination:'/login'})}

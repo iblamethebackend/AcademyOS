@@ -1,7 +1,7 @@
 import 'server-only';
 import {adminSupabase} from './admin';
 import type {State} from '@/lib/model';
-export async function staffAccount(userId:string,slug?:string,workspaceId?:string){
+async function activeMembership(userId:string,slug?:string,workspaceId?:string){
  const admin=adminSupabase();
  const {data:invitations,error}=await admin.from('academyos_invitations').select('workspace_id,member_id,email').eq('user_id',userId).eq('status','accepted').order('accepted_at',{ascending:false});
  if(error)throw new Error('Unable to load school membership.');
@@ -14,9 +14,30 @@ export async function staffAccount(userId:string,slug?:string,workspaceId?:strin
  for(const invite of invitations){
   const w=workspaces?.find(item=>item.id===invite.workspace_id);if(!w)continue;
   const state=w.configuration as State,member=state.members.find(m=>m.id===invite.member_id&&m.status==='Active'&&m.email.toLowerCase()===invite.email);if(!member)continue;
-  return {workspaceId:w.id,school:w.school_name,slug:w.slug,member:{name:member.name,email:member.email,role:member.role},department:state.departments?.find(d=>d.id===member.departmentId)?.name||'Not assigned',academicYear:state.academic.name,campuses:state.campuses.filter(c=>c.staffIds?.includes(member.id)||c.inChargeId===member.id).map(c=>({name:c.name,city:c.city})),tasks:(state.staffTasks||[]).filter(t=>t.memberId===member.id).map(t=>({id:t.id,title:t.title,description:t.description,dueDate:t.dueDate,status:t.status}))};
+  return {workspace:w,state,member};
  }
  return null;
+}
+
+export async function staffAccount(userId:string,slug?:string,workspaceId?:string){
+ const membership=await activeMembership(userId,slug,workspaceId);
+ if(!membership)return null;
+ const {workspace:w,state,member}=membership;
+  return {workspaceId:w.id,school:w.school_name,schoolLogo:state.brand?.logo,schoolInitials:state.brand?.initials,slug:w.slug,member:{name:member.name,email:member.email,role:member.role},department:state.departments?.find(d=>d.id===member.departmentId)?.name||'Not assigned',academicYear:state.academic.name,campuses:state.campuses.filter(c=>c.staffIds?.includes(member.id)||c.inChargeId===member.id).map(c=>({name:c.name,city:c.city})),tasks:(state.staffTasks||[]).filter(t=>t.memberId===member.id).map(t=>({id:t.id,title:t.title,description:t.description,dueDate:t.dueDate,status:t.status}))};
+}
+
+export async function directorOverview(userId:string,workspaceId?:string){
+ const membership=await activeMembership(userId,undefined,workspaceId);
+ if(!membership || membership.member.role!=='Director')return null;
+ const {workspace,state,member}=membership;
+ const teachers=state.members.filter(person=>person.role==='Teacher' && person.status==='Active').map(person=>({
+  id:person.id,
+  name:person.name,
+  department:state.departments?.find(department=>department.id===person.departmentId)?.name,
+  campuses:state.campuses.filter(campus=>campus.inChargeId===person.id || campus.staffIds?.includes(person.id)).map(campus=>campus.name),
+  tasks:(state.staffTasks??[]).filter(task=>task.memberId===person.id).map(({id,title,description,dueDate,status})=>({id,title,description,dueDate,status})),
+ }));
+ return {school:workspace.school_name as string,name:member.name,year:state.academic.name,teachers};
 }
 
 export type StaffAccount=NonNullable<Awaited<ReturnType<typeof staffAccount>>>;

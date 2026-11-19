@@ -1,9 +1,9 @@
 'use client';
 import {browserSupabase} from './supabase/browser';
 import {loadCloudWorkspace} from './supabase/workspace';
-import {validSubmissionFile,type TaskAttachment} from './staff-tasks';
+import {schoolFilesBucket,validSubmissionFile,type TaskAttachment} from './staff-tasks';
 
-const bucket='staff-task-submissions';
+
 function uploadError(error:unknown):Error{
  const detail=error&&typeof error==='object'?error as {code?:string;status?:number;statusCode?:string;message?:string}:{};
  const status=Number(detail.statusCode||detail.status),code=detail.code,message=detail.message||'';
@@ -26,7 +26,7 @@ export async function uploadTaskFile(file:File,taskId:string,schoolSlug:string,c
  let path=schoolSlug+'/'+taskId+'/'+fileId+'.'+extension;
  if(cloud){
   const workspace=await loadCloudWorkspace();path=workspace.id+'/'+taskId+'/'+fileId+'.'+extension;
-  try{const {error}=await browserSupabase().storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});if(error)throw error;}
+  try{const {error}=await browserSupabase().storage.from(schoolFilesBucket).upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});if(error)throw error;}
   catch(error){throw uploadError(error)}
  }
  else await saveLocal(path,file);
@@ -34,7 +34,7 @@ export async function uploadTaskFile(file:File,taskId:string,schoolSlug:string,c
 }
 export async function readSchoolFile(attachment:TaskAttachment){
  let blob:Blob;
- if(attachment.storage==='cloud'){const {data,error}=await browserSupabase().storage.from(bucket).download(attachment.path);if(error||!data)throw new Error('The file could not be downloaded. Check your school access and connection.');blob=data;}
+ if(attachment.storage==='cloud'){const {data,error}=await browserSupabase().storage.from(schoolFilesBucket).download(attachment.path);if(error||!data)throw new Error('The file could not be downloaded. Check your school access and connection.');blob=data;}
  else {const db=await localFiles();try{blob=await new Promise<Blob>((resolve,reject)=>{const request=db.transaction('files').objectStore('files').get(attachment.path);request.onsuccess=()=>request.result?resolve(request.result):reject(new Error('This file is not available in this browser. Ask for a new upload.'));request.onerror=()=>reject(new Error('The file could not be read.'))})}finally{db.close()}}
  return blob;
 }

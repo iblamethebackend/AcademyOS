@@ -13,3 +13,13 @@ This requires private `SUPABASE_ACCESS_TOKEN` and `SUPABASE_SERVICE_ROLE_KEY` va
 The correct hosted configuration keys are `mailer_templates_invite_content` and `mailer_templates_magic_link_content`. The publisher fills the animation URL and substitutes `invite` or `email` for `ACADEMYOS_TOKEN_TYPE`. Preserve the `RedirectTo` and `TokenHash` placeholders: this app passes `/invite/accept?invitation=...` as the redirect and verifies the token only after the recipient clicks Continue.
 
 The magic-link template is currently dedicated to invitations because this app uses email/password for ordinary sign-in. If ordinary magic-link sign-in is added, provide separate copy and routing for that flow before enabling it. Existing delivered emails retain their original appearance; resend an invitation to receive the updated design.
+
+## Owner registration
+
+Use `confirm-owner.html` for Supabase Auth's **Confirm signup** email template.
+Allow the exact `/auth/callback` URL for each deployed origin and each local origin used for testing.
+Registration and resend request that plain URL. The template sends a signup token hash
+directly to the app callback so verification also works in a browser without the
+original PKCE cookie. The default Supabase confirmation template uses the original
+browser's verifier. An owner who opens that link elsewhere can continue with their
+verified credentials inside registration. Invitation and recovery templates are separate.

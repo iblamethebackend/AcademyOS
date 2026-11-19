@@ -6,6 +6,20 @@ import {liveSupabase,supabaseConfig} from '@/lib/supabase/config';
 export async function proxy(request:NextRequest){
  // The destination handler verifies both identity and activity on its own client.
  if(!liveSupabase||request.nextUrl.pathname==='/api/account/destination')return NextResponse.next();
+
+ // Supabase can return PKCE codes to the Site URL when a callback URL is unavailable.
+ if(request.nextUrl.pathname==='/'){
+  const code=request.nextUrl.searchParams.get('code');
+  if(!code)return NextResponse.next();
+  const callback=new URL('/auth/callback',request.url);
+  callback.searchParams.set('code',code);
+  if(request.nextUrl.searchParams.get('type')==='recovery')callback.searchParams.set('type','recovery');
+  const response=NextResponse.redirect(callback);
+  response.headers.set('Cache-Control','private, no-store');
+  response.headers.set('Referrer-Policy','no-referrer');
+  return response;
+ }
+
  let response=NextResponse.next({request});
  const {url,key}=supabaseConfig();
  const client=createServerClient(url,key,{
@@ -32,7 +46,7 @@ export async function proxy(request:NextRequest){
   }
  }
  if(inactive&&request.nextUrl.pathname.startsWith('/api/')){const denied=NextResponse.json({code:'SESSION_INACTIVE',error:'You have been signed out after three days of inactivity.'},{status:401});response.cookies.getAll().forEach(c=>denied.cookies.set(c));denied.headers.set('Cache-Control','private, no-store');return denied}
- const protectedPath=/^\/(workspace|setup|dashboard|staff|teacher)(\/|$)/.test(request.nextUrl.pathname);
+ const protectedPath=/^\/(workspace|setup|dashboard|staff|teacher|director)(\/|$)/.test(request.nextUrl.pathname);
  if(protectedPath&&!authenticated){
   const target=new URL('/login',request.url);target.searchParams.set('next',request.nextUrl.pathname);if(inactive)target.searchParams.set('reason','inactive');
   const redirect=NextResponse.redirect(target);
@@ -40,10 +54,10 @@ export async function proxy(request:NextRequest){
   redirect.headers.set('Cache-Control','private, no-store');return redirect;
  }
  // Remember the workspace the member actually opened. Authorization still uses verified membership.
- if(user&&authenticated&&request.method==='GET'&&/^\/(teacher|staff)(\/|$)/.test(request.nextUrl.pathname)
+ if(user&&authenticated&&request.method==='GET'&&/^\/(teacher|staff|director)(\/|$)/.test(request.nextUrl.pathname)
   &&!request.headers.has('next-router-prefetch')&&!request.headers.has('next-router-segment-prefetch')&&request.headers.get('purpose')!=='prefetch'){
   response.cookies.set('academyos-staff-view',user.id,{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',path:'/',maxAge:604800});
  }
  response.headers.set('Cache-Control','private, no-store');return response;
 }
-export const config={matcher:['/teacher/:path*','/staff/:path*','/invite/:path*','/api/invitations/:path*','/api/account/:path*','/workspace/:path*','/setup/:path*','/dashboard/:path*','/login','/register-school','/reset-password','/auth/:path*','/api/workspace/:path*']};
+export const config={matcher:[{source:'/',has:[{type:'query',key:'code'}]},'/director/:path*','/teacher/:path*','/staff/:path*','/invite/:path*','/api/invitations/:path*','/api/account/:path*','/workspace/:path*','/setup/:path*','/dashboard/:path*','/login','/register-school','/reset-password','/auth/:path*','/api/workspace/:path*']};

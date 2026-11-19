@@ -38,6 +38,7 @@ export async function POST(request:NextRequest){
   const {data:w,error}=await client.from('academyos_workspaces').select('id,owner_id,configuration,revision').eq('id',selected).eq('owner_id',user.id).single();
   if(error||!w)return reply({error:'Only the school owner can invite teammates.'},403);
   const body=await request.json(),state=w.configuration as State;
+  if(body.workspaceId!==selected)return reply({error:'Your selected school changed. Reload this workspace before sending an invitation.'},409);
   const name=typeof body.name==='string'?body.name.trim():'',email=typeof body.email==='string'?body.email.trim().toLowerCase():'';
   if(name.length<2||name.length>70||email.length>254||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email)||!roles.includes(body.role)||typeof body.departmentId!=='string')return reply({error:'Check the name, email, role and department.'},400);
   if(email===user.email?.toLowerCase())return reply({error:'You already own this school workspace.'},400);

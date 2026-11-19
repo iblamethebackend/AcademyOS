@@ -1,0 +1,6 @@
+.director-teacher { border-top: 1px solid var(--line); padding: 14px 0; }
+.director-teacher summary { display: list-item; cursor: pointer; padding: 6px 0; overflow-wrap: anywhere; }
+.director-teacher summary > span:first-child { display: inline-block; vertical-align: middle; max-width: 80%; }
+.director-teacher small { display: block; margin-top: 4px; }
+.director-teacher summary > span:last-child { margin-left: 12px; font-size: .85rem; color: var(--muted); }
+.director-teacher li { margin: 12px 0; overflow-wrap: anywhere; }

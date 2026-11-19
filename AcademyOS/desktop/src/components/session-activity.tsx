@@ -25,7 +25,7 @@ export function SessionActivity(){
    if(signingOut||stopped)return;signingOut=true;present=false;
    try{await client.auth.signOut({scope:'local'})}catch{/* The server has already blocked the expired session. */}
    window.dispatchEvent(new Event('academyos-session-changed'));
-   if(/^\/(workspace|setup|dashboard|teacher|staff)(\/|$)/.test(location.pathname))location.replace('/login'+(inactive?'?reason=inactive':''));
+   if(/^\/(workspace|setup|dashboard|teacher|staff|director)(\/|$)/.test(location.pathname))location.replace('/login'+(inactive?'?reason=inactive':''));
    signingOut=false;
   }
   async function check(touch:boolean){
@@ -52,7 +52,7 @@ export function SessionActivity(){
    present=!!session;
    const key=session?session.user.id+'|'+session.user.last_sign_in_at:'',changed=key!==sessionKey;sessionKey=key;
    if(event==='SIGNED_IN'&&changed){lastTouch=0;setTimeout(()=>{if(!stopped&&document.visibilityState==='visible')void check(true)},0)}
-   if(event==='SIGNED_OUT'){clearTimeout(expiryTimer);setTimeout(()=>{if(!stopped){window.dispatchEvent(new Event('academyos-session-changed'));if(!signingOut&&/^\/(workspace|setup|dashboard|teacher|staff)(\/|$)/.test(location.pathname))location.replace('/login')}},0)}
+   if(event==='SIGNED_OUT'){clearTimeout(expiryTimer);setTimeout(()=>{if(!stopped){window.dispatchEvent(new Event('academyos-session-changed'));if(!signingOut&&/^\/(workspace|setup|dashboard|teacher|staff|director)(\/|$)/.test(location.pathname))location.replace('/login')}},0)}
   });
   void client.auth.getUser().then(({data:{user}})=>{if(stopped)return;present=!!user;if(present&&document.visibilityState==='visible')void check(true)}).catch(()=>{});
   for(const event of ['pointerdown','keydown','wheel','touchstart'])window.addEventListener(event,activity,{passive:true});

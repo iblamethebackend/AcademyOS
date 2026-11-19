@@ -32,5 +32,10 @@ export function AppUpdateNotice({currentVersion,enabled}:{currentVersion:string;
   if(document.querySelector('.ws-save-state[data-saving="true"],form[aria-busy="true"]')){setSaving(true);return}
   window.location.reload();
  }
- return <aside className="app-update-notice" aria-label="Application update"><div className="app-update-symbol"><Icon name="spark" size={21}/></div><div className="app-update-copy"><div role="status" aria-live="polite"><strong>A new version is available</strong><p>{saving?'Changes are still saving. Please try reloading in a moment.':'Save any unfinished work, then reload to get the latest improvements.'}</p></div><div className="app-update-actions"><button type="button" className="app-update-reload" onClick={reload}>Reload now<Icon name="arrow" size={14}/></button><button type="button" className="app-update-later" onClick={later}>Later</button></div></div><button type="button" className="app-update-dismiss" aria-label="Dismiss update notice" onClick={later}><Icon name="close" size={15}/></button></aside>;
+ return <aside className="app-update-notice" aria-label="Application update">
+  <Icon name="spark" size={15}/>
+  <span role="status" aria-live="polite">{saving?'Changes are still saving':'Update available'}</span>
+  <button type="button" className="app-update-reload" title="Save unfinished work before reloading" onClick={reload}>Reload now</button>
+  <button type="button" className="app-update-dismiss" aria-label="Dismiss update notice" onClick={later}><Icon name="close" size={15}/></button>
+ </aside>;
 }

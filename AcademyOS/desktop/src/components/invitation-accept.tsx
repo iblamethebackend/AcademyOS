@@ -15,7 +15,7 @@ export function InvitationAccept(){
    const response=await fetch('/api/invitations/accept',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(account?{invitation:link.invitation,action:'accept',password}:{...link,action:'verify'})});const result=await response.json();
    if(!response.ok)throw new Error(result.error||'Unable to complete your invitation.');
    history.replaceState(history.state,'','/invite/accept?invitation='+encodeURIComponent(link.invitation));
-   if(result.accepted){setPassword('');setConfirm('');router.replace(result.destination==='/teacher'?'/teacher':'/staff');router.refresh();return}
+   if(result.accepted){setPassword('');setConfirm('');router.replace(['/teacher','/director'].includes(result.destination)?result.destination:'/staff');router.refresh();return}
    setAccount(result);setLink({...link,tokenHash:''});
   }catch(e){setError((e as Error).message)}finally{setBusy(false)}
  }

@@ -7,6 +7,7 @@ import './school-logo.css';
 
 type SchoolLogoProps={
  logo?:TaskAttachment;
+ signedUrl?:string;
  preview?:File|null;
  fallback:ReactNode;
  className:string;
@@ -14,13 +15,14 @@ type SchoolLogoProps={
 };
 
 export function SchoolLogo(props:SchoolLogoProps){
- return <SchoolLogoImage key={props.logo?.path} {...props}/>;
+ return <SchoolLogoImage key={props.signedUrl||props.logo?.path} {...props}/>;
 }
 
-function SchoolLogoImage({logo,preview,fallback,className,color}:SchoolLogoProps){
+function SchoolLogoImage({logo,signedUrl,preview,fallback,className,color}:SchoolLogoProps){
  const [image,setImage]=useState<{url:string;source:TaskAttachment|File}|null>(null);
  const source=preview||logo;
- const url=image?.source===source?image?.url:undefined;
+ const [signedImageFailed,setSignedImageFailed]=useState(false);
+ const url=source?(image?.source===source?image.url:undefined):signedImageFailed?undefined:signedUrl;
 
  useEffect(()=>{
   if(!source)return;
@@ -40,6 +42,6 @@ function SchoolLogoImage({logo,preview,fallback,className,color}:SchoolLogoProps
  },[logo,preview,source]);
 
  return <span className={className+' school-logo'} data-has-logo={!!url} style={!url&&color?{background:color}:undefined}>
-  {url?<img src={url} alt="" onError={()=>setImage(null)}/>:fallback}
+  {url?<img src={url} alt="" onError={()=>{if(source)setImage(null);else setSignedImageFailed(true)}}/>:fallback}
  </span>;
 }

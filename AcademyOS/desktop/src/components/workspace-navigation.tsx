@@ -6,6 +6,7 @@ import type {Campus,Department} from '@/lib/model';
 import {SchoolLogo} from './school-logo';
 import {workspacePages,workspaceHref} from '@/lib/workspace';
 import {DashIcon as Icon} from './dashboard-icons';
+import {WorkspaceTabIndicator} from './workspace-tab-indicator';
 import './workspace-navigation.css';
 
 const groups=[
@@ -23,17 +24,17 @@ export function WorkspaceNavigation({currentId,completed,schoolName,schoolCode,c
 }
 
 type NavigationItem={id:string;label:string;icon:string;href:string;complete?:boolean;count?:number};
-export function WorkspaceSectionNavigation({currentId,schoolName,schoolDetail,campusLogo,showCampusHeader,initials,campusPicker,groups,navigationId,navigationLabel,toggleLabel,footer,footerAction,indicator,SectionLink=Link}:{currentId:string;schoolName:string;schoolDetail:string;campusLogo?:Campus['logo'];showCampusHeader?:boolean;initials?:string;campusPicker?:ReactNode;groups:{label:string;pages:NavigationItem[]}[];navigationId:string;navigationLabel:string;toggleLabel?:string;indicator?:ReactNode;SectionLink?:ComponentType<ComponentProps<typeof Link>>;footer:ReactNode;footerAction?:ReactNode}){
+export function WorkspaceSectionNavigation({currentId,schoolName,schoolDetail,campusLogo,schoolLogoUrl,showCampusHeader,initials,campusPicker,groups,navigationId,navigationLabel,toggleLabel,footer,footerAction,SectionLink=Link}:{currentId:string;schoolName:string;schoolDetail:string;campusLogo?:Campus['logo'];schoolLogoUrl?:string;showCampusHeader?:boolean;initials?:string;campusPicker?:ReactNode;groups:{label:string;pages:NavigationItem[]}[];navigationId:string;navigationLabel:string;toggleLabel?:string;SectionLink?:ComponentType<ComponentProps<typeof Link>>;footer:ReactNode;footerAction?:ReactNode}){
  const [open,setOpen]=useState(false);
  const [collapsedGroups,setCollapsedGroups]=useState<Record<string,boolean>>({});
  const toggle=useRef<HTMLButtonElement>(null);
  const current=groups.flatMap(group=>group.pages).find(page=>page.id===currentId);
  return <aside className="ws-sidebar" data-open={open} onKeyDown={event=>{if(event.key==='Escape'&&open){setOpen(false);toggle.current?.focus()}}}>
-  <div className="ws-sidebar-school" data-campus-header={showCampusHeader}><SchoolLogo logo={campusLogo} fallback={initials||<Icon name="school" size={23}/>} className="ws-sidebar-emblem"/><div><strong>{schoolName}</strong><small>{schoolDetail}</small></div></div>
+  <div className="ws-sidebar-school" data-campus-header={showCampusHeader}><SchoolLogo logo={campusLogo} signedUrl={schoolLogoUrl} fallback={initials||<Icon name="school" size={23}/>} className="ws-sidebar-emblem"/><div><strong>{schoolName}</strong><small>{schoolDetail}</small></div></div>
   {campusPicker}
   <button ref={toggle} type="button" className="ws-navigation-toggle" aria-label={toggleLabel} aria-expanded={open} aria-controls={navigationId} onClick={()=>setOpen(value=>!value)}><Icon key={currentId} name={current?.icon||'home'} size={19}/><span>{current?.label||'Overview'}</span><Icon name={open?'close':'menu'} size={19}/></button>
   <nav id={navigationId} aria-label={navigationLabel}>
-   {indicator}
+   <WorkspaceTabIndicator currentId={currentId}/>
    {groups.map((group,index)=>{
     const groupId=navigationId+'-group-'+index;
     const expanded=!collapsedGroups[group.label];

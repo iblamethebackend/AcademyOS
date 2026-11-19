@@ -18,7 +18,7 @@ body .login-page.auth-split { height: auto; min-height: 100dvh; overflow-x: clip
 .login-page.auth-split .login-eyebrow { font-size: 9px; color: var(--muted); letter-spacing: 1.8px; }
 .login-page.auth-split .login-form { gap: 21px; }
 .login-page.auth-split .login-field > label, .login-page.auth-split .signup-password-label { font-size: 12px; font-weight: 500; color: var(--ink); }
-.login-page.auth-split .login-input { min-height: 50px; border-color: var(--line); background: #fff; border-radius: 11px; padding-inline: 14px; gap: 11px; box-shadow: 0 2px 4px #243e2902; }
+.login-page.auth-split .login-input { --auth-input-surface: #fff; min-height: 50px; border-color: var(--line); background: var(--auth-input-surface); border-radius: 11px; padding-inline: 14px; gap: 11px; box-shadow: 0 2px 4px #243e2902; }
 .login-page.auth-split .login-input:focus-within { border-color: #8ca77e; box-shadow: 0 0 0 3px #789d630d; }
 .login-page.auth-split .login-input input { font-size: 14px; padding-block: 13px; color: var(--ink); }
 .login-page.auth-split .login-input input::placeholder { font-size: 13px; color: #9ba594; }
@@ -83,4 +83,12 @@ body .login-page.auth-split { height: auto; min-height: 100dvh; overflow-x: clip
   .login-page.auth-split .login-header .academy-brand strong { font-size: 21px; }
   .login-page.auth-split .login-header .academy-brand > svg { width: 29px; }
   .login-page.auth-split .login-help { font-size: 9px; }
+}
+
+@media (forced-colors: none) {
+  .login-page.auth-split .login-input input:is(:autofill, :-webkit-autofill) {
+    box-shadow: inset 0 0 0 100vmax var(--auth-input-surface);
+    -webkit-text-fill-color: var(--ink, #242321);
+    caret-color: var(--ink, #242321);
+  }
 }

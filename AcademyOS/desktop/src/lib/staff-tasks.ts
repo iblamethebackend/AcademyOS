@@ -2,6 +2,7 @@ import type {State} from './model';
 import {prepareStaffMember,type StaffMemberDraft} from './staff-members';
 import {normalizeDepartmentName,suggestedDepartmentPrefix} from './invitation-department';
 
+export const schoolFilesBucket='staff-task-submissions';
 export type TaskAttachment={id:string;name:string;size:number;type:string;path:string;storage:'local'|'cloud'};
 export type StaffSubmission={id:string;submittedAt:string;note:string;recordedBy:'School owner';attachment?:TaskAttachment};
 export type StaffTask={id:string;memberId:string;memberName:string;title:string;description:string;dueDate:string;createdAt:string;status:'Assigned'|'Submitted'|'Completed';completedAt?:string;submissions:StaffSubmission[]};
