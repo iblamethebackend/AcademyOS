@@ -7,7 +7,7 @@ import {DashIcon as Icon} from '../dashboard-icons';
 import {CampusExplorer} from './campus-3d/explorer';
 import {ProductPreview} from './product-preview';
 import {featureGroups,featureStatusLabels,landingFeatures,type LandingFeatureStatus} from './feature-catalog';
-import {MarketingShell,usePublicSettings} from './marketing-shell';
+import {LandingAccountLink,MarketingShell,usePublicSettings} from './marketing-shell';
 import {ClosingCheck,DepartmentShowcase,ProductLinks,RoleStudio,RolloutPlanner,ScaleBand,SchoolsAndStories,SearchFAQ,WorkflowStudio,WorkspaceOrbit} from './platform-sections';
 
 function MotionLines({first,second}:{first:ReactNode;second:ReactNode}) {
@@ -25,7 +25,7 @@ const filters:{value:'all'|LandingFeatureStatus;label:string}[]=[{value:'all',la
 export function LandingPage(){return <MarketingShell><HomeContent/></MarketingShell>}
 
 function HomeContent(){
- const {accountHref,accountLabel,signedIn}=usePublicSettings();
+ const {signedIn}=usePublicSettings();
  const root=useRef<HTMLElement>(null);
  const [step,setStep]=useState(0),[groupId,setGroupId]=useState(featureGroups[0].id),[query,setQuery]=useState(''),[filter,setFilter]=useState<'all'|LandingFeatureStatus>('all');
  const group=featureGroups.find(item=>item.id===groupId)!;
@@ -44,7 +44,7 @@ function HomeContent(){
      <span className="os-hero-tag"><i/> School operations platform</span>
      <h1 id="lp-hero-title"><MotionLines first="Your school day," second={<em>in one place.</em>}/></h1>
      <p>Connect campuses, classrooms and departments in one workspace for the people who run your school.</p>
-     <div className="lp-hero-actions"><Link className="os-button" href={accountHref}>{accountLabel}<Icon name="arrow" size={17}/></Link><a className="lp-text-link" href="#platform-demo">Explore AcademyOS <Icon name="down" size={14}/></a></div>
+     <div className="lp-hero-actions"><LandingAccountLink className="os-button"/><a className="lp-text-link" href="#platform-demo">Explore AcademyOS <Icon name="down" size={14}/></a></div>
     </div>
     <div className="os-demo-frame" id="platform-demo" tabIndex={-1}><ProductPreview/></div>
    </section>
@@ -65,7 +65,7 @@ function HomeContent(){
    </div></section>
 
    <section id="getting-started" className="lp-journey lp-wrap lp-section" data-lp-scene="journey" aria-labelledby="lp-journey-title"><div className="lp-section-heading" data-lp-reveal="heading"><div><span className="lp-eyebrow">GETTING STARTED</span><h2 id="lp-journey-title"><MotionLines first="A big step for your school." second={<em>Three small steps for you.</em>}/></h2></div><p>Begin with what matters today. Your school workspace helps you find your footing, without having to figure everything out at once.</p></div>
-    <div className="lp-journey-grid"><div className="lp-journey-steps" aria-label="School setup steps">{steps.map((item,index)=><button type="button" key={item.title} data-lp-reveal="slide" style={stagger(index)} aria-pressed={step===index} onClick={()=>setStep(index)}><span className="lp-step-number">0{index+1}</span><span><small>{item.label}</small><strong>{item.title}</strong>{step===index&&<p>{item.copy}</p>}</span><Icon name="arrow" size={19}/></button>)}</div><div className="lp-journey-visual" data-lp-reveal="turn" data-step={step}><div className="lp-journey-chrome"><span/><span/><span/><small>YOUR NEXT CHAPTER</small></div><div key={step} className="lp-step-card"><span className="lp-step-symbol"><Icon name={steps[step].icon} size={35}/></span><span className="lp-eyebrow">STEP 0{step+1} / YOUR SCHOOL WORKSPACE</span><h3>{steps[step].detail}</h3><div className="lp-step-checks">{steps[step].items.map((item,index)=><div key={item} style={stagger(index)}><span><Icon name="check" size={13}/></span>{item}<small>0{index+1}</small></div>)}</div><Link href={accountHref}>{signedIn?'Open your workspace':'Make your first move'}<Icon name="arrow" size={17}/></Link></div></div></div>
+    <div className="lp-journey-grid"><div className="lp-journey-steps" aria-label="School setup steps">{steps.map((item,index)=><button type="button" key={item.title} data-lp-reveal="slide" style={stagger(index)} aria-pressed={step===index} onClick={()=>setStep(index)}><span className="lp-step-number">0{index+1}</span><span><small>{item.label}</small><strong>{item.title}</strong>{step===index&&<p>{item.copy}</p>}</span><Icon name="arrow" size={19}/></button>)}</div><div className="lp-journey-visual" data-lp-reveal="turn" data-step={step}><div className="lp-journey-chrome"><span/><span/><span/><small>YOUR NEXT CHAPTER</small></div><div key={step} className="lp-step-card"><span className="lp-step-symbol"><Icon name={steps[step].icon} size={35}/></span><span className="lp-eyebrow">STEP 0{step+1} / YOUR SCHOOL WORKSPACE</span><h3>{steps[step].detail}</h3><div className="lp-step-checks">{steps[step].items.map((item,index)=><div key={item} style={stagger(index)}><span><Icon name="check" size={13}/></span>{item}<small>0{index+1}</small></div>)}</div><LandingAccountLink label={signedIn?'Open your workspace':'Make your first move'}/></div></div></div>
    </section>
 
    <RolloutPlanner/><SearchFAQ/><ClosingCheck/>

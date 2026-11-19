@@ -86,3 +86,6 @@
  .os-public .lp-hero-actions :is(.os-button,.lp-text-link){padding-inline:14px;font-size:13px}
  .os-demo-frame .lp-demo .lp-demo-tablist>button {min-height:44px;font-size:11px}
 }
+
+/* Reserve the account button space while the session check runs. */
+.os-public .os-account-slot { visibility: hidden; }

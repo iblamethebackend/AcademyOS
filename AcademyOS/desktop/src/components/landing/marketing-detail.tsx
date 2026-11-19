@@ -5,7 +5,7 @@ import {useState} from 'react';
 import {DashIcon as Icon} from '../dashboard-icons';
 import {featureStatusLabels,type LandingFeatureStatus} from './feature-catalog';
 import {comparisons,guides,products,trustPages,workspaces,workflowSteps,type MarketingPage,type WorkflowComparison} from './marketing-catalog';
-import {MarketingShell,usePublicSettings} from './marketing-shell';
+import {LandingAccountLink,MarketingShell} from './marketing-shell';
 import {ReadinessTool,RolloutPlanner,SearchFAQ,WorkflowStudio} from './platform-sections';
 import './marketing-detail.css';
 
@@ -123,7 +123,6 @@ function PageBody({page,scope,focus}:DetailProps) {
 
 function DetailContent(props:DetailProps) {
  const {page}=props;
- const {accountHref,accountLabel}=usePublicSettings();
  const group=groupIndex[page.group];
  return <main id="landing-main" className="lp-main os-detail" tabIndex={-1}>
   <section className="os-detail-hero lp-wrap" data-lp-scene="detail"><div data-lp-reveal="rise">
@@ -131,7 +130,7 @@ function DetailContent(props:DetailProps) {
   </div><div aria-hidden="true" className="os-detail-mark"><Icon name={page.icon} size={48}/></div></section>
   <PageBody key={page.path} {...props}/>
   {group&&<section className="lp-wrap os-related"><h2>Continue exploring</h2><div>{group.items.filter(r=>r.path!==page.path).slice(0,3).map(r=><Link href={'/'+r.path} key={r.path}>{r.label}<Icon name="arrow" size={14}/></Link>)}</div></section>}
-  <section className="os-detail-cta lp-wrap"><h2>Explore a school workspace.</h2><div><Link className="os-button" href={accountHref}>{accountLabel} <Icon name="arrow" size={15}/></Link><Link className="os-inline-link" href="/platform/try-now#campus-map">Explore the campus map <Icon name="arrow" size={15}/></Link></div></section>
+  <section className="os-detail-cta lp-wrap"><h2>Explore a school workspace.</h2><div><LandingAccountLink className="os-button" iconSize={15}/><Link className="os-inline-link" href="/platform/try-now#campus-map">Explore the campus map <Icon name="arrow" size={15}/></Link></div></section>
  </main>;
 }
 export function MarketingDetail(props:DetailProps){return <MarketingShell><DetailContent {...props}/></MarketingShell>;}
