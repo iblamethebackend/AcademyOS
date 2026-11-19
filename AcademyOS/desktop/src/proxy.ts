@@ -4,7 +4,8 @@ import type {User} from '@supabase/supabase-js';
 import {checkSessionActivity} from '@/lib/supabase/session-activity';
 import {liveSupabase,supabaseConfig} from '@/lib/supabase/config';
 export async function proxy(request:NextRequest){
- if(!liveSupabase)return NextResponse.next();
+ // The destination handler verifies both identity and activity on its own client.
+ if(!liveSupabase||request.nextUrl.pathname==='/api/account/destination')return NextResponse.next();
  let response=NextResponse.next({request});
  const {url,key}=supabaseConfig();
  const client=createServerClient(url,key,{

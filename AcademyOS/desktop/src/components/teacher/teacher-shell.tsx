@@ -1,10 +1,11 @@
 'use client';
+import {TeacherProfile,initials} from './teacher-profile';
+import {TeacherTabIndicator} from './teacher-tab-indicator';
 import {TeacherTabLink as Link} from './teacher-tab-link';
 import {usePathname} from 'next/navigation';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
-import {DemoSignOut} from '../demo-session-gate';
 import {Brand} from '../brand';
-import {WorkspaceSectionNavigation} from '../workspace-navigation';
+import {ProfilePhoto,SidebarProfileButton,WorkspaceSectionNavigation} from '../workspace-navigation';
 import {DashIcon as Icon} from '../dashboard-icons';
 import {classes,teacher,teacherPages} from '@/lib/teacher/model';
 import {useTeacher} from './teacher-context';
@@ -28,22 +29,23 @@ export function TeacherShell({children}:{children:ReactNode}){
    <div className="ws-header-tools">
     <button className="ws-search" aria-label="Search teacher workspace" aria-haspopup="dialog" aria-expanded={panel==='search'} onClick={()=>{setQuery('');setPanel('search')}}><Icon name="search" size={17}/><span>Find something…</span><kbd>Ctrl K</kbd></button>
     <Link href="/teacher/inbox" className="ws-icon-button" aria-label={'Teacher inbox'+(unread?', '+unread+' unread':'')}><Icon name="bell" size={21}/>{unread>0&&<i/>}</Link>
-    <button className="ws-owner" aria-label={account?'Your teacher account':'About teacher preview'} aria-haspopup="dialog" aria-expanded={panel==='profile'} onClick={()=>setPanel('profile')}><span><Icon name="book" size={20}/></span><div><strong>{account?.member.name||'Teacher preview'}</strong><small>{account?.department||'No account connected'}</small></div><Icon name="down" size={13}/></button>
+    <button className="ws-owner" aria-label={account?'Your teacher account':'About teacher preview'} aria-haspopup="dialog" aria-expanded={panel==='profile'} onClick={()=>setPanel('profile')}><span className="ws-profile-picture">{account?initials(account.member.name):<Icon name="book" size={20}/>} {account?.profile?.photoUrl&&<ProfilePhoto url={account.profile.photoUrl}/>}</span><div><strong>{account?.member.name||'Teacher preview'}</strong><small>{account?.department||'No account connected'}</small></div><Icon name="down" size={13}/></button>
    </div>
   </header>
   <div className="ws-body">
-   <WorkspaceSectionNavigation SectionLink={Link} currentId={current.id} schoolName={account?.school||teacher.school} schoolDetail={account?account.department+' / '+account.academicYear:teacher.campus+' / '+teacher.year} groups={navigationGroups} navigationId="teacher-section-navigation" navigationLabel="Teacher navigation" toggleLabel="Open teacher navigation" footer={account?<>{account.member.role}<br/><strong>{account.member.email}</strong></>:<>Teacher UI preview.<br/><strong>Sample data. Device-only drafts.</strong></>}/>
+   <WorkspaceSectionNavigation indicator={<TeacherTabIndicator currentId={current.id}/>} SectionLink={Link} currentId={current.id} schoolName={account?.school||teacher.school} schoolDetail={account?account.department+' / '+account.academicYear:teacher.campus+' / '+teacher.year} groups={navigationGroups} navigationId="teacher-section-navigation" navigationLabel="Teacher navigation" toggleLabel="Open teacher navigation" footerAction={account?<SidebarProfileButton name={account.member.name} initials={initials(account.member.name)} photoUrl={account.profile?.photoUrl} onClick={()=>setPanel('profile')}/>:undefined} footer={<>Teacher UI preview.<br/><strong>Sample data. Device-only drafts.</strong></>}/>
    <section className="ws-main-area">
     <div className="ws-context-bar"><div><span>Teacher workspace</span><Icon name="chevron" size={12}/><strong>{current.label}</strong></div><span className="ws-save-state" role="status"><i className={online?'':'offline'}/>{account?'School workspace':storageError?'Changes not saved':online?'Saved on this device':'Offline / device drafts'}</span></div>
     {storageError&&<div className="tr-storage-error" role="alert">{storageError}</div>}
     <div className="ws-page-scroll" ref={scroll}><div className="ws-scroll-content">
-     <main id="teacher-main" className="tr-main ws-page-content" tabIndex={-1}><div key={path} className={account?undefined:"tr-view"}>{account||ready?children:<TeacherLoading/>}</div></main>
+     <main id="teacher-main" className="tr-main ws-page-content" tabIndex={-1}><div key={path} className="tr-view">{account||ready?children:<TeacherLoading/>}</div></main>
      <footer className="ws-footer"><span>AcademyOS · Teacher workspace</span><span>UI preview · Fictional data</span></footer>
     </div></div>
    </section>
   </div>
   <div className={'tr-toast'+(toast?' is-visible':'')} role="status" aria-live="polite">{toast&&<><Icon name="check" size={17}/>{toast}</>}</div>
   {panel==='search'&&<TeacherDialog title="Find your next step" onClose={()=>setPanel(null)}><TeacherSearch label="Search teacher pages and classes" placeholder="Attendance, lesson plans, classes…" value={query} onChange={setQuery}/><div className="tr-search-results">{matches.map(item=><Link key={item.id} href={item.path} onClick={()=>setPanel(null)}><Icon name={item.icon} size={20}/><span>{item.label}</span><Icon name="arrow" size={16}/></Link>)}{classMatches.map(group=><Link key={group.id} href={'/teacher/classes?class='+group.id} onClick={()=>setPanel(null)}><Icon name="cap" size={20}/><span>{group.name}<small>{group.subject} · {group.room}</small></span><Icon name="arrow" size={16}/></Link>)}{!matches.length&&!classMatches.length&&<TeacherEmpty title="No matching pages" description="Try attendance, classes or assignments."/>}</div></TeacherDialog>}
-  {panel==='profile'&&<TeacherDialog title={account?'Your teacher account':'About this teaching preview'} onClose={()=>setPanel(null)}><div className="tr-profile-summary"><span className="tr-avatar sage"><Icon name="book" size={24}/></span><div><h3>{account?.member.name||'Teacher preview'}</h3><p>{account?.department||teacher.subject}</p></div></div><div className="tr-profile-details"><span>School<strong>{account?.school||teacher.school}</strong></span><span>Academic year<strong>{account?.academicYear||teacher.year}</strong></span>{account&&<span>Email<strong>{account.member.email}</strong></span>}</div><div className="tr-dialog-actions">{account?<DemoSignOut/>:<Link className="button" href="/">Exit preview</Link>}</div></TeacherDialog>}
+  {panel==='profile'&&account&&<TeacherProfile account={account} onClose={()=>setPanel(null)}/>}
+  {panel==='profile'&&!account&&<TeacherDialog title="About this teaching preview" onClose={()=>setPanel(null)}><p>{teacher.school} ? {teacher.year}</p><Link className="button" href="/">Exit preview</Link></TeacherDialog>}
  </div>;
 }

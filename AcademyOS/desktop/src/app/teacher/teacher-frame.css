@@ -5,7 +5,7 @@
   min-height: 0;
   height: 100dvh;
   padding: 18px 22px 0;
-  background: var(--canvas);
+  background: var(--surface, #fff);
   --tr-ink: var(--ink);
   --tr-line: var(--line);
 }
@@ -64,3 +64,83 @@
 }
 
 .tr-connected-welcome{min-height:190px;margin-top:24px}.tr-connected-task{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 0;border-top:1px solid var(--tr-line)}.tr-connected-task h3{font-size:14px}.tr-connected-task p{font-size:12px;color:var(--tr-muted);margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere}.tr-connected-task small{font-size:10px;color:var(--tr-muted)}
+
+/* The moving fill sits below the labels in the scrollable teacher navigation. */
+.teacher-app .ws-sidebar nav { position:relative; isolation:isolate; }
+.tr-tab-drop { display:none; position:absolute; pointer-events:none; z-index:-1; background:var(--action-soft); }
+.teacher-app nav[data-tab-flow] .tr-tab-drop { display:block; }
+.teacher-app .ws-sidebar nav[data-tab-flow] .ws-navigation-links>a[aria-current="page"] { background:transparent; border-color:transparent; color:var(--ink,#242321); transition:none; }
+.teacher-app nav[data-tab-flow] .tr-tab-drop { opacity:.95; }
+@media(prefers-reduced-motion:reduce){.teacher-app nav[data-tab-flow] .tr-tab-drop{visibility:hidden}}
+@media(max-width:980px) and (prefers-reduced-motion:no-preference){
+ .teacher-app .ws-navigation-toggle>svg:first-child { animation:tr-tab-settle 260ms ease-out; }
+ @keyframes tr-tab-settle { 0%{transform:scale(.78,1.2)} 60%{transform:scale(1.09,.94)} 100%{transform:scale(1)} }
+}
+
+.school-workspace dialog.tr-profile-editor {
+  --profile-gutter: clamp(16px, 4vw, 26px);
+  width: min(600px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  overflow: hidden;
+  background: var(--surface);
+}
+.tr-profile-editor[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.tr-profile-editor .modal-head { position: static; margin: 0; padding: 16px var(--profile-gutter); border-color: var(--line); }
+.tr-profile-body { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 18px var(--profile-gutter) 20px; }
+.tr-profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--canvas);
+  overflow-wrap: anywhere;
+}
+.tr-profile-identity .ws-sidebar-avatar { width: 44px; height: 44px; font-size: 15px; }
+.tr-profile-identity strong { font-size: 15px; }
+.tr-profile-identity small { display: block; margin-top: 3px; color: var(--muted); }
+.tr-profile-photo-actions { margin-inline-start:auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px 10px; }
+.tr-profile-photo-actions .button { white-space:nowrap; }
+.tr-profile-remove-photo { min-height:36px; padding:2px 4px; background:transparent; border:0; color:var(--muted); text-decoration:underline; font-size:12px; }
+.tr-profile-editor .tr-profile-photo-error { margin:-10px 0 14px; }
+.tr-profile-editor fieldset { border: 0; min-width: 0; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tr-profile-editor legend { margin-bottom: 10px; font-size: 13px; font-weight: 650; }
+.tr-profile-wide { grid-column: 1 / -1; }
+.tr-profile-editor label { display: grid; gap: 5px; min-width: 0; font-size: 12px; font-weight: 550; }
+.tr-profile-editor label small { color: var(--muted); overflow-wrap: anywhere; }
+.tr-profile-editor :is(input,textarea) {
+  width: 100%;
+  min-height: 40px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  padding: 9px 11px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.tr-profile-editor :is(input,textarea):focus-visible { outline: 2px solid var(--action); outline-offset: 1px; }
+.tr-profile-editor textarea { resize: vertical; }
+.tr-profile-editor details { margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; font-size: 12px; }
+.tr-profile-editor summary { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 12px; cursor: pointer; font-weight: 600; list-style: none; }
+.tr-profile-editor summary::-webkit-details-marker { display: none; }
+.tr-profile-editor summary span { flex: 1; }
+.tr-profile-editor details[open] summary svg:last-child { rotate: 180deg; }
+.tr-profile-editor dl { margin: 0; padding: 5px 12px 8px; border-top: 1px solid var(--line); }
+.tr-profile-editor dl>div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 12px; padding: 4px 0; }
+.tr-profile-editor dt { color: var(--muted); }
+.tr-profile-editor dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.tr-profile-editor [role=alert] { margin-top: 12px; color: #993e2e; }
+.tr-profile-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px var(--profile-gutter); border-top: 1px solid var(--line); }
+.tr-profile-actions>div { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.tr-profile-actions .tr-profile-signout { padding-inline: 4px; border-color: transparent; background: transparent; color: var(--muted); box-shadow: none; }
+@media(max-width:480px) {
+  .tr-profile-identity { flex-wrap:wrap; }
+  .tr-profile-photo-actions { margin-inline-start:0; flex-basis:100%; justify-content:flex-start; }
+  .tr-profile-editor fieldset { grid-template-columns: 1fr; }
+  .tr-profile-editor :is(input,textarea) { font-size: 16px; }
+}

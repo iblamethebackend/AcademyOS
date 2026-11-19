@@ -4,10 +4,11 @@ import {createTeacherState,removeLegacyTeacherIdentity,validTeacherState,type Te
 
 import type {StaffAccount} from '@/lib/supabase/staff';
 
+export type TeacherAccount=StaffAccount & {profile?:{phone:string;bio:string;pendingEmail:string;photoPath?:string;photoUrl?:string}};
 const storageKey='academyos.teacher-preview.v1';
-type Store={account:StaffAccount|null;state:TeacherState;ready:boolean;online:boolean;storageError:string;toast:string;update:(change:(state:TeacherState)=>TeacherState,message?:string)=>void;notify:(message:string)=>void};
+type Store={account:TeacherAccount|null;state:TeacherState;ready:boolean;online:boolean;storageError:string;toast:string;update:(change:(state:TeacherState)=>TeacherState,message?:string)=>void;notify:(message:string)=>void};
 const Context=createContext<Store|null>(null);
-export function TeacherProvider({children,account=null}:{children:ReactNode;account?:StaffAccount|null}){
+export function TeacherProvider({children,account=null}:{children:ReactNode;account?:TeacherAccount|null}){
  const [state,setState]=useState(createTeacherState),[ready,setReady]=useState(false),[online,setOnline]=useState(true),[storageError,setStorageError]=useState(''),[toast,notify]=useState('');
  useEffect(()=>{
   if(account){setReady(true);return}

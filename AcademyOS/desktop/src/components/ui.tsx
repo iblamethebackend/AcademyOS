@@ -6,7 +6,7 @@ export function Modal({title,children,onClose,wide=false,className='',eyebrow='A
  useEffect(()=>{
   const el=ref.current;
   if(el&&!el.open)el.showModal();
-  el?.querySelector<HTMLElement>('input:not([disabled]):not([type=hidden]),textarea:not([disabled]),select:not([disabled])')?.focus({preventScroll:true});
+  el?.querySelector<HTMLElement>('input:not([disabled]):not([hidden]):not([type=hidden]),textarea:not([disabled]),select:not([disabled])')?.focus({preventScroll:true});
   return()=>{const animation=closeAnimation.current;closeAnimation.current=null;animation?.cancel();el?.close()};
  },[]);
  function close(){

@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),ts=require('typescript');
 const {NextRequest}=require('next/server');
-function load(file,mocks){const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports,URL,require:name=>name in mocks?mocks[name]:name.endsWith('.css')?{}:require(name)});return exports;}
+function load(file,mocks){const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports,URL,process,require:name=>name in mocks?mocks[name]:name.endsWith('.css')?{}:require(name)});return exports;}
 let signedIn=true,active=true,unavailable=false,signouts=0,touches=[];
 const client={auth:{getUser:async()=>({data:{user:signedIn?{id:'user',email_confirmed_at:'2026-11-01T00:00:00Z'}:null},error:null}),signOut:async()=>{signouts++}}};
 const {proxy}=load('src/proxy.ts',{'@supabase/ssr':{createServerClient:()=>client},'@/lib/supabase/config':{liveSupabase:true,supabaseConfig:()=>({url:'https://example.invalid',key:'public-placeholder'})},'@/lib/supabase/session-activity':{checkSessionActivity:async(c,u,touch)=>{touches.push(touch);if(unavailable)throw Error('Offline');return {active}}}});
@@ -45,6 +45,27 @@ const {proxy}=load('src/proxy.ts',{'@supabase/ssr':{createServerClient:()=>clien
  assert.equal((await accountAccess(db,'user')).destination,'/workspace');
  owns=false;
  await assert.rejects(()=>ownerLayout({children:null}),/REDIRECT \/register-school/);
+ // The sign-in destination handler owns the activity check, so proxy must not repeat it.
+ let roleLookups=0, activityChecks=0;
+ const destinationRequest=new NextRequest('https://example.invalid/api/account/destination');
+ const {GET:resolveDestination}=load('src/app/api/account/destination/route.ts',{
+  'next/headers':{cookies:async()=>({set(){},delete(){}})},
+  '@/lib/supabase/server':{serverSupabase:async()=>client},
+  '@/lib/supabase/session-activity':{checkSessionActivity:async()=>{activityChecks++;return {active}}},
+  '@/lib/supabase/account-access':{accountAccess:async()=>{roleLookups++;return {kind:'staff',workspaceId:'teacher-school',destination:'/teacher'}}}
+ });
+ const previousTouches=touches.length;
+ await proxy(destinationRequest);
+ assert.equal(touches.length,previousTouches);
+ active=false;
+ const expired=await resolveDestination(destinationRequest);
+ assert.equal(expired.status,401);
+ assert.equal((await expired.json()).code,'SESSION_INACTIVE');
+ assert.equal(roleLookups,0);
+ active=true;
+ assert.equal((await (await resolveDestination(destinationRequest)).json()).destination,'/teacher');
+ assert.equal(activityChecks,2);
+ assert.equal(roleLookups,1);
  console.log('PASS: active teacher context, explicit owner school selection, stale membership and direct owner-route guard.');
  console.log('PASS: expired owner/teacher/staff redirects, API rejection, activity versus prefetch/background checks, fail-closed network handling and unauthenticated access.');
 })().catch(error=>{console.error(error);process.exit(1)});
