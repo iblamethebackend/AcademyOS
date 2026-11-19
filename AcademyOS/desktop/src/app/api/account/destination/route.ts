@@ -9,7 +9,7 @@ export async function GET(request:NextRequest){
   const client=await serverSupabase(),{data:{user}}=await client.auth.getUser();if(!user)return reply({error:'Sign in to continue.'},401);
   const slug=request.nextUrl.searchParams.get('school')?.trim().toLowerCase();
   const access=await accountAccess(client,user.id,slug);
-  if(access){(await cookies()).set(access.kind==='owner'?'academyos-workspace':'academyos-staff-workspace',access.workspaceId,{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',path:'/',maxAge:604800});return reply({destination:access.destination})}
+  if(access){const store=await cookies();store.delete(access.kind==='owner'?'academyos-staff-workspace':'academyos-workspace');if(access.kind==='owner')store.delete('academyos-staff-view');store.set(access.kind==='owner'?'academyos-workspace':'academyos-staff-workspace',access.workspaceId,{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',path:'/',maxAge:604800});return reply({destination:access.destination})}
   return slug?reply({error:'This account does not have active access to that school. Open your invitation email to finish joining.'},403):reply({destination:'/register-school'});
  }catch{return reply({error:'Unable to check your school access. Please try again.'},503)}
 }

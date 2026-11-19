@@ -1,7 +1,20 @@
+import {redirect} from 'next/navigation';
+import {liveSupabase} from '@/lib/supabase/config';
+import {serverSupabase} from '@/lib/supabase/server';
+import {accountAccess} from '@/lib/supabase/account-access';
 import {DemoSessionGate} from '@/components/demo-session-gate';
 import {SetupProvider} from '@/components/setup-context';
 import {WorkspaceShell} from '@/components/workspace-shell';
 import './workspace.css';
 import './workspace-theme.css';
 export const metadata={title:'School workspace · AcademyOS',description:'Your school community, setup and everyday essentials in one place.'};
-export default function Layout({children}:{children:React.ReactNode}){return <DemoSessionGate><SetupProvider><WorkspaceShell>{children}</WorkspaceShell></SetupProvider></DemoSessionGate>}
+export default async function Layout({children}:{children:React.ReactNode}){
+ if(liveSupabase){
+  const client=await serverSupabase();
+  const {data:{user},error}=await client.auth.getUser();
+  if(error||!user)redirect('/login?next=/workspace');
+  const access=await accountAccess(client,user.id);
+  if(!access)redirect('/register-school');
+  if(access.kind!=='owner')redirect(access.destination);
+ }
+ return <DemoSessionGate><SetupProvider><WorkspaceShell>{children}</WorkspaceShell></SetupProvider></DemoSessionGate>}

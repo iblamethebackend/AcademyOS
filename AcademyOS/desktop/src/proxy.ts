@@ -38,6 +38,11 @@ export async function proxy(request:NextRequest){
   response.cookies.getAll().forEach(c=>redirect.cookies.set(c));
   redirect.headers.set('Cache-Control','private, no-store');return redirect;
  }
+ // Remember the workspace the member actually opened. Authorization still uses verified membership.
+ if(user&&authenticated&&request.method==='GET'&&/^\/(teacher|staff)(\/|$)/.test(request.nextUrl.pathname)
+  &&!request.headers.has('next-router-prefetch')&&!request.headers.has('next-router-segment-prefetch')&&request.headers.get('purpose')!=='prefetch'){
+  response.cookies.set('academyos-staff-view',user.id,{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',path:'/',maxAge:604800});
+ }
  response.headers.set('Cache-Control','private, no-store');return response;
 }
 export const config={matcher:['/teacher/:path*','/staff/:path*','/invite/:path*','/api/invitations/:path*','/api/account/:path*','/workspace/:path*','/setup/:path*','/dashboard/:path*','/login','/register-school','/reset-password','/auth/:path*','/api/workspace/:path*']};
