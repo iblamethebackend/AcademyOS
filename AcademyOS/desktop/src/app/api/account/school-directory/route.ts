@@ -1,0 +1,80 @@
+import {NextResponse,type NextRequest} from 'next/server';
+import type {Member,State} from '@/lib/model';
+import type {SchoolDirectoryProfile} from '@/lib/school-directory';
+import {adminSupabase} from '@/lib/supabase/admin';
+import {serverSupabase} from '@/lib/supabase/server';
+import {teacherPhotoBucket,teacherPhotoPath} from '@/lib/teacher/profile-photo';
+
+const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
+
+export async function GET(request:NextRequest){
+ const school=request.nextUrl.searchParams.get('school');
+ if(!school)return reply({error:'Select your school to view the directory.'},400);
+ try{
+  const client=await serverSupabase();
+  const {data:{user},error:authError}=await client.auth.getUser();
+  if(authError||!user)return reply({error:'Sign in to view your school directory.'},401);
+
+  const admin=adminSupabase();
+  const {data:workspace,error:workspaceError}=await admin.from('academyos_workspaces')
+   .select('id,owner_id,configuration').eq('slug',school).maybeSingle();
+  if(workspaceError)throw workspaceError;
+  if(!workspace)return reply({error:'School directory access is required.'},403);
+  const state=workspace.configuration as State;
+  const activeMembers=state.members.filter(member=>member.status==='Active');
+  const membersById=new Map(activeMembers.map(member=>[member.id,member]));
+  const matches=(invite:{member_id:string;email:string})=>membersById.get(invite.member_id)?.email.toLowerCase()===invite.email.toLowerCase();
+
+  if(workspace.owner_id!==user.id){
+   const {data:access,error}=await admin.from('academyos_invitations')
+    .select('member_id,email').eq('workspace_id',workspace.id).eq('user_id',user.id).eq('status','accepted');
+   if(error)throw error;
+   if(!access?.some(matches))return reply({error:'School directory access is required.'},403);
+  }
+
+  const linkedUsers=new Map<string,string>();
+  const pageSize=500;
+  for(let offset=0;;offset+=pageSize){
+   const {data,error}=await admin.from('academyos_invitations')
+    .select('id,member_id,email,user_id').eq('workspace_id',workspace.id).eq('status','accepted')
+    .order('accepted_at',{ascending:false}).order('id').range(offset,offset+pageSize-1);
+   if(error)throw error;
+   for(const invite of data??[]){
+    if(invite.user_id&&matches(invite)&&!linkedUsers.has(invite.member_id))linkedUsers.set(invite.member_id,invite.user_id);
+   }
+   if(!data||data.length<pageSize)break;
+  }
+
+  const profileFor=async(member:Member)=>{
+   const accountId=linkedUsers.get(member.id);
+   const profile:SchoolDirectoryProfile={
+    memberId:member.id,name:member.name,role:member.role,
+    department:state.departments?.find(department=>department.id===member.departmentId)?.name||'',
+    phone:'',bio:''
+   };
+   if(!accountId)return {profile,photoPath:''};
+   const {data,error}=accountId===user.id?{data:{user},error:null}:await admin.auth.admin.getUserById(accountId);
+   if(error&&error.status!==404)throw error;
+   const metadata=data.user?.user_metadata;
+   const readText=(value:unknown,max:number)=>typeof value==='string'?value.trim().slice(0,max):'';
+   profile.name=readText(metadata?.teacher_profile_name,100)||member.name;
+   profile.phone=readText(metadata?.contact_phone,32);
+   profile.bio=readText(metadata?.bio,500);
+   return {profile,photoPath:teacherPhotoPath(metadata?.teacher_photo_path,accountId)};
+  };
+
+  const entries:Awaited<ReturnType<typeof profileFor>>[]=[];
+  for(let offset=0;offset<activeMembers.length;offset+=8){
+   entries.push(...await Promise.all(activeMembers.slice(offset,offset+8).map(profileFor)));
+  }
+  const photos=entries.map(entry=>entry.photoPath).filter(Boolean);
+  if(photos.length){
+   const {data}=await admin.storage.from(teacherPhotoBucket).createSignedUrls([...new Set(photos)],3600);
+   const signedUrls=new Map(data?.map(file=>[file.path,file.signedUrl]));
+   for(const entry of entries)entry.profile.photoUrl=signedUrls.get(entry.photoPath)||undefined;
+  }
+  return reply({profiles:entries.map(entry=>entry.profile)});
+ }catch{
+  return reply({error:'The school directory is unavailable. Try again shortly.'},503);
+ }
+}

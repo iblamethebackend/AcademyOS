@@ -1,4 +1,5 @@
 'use client';
+import {SchoolDirectory} from '../school-directory';
 import {TeacherTabLink as Link} from './teacher-tab-link';
 import type {StaffAccount} from '@/lib/supabase/staff';
 import {teacherPages,type TeacherPageId} from '@/lib/teacher/model';
@@ -24,6 +25,7 @@ export function ConnectedTeacherScreen({account,screen}:{account:StaffAccount;sc
   <section className="tr-day-focus tr-connected-welcome"><div className="tr-focus-content"><span className="tr-focus-kicker"><span/>YOUR PLACE AT {account.school.toUpperCase()}</span><h2>Your school day, together.</h2><p>{account.member.role} / {account.department}</p><Link href="/teacher/work" className="button tr-focus-button">View your work<Icon name="arrow" size={16}/></Link></div></section>
   <div className="tr-stat-grid">{[{icon:'people',value:account.member.role,label:'Your role'},{icon:'grid',value:account.department,label:'Department'},{icon:'school',value:account.campuses.length,label:'Assigned campuses'},{icon:'check',value:open.length,label:'Open tasks'}].map(item=><div className="tr-stat" key={item.label}><span><Icon name={item.icon}/></span><div><strong style={{fontSize:typeof item.value==='string'?17:24}}>{item.value}</strong><small>{item.label}</small></div></div>)}</div>
   <div className="tr-grid-two">{tasks}<TeacherPanel title="Your school" description={account.academicYear}><div className="tr-panel-body"><div className="tr-profile-details"><span>Department<strong>{account.department}</strong></span><span>Campuses<strong>{account.campuses.map(c=>c.name).join(', ')||'Not assigned yet'}</strong></span><span>Account<strong>{account.member.email}</strong></span></div></div></TeacherPanel></div>
+  <SchoolDirectory school={account.slug}/>
  </>:screen==='work'?tasks:<TeacherPanel title={current.label}><TeacherEmpty icon={current.icon} title={emptyPages[screen].title} description={emptyPages[screen].description}/></TeacherPanel>}
  </>;
 }

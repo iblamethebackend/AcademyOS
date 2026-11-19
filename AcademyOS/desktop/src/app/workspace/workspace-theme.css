@@ -4,7 +4,7 @@
 .ws-section-loading > span { width: 19px; height: 19px; border: 2px solid #e0e9d5; border-top-color: #5d7e4c; border-radius: 50%; animation: section-loading-spin .8s linear infinite; }
 @keyframes section-loading-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ws-section-loading > span { animation: none; } }
-.school-workspace { background: var(--canvas); padding: 18px 22px 0; }
+.school-workspace { background: var(--surface, #fff); padding: 18px 22px 0; }
 .school-workspace .ws-background { display: none; }
 .school-workspace .ws-header {
   min-height: 76px; padding: 13px 22px; border: 1px solid var(--line);

@@ -113,6 +113,7 @@ export function TeacherProfile({account,onClose}:{account:TeacherAccount;onClose
    {photoError&&<p className="tr-profile-photo-error" role="alert">{photoError}</p>}
    <fieldset disabled={busy}>
     <legend>Personal details</legend>
+    <small className="tr-profile-wide">Your name, photo, phone number and bio are visible to your school team.</small>
     <label>Full name<input autoComplete="name" required maxLength={100} value={name} onChange={e=>setName(e.target.value)}/></label>
     <label>Phone number<input type="tel" autoComplete="tel" maxLength={32} placeholder="Add a phone number" value={phone} onChange={e=>setPhone(e.target.value)}/></label>
     <label className="tr-profile-wide">Sign-in email<input type="email" autoComplete="email" required maxLength={254} value={email} onChange={e=>setEmail(e.target.value)}/>
