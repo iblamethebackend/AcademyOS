@@ -50,7 +50,7 @@ This check covers the public page, workspace routes, mobile navigation, profile 
 
 ## Assets
 
-- `public/brand/book-mark.svg` and `src/components/brand.tsx`: code-native interpretation of the supplied open-book brand mark; `src/app/icon.svg` is the favicon.
+- `public/brand/academy-mark.svg` is the AcademyOS orbit mark and favicon. `src/components/brand.tsx` combines the mark with the Inter wordmark.
 - `public/fonts/InterVariable.woff2`: locally served Inter from the upstream rsms/inter repository, with license in `public/fonts/OFL.txt`.
 - `public/images/campus.png`: original campus image generated with the built-in image-generation tool. The image is a fictional campus, not a photograph of a particular school. The original is retained in the image-generation output directory.
 

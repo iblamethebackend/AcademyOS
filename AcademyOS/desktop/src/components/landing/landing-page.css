@@ -24,7 +24,7 @@
 .lp-root .academy-brand { gap:9px; }
 .lp-root .academy-brand>svg { width:31px; height:27px; color:var(--lp-ink); }
 .lp-root .academy-brand strong { font-size:23px; letter-spacing:-1.2px; color:var(--lp-ink); font-weight:600; }
-.lp-root .academy-brand strong>span { color:#719556; }
+
 .lp-nav { display:flex; align-items:center; gap:3px; margin-inline:auto; padding:4px; border-radius:999px; background:var(--lp-soft); }
 .lp-nav>a { font-size:11px; color:var(--lp-muted); padding:11px 15px; border:1px solid transparent; border-radius:999px; transition:color 180ms,background-color 200ms,border-color 200ms,translate 200ms var(--lp-ease),box-shadow 200ms; white-space:nowrap; }
 .lp-nav>a:hover { color:var(--lp-ink); background:var(--lp-surface); translate:0 -1px; }

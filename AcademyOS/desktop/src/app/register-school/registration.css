@@ -1,4 +1,11 @@
 /* Keep the owner flow readable across large monitors and narrow phones. */
+.login-page .preregistration-content > .login-retry {
+  margin-top: 12px;
+  color: var(--ink);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .register-account-check{padding:30px 0;display:grid;justify-items:start;gap:18px}
 .register-account-check-icon{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:#e7efe3;color:#5c805c;margin-bottom:4px}
 .register-account-check .login-eyebrow{margin:0}.register-account-check h2{font-size:30px;letter-spacing:-1px;line-height:1.25;color:#203b30;font-weight:550}

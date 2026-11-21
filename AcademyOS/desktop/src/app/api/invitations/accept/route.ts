@@ -1,3 +1,4 @@
+import {signupsPaused,signupPauseMessage} from '@/lib/signup-availability';
 import {NextResponse,type NextRequest} from 'next/server';
 import {staffDestination} from '@/lib/account-routing';
 import {cookies} from 'next/headers';
@@ -7,6 +8,7 @@ import {invitationIdValid,invitationPasswordValid} from '@/lib/invitations';
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 export async function POST(request:NextRequest){
  if(request.headers.get('origin')!==request.nextUrl.origin)return reply({error:'Invalid request origin.'},403);
+ if(signupsPaused)return reply({error:signupPauseMessage},403);
  try{
   const body=await request.json();if(!invitationIdValid(body.invitation))return reply({error:'This invitation link is invalid. Ask your school for a new one.'},400);
   const admin=adminSupabase(),client=await serverSupabase();

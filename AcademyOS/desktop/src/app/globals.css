@@ -18,9 +18,9 @@
 @media(max-width:480px){.setup-step .badge{font-size:8px}.step-copy h3{font-size:13px}.step-copy p{font-size:10px}.readiness-row p{font-size:10px}.readiness-row h3{font-size:12px}}
 
 /* Shared wordmark, also used by the setup module. */
-.sidebar .academy-brand{display:flex;align-items:center;gap:10px;color:#376f44;padding:0 5px}.sidebar .academy-brand>svg{width:33px;height:30px}.sidebar .academy-brand strong{font-size:21px;font-weight:620;letter-spacing:-1px;color:#101b23}.sidebar .academy-brand strong>span{color:inherit;font-weight:380}
+.sidebar .academy-brand{display:flex;align-items:center;gap:10px;color:#376f44;padding:0 5px}.sidebar .academy-brand>svg{width:33px;height:30px}.sidebar .academy-brand strong{font-size:21px;font-weight:620;letter-spacing:-1px;color:#101b23}
 
 /* AcademyOS shared brand and demo entry loading state. */
-.academy-brand{display:inline-flex;align-items:center;gap:12px;white-space:nowrap;color:#376f44;flex-shrink:0}.academy-brand>svg{width:39px;height:34px}.academy-brand>span{display:flex;flex-direction:column;gap:5px}.academy-brand strong{font-size:23px;letter-spacing:-1.15px;font-weight:620;color:#0c1820;line-height:1}.academy-brand strong>span{color:inherit;font-weight:380}.academy-brand small{font-size:7px;font-weight:550;letter-spacing:2.2px;color:#425267;line-height:1.2}.session-loading{min-height:100vh;background:#f7f9f6;display:flex;align-items:center;justify-content:center;gap:12px;font-size:13px;color:#6b8f7a}.session-loading>span{height:8px;width:8px;background:#a7c7b0;border-radius:50%}
+.academy-brand{display:inline-flex;align-items:center;gap:12px;white-space:nowrap;color:#376f44;flex-shrink:0}.academy-brand>svg{width:39px;height:34px}.academy-brand>span{display:flex;flex-direction:column;gap:5px}.academy-brand strong{font-size:23px;letter-spacing:-1.15px;font-weight:620;color:#0c1820;line-height:1}.academy-brand small{font-size:7px;font-weight:550;letter-spacing:2.2px;color:#425267;line-height:1.2}.session-loading{min-height:100vh;background:#f7f9f6;display:flex;align-items:center;justify-content:center;gap:12px;font-size:13px;color:#6b8f7a}.session-loading>span{height:8px;width:8px;background:#a7c7b0;border-radius:50%}
 
 input:focus,input:focus-visible,textarea:focus,textarea:focus-visible,select:focus,select:focus-visible,[contenteditable="true"]:focus{outline:none;outline-offset:0}

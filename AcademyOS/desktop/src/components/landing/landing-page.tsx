@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import {signupsPaused} from '@/lib/signup-availability';
 import Image from 'next/image';
 import {useRef,useState,type CSSProperties,type KeyboardEvent,type ReactNode} from 'react';
 import {DashIcon as Icon} from '../dashboard-icons';
@@ -16,7 +17,7 @@ function MotionLines({first,second}:{first:ReactNode;second:ReactNode}) {
 const stagger=(index:number)=>({'--lp-order':index} as CSSProperties);
 
 const steps=[
- {title:'Make it official.',label:'Create your owner account',copy:'Register your school and verify your email. Your school workspace begins with you.',icon:'shield',detail:'A clear first step',items:['School owner account','Email verification','Your school workspace']},
+ {title:'Make it official.',label:'Create your owner account',copy:signupsPaused?'When registration opens, you’ll create an owner account and verify your email.':'Register your school and verify your email. Your school workspace begins with you.',icon:'shield',detail:'A clear first step',items:['School owner account','Email verification','Your school workspace']},
  {title:'Make it your school.',label:'Shape your foundations',copy:'Add your identity, campuses, people and academic year. Bring the details together at your own pace.',icon:'palette',detail:'Built around your school',items:['Your school identity','Every campus and team','Academic foundations']},
  {title:'Bring the day together.',label:'Find your next step',copy:'Use your setup checklist to see what is ready and what needs attention. One considered step at a time.',icon:'check',detail:'A confident beginning',items:['A shared overview','Your setup progress','A place for every next step']},
 ];
@@ -42,8 +43,8 @@ function HomeContent(){
     </div>
     <div className="os-hero-copy lp-hero-copy" data-lp-reveal="hero">
      <span className="os-hero-tag"><i/> School operations platform</span>
-     <h1 id="lp-hero-title"><MotionLines first="Your school day," second={<em>in one place.</em>}/></h1>
-     <p>Connect campuses, classrooms and departments in one workspace for the people who run your school.</p>
+     <h1 id="lp-hero-title"><MotionLines first="Your school." second={<em>One connected system.</em>}/></h1>
+     <p>Manage academics, operations, people and parent engagement in one place.</p>
      <div className="lp-hero-actions"><LandingAccountLink className="os-button"/><a className="lp-text-link" href="#platform-demo">Explore AcademyOS <Icon name="down" size={14}/></a></div>
     </div>
     <div className="os-demo-frame" id="platform-demo" tabIndex={-1}><ProductPreview/></div>

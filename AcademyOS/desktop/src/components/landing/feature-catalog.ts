@@ -1,3 +1,5 @@
+import {signupsPaused} from '@/lib/signup-availability';
+
 /** Public product scope. Keep available workspace features separate from the roadmap. */
 export type LandingFeatureStatus='available'|'planned'|'prototype';
 
@@ -97,7 +99,7 @@ export const landingFeatures=featureGroups.flatMap(group=>group.features.map(fea
 
 export const landingFaqs=[
  {question:'What can my school use today?',answer:'The school owner workspace includes school profiles, campuses, academic foundations, student and staff directories, departments, branding, a setup checklist, and owner-managed staff activity records. The feature explorer clearly marks what is available and what is planned.'},
- {question:'How do I register my school?',answer:'Choose Register your school, create your school owner account, verify your email and add your school details. Your workspace then guides you through the next setup steps.'},
+ {question:'How do I register my school?',answer:signupsPaused?'School signups are temporarily paused. Select Register your school for the latest information on pre-registration.':'Choose Register your school, create your school owner account, verify your email and add your school details. Your workspace then guides you through the next setup steps.'},
  {question:'Can parents, students and teachers sign in?',answer:'Invited teachers can verify their email, choose a password and enter the teacher workspace. Other invited staff open their staff dashboard. Parent and student web portals are planned, and the mobile app is a prototype.'},
  {question:'Can I manage more than one campus?',answer:'Yes. Each campus can have its own address, photo, in-charge and selected staff and students. A person can belong to more than one campus, and each location keeps its own assignments.'},
  {question:'When will the planned modules be available?',answer:'AcademyOS is being built module by module. The roadmap separates the available school foundations, planned operational modules and mobile prototype. Release dates have not been announced.'},

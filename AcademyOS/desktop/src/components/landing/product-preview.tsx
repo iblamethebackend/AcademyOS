@@ -1,7 +1,7 @@
 'use client';
 
 import {useId,useRef,useState,type CSSProperties,type KeyboardEvent} from 'react';
-import {BrandMark} from '../brand';
+import {BrandMark,BrandWordmark} from '../brand';
 import {DashIcon as Icon} from '../dashboard-icons';
 import './product-preview.css';
 
@@ -66,10 +66,13 @@ function AttendancePreview({campus}:{campus:'main'|'north'}) {
   <figcaption><strong>Attendance</strong><span>Sample week</span></figcaption>
   <div className="lp-attendance-value">{values[4]}% <small>on Friday</small></div>
   <svg viewBox="0 0 248 110" role="img" aria-label={days.map((day,index)=>day+' '+values[index]+' percent').join(', ')}>
-   <defs><linearGradient id={gradient} x2="0" y2="1"><stop stopColor="#789e81" stopOpacity=".42"/><stop offset="1" stopColor="#789e81" stopOpacity=".03"/></linearGradient></defs>
-   {[30,60,90].map(y=><path key={y} d={`M 4 ${y} H 244`} stroke="#ede9e2"/>)}
+   <defs>
+    <linearGradient id={gradient} x2="0" y2="1"><stop stopColor="#ae57e9" stopOpacity=".38"/><stop offset="1" stopColor="#ff6b6b" stopOpacity=".03"/></linearGradient>
+    <linearGradient id={gradient+'-line'}><stop stopColor="#db630d"/><stop offset=".52" stopColor="#dc356e"/><stop offset="1" stopColor="#8e3edf"/></linearGradient>
+   </defs>
+   {[30,60,90].map(y=><path key={y} d={`M 4 ${y} H 244`} stroke="var(--lp-line)"/>)}
    <path d={line+' L 244,106 H 4 Z'} fill={`url(#${gradient})`}/>
-   <path d={line} stroke="#527960" strokeWidth="2.5" fill="none"/>
+   <path d={line} stroke={`url(#${gradient}-line)`} strokeWidth="2.5" fill="none"/>
   </svg>
   <div className="lp-chart-days" aria-hidden="true">{days.map(day=><span key={day}>{day}</span>)}</div>
  </figure>;
@@ -104,7 +107,7 @@ export function ProductPreview(){
   <div className="lp-demo-window">
    <div className="lp-demo-shell">
     <div className="lp-demo-sidebar">
-     <div className="lp-demo-wordmark"><BrandMark/><strong>Academy<span>OS</span></strong></div>
+     <div className="lp-demo-wordmark"><BrandMark/><BrandWordmark/></div>
      <div className="lp-demo-tablist" role="tablist" aria-label="Explore the school workspace" style={{'--preview-tab':tabs.findIndex(item=>item.id===tab)} as CSSProperties}>
       {tabs.map((item,index)=><button key={item.id} type="button" role="tab" id={instanceId+'-tab-'+item.id} aria-controls={instanceId+'-panel-'+item.id} aria-selected={tab===item.id} tabIndex={tab===item.id?0:-1} ref={element=>{tabRefs.current[index]=element}} onClick={()=>changeTab(item.id)} onKeyDown={event=>moveTab(event,index)}><Icon name={item.icon} size={15}/><span>{item.label}</span></button>)}
      </div>

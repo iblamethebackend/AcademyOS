@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import {signupsPaused} from '@/lib/signup-availability';
 import {usePathname} from 'next/navigation';
 import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 'react';
 import {Brand} from '../brand';
@@ -21,9 +22,9 @@ const navGroups=[{label:'Product',pages:products},{label:'Workspaces',pages:work
 const footerGroups=[...navGroups,{label:'Trust',pages:[resources.find(p=>p.path==='legal')!,...trustPages]}];
 
 export function LandingAccountLink({className,label,iconSize=17}:{className?:string;label?:string;iconSize?:number}){
- const {accountHref,accountLabel,accountLoading}=usePublicSettings();
- const content=<>{label||accountLabel}<Icon name="arrow" size={iconSize}/></>;
- if(accountLoading)return <span className={(className?className+' ':'')+'os-account-slot'} aria-hidden="true">{content}</span>;
+ const {accountHref,accountLabel,accountLoading,signedIn}=usePublicSettings();
+ const content=<>{signupsPaused&&!signedIn?accountLabel:label||accountLabel}<Icon name="arrow" size={iconSize}/></>;
+ if(accountLoading&&!signupsPaused)return <span className={(className?className+' ':'')+'os-account-slot'} aria-hidden="true">{content}</span>;
  return <Link className={className} href={accountHref}>{content}</Link>;
 }
 
@@ -33,7 +34,9 @@ export function MarketingShell({children}:{children:ReactNode}){
  const pathname=usePathname();
  const account=useLandingAccount();
  const accountHref=account.destination||'/register-school';
- const accountLabel=!account.destination?'Register your school':account.destination==='/register-school'?'Continue setup':account.destination==='/login'?'Open your account':'Go to dashboard';
+ const accountLabel=accountHref==='/register-school'
+  ? account.destination&&!signupsPaused?'Continue setup':'Register your school'
+  : accountHref==='/login'?'Open your account':'Go to dashboard';
  const root=useRef<HTMLDivElement>(null),header=useRef<HTMLElement>(null),menuButton=useRef<HTMLButtonElement>(null);
  const [theme,setTheme]=useState<'light'|'dark'>('light'),[motionOff,setMotionOff]=useState(false),[reduced,setReduced]=useState(false);
  const [menu,setMenu]=useState(false),[group,setGroup]=useState(''),[showDock,setShowDock]=useState(false);
@@ -51,6 +54,7 @@ export function MarketingShell({children}:{children:ReactNode}){
  function toggleMotion(){setMotionOff(!motionOff);try{localStorage.setItem('academyos.public-motion',motionOff?'on':'off')}catch{}}
  function toggleTheme(){const next=theme==='light'?'dark':'light';setTheme(next);try{localStorage.setItem('academyos.landing-theme',next)}catch{}}
  const guest=!account.loading&&!account.destination;
+ const showSignIn=guest||(signupsPaused&&account.loading);
  return <Settings.Provider value={{accountHref,accountLabel,accountLoading:account.loading,signedIn:!!account.destination,guest,theme,paused,reduced,toggleMotion}}>
   <div ref={root} className="lp-root os-public" data-theme={theme} data-motion={paused?'off':'on'}>
    <a href="#landing-main" className="lp-skip">Skip to content</a><div className="lp-reading-progress" aria-hidden="true"/>
@@ -61,7 +65,7 @@ export function MarketingShell({children}:{children:ReactNode}){
        <div id={'public-menu-'+g.label} className="os-nav-menu" hidden={g.label!==group}>{g.pages.map(p=><Link href={'/'+p.path} aria-current={pathname==='/'+p.path?'page':undefined} key={p.path}><Icon name={p.icon} size={16}/>{p.label}</Link>)}</div></div>)}
       <Link href="/pricing" aria-current={pathname==='/pricing'?'page':undefined}>Pricing</Link><Link href="/faq" aria-current={pathname==='/faq'?'page':undefined}>FAQ</Link><LandingAccountLink className="lp-mobile-register" iconSize={16}/>
      </nav>
-     <div className="lp-header-actions"><button type="button" className="lp-theme-toggle" onClick={toggleTheme} aria-label={theme==='light'?'Switch to dark theme':'Switch to light theme'}><Icon name={theme==='light'?'spark':'leaf'} size={16}/></button>{guest&&<Link className="lp-signin" href="/login">Sign in</Link>}<LandingAccountLink className="lp-header-cta" iconSize={15}/><button ref={menuButton} type="button" className="lp-menu-toggle" aria-label={menu?'Close navigation':'Open navigation'} aria-controls="lp-navigation" aria-expanded={menu} onClick={()=>{setMenu(!menu);setGroup('')}}><Icon name={menu?'close':'menu'} size={20}/></button></div>
+     <div className="lp-header-actions"><button type="button" className="lp-theme-toggle" onClick={toggleTheme} aria-label={theme==='light'?'Switch to dark theme':'Switch to light theme'}><Icon name={theme==='light'?'spark':'leaf'} size={16}/></button>{showSignIn&&<Link className="lp-signin" href="/login">Sign in</Link>}<LandingAccountLink className="lp-header-cta" iconSize={15}/><button ref={menuButton} type="button" className="lp-menu-toggle" aria-label={menu?'Close navigation':'Open navigation'} aria-controls="lp-navigation" aria-expanded={menu} onClick={()=>{setMenu(!menu);setGroup('')}}><Icon name={menu?'close':'menu'} size={20}/></button></div>
     </div>
    </header>
    {children}
