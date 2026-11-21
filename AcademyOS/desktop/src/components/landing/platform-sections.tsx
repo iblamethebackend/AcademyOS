@@ -8,6 +8,7 @@ import {featureStatusLabels,landingFaqs,landingFeatures,type LandingFeatureStatu
 import {usePublicSettings} from './marketing-shell';
 import {departmentTemplates} from '@/lib/department-workspaces';
 import {CostWorksheet} from './cost-worksheet';
+import {Tabs,TabsContent,TabsList,TabsTrigger} from './workspace-tabs';
 
 export function SectionTitle({label,title,copy}:{label:string;title:string;copy?:string}){
  return <div className="os-section-title" data-lp-reveal="rise"><span className="os-kicker">{label}</span><h2>{title}</h2>{copy&&<p>{copy}</p>}</div>
@@ -34,13 +35,28 @@ const roles=[
  ['Support staff','Know what needs attention.','Open the staff dashboard for your assigned campuses, school role and outstanding work.','Assigned work','School membership','Campus assignment','Task list','workspaces/staff'],
 ];
 export function RoleStudio(){
- const [i,set]=useState(0),r=roles[i];
- return <section id="workspace" className="os-section lp-wrap">
-  <SectionTitle label="Built for your team" title="One school. Different working days." copy="Choose a role to see the work that belongs in its workspace."/>
-  <Switcher options={roles.map(x=>x[0])} selected={i} onSelect={set} label="School role"/>
-  <div className="os-role-card" key={r[0]}><div><span className="os-kicker">{r[0]}</span><h3>{r[1]}</h3><p>{r[2]}</p><Link className="os-inline-link" href={'/'+r[7]}>Explore this workflow <Icon name="arrow" size={15}/></Link></div>
-   <div className="os-sheet"><div className="os-sheet-head"><Icon name="grid" size={18}/><strong>{r[3]}</strong><small>Example</small></div>{r.slice(4,7).map((v,n)=><div className="os-sheet-row" key={v}><span className="os-row-icon"><Icon name={['document','calendar','people'][n]} size={16}/></span>{v}<span className="os-mini-bar"><i style={{width:(89-n*20)+'%'}}/></span></div>)}</div>
-  </div>
+ return <section id="workspace" className="os-section lp-wrap ac-role-section" aria-labelledby="ac-roles-title">
+  <header className="ac-section-heading">
+   <h2 id="ac-roles-title">One school.<br/>Different working days.</h2>
+   <p>Pick a role to see what each team can do in its school workspace.</p>
+  </header>
+  <Tabs defaultValue="0" className="ac-role-tabs">
+   <TabsList aria-label="School role" className="ac-role-list">
+    {roles.map(([label],index)=><TabsTrigger value={String(index)} key={label}>{label}</TabsTrigger>)}
+   </TabsList>
+   {roles.map(([label,title,copy,example,first,second,third,href],index)=>(
+    <TabsContent key={label} value={String(index)} className="ac-role-panel">
+     <div className="ac-role-copy">
+      <h3>{title}</h3><p>{copy}</p>
+      <Link href={'/'+href}>Explore this workflow <Icon name="arrow" size={16}/></Link>
+     </div>
+     <div className="ac-role-example">
+      <div><Icon name="grid" size={18}/><strong>{example}</strong><span>Example</span></div>
+      <ul>{[first,second,third].map((row,i)=><li key={row}><Icon name={['document','calendar','people'][i]} size={17}/>{row}</li>)}</ul>
+     </div>
+    </TabsContent>
+   ))}
+  </Tabs>
  </section>
 }
 export function WorkspaceOrbit(){

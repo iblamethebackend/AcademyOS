@@ -57,22 +57,25 @@ function AttendancePreview({campus}:{campus:'main'|'north'}) {
  const values=attendance[campus];
  const days=['Mon','Tue','Wed','Thu','Fri'];
  const gradient=useId();
- const points=values.map((value,index)=>[index*60+4,100-(value-85)*6]);
+ const width=250;
+ const step=width/days.length;
+ const points=values.map((value,index)=>[(index+.5)*step,100-(value-85)*6]);
+ const start=points[0][0],end=points[points.length-1][0];
  const line=points.slice(1).reduce((path,[x,y],index)=>{
   const [px,py]=points[index];
-  return path+` C ${px+30},${py} ${x-30},${y} ${x},${y}`;
+  return path+` C ${px+step/2},${py} ${x-step/2},${y} ${x},${y}`;
  },'M '+points[0].join(','));
  return <figure className="lp-attendance">
   <figcaption><strong>Attendance</strong><span>Sample week</span></figcaption>
   <div className="lp-attendance-value">{values[4]}% <small>on Friday</small></div>
-  <svg viewBox="0 0 248 110" role="img" aria-label={days.map((day,index)=>day+' '+values[index]+' percent').join(', ')}>
+  <svg viewBox={`0 0 ${width} 110`} preserveAspectRatio="none" role="img" aria-label={days.map((day,index)=>day+' '+values[index]+' percent').join(', ')}>
    <defs>
     <linearGradient id={gradient} x2="0" y2="1"><stop stopColor="#ae57e9" stopOpacity=".38"/><stop offset="1" stopColor="#ff6b6b" stopOpacity=".03"/></linearGradient>
     <linearGradient id={gradient+'-line'}><stop stopColor="#db630d"/><stop offset=".52" stopColor="#dc356e"/><stop offset="1" stopColor="#8e3edf"/></linearGradient>
    </defs>
-   {[30,60,90].map(y=><path key={y} d={`M 4 ${y} H 244`} stroke="var(--lp-line)"/>)}
-   <path d={line+' L 244,106 H 4 Z'} fill={`url(#${gradient})`}/>
-   <path d={line} stroke={`url(#${gradient}-line)`} strokeWidth="2.5" fill="none"/>
+   {[30,60,90].map(y=><path key={y} d={`M ${start} ${y} H ${end}`} stroke="var(--lp-line)" vectorEffect="non-scaling-stroke"/>)}
+   <path d={`${line} L ${end},106 H ${start} Z`} fill={`url(#${gradient})`}/>
+   <path d={line} stroke={`url(#${gradient}-line)`} strokeWidth="2.5" fill="none" vectorEffect="non-scaling-stroke"/>
   </svg>
   <div className="lp-chart-days" aria-hidden="true">{days.map(day=><span key={day}>{day}</span>)}</div>
  </figure>;

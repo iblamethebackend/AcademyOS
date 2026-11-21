@@ -78,7 +78,7 @@
 .lp-attendance-value { margin-top: 10px; color: var(--ink); font-size: 23px; font-weight: 600; }
 .lp-attendance-value small { font-weight: 400; }
 .lp-attendance svg { display: block; width: 100%; }
-.lp-chart-days { display: flex; justify-content: space-between; }
+.lp-chart-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); text-align: center; }
 .lp-root .lp-teams { padding-block: 30px 60px; text-align: center; }
 .lp-teams h2 { font-size: clamp(30px,3.1vw,48px); letter-spacing: -.045em; font-weight: 650; }
 .lp-teams>p { color: var(--lp-muted); margin-top: 7px; }

@@ -30,7 +30,8 @@ export function LandingAccountLink({className,label,iconSize=17}:{className?:str
 
 function SiteLinks({pages}:{pages:MarketingPage[]}){return <>{pages.map(p=><Link key={p.path} prefetch={false} href={'/'+p.path}>{p.label}</Link>)}</>}
 
-export function MarketingShell({children}:{children:ReactNode}){
+export function MarketingShell({children,layout='marketing'}:{children:ReactNode;layout?:'marketing'|'homepage'|'demo'}){
+ const home=layout==='homepage';
  const pathname=usePathname();
  const account=useLandingAccount();
  const accountHref=account.destination||'/register-school';
@@ -44,19 +45,20 @@ export function MarketingShell({children}:{children:ReactNode}){
  useLandingMotion(root,paused);
  useEffect(()=>{
   const pref=matchMedia('(prefers-reduced-motion: reduce)');const sync=()=>setReduced(pref.matches);sync();pref.addEventListener('change',sync);
-  try{if(localStorage.getItem('academyos.landing-theme')==='dark')setTheme('dark');setMotionOff(localStorage.getItem('academyos.public-motion')==='off')}catch{}
+  try{if(!home&&localStorage.getItem('academyos.landing-theme')==='dark')setTheme('dark');setMotionOff(localStorage.getItem('academyos.public-motion')==='off')}catch{}
+  if(home)return()=>pref.removeEventListener('change',sync);
   const observer=new IntersectionObserver(([e])=>setShowDock(!e.isIntersecting&&e.boundingClientRect.top<0));
   const hero=root.current?.querySelector('main>section:first-child');if(hero)observer.observe(hero);
   function outside(e:PointerEvent){if(!header.current?.contains(e.target as Node)){setGroup('');setMenu(false)}}
   document.addEventListener('pointerdown',outside);
   return()=>{pref.removeEventListener('change',sync);observer.disconnect();document.removeEventListener('pointerdown',outside)};
- },[]);
+ },[home]);
  function toggleMotion(){setMotionOff(!motionOff);try{localStorage.setItem('academyos.public-motion',motionOff?'on':'off')}catch{}}
  function toggleTheme(){const next=theme==='light'?'dark':'light';setTheme(next);try{localStorage.setItem('academyos.landing-theme',next)}catch{}}
  const guest=!account.loading&&!account.destination;
  const showSignIn=guest||(signupsPaused&&account.loading);
  return <Settings.Provider value={{accountHref,accountLabel,accountLoading:account.loading,signedIn:!!account.destination,guest,theme,paused,reduced,toggleMotion}}>
-  <div ref={root} className="lp-root os-public" data-theme={theme} data-motion={paused?'off':'on'}>
+  {home?<div ref={root} className="academy-home" data-motion={paused?'off':'on'}>{children}</div>:<div ref={root} className={'lp-root os-public'+(layout==='demo'?' ac-home-shell':'')} data-theme={theme} data-motion={paused?'off':'on'}>
    <a href="#landing-main" className="lp-skip">Skip to content</a><div className="lp-reading-progress" aria-hidden="true"/>
    <header className="lp-header" ref={header} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)){setGroup('');setMenu(false)}}} onKeyDown={e=>{if(e.key==='Escape'){if(group){header.current?.querySelector<HTMLButtonElement>('[aria-controls="public-menu-'+group+'"]')?.focus();setGroup('')}else{setMenu(false);menuButton.current?.focus()}}}}>
     <div className="lp-header-inner"><Brand href="/" compact/>
@@ -74,6 +76,6 @@ export function MarketingShell({children}:{children:ReactNode}){
     <div className="lp-footer-bottom"><span>© {new Date().getFullYear()} AcademyOS</span><div><Link href="/legal">Trust centre</Link><button type="button" disabled={reduced} onClick={toggleMotion}>{paused?'Motion reduced':'Reduce motion'}<Icon name="spark" size={13}/></button></div></div>
    </footer>
    {showDock&&!menu&&!account.loading&&<LandingAccountLink className="os-mobile-dock" iconSize={15}/>}
-  </div>
+  </div>}
  </Settings.Provider>
 }

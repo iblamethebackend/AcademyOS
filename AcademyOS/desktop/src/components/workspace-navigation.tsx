@@ -10,7 +10,7 @@ import {WorkspaceTabIndicator} from './workspace-tab-indicator';
 import './workspace-navigation.css';
 
 const groups=[
- {label:'Workspace',pages:['overview']},
+ {label:'Workspace',pages:['overview','operations']},
  {label:'Your school',pages:['school','campuses','academics']},
  {label:'People & teams',pages:['people','staff-activity','departments']},
  {label:'Manage',pages:['branding','launch','settings']},

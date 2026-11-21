@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import {classes,classById,students,roster,schedule,personalTasks,attendanceCounts,registerKey,dateLabel,addDays,teacher} from '@/lib/teacher/model';
+import {classes,classById,roster,schedule,personalTasks,attendanceCounts,registerKey,dateLabel,addDays,teacher} from '@/lib/teacher/model';
 import {DashIcon as Icon} from '../dashboard-icons';
 import {useTeacher} from './teacher-context';
-import {TeacherBadge,TeacherHeading,TeacherPanel} from './teacher-ui';
+import {WorkspaceSummary} from '../role-dashboard/workspace-summary';
+import {TeacherBadge,TeacherPanel} from './teacher-ui';
 
 export function TeacherToday() {
   const {state,update}=useTeacher();
@@ -21,49 +22,15 @@ export function TeacherToday() {
   const prepared=sessions.filter(session=>state.lessons.some(lesson=>lesson.classId===session.group.id&&lesson.date===teachingDate&&lesson.status!=='Draft')).length;
   const preparation=sessions.length?Math.round(prepared/sessions.length*100):0;
   const taskCount=personalTasks.filter(task=>!state.completedTasks.includes(task.id)).length;
-  const first=sessions[0];
-  const stats=[
-    {value:classes.length,label:'Assigned classes',note:'This academic year',icon:'school',href:'classes',tone:'sage'},
-    {value:students.length,label:'Total students',note:teacher.subject,icon:'people',href:'classes',tone:'lilac'},
-    {value:reviewCount,label:'Submissions to review',note:reviewCount?'Awaiting your feedback':'All caught up',icon:'file',href:'assignments',tone:'sand'},
-    {value:state.lessons.filter(lesson=>lesson.status==='Draft').length,label:'Lesson drafts',note:'Continue where you left off',icon:'book',href:'lessons',tone:'blue'},
-  ];
-
   return <>
-    <TeacherHeading eyebrow="YOUR DAILY OVERVIEW" title="Your teaching workspace" description="Explore a typical teaching day in this anonymous preview.">
-      <span className="tr-date-pill"><Icon name="calendar" size={16}/>{dateLabel(state.referenceDate,{weekday:'short',day:'numeric',month:'short'})}</span>
-      <Link className="button" href="/teacher/timetable">Timetable<Icon name="arrow" size={15}/></Link>
-    </TeacherHeading>
-
-    <div className="tr-focus-grid">
-      <section className="tr-day-focus" aria-label="Morning attendance">
-        <div className="tr-focus-content">
-          <span className="tr-focus-kicker"><span/>{finalized?'REGISTER COMPLETE':'START WITH YOUR CLASS'}</span>
-          <h2>{finalized?'Attendance, taken care of.':'A great day starts here.'}</h2>
-          <p>{finalized?'Your Grade 6 A morning register is finalized.':remaining?`${remaining} students left to mark in your Grade 6 A register.`:'Your Grade 6 A register is ready for review.'}</p>
-          <Link href="/teacher/attendance?class=6a" className="button tr-focus-button">{finalized?'View attendance':remaining?'Take attendance':'Review attendance'}<Icon name="arrow" size={16}/></Link>
-        </div>
-        {first&&<Link href={'/teacher/lessons?class='+first.group.id} className="tr-first-lesson">
-          <span className="tr-first-label"><Icon name="clock" size={14}/>{day<5?'FIRST LESSON':'MONDAY’S FIRST LESSON'}</span>
-          <strong>{first.time}<small>– {first.end}</small></strong>
-          <span className="tr-first-class">{first.group.name}<Icon name="arrow" size={16}/></span>
-          <span className="tr-first-room">{first.group.subject} · {first.group.room}</span>
-        </Link>}
-      </section>
-
-      <section className="tr-preparation-card" aria-label="Lesson preparation">
-        <div className="tr-preparation-heading"><span className="tr-preparation-icon"><Icon name="book" size={18}/></span><h2>Lesson preparation</h2><span>{preparation}%</span></div>
-        <p><strong>{prepared} of {sessions.length}</strong> scheduled lessons ready</p>
-        <div className="tr-preparation-progress" role="progressbar" aria-label="Scheduled lessons prepared" aria-valuemin={0} aria-valuemax={sessions.length||1} aria-valuenow={prepared}><span style={{width:preparation+'%'}}/></div>
-        <div className="tr-preparation-bottom"><span>{day<5?'For today':'For Monday'}</span><Link href="/teacher/lessons">View lesson plans<Icon name="arrow" size={14}/></Link></div>
-      </section>
-    </div>
-
-    <div className="tr-stat-grid">{stats.map(stat=><Link href={'/teacher/'+stat.href} className="tr-stat" key={stat.label}>
-      <div className="tr-stat-label"><span>{stat.label}</span><span className={'tr-stat-icon '+stat.tone}><Icon name={stat.icon} size={18}/></span></div>
-      <strong>{stat.value}</strong><div className="tr-stat-caption"><span>{stat.note}</span><Icon name="arrow" size={15}/></div>
-    </Link>)}</div>
-
+    <WorkspaceSummary context={dateLabel(state.referenceDate,{weekday:'long',day:'numeric',month:'long'})} title="Make room for great teaching."
+      description="Your assigned classes, lesson delivery and marking. One focused day."
+      action={<Link href="/teacher/attendance?class=6a">{finalized?'View attendance':'Take attendance'}</Link>}
+      stats={[
+        {label:'Classes today',value:sessions.length,note:prepared+' lessons prepared · '+preparation+'% ready'},
+        {label:'Attendance to submit',value:finalized?'Complete':remaining,note:'Grade 6 A · morning register'},
+        {label:'Work to review',value:reviewCount,note:'Submissions awaiting feedback'},
+      ]}/>
     <div className="tr-grid-two tr-dashboard-grid">
       <TeacherPanel title={day<5?'Today’s schedule':'Monday’s schedule'} description={sessions.length+' lessons · '+teacher.subject} action={<Link href="/teacher/timetable">Full timetable<Icon name="arrow" size={14}/></Link>}>
         <div className="tr-schedule-list">{sessions.map(session=>{

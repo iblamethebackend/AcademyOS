@@ -2,7 +2,7 @@ import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import {marketingPages} from '@/components/landing/marketing-catalog';
 import {MarketingDetail} from '@/components/landing/marketing-detail';
-import {LandingPage} from '@/components/landing/landing-page';
+import {WorkspaceDemoPage} from '@/components/landing/workspace-demo-page';
 
 type PageProps={params:Promise<{marketing:string[]}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 export const dynamicParams=false;
@@ -16,7 +16,7 @@ export async function generateMetadata({params}:PageProps):Promise<Metadata>{
 function count(value:unknown,max:number){return typeof value==='string'&&/^\d{1,3}$/.test(value)&&+value>=1&&+value<=max?String(+value):undefined}
 export default async function Page({params,searchParams}:PageProps){
  const path=(await params).marketing.join('/');
- if(path==='platform/try-now')return <LandingPage/>;
+ if(path==='platform/try-now')return <WorkspaceDemoPage/>;
  const page=marketingPages.find(p=>p.path===path);
  if(!page)notFound();
  const query=path==='platform/school-report'||path==='tools/readiness-check'?await searchParams:{};

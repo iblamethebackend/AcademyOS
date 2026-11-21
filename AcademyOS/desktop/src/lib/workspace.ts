@@ -1,5 +1,6 @@
 export const workspacePages=[
- {id:'overview',label:'Overview',icon:'home',title:'Your school, beautifully connected.',description:'A little clarity for everything that comes next.'},
+ {id:'overview',label:'Get started',icon:'home',title:'A good school starts here.',description:'School registration, invitations and account access.'},
+ {id:'operations',label:'School administration',icon:'grid',title:'Your institution, in good order.',description:'School operations, setup readiness and staff activity.'},
  {id:'school',label:'School profile',icon:'school',title:'A place to call your own.',description:'Your school identity, contact details and workspace address.'},
  {id:'campuses',label:'Campuses',icon:'building',title:'Your campuses',description:'Manage your school locations.'},
  {id:'academics',label:'Academic year',icon:'book',title:'A thoughtful start to the year.',description:'Grades, subjects, working days and your academic calendar.'},
