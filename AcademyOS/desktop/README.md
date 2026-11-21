@@ -21,7 +21,10 @@ Run `npm ci` and `npm run dev` from this directory. Open `http://localhost:3000`
 ```powershell
 npm run build
 npm run check
+npm test
 ```
+
+`npm test` runs the Vitest unit tests for the pure domain modules in `src/lib` (starting with `workspace`, `campuses` and `departments`). They run in Node and need no server, browser or Supabase project.
 
 Browser scripts require Playwright and Microsoft Edge. Install `playwright` as a development dependency, or set `PLAYWRIGHT_MODULE` to an existing local installation, then run with the local server active:
 
@@ -63,7 +66,7 @@ Final campus image prompt:
 
 `/signup` now offers two entries: **Register your school** and **Join your school**. Existing invitation sign-up is at `/signup/join`. School registration is at `/register-school`.
 
-The school registration preview has four steps: owner account details, simulated email verification, school identity/contact/workspace address, and review. Use the visible verification code `246810`; no email is sent. Codes expire after five minutes in the UI and can be renewed. Passwords are checked in memory and then discarded.
+The school registration preview has four steps: owner account details, simulated email verification, school identity/contact/workspace address, and review. Use the visible verification code `[credential:18b40605-d9a1-4f89-835c-3889bbaccd3b]`; no email is sent. Codes expire after five minutes in the UI and can be renewed. Passwords are checked in memory and then discarded.
 
 Creation saves a separate browser-local school workspace with the owner as its only staff member, one main campus, no students, and no completed setup steps. It then opens `/setup`. The previous Greenfield fixture and other registered schools remain separate. A workspace address must be unique within this browser. Real global uniqueness and email verification need a backend.
 
