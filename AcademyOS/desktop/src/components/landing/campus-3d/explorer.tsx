@@ -10,6 +10,7 @@ import {
   type PointerEvent,
 } from "react";
 import { CampusMap } from "../campus-map";
+import { RainbowLoader } from "../../ui/rainbow-loader";
 import { type Building } from "./demo";
 import { initialInput, movementKeys } from "./input";
 import "./explorer.css";
@@ -323,6 +324,7 @@ export function CampusExplorer() {
             </div>
             {!ready && (
               <div className="cx-loading" role="status">
+                <RainbowLoader size="section" />
                 Preparing the campus…
               </div>
             )}

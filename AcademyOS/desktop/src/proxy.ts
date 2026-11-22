@@ -46,8 +46,9 @@ export async function proxy(request:NextRequest){
   }
  }
  if(inactive&&request.nextUrl.pathname.startsWith('/api/')){const denied=NextResponse.json({code:'SESSION_INACTIVE',error:'You have been signed out after three days of inactivity.'},{status:401});response.cookies.getAll().forEach(c=>denied.cookies.set(c));denied.headers.set('Cache-Control','private, no-store');return denied}
- const protectedPath=/^\/(workspace|setup|dashboard|staff|teacher|director)(\/|$)/.test(request.nextUrl.pathname);
- if(protectedPath&&!authenticated){
+ // The personal dashboard checks both a verified Auth session and the restricted pending signup cookie.
+ const protectedPath=/^\/(workspace|setup|staff|teacher|director)(\/|$)/.test(request.nextUrl.pathname);
+ if((protectedPath&&!authenticated)||(inactive&&request.nextUrl.pathname==='/dashboard')){
   const target=new URL('/login',request.url);target.searchParams.set('next',request.nextUrl.pathname);if(inactive)target.searchParams.set('reason','inactive');
   const redirect=NextResponse.redirect(target);
   response.cookies.getAll().forEach(c=>redirect.cookies.set(c));

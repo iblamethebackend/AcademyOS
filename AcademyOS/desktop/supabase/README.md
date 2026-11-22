@@ -42,6 +42,21 @@ The service-role key shared in chat should be rotated in Supabase before product
 
 Implementation references: [Supabase SSR clients](https://supabase.com/docs/guides/auth/server-side/creating-a-client), [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security).
 
+## Dashboard-first account signup
+
+Use a separate Supabase project to try this flow while production registration is paused. Apply `account-signup-rate.sql`, enable new users and email confirmation in Supabase Auth, and allow the local `/auth/callback` URL. Set `NEXT_PUBLIC_ACCOUNT_SIGNUP_ENABLED=true` in the local environment and restart Next.js.
+
+The password signup route creates an unconfirmed Auth user. Its temporary dashboard session grants access only to the verification screen. **Verify now** requests the Supabase confirmation email. Configure confirmation email delivery and use the repository's `email-templates/confirm-owner.html` template for a link that opens the callback directly. Verified users can then join a school or register their own.
+
+## Google sign-in for local development
+
+1. In Google Auth Platform, configure the consent screen and create a **Web application** OAuth client. If the app is in Testing, add the Google accounts that will test sign-in. Use the Supabase Google provider’s callback URL as the authorized redirect URI in Google Cloud (`https://<project-ref>.supabase.co/auth/v1/callback` for a hosted project).
+2. Set the client ID and secret in **Supabase → Authentication → Sign In / Providers → Google**. Add the exact local AcademyOS callback to Supabase’s Redirect URLs, such as `http://127.0.0.1:3000/auth/callback`. Google Cloud receives the Supabase callback and Supabase sends the browser back to the AcademyOS callback.
+3. For a shared backend whose public signups are paused, disable **Allow new users to sign up** in Supabase before enabling Google. That setting also affects local clients connected to the same backend. Use a separate development project to test new-account creation.
+4. Set `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true` alongside `NEXT_PUBLIC_SUPABASE_ENABLED=true` in the local `.env.local` and restart Next.js. Test with an existing account that belongs to an AcademyOS school.
+
+[Supabase Google provider setup](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) · [Redirect URL configuration](https://supabase.com/docs/guides/auth/redirect-urls)
+
 
 ## Schema applied by project owner
 

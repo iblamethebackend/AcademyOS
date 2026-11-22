@@ -29,4 +29,4 @@ export function touchDemoSession(){
  for(const storage of ['sessionStorage','localStorage'] as const)try{if(window[storage].getItem(SESSION_KEY))window[storage].setItem(SESSION_KEY,JSON.stringify(next))}catch{/* The tab retains its preview session. */}
  return true;
 }
-export function safeDestination(value:unknown){if(value==='/dashboard')return '/workspace';return typeof value==='string'&&(value==='/register-school'||value==='/dashboard'||/^\/workspace\/departments\/[A-Za-z0-9_%.-]+$/.test(value)||/^\/workspace(?:\/(school|campuses|academics|people|departments|branding|launch|settings))?$/.test(value)||/^\/setup(?:\/(school|academics|people|branding|launch|lifecycle))?$/.test(value))?value:'/workspace'}
+export function safeDestination(value:unknown){if(value==='/dashboard')return '/workspace';return typeof value==='string'&&(value==='/register-school'||value==='/dashboard'||/^\/workspace\/departments\/[A-Za-z0-9_%.-]+$/.test(value)||/^\/workspace(?:\/(school|campuses|academics|people|departments|branding|settings))?$/.test(value)||/^\/setup(?:\/(school|academics|people|branding|lifecycle))?$/.test(value))?value:'/workspace'}

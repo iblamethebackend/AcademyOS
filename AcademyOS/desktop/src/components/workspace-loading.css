@@ -1,7 +1,6 @@
 .workspace-loading-screen{min-height:100dvh;display:grid;place-items:center;padding:24px;background:#f6f8f4;color:#294b38;font-family:Inter,'Segoe UI',sans-serif}
-.workspace-loading-card{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:15px;width:min(100%,355px);padding:10px}
+.workspace-loading-card{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:15px;width:min(100%,355px);padding:10px}
 .workspace-loading-indicator{display:grid;place-items:center;width:36px;height:36px;color:#947443}
-.workspace-loading-indicator>span{display:block;width:25px;height:25px;border:2px solid #dfe8dc;border-top-color:#527c5b;border-radius:50%;animation:workspace-loading-spin .85s linear infinite}
 .workspace-loading-copy h1{font-size:15px;font-weight:550;line-height:1.5;letter-spacing:-.25px;margin:0;color:#31533e}
 .workspace-loading-copy p{font-size:11px;line-height:1.8;margin:5px 0 0;color:#81907c;overflow-wrap:anywhere}
 .workspace-loading-actions{grid-column:2;display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:9px}
@@ -9,5 +8,3 @@
 .workspace-loading-actions a{font-size:10px;color:#6a8066;text-decoration:underline;text-underline-offset:3px}
 .workspace-loading-actions :is(button,a):focus-visible{outline:2px solid #6e946e;outline-offset:3px}
 .workspace-loading-card.has-error{width:min(100%,410px)}
-@keyframes workspace-loading-spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.workspace-loading-indicator>span{animation:none;border-right-color:#527c5b}}

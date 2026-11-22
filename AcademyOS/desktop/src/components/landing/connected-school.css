@@ -11,7 +11,6 @@
 .lp-header { top: 8px; width: min(1490px,96%); margin-top: 8px; }
 .lp-header-inner { min-height: 66px; padding-inline: clamp(16px,2.3vw,34px); }
 .lp-root .academy-brand strong { font-weight: 680; }
-.lp-root .academy-brand strong>span { color: inherit; font-weight: 380; }
 .lp-nav { background: transparent; }
 .lp-nav>a { font-size: 13px; color: var(--lp-ink); }
 .lp-root .lp-header-cta { background: var(--action); color: white; border-color: transparent; border-radius: 11px; }
@@ -51,7 +50,7 @@
 .lp-demo .lp-demo-sidebar { display: flex; padding: 17px 9px; background: #fff; border: 0; border-right: 1px solid var(--line); }
 .lp-demo .lp-demo-wordmark { color: var(--ink); }
 .lp-demo-wordmark svg { width: 22px; height: 22px; }
-.lp-demo-wordmark strong span { font-weight: 400; }
+
 .lp-demo .lp-demo-tablist { display: flex; flex-direction: column; margin: 25px 0 0; background: transparent; border: 0; padding: 0; }
 .lp-demo .lp-demo-tablist::before { display: none; }
 .lp-demo .lp-demo-tablist>button { justify-content: flex-start; padding: 8px; min-height: 35px; font-size: 11px; color: var(--muted); text-align: left; }
@@ -79,7 +78,7 @@
 .lp-attendance-value { margin-top: 10px; color: var(--ink); font-size: 23px; font-weight: 600; }
 .lp-attendance-value small { font-weight: 400; }
 .lp-attendance svg { display: block; width: 100%; }
-.lp-chart-days { display: flex; justify-content: space-between; }
+.lp-chart-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); text-align: center; }
 .lp-root .lp-teams { padding-block: 30px 60px; text-align: center; }
 .lp-teams h2 { font-size: clamp(30px,3.1vw,48px); letter-spacing: -.045em; font-weight: 650; }
 .lp-teams>p { color: var(--lp-muted); margin-top: 7px; }
@@ -98,7 +97,6 @@
 .lp-workspace-section .lp-section-heading p { margin-top: 18px; }
 .lp-workspace-section .lp-hero-art { height: 400px; }
 .lp-root em { font: inherit; color: #607b64; }
-.lp-root[data-theme="light"] .lp-hero-copy em { color: var(--ink); }
 .lp-root[data-theme="dark"] em { color: #c2d5bc; }
 .lp-reading-progress { background: var(--action); }
 @container lp-demo (max-width:590px) {

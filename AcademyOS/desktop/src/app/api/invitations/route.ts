@@ -1,3 +1,4 @@
+import {signupsPaused,signupPauseMessage} from '@/lib/signup-availability';
 import {NextResponse,type NextRequest} from 'next/server';
 import {cookies} from 'next/headers';
 import {serverSupabase} from '@/lib/supabase/server';
@@ -29,6 +30,7 @@ export async function GET(){
 }
 export async function POST(request:NextRequest){
  if(request.headers.get('origin')!==request.nextUrl.origin)return reply({error:'Invalid request origin.'},403);
+ if(signupsPaused)return reply({error:signupPauseMessage},403);
  let stage='authentication';
  try{
   const client=await serverSupabase();const {data:{user},error:authError}=await client.auth.getUser();

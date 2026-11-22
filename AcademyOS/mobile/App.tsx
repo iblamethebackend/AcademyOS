@@ -1,59 +1,283 @@
-import React, {useState, useEffect} from 'react';
-import {AccessibilityInfo, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions} from 'react-native';
-import {SafeAreaProvider, useSafeAreaInsets} from 'react-native-safe-area-context';
-import {BlurView} from 'expo-blur';
-import {LinearGradient} from 'expo-linear-gradient';
-import {StatusBar} from 'expo-status-bar';
-import {Ionicons} from '@expo/vector-icons';
+import React, { useState } from 'react';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, Text as NativeText, View, type TextProps, useWindowDimensions } from 'react-native';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+import { Ionicons } from '@expo/vector-icons';
+import { isLoaded, useFonts } from 'expo-font';
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import workspaces from './workspaces.json';
+import { RainbowLoader } from './rainbow-loader';
+import { SearchField } from './search-field';
+import { workspaceTheme as theme } from './workspace-theme';
 
-const C={ink:'#25221F', muted:'#655F59', action:'#AE4934', green:'#50715B', sage:'#E7EDE4', canvas:'#FBF8F4', line:'#E7DFD6'};
-type IconName=React.ComponentProps<typeof Ionicons>['name'];
-type Detail={title:string; subtitle:string; body:string; task?:number};
-const icons:IconName[]=['book-outline','calendar-outline','card-outline','bus-outline','ribbon-outline','document-text-outline','people-outline','checkmark-circle-outline'];
-const tabs:{label:string;icon:IconName}[]=[{label:'Today',icon:'grid-outline'},{label:'Workspace',icon:'apps-outline'},{label:'Inbox',icon:'chatbubble-ellipses-outline'},{label:'You',icon:'person-outline'}];
+const fonts = { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold };
+const fontWeights: Record<string, keyof typeof fonts> = {
+  '400': 'Inter_400Regular', '500': 'Inter_500Medium', '600': 'Inter_600SemiBold', '700': 'Inter_700Bold',
+};
+const tabs = [
+  { label: 'Today', icon: 'grid-outline' },
+  { label: 'Workspace', icon: 'apps-outline' },
+  { label: 'Inbox', icon: 'chatbubble-ellipses-outline' },
+  { label: 'You', icon: 'person-outline' },
+] as const;
+const messages = [
+  ['Parent–teacher conversations', 'School office · Today', 'Join us on 18 November for conversations about your child’s progress. Booking will open through the school office.'],
+  ['A week of discovery', 'Learning team · Yesterday', 'This week, students will explore everyday mathematics and share their discoveries in class.'],
+];
+const event = {
+  title: 'Parent–teacher conversations',
+  subtitle: '18 November · Greenfield School',
+  body: 'Meet your school community and talk about progress and goals. Appointment booking will be available when your school connects its calendar.',
+};
+type Tab = typeof tabs[number]['label'];
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
+type Detail = { title: string; subtitle: string; body: string; task?: number };
+const moduleIcons: IconName[] = ['book-outline', 'calendar-outline', 'card-outline', 'bus-outline', 'ribbon-outline', 'document-text-outline', 'people-outline', 'checkmark-circle-outline'];
 
-function Icon({name,size=22,color=C.ink}:{name:IconName;size?:number;color?:string}){return <Ionicons name={name} size={size} color={color}/>}
-function Button({label,onPress,quiet=false}:{label:string;onPress:()=>void;quiet?:boolean}){return <Pressable accessibilityRole="button" onPress={onPress} style={({pressed})=>[s.button,quiet&&s.quiet,pressed&&{opacity:.7}]}><Text style={[s.buttonText,quiet&&{color:C.ink}]}>{label}</Text><Icon name="arrow-forward" size={18} color={quiet?C.ink:'#fff'}/></Pressable>}
-function AppContent(){
- const insets=useSafeAreaInsets(); const {width}=useWindowDimensions(); const desktop=width>=1000;
- const [role,setRole]=useState(0),[signedIn,setSignedIn]=useState(false),[tab,setTab]=useState('Today'),[picker,setPicker]=useState(false),[detail,setDetail]=useState<Detail|null>(null),[query,setQuery]=useState(''),[completed,setCompleted]=useState<number[]>([]),[reducedTransparency,setReducedTransparency]=useState(false),[read,setRead]=useState(false);
- const w=workspaces[role];
- useEffect(()=>{if(Platform.OS==='ios'){AccessibilityInfo.isReduceTransparencyEnabled().then(setReducedTransparency);const sub=AccessibilityInfo.addEventListener('reduceTransparencyChanged',setReducedTransparency);return()=>sub.remove()}},[]);
- const changeRole=(i:number)=>{setRole(i);setPicker(false);setCompleted([]);setTab('Today');setQuery('');setRead(false)};
- const glass=(children:React.ReactNode)=>Platform.OS==='ios'&&!reducedTransparency?<BlurView intensity={70} tint="light" style={s.glass}>{children}</BlurView>:<View style={[s.glass,{backgroundColor:'rgba(255,252,248,.97)'}]}>{children}</View>;
- const openModule=(name:string)=>setDetail({title:name,subtitle:w.context,body:`${name} belongs to your ${w.name.toLowerCase()} workspace. This design prototype uses fictional school records. Your school's authorized records and actions will appear here once the service is connected.`});
- const header=<View style={s.topbar}><View style={s.brand}><Image accessible={false} source={require("./brand-mark.png")} style={s.logo}/><Text style={s.brandName}>Academy<Text style={{fontWeight:"400"}}>OS</Text></Text></View><Pressable accessibilityRole="button" accessibilityLabel="Open inbox" onPress={()=>setTab('Inbox')} style={s.iconButton}><Icon name="notifications-outline"/>{!read&&<View style={s.dot}/>}</Pressable></View>;
- const taskList=<View style={s.card}>{w.tasks.map((t,i)=><Pressable accessibilityRole="button" key={t[0]} onPress={()=>setDetail({title:t[0],subtitle:t[1],body:t[2],task:i})} style={[s.task,i>0&&s.divider]}><View style={[s.taskIcon,{backgroundColor:['#F0E9DA','#E8E5F2','#E2EDDF'][i]}]}><Icon name={icons[i]} size={21}/></View><View style={{flex:1,gap:6}}><Text style={s.rowTitle}>{t[0]}</Text><Text style={s.small}>{completed.includes(i)?'Reviewed in this preview':t[1]}</Text></View><Icon name={completed.includes(i)?'checkmark-circle':'chevron-forward'} size={18} color={C.green}/></Pressable>)}</View>;
- return <View style={s.root}><StatusBar style="dark"/><LinearGradient colors={['#FBF8F4','#FCFAF7','#F5ECE2']} start={{x:0,y:0}} end={{x:1,y:1}} style={StyleSheet.absoluteFill}/><View pointerEvents="none" style={s.orb}/>
- {!signedIn?<ScrollView contentContainerStyle={[s.login,{paddingTop:insets.top+36,paddingBottom:insets.bottom+32}]}><View style={[s.brand,{alignSelf:'flex-start'}]}><Image accessible={false} source={require("./brand-mark.png")} style={s.logo}/><Text style={s.brandName}>Academy<Text style={{fontWeight:"400"}}>OS</Text></Text></View><View style={s.loginArt}><View style={s.orbit}/><View style={[s.orbit,{width:190,height:190,borderColor:'#B5CDB3',transform:[{rotate:'-28deg'}]}]}/><View style={s.artCore}><Icon name="leaf-outline" size={66} color={C.green}/></View><View style={s.artPill}><Icon name="sparkles-outline" size={16}/><Text style={s.small}>A little more possibility.</Text></View></View><Text style={s.eyebrow}>YOUR SCHOOL. BEAUTIFULLY CONNECTED.</Text><Text style={s.loginTitle}>More room for{ '\n' }what matters.</Text><Text style={s.loginBody}>A calmer school day, for families and the people who make it happen.</Text><View style={s.loginCard}><Text style={s.rowTitle}>Welcome to Greenfield School</Text><Text style={s.small}>Explore a workspace</Text><Pressable accessibilityRole="button" onPress={()=>setPicker(true)} style={s.selector}><View><Text style={s.eyebrow}>PREVIEW AS</Text><Text style={s.rowTitle}>{w.name}</Text></View><Icon name="chevron-down" size={18}/></Pressable><Button label="Explore the demo" onPress={()=>setSignedIn(true)}/><Text style={[s.small,{textAlign:'center',lineHeight:19}]}>Interactive UI preview · Fictional data</Text></View><Text style={s.small}>Designed around your school day.</Text></ScrollView>:
- <View style={{flex:1,flexDirection:'row'}}>{desktop&&<View style={s.sidebar}><View style={[s.brand,{marginBottom:46}]}><Image accessible={false} source={require("./brand-mark.png")} style={s.logo}/><Text style={s.brandName}>Academy<Text style={{fontWeight:"400"}}>OS</Text></Text></View><Text style={s.eyebrow}>GREENFIELD SCHOOL</Text><Pressable accessibilityRole="button" onPress={()=>setPicker(true)} style={s.workspaceSwitch}><Text style={s.rowTitle}>{w.name}</Text><Icon name="chevron-down" size={16}/></Pressable><Text style={[s.eyebrow,{marginTop:32,marginBottom:14}]}>YOUR WORKSPACE</Text>{tabs.map(t=><Pressable accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{selected:tab===t.label}} key={t.label} onPress={()=>setTab(t.label)} style={[s.sideItem,tab===t.label&&{backgroundColor:C.green}]}><Icon name={t.icon} size={20} color={tab===t.label?'#fff':C.muted}/><Text style={[s.rowTitle,{color:tab===t.label?'#fff':C.muted}]}>{t.label}</Text></Pressable>)}<View style={{marginTop:28,gap:19}}>{w.modules.slice(0,5).map(m=><Pressable accessibilityRole="button" key={m} onPress={()=>openModule(m)}><Text style={s.small}>{m}</Text></Pressable>)}</View><View style={{flex:1}}/><Text style={s.eyebrow}>A LITTLE MORE POSSIBILITY.</Text><Text style={[s.small,{marginTop:12}]}>2026–27 · Main campus</Text></View>}
- <View style={{flex:1}}><ScrollView contentContainerStyle={[s.content,{paddingTop:insets.top+18,paddingBottom:desktop?40:110+insets.bottom},desktop&&{paddingHorizontal:42,maxWidth:1360,width:'100%',alignSelf:'center'}]}>{header}
- {tab==='Today'?<>
- <View style={s.greeting}><View style={{flex:1,minWidth:0}}><Text style={s.eyebrow}>WEDNESDAY, 11 NOVEMBER</Text><Text style={[s.title,desktop&&{fontSize:42}]}>Good morning, {w.person}<Text style={{color:'#A9B98C'}}> ✦</Text></Text><Text style={s.subtitle}>A good day starts with a little clarity.</Text></View>{desktop&&<Pressable accessibilityRole="button" style={s.profilePill} onPress={()=>setPicker(true)}><View style={s.avatar}><Text style={s.rowTitle}>{w.person.slice(0,1)}</Text></View><Text style={s.rowTitle}>{w.name}</Text><Icon name="chevron-down" size={16}/></Pressable>}</View>
- {!desktop&&<Pressable accessibilityRole="button" onPress={()=>setPicker(true)} style={s.context}><View style={s.avatar}><Text style={s.rowTitle}>{w.person[0]}</Text></View><View style={{flex:1}}><Text style={s.rowTitle}>{w.context.split(' · ')[0]}</Text><Text style={s.small}>{w.context.split(' · ').slice(1).join(' · ')||w.name}</Text></View><Icon name="chevron-down" size={16}/></Pressable>}
- <View style={[s.mainGrid,desktop&&{flexDirection:'row',alignItems:'flex-start'}]}><View style={{flex:desktop?1.65:undefined,gap:24}}>
- <LinearGradient colors={['#DDEBD2','#E9EEDD','#F4EFDD']} start={{x:0,y:0}} end={{x:1,y:1}} style={[s.hero,desktop&&{minHeight:250,padding:30}]}><View style={s.heroOrbit}/><View style={s.heroOrbit2}/><View style={s.heroBadge}><View style={s.greenDot}/><Text style={s.heroBadgeText}>{role===0?'Present today':role===1?'Your learning journey':'Your day, in focus'}</Text></View><Text style={[s.heroTitle,desktop&&{fontSize:37,maxWidth:440}]}>{w.headline}</Text><Text style={s.heroSub}>{role===0?'Little steps today. Big possibilities tomorrow.':w.context}</Text><View style={s.heroFooter}><Text style={s.heroFooterText}>Greenfield School</Text><View style={s.heroCircle}><Icon name="leaf-outline" size={22}/></View></View></LinearGradient>
- <View style={s.sectionHead}><Text style={s.sectionTitle}>{role===1?'Your next chapter':'Needs a little attention'}</Text><Text style={s.count}>{w.tasks.length-completed.length} open</Text></View>{taskList}
- <View style={s.sectionHead}><Text style={s.sectionTitle}>Make it a good day</Text><Icon name="sunny-outline" size={19} color={C.green}/></View><View style={[s.card,{padding:22,flexDirection:'row',gap:17,alignItems:'center'}]}><View style={s.dateBadge}><Text style={s.eyebrow}>NOV</Text><Text style={s.dateNumber}>18</Text></View><View style={{flex:1,gap:6}}><Text style={s.rowTitle}>A moment to connect</Text><Text style={s.small}>Parent–teacher conversations</Text><Pressable accessibilityRole="button" onPress={()=>setDetail({title:'Parent–teacher conversations',subtitle:'18 November · Greenfield School',body:'Meet your school community and talk about progress, goals and the moments that matter. Appointment booking will be available when your school connects its calendar.'})}><Text style={s.textLink}>View event details ↗</Text></Pressable></View></View>
- </View><View style={{flex:desktop?1:undefined,gap:24}}><View style={[s.card,{padding:24}]}><View style={{flexDirection:'row',justifyContent:'space-between'}}><Text style={s.eyebrow}>A LITTLE PROGRESS</Text><Icon name="trending-up-outline" size={20} color={C.green}/></View><Text style={s.bigMetric}>{w.metric}</Text><Text style={s.subtitle}>{w.metricLabel}</Text><View style={s.bars}>{[45,65,56,82,72,94,87].map((v,i)=><View key={i} style={{flex:1,alignItems:'center',gap:8}}><View style={{height:72,justifyContent:'flex-end',width:'65%'}}><View style={{height:v*.7,backgroundColor:i===5?C.green:'#D9E6CE',borderRadius:6}}/></View><Text style={[s.small,{fontSize:10}]}>{['M','T','W','T','F','M','T'][i]}</Text></View>)}</View><Text style={[s.small,{marginTop:12}]}>Illustrative school-day activity</Text></View><View style={s.sectionHead}><Text style={s.sectionTitle}>A few shortcuts</Text><Pressable accessibilityRole="button" onPress={()=>setTab('Workspace')}><Text style={s.textLink}>View all ↗</Text></Pressable></View><View style={s.shortcutGrid}>{w.modules.slice(0,4).map((m,i)=><Pressable accessibilityRole="button" key={m} onPress={()=>openModule(m)} style={s.shortcut}><View style={[s.shortcutIcon,{backgroundColor:['#E8EEDC','#F1E8D9','#E9E5F0','#DFE9EB'][i]}]}><Icon name={icons[i]}/></View><Text style={s.rowTitle}>{m}</Text></Pressable>)}</View><View style={s.quote}><Icon name="sparkles-outline" color={C.green}/><Text style={s.quoteText}>Great school days are made of small, thoughtful moments.</Text><Text style={s.eyebrow}>MAKE SPACE FOR THEM.</Text></View></View></View></>:
- tab==='Workspace'?<><Text style={s.eyebrow}>{w.name.toUpperCase()}</Text><Text style={s.title}>Everything in its place.</Text><Text style={s.subtitle}>{w.context}</Text><TextInput accessibilityLabel="Search workspace modules" placeholder="Find something in your workspace" placeholderTextColor={C.muted} value={query} onChangeText={setQuery} style={s.search}/><View style={s.shortcutGrid}>{w.modules.filter(m=>m.toLowerCase().includes(query.toLowerCase())).map((m,i)=><Pressable accessibilityRole="button" key={m} onPress={()=>openModule(m)} style={[s.shortcut,{minHeight:122}]}><Icon name={icons[i%icons.length]}/><Text style={s.rowTitle}>{m}</Text><Text style={s.textLink}>Open ↗</Text></Pressable>)}</View>{!w.modules.some(m=>m.toLowerCase().includes(query.toLowerCase()))&&<Text style={s.subtitle}>No matching modules. Try another search.</Text>}<Text style={[s.sectionTitle,{marginTop:30}]}>Your current tasks</Text>{taskList}</>:
- tab==='Inbox'?<><Text style={s.eyebrow}>SCHOOL CONVERSATIONS</Text><Text style={s.title}>A little more connected.</Text><Text style={s.subtitle}>{read?'You’re all caught up.':'One new message from your school.'}</Text><View style={s.card}>{[['Parent–teacher conversations','School office · Today','Join us on 18 November for conversations about your child’s progress. Booking will open through the school office.'],['A week of discovery','Learning team · Yesterday','This week, students will explore everyday mathematics and share their discoveries in class.']].map((m,i)=><Pressable accessibilityRole="button" key={m[0]} style={[s.task,i>0&&s.divider]} onPress={()=>{setRead(true);setDetail({title:m[0],subtitle:m[1],body:m[2]})}}><View style={s.taskIcon}><Icon name="chatbubble-outline"/></View><View style={{flex:1,gap:7}}><Text style={s.rowTitle}>{m[0]}</Text><Text style={s.small}>{m[1]}</Text></View>{!read&&i===0&&<View style={s.greenDot}/>}</Pressable>)}</View></>:
- <><Text style={s.eyebrow}>YOUR OWN LITTLE CORNER</Text><Text style={s.title}>Hello, {w.person}.</Text><View style={[s.card,{padding:24,gap:12}]}><View style={[s.avatar,{width:64,height:64}]}><Text style={s.sectionTitle}>{w.person[0]}</Text></View><Text style={s.sectionTitle}>{w.name}</Text><Text style={s.subtitle}>{w.context}</Text><Text style={s.small}>Greenfield School · Academic year 2026–27</Text></View><Button label="Explore another workspace" onPress={()=>setPicker(true)} quiet/><Button label="Return to welcome" onPress={()=>{setSignedIn(false);setTab('Today')}} quiet/><View style={[s.card,{padding:24,gap:12}]}><Text style={s.rowTitle}>About this preview</Text><Text style={s.subtitle}>This is a design prototype. Workspace selection demonstrates role-specific layouts; it does not grant access to real school records. Sign-in, payments, messaging and uploads need connected services.</Text></View></>}
- </ScrollView>{!desktop&&<View style={[s.dock,{bottom:Math.max(insets.bottom,12)}]}>{glass(<View style={s.tabs}>{tabs.map(t=><Pressable key={t.label} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{selected:tab===t.label}} onPress={()=>setTab(t.label)} style={[s.tab,tab===t.label&&s.tabActive]}><Icon name={t.icon} size={22} color={tab===t.label?C.green:C.muted}/><Text style={[s.tabText,tab===t.label&&{color:C.green,fontWeight:'700'}]}>{t.label}</Text></Pressable>)}</View>)}</View>}</View></View>}
- <Modal visible={picker} animationType="slide" transparent onRequestClose={()=>setPicker(false)}><View style={s.scrim}><View style={[s.sheet,{paddingBottom:Math.max(insets.bottom,24)}]}><View style={s.sheetHandle}/><View style={s.sectionHead}><Text style={s.sectionTitle}>Find your space.</Text><Pressable accessibilityRole="button" accessibilityLabel="Close workspace picker" onPress={()=>setPicker(false)} style={s.iconButton}><Icon name="close"/></Pressable></View><Text style={s.subtitle}>Choose a demo workspace. Real accounts receive only their assigned access.</Text><ScrollView style={{marginTop:18}}>{workspaces.map((item,i)=><Pressable accessibilityRole="radio" accessibilityState={{checked:role===i}} key={item.name} onPress={()=>changeRole(i)} style={s.roleRow}><View style={s.avatar}><Icon name={i===0?'heart-outline':i===1?'school-outline':'briefcase-outline'} size={20}/></View><View style={{flex:1,gap:4}}><Text style={s.rowTitle}>{item.name}</Text><Text style={s.small}>{item.context}</Text></View><Icon name={role===i?'checkmark-circle':'ellipse-outline'} color={role===i?C.green:'#A8B5AB'} size={22}/></Pressable>)}</ScrollView></View></View></Modal>
- <Modal visible={!!detail} animationType="fade" transparent onRequestClose={()=>setDetail(null)}><View style={s.scrim}><View style={[s.sheet,{maxHeight:'85%',paddingBottom:Math.max(insets.bottom,24)}]}><View style={s.sheetHandle}/><View style={s.sectionHead}><Text style={s.eyebrow}>YOUR {w.name.toUpperCase()} WORKSPACE</Text><Pressable accessibilityRole="button" accessibilityLabel="Close details" style={s.iconButton} onPress={()=>setDetail(null)}><Icon name="close"/></Pressable></View><ScrollView><Text style={[s.title,{fontSize:29}]}>{detail?.title}</Text><Text style={s.textLink}>{detail?.subtitle}</Text><Text style={[s.subtitle,{lineHeight:26,marginVertical:25}]}>{detail?.body}</Text>{detail?.task!==undefined&&<Button label={completed.includes(detail.task)?'Reviewed · Back to today':'Mark reviewed in preview'} onPress={()=>{setCompleted(prev=>Array.from(new Set([...prev,detail.task!])));setDetail(null)}}/>}<Button label="Back to workspace" onPress={()=>setDetail(null)} quiet/></ScrollView></View></View></Modal>
- </View>
+function Text({ style, ...props }: TextProps) {
+  const weight = StyleSheet.flatten(style)?.fontWeight ?? '400';
+  const font = fontWeights[String(weight)] ?? 'Inter_400Regular';
+  return <NativeText {...props} style={isLoaded(font) ? [style, { fontFamily: font, fontWeight: 'normal' }] : style}/>;
 }
-export default function App(){return <SafeAreaProvider><AppContent/></SafeAreaProvider>}
-const s=StyleSheet.create({
- root:{flex:1,backgroundColor:C.canvas,overflow:'hidden'},orb:{position:'absolute',width:320,height:320,borderRadius:160,backgroundColor:'#D5E4C8',opacity:.3,right:-150,top:100},
- content:{paddingHorizontal:22,gap:24},topbar:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:8},brand:{flexDirection:'row',alignItems:'center',gap:10},logo:{width:35,height:30},brandName:{fontSize:21,fontWeight:'700',letterSpacing:-.8,color:C.ink},iconButton:{width:44,height:44,borderRadius:22,backgroundColor:'#FFFFFFB8',alignItems:'center',justifyContent:'center'},dot:{position:'absolute',width:7,height:7,borderRadius:4,backgroundColor:C.green,top:10,right:11,borderWidth:1,borderColor:'#fff'},
- greeting:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},eyebrow:{fontSize:10,fontWeight:'700',letterSpacing:1.8,color:C.muted},title:{fontSize:31,fontWeight:'600',letterSpacing:-1.3,color:C.ink,marginTop:10,marginBottom:9},subtitle:{fontSize:14,color:C.muted,lineHeight:22},small:{fontSize:12,color:C.muted,lineHeight:18},context:{flexDirection:'row',gap:12,alignItems:'center',padding:14,borderRadius:22,backgroundColor:'#FFFFFFB0',borderWidth:1,borderColor:'#fff'},avatar:{width:40,height:40,borderRadius:16,backgroundColor:'#E3EBD9',alignItems:'center',justifyContent:'center'},profilePill:{flexDirection:'row',alignItems:'center',gap:12,backgroundColor:'#fff',padding:8,paddingRight:17,borderRadius:30},
- mainGrid:{gap:26},hero:{padding:23,minHeight:240,borderRadius:28,overflow:'hidden',borderWidth:1,borderColor:'#F8FFF2'},heroOrbit:{position:'absolute',width:210,height:210,borderRadius:110,borderWidth:1,borderColor:'#A9C29D',right:-70,top:30,opacity:.55},heroOrbit2:{position:'absolute',width:245,height:245,borderRadius:125,borderWidth:1,borderColor:'#A9C29D',right:-83,top:13,opacity:.35},heroBadge:{flexDirection:'row',alignItems:'center',gap:7,backgroundColor:'#FFFFFF99',alignSelf:'flex-start',paddingHorizontal:11,paddingVertical:7,borderRadius:30},greenDot:{width:6,height:6,borderRadius:3,backgroundColor:C.green},heroBadgeText:{fontSize:10,fontWeight:'600',color:C.green},heroTitle:{fontSize:30,lineHeight:36,fontWeight:'500',letterSpacing:-1,maxWidth:280,color:C.ink,marginTop:19},heroSub:{fontSize:12,lineHeight:19,color:'#526B52',maxWidth:250,marginTop:10},heroFooter:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:18},heroFooterText:{fontSize:10,color:'#536A51',letterSpacing:.6},heroCircle:{width:36,height:36,borderRadius:18,backgroundColor:'#FFFFFF77',alignItems:'center',justifyContent:'center'},
- sectionHead:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:10},sectionTitle:{flexShrink:1,fontSize:18,fontWeight:'600',letterSpacing:-.4,color:C.ink},count:{fontSize:11,color:C.green,backgroundColor:'#E4EBDC',paddingVertical:5,paddingHorizontal:9,borderRadius:12},card:{backgroundColor:'#FFFFFF',borderRadius:24,borderWidth:1,borderColor:'#fff',overflow:'hidden'},task:{minHeight:88,padding:18,flexDirection:'row',alignItems:'center',gap:13},divider:{borderTopWidth:1,borderTopColor:'#EFF1EB'},taskIcon:{width:44,height:44,borderRadius:15,backgroundColor:C.sage,alignItems:'center',justifyContent:'center'},rowTitle:{fontSize:14,fontWeight:'600',color:C.ink},dateBadge:{backgroundColor:'#EDF0E3',padding:13,borderRadius:17,alignItems:'center',gap:4},dateNumber:{fontSize:27,fontWeight:'500',color:C.ink},textLink:{fontSize:12,fontWeight:'600',color:C.green,lineHeight:20},bigMetric:{fontSize:46,fontWeight:'500',letterSpacing:-2,color:C.ink,marginTop:20,marginBottom:4},bars:{flexDirection:'row',gap:6,marginTop:18},shortcutGrid:{flexDirection:'row',flexWrap:'wrap',gap:12},shortcut:{width:'47.8%',backgroundColor:'#FFFFFFC7',borderWidth:1,borderColor:'#fff',borderRadius:22,padding:18,gap:13},shortcutIcon:{width:42,height:42,borderRadius:15,alignItems:'center',justifyContent:'center'},quote:{padding:24,gap:16,backgroundColor:'#EAEDE1',borderRadius:24},quoteText:{fontSize:21,lineHeight:29,fontWeight:'400',letterSpacing:-.5,color:C.ink},
- dock:{position:'absolute',left:18,right:18,borderRadius:32,shadowColor:'#294333',shadowOffset:{width:0,height:8},shadowOpacity:.12,shadowRadius:24,elevation:6},glass:{overflow:'hidden',borderRadius:32,borderWidth:1,borderColor:'#FFFFFFED'},tabs:{flexDirection:'row',padding:6,gap:3},tab:{flex:1,alignItems:'center',justifyContent:'center',gap:4,minHeight:55,borderRadius:26},tabActive:{backgroundColor:'#F8E7DF'},tabText:{fontSize:10,color:C.muted},button:{backgroundColor:C.action,minHeight:52,borderRadius:12,flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:19,gap:12,marginVertical:6},buttonText:{fontSize:14,fontWeight:'600',color:'#fff'},quiet:{backgroundColor:'#E9EDE2'},search:{minHeight:52,borderRadius:18,backgroundColor:'#fff',padding:16,color:C.ink,fontSize:14,borderWidth:1,borderColor:C.line},
- sidebar:{width:245,backgroundColor:'#FFFDFC',padding:25,borderRightWidth:1,borderRightColor:'#DFE5D8'},workspaceSwitch:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingVertical:16,borderBottomWidth:1,borderBottomColor:C.line},sideItem:{flexDirection:'row',gap:13,alignItems:'center',padding:14,borderRadius:14,marginBottom:5},
- login:{maxWidth:470,width:'100%',alignSelf:'center',paddingHorizontal:28,alignItems:'center',gap:19},loginArt:{height:235,width:'100%',alignItems:'center',justifyContent:'center'},orbit:{position:'absolute',width:260,height:170,borderRadius:130,borderWidth:1,borderColor:'#B5CDB3',transform:[{rotate:'28deg'}]},artCore:{height:125,width:125,borderRadius:42,backgroundColor:'#FFFFFFA8',borderWidth:1,borderColor:'#fff',alignItems:'center',justifyContent:'center',transform:[{rotate:'-8deg'}]},artPill:{position:'absolute',bottom:12,flexDirection:'row',alignItems:'center',gap:8,backgroundColor:'#FFFFFACC',padding:11,borderRadius:22},loginTitle:{fontSize:43,lineHeight:47,fontWeight:'500',letterSpacing:-1.8,color:C.ink,textAlign:'center'},loginBody:{fontSize:14,lineHeight:23,textAlign:'center',color:C.muted,maxWidth:310},loginCard:{width:'100%',padding:23,gap:14,borderRadius:28,backgroundColor:'#FFFFFFB8',borderWidth:1,borderColor:'#fff'},selector:{minHeight:65,padding:14,backgroundColor:'#F3F5ED',borderRadius:16,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
- scrim:{flex:1,backgroundColor:'#122B2355',justifyContent:'flex-end',alignItems:'center'},sheet:{width:'100%',maxWidth:570,maxHeight:'88%',padding:24,borderTopLeftRadius:32,borderTopRightRadius:32,backgroundColor:'#F8FAF3'},sheetHandle:{width:36,height:4,borderRadius:2,backgroundColor:'#C8D2C4',alignSelf:'center',marginBottom:20},roleRow:{flexDirection:'row',alignItems:'center',gap:13,paddingVertical:14,borderBottomWidth:1,borderBottomColor:C.line}
+
+function Icon({ name, size = 18, color = theme.muted }: { name: IconName; size?: number; color?: string }) {
+  return <Ionicons name={name} size={size} color={color} accessible={false}/>;
+}
+
+function Brand() {
+  return <View style={s.brand}>
+    <Image accessible={false} source={require('./brand-mark.png')} style={s.logo}/>
+    <Text style={s.brandName}>Academy<Text style={s.wordmarkAccent}>OS</Text></Text>
+  </View>;
+}
+
+function Button({ label, onPress, quiet = false }: { label: string; onPress: () => void; quiet?: boolean }) {
+  return <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.button, quiet && s.buttonQuiet, pressed && s.pressed]}>
+    <Text style={[s.buttonText, quiet && s.buttonQuietText]}>{label}</Text>
+  </Pressable>;
+}
+
+function Row({ title, description, icon, onPress, topBorder = false, indicator, checked }: {
+  title: string; description?: string; icon: IconName; onPress: () => void; topBorder?: boolean; indicator?: React.ReactNode; checked?: boolean;
+}) {
+  return <Pressable accessibilityRole={checked === undefined ? 'button' : 'radio'}
+    accessibilityLabel={checked === undefined && description ? title + '. ' + description : title}
+    accessibilityState={checked === undefined ? undefined : { checked }} onPress={onPress} style={({ pressed }) => [s.row, topBorder && s.rowDivider, pressed && s.pressed]}>
+    <View style={s.rowIcon}><Icon name={icon}/></View>
+    <View style={s.rowCopy}><Text style={s.rowTitle}>{title}</Text>{description && <Text style={s.meta}>{description}</Text>}</View>
+    {indicator ?? <Icon name="chevron-forward" size={16}/>}
+  </Pressable>;
+}
+
+function Sheet({ title, close, children }: { title: string; close: () => void; children: React.ReactNode }) {
+  const insets = useSafeAreaInsets();
+  return <Modal visible animationType="none" transparent onRequestClose={close}>
+    <View style={s.scrim}>
+      <View style={[s.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]} accessibilityViewIsModal>
+        <View style={s.sectionHead}>
+          <Text accessibilityRole="header" style={s.heading}>{title}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Close dialog" onPress={close} style={s.iconButton}><Icon name="close"/></Pressable>
+        </View>
+        <ScrollView contentContainerStyle={s.sheetContent}>{children}</ScrollView>
+      </View>
+    </View>
+  </Modal>;
+}
+
+function AppContent() {
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const wide = width >= 950;
+  const [role, setRole] = useState(0);
+  const [signedIn, setSignedIn] = useState(false);
+  const [tab, setTab] = useState<Tab>('Today');
+  const [picker, setPicker] = useState(false);
+  const [detail, setDetail] = useState<Detail | null>(null);
+  const [query, setQuery] = useState('');
+  const [completed, setCompleted] = useState<number[]>([]);
+  const [read, setRead] = useState(false);
+  const workspace = workspaces[role];
+  const modules = workspace.modules.filter(module => module.toLowerCase().includes(query.trim().toLowerCase()));
+
+  function chooseRole(index: number) {
+    setRole(index);
+    setPicker(false);
+    setCompleted([]);
+    setQuery('');
+    setRead(false);
+    setTab('Today');
+  }
+
+  function openModule(name: string) {
+    setDetail({ title: name, subtitle: workspace.context, body: `${name} belongs to the ${workspace.name.toLowerCase()} workspace. This preview uses fictional records.` });
+  }
+
+  const taskList = <View style={s.card}>{workspace.tasks.map(([title, description, body], index) =>
+    <Row key={title} title={title} description={completed.includes(index) ? 'Reviewed in this preview' : description}
+      icon={completed.includes(index) ? 'checkmark-circle-outline' : 'document-text-outline'} topBorder={index > 0}
+      onPress={() => setDetail({ title, subtitle: description, body, task: index })}/>,
+  )}</View>;
+
+  const nav = <View style={wide ? s.sidebarLinks : s.tabs}>
+    {tabs.map(item => <Pressable key={item.label} accessibilityRole="tab" accessibilityLabel={item.label} accessibilityState={{ selected: tab === item.label }}
+      onPress={() => setTab(item.label)} style={[wide ? s.sideTab : s.tab, tab === item.label && s.selected]}>
+      <Icon name={item.icon} color={tab === item.label ? theme.accent : theme.muted}/>
+      <Text style={[s.navLabel, tab === item.label && s.selectedLabel]}>{item.label}</Text>
+    </Pressable>)}
+  </View>;
+
+  return <View style={[s.root, { paddingTop: insets.top }]}>
+    <StatusBar style="dark"/>
+    <View style={s.topbar}>
+      <Brand/>
+      {signedIn && <View style={s.actions}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Switch workspace" onPress={() => setPicker(true)} style={s.switcher}>
+          <Text numberOfLines={1} style={s.navLabel}>{workspace.name}</Text><Icon name="chevron-down" size={14}/>
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Open inbox" onPress={() => setTab('Inbox')} style={s.iconButton}>
+          <Icon name="notifications-outline"/>{!read && <View style={s.dot}/>}
+        </Pressable>
+      </View>}
+    </View>
+    {!signedIn ? <ScrollView contentContainerStyle={s.welcome}>
+      <View style={[s.card, s.welcomeCard]}>
+        <Text accessibilityRole="header" style={s.heading}>AcademyOS preview</Text>
+        <Text style={s.meta}>Explore Greenfield School with fictional records.</Text>
+        <Row title={workspace.name} description="Change preview role" icon="school-outline" onPress={() => setPicker(true)}/>
+        <Button label="Explore the demo" onPress={() => setSignedIn(true)}/>
+      </View>
+    </ScrollView> : <View style={s.frame}>
+      {wide && <View style={s.sidebar}><Text style={s.sidebarHeading}>Greenfield School</Text>{nav}
+        <View style={s.sidebarDetails}>{workspace.modules.map((module, index) => <Row key={module} title={module} icon={moduleIcons[index % moduleIcons.length]} onPress={() => openModule(module)}/>)}</View>
+      </View>}
+      <View style={s.main}>
+        <ScrollView key={tab} contentContainerStyle={s.content}>
+          <View>
+            <Text accessibilityRole="header" style={s.heading}>{tab === 'You' ? 'Your account' : tab}</Text>
+            <Text style={s.meta}>{tab === 'Inbox' ? (read ? 'You’re all caught up.' : 'One new message from your school.') : workspace.context}</Text>
+          </View>
+          {tab === 'Today' && <>
+            <View style={s.metrics}>
+              <View style={[s.card, s.metric]}><Text style={s.meta}>{workspace.metricLabel}</Text><Text style={s.metricValue}>{workspace.metric}</Text></View>
+              <View style={[s.card, s.metric]}><Text style={s.meta}>Open tasks</Text><Text style={s.metricValue}>{workspace.tasks.length - completed.length}</Text></View>
+            </View>
+            <View style={s.section}>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Tasks requiring attention</Text>
+              {taskList}
+            </View>
+            <View style={s.section}>
+              <Text accessibilityRole="header" style={s.sectionTitle}>School calendar</Text>
+              <View style={s.card}><Row title={event.title} description={event.subtitle} icon="calendar-outline" onPress={() => setDetail(event)}/></View>
+            </View>
+            <View style={s.section}>
+              <View style={s.sectionHead}><Text accessibilityRole="header" style={s.sectionTitle}>Shortcuts</Text>
+                <Pressable accessibilityRole="button" onPress={() => setTab('Workspace')}><Text style={s.link}>View all</Text></Pressable></View>
+              <View style={s.card}>{workspace.modules.slice(0, 4).map((module, index) => <Row key={module} title={module} icon={moduleIcons[index]} topBorder={index > 0} onPress={() => openModule(module)}/>)}</View>
+            </View>
+          </>}
+          {tab === 'Workspace' && <>
+            <SearchField accessibilityLabel="Search workspace modules" placeholder="Search modules" value={query} onChangeText={setQuery}
+              style={isLoaded('Inter_400Regular') ? { fontFamily: 'Inter_400Regular' } : undefined}/>
+            {modules.length ? <View style={s.card}>{modules.map((module, index) => <Row key={module} title={module} icon={moduleIcons[index % moduleIcons.length]} topBorder={index > 0} onPress={() => openModule(module)}/>)}</View>
+              : <Text style={s.meta}>No matching modules. Try another search.</Text>}
+            <View style={s.section}><Text accessibilityRole="header" style={s.sectionTitle}>Current tasks</Text>{taskList}</View>
+          </>}
+          {tab === 'Inbox' && <View style={s.card}>{messages.map(([title, description, body], index) =>
+            <Row key={title} title={title} description={description} icon="chatbubble-outline" topBorder={index > 0} onPress={() => {
+              setRead(true);
+              setDetail({ title, subtitle: description, body });
+            }}/>,
+          )}</View>}
+          {tab === 'You' && <>
+            <View style={[s.card, s.account]}><Text style={s.sectionTitle}>{workspace.person} · {workspace.name}</Text>
+              <Text style={s.meta}>Greenfield School · Academic year 2026–27</Text></View>
+            <Button label="Explore another workspace" onPress={() => setPicker(true)} quiet/>
+            <Button label="Return to welcome" onPress={() => { setSignedIn(false); setTab('Today'); }} quiet/>
+            <Text style={s.meta}>Illustrative data. Sign-in and school services require a connected account.</Text>
+          </>}
+          <Text style={s.meta}>AcademyOS · Illustrative workspace</Text>
+        </ScrollView>
+        {!wide && <View style={[s.dock, { paddingBottom: Math.max(4, insets.bottom) }]}>{nav}</View>}
+      </View>
+    </View>}
+    {picker && <Sheet title="Switch workspace" close={() => setPicker(false)}>
+      <Text style={s.meta}>Choose a role to preview.</Text>
+      <View style={s.card}>{workspaces.map((item, index) => <Row key={item.name} title={item.name} description={item.context} topBorder={index > 0}
+        icon="person-outline" checked={index === role} onPress={() => chooseRole(index)} indicator={<Icon name={index === role ? 'checkmark-circle-outline' : 'ellipse-outline'} color={index === role ? theme.accent : theme.muted}/>}/>)}</View>
+    </Sheet>}
+    {detail && <Sheet title={detail.title} close={() => setDetail(null)}>
+      <Text style={s.link}>{detail.subtitle}</Text>
+      <Text style={s.body}>{detail.body}</Text>
+      {detail.task !== undefined && <Button label={completed.includes(detail.task) ? 'Reviewed · Back to today' : 'Mark reviewed in preview'} onPress={() => {
+        const task = detail.task;
+        if (task !== undefined) setCompleted(previous => [...new Set([...previous, task])]);
+        setDetail(null);
+      }}/>}
+      <Button label="Back to workspace" quiet onPress={() => setDetail(null)}/>
+    </Sheet>}
+  </View>;
+}
+
+export default function App() {
+  const [loaded, error] = useFonts(fonts);
+  if (!loaded && !error) return <View style={s.loading}><RainbowLoader/></View>;
+  return <SafeAreaProvider><AppContent/></SafeAreaProvider>;
+}
+
+const s = StyleSheet.create({
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.background },
+  root: { flex: 1, backgroundColor: theme.background },
+  frame: { flex: 1, flexDirection: 'row' },
+  main: { flex: 1, minWidth: 0, backgroundColor: theme.surface },
+  topbar: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, gap: 10, backgroundColor: theme.surface, borderBottomWidth: 1, borderBottomColor: theme.line },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  logo: { width: 25, height: 25 },
+  brandName: { fontSize: 16, fontWeight: '700', color: theme.ink, letterSpacing: -.5 },
+  wordmarkAccent: { fontWeight: '700', color: '#6a3df0' },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 1 },
+  switcher: { flexDirection: 'row', alignItems: 'center', minHeight: 38, gap: 5, flexShrink: 1, paddingHorizontal: 8 },
+  iconButton: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 6, backgroundColor: theme.subtle },
+  dot: { position: 'absolute', width: 6, height: 6, borderRadius: 3, top: 7, right: 8, backgroundColor: theme.accent },
+  welcome: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
+  welcomeCard: { width: '100%', maxWidth: 420, padding: 20, gap: 12 },
+  content: { width: '100%', maxWidth: 1020, alignSelf: 'center', padding: 16, gap: 18 },
+  heading: { fontSize: 22, fontWeight: '600', color: theme.ink, letterSpacing: -.5 },
+  meta: { fontSize: 12, lineHeight: 18, color: theme.muted },
+  body: { fontSize: 14, lineHeight: 21, color: theme.ink },
+  section: { gap: 7 },
+  sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  sectionTitle: { fontSize: 15, fontWeight: '600', color: theme.ink },
+  metrics: { flexDirection: 'row', gap: 8 },
+  metric: { flex: 1, minWidth: 0, padding: 12, gap: 2 },
+  metricValue: { fontSize: 25, fontWeight: '600', color: theme.ink },
+  card: { backgroundColor: theme.surface, borderRadius: 7, borderWidth: 1, borderColor: theme.line, overflow: 'hidden' },
+  row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 10, paddingVertical: 7 },
+  rowDivider: { borderTopWidth: 1, borderTopColor: theme.line },
+  rowIcon: { width: 30, height: 30, borderRadius: 5, backgroundColor: theme.subtle, alignItems: 'center', justifyContent: 'center' },
+  rowCopy: { flex: 1, minWidth: 0 },
+  rowTitle: { fontSize: 13, fontWeight: '600', color: theme.ink },
+  link: { color: theme.accent, fontSize: 12, fontWeight: '600' },
+  account: { padding: 14, gap: 6 },
+  button: { minHeight: 42, borderRadius: 5, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.accent, borderWidth: 1, borderColor: theme.accent },
+  buttonQuiet: { backgroundColor: theme.surface, borderColor: theme.line },
+  buttonText: { fontSize: 13, fontWeight: '600', color: '#fff' },
+  buttonQuietText: { color: theme.ink },
+  pressed: { opacity: .72 },
+  dock: { borderTopWidth: 1, borderTopColor: theme.line, backgroundColor: theme.sidebar },
+  tabs: { flexDirection: 'row', gap: 4, padding: 4 },
+  tab: { flex: 1, minHeight: 47, alignItems: 'center', justifyContent: 'center', gap: 3, borderRadius: 5 },
+  selected: { backgroundColor: theme.active },
+  navLabel: { fontSize: 11, fontWeight: '600', color: theme.muted },
+  selectedLabel: { color: theme.accent },
+  sidebar: { width: 210, padding: 12, backgroundColor: theme.sidebar, borderRightWidth: 1, borderRightColor: theme.line },
+  sidebarHeading: { fontSize: 14, fontWeight: '600', color: theme.ink, padding: 8 },
+  sidebarLinks: { gap: 3, paddingVertical: 8 },
+  sidebarDetails: { borderTopWidth: 1, borderTopColor: theme.line, paddingTop: 8 },
+  sideTab: { flexDirection: 'row', alignItems: 'center', minHeight: 36, gap: 8, paddingHorizontal: 8, borderRadius: 5 },
+  scrim: { flex: 1, backgroundColor: '#17263052', justifyContent: 'flex-end', alignItems: 'center' },
+  sheet: { width: '100%', maxWidth: 560, maxHeight: '85%', borderTopLeftRadius: 12, borderTopRightRadius: 12, backgroundColor: theme.surface, padding: 16 },
+  sheetContent: { gap: 12, paddingVertical: 16 },
 });

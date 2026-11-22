@@ -1,25 +1,43 @@
 /* Shared foundations for every AcademyOS application page. */
 :root {
-  --ink: #25221f;
-  --muted: #655f59;
+  --brand-primary: #6a3df0;
+  --brand-secondary: #ff6b6b;
+  --brand-accent: #ff9f43;
+  --brand-lavender: #f3effe;
+  --brand-peach: #fff8f3;
+  --brand-ink: #111426;
+  --brand-gradient: linear-gradient(105deg, #ca3555, #962ab8 55%, #6229ce);
+  --ink: var(--brand-ink);
+  --muted: #59536e;
   --green: #285d49;
-  --canvas: #fbf8f4;
-  --line: #e7dfd6;
+  --canvas: var(--brand-peach);
+  --line: #e7dff2;
   --sage: #e7ede4;
-  --action: #ae4934;
-  --action-hover: #913a2a;
-  --action-soft: #f8e7df;
+  --action: var(--brand-primary);
+  --action-hover: #5129c9;
+  --action-soft: var(--brand-lavender);
   --sand: #f7ead0;
   --radius: 18px;
   --surface: #fff;
-  --shadow-sm: 0 2px 5px #50392706, 0 8px 22px #50392706;
-  --shadow-lg: 0 20px 70px #16382b1f;
+  --shadow-sm: 0 4px 16px #321c5310;
+  --shadow-lg: 0 20px 64px #321c5329;
 }
 
-body { text-rendering: optimizeLegibility; }
-::selection { background: #f1d7c8; color: var(--ink); }
-:where(button, a, input, select, textarea):focus-visible { outline: 2px solid #6c956e; outline-offset: 4px; }
-:where(input, select, textarea) { accent-color: var(--green); }
+body { text-rendering: optimizeLegibility; -moz-osx-font-smoothing: grayscale; }
+::selection { background: #e3d7ff; color: var(--ink); }
+:is(button, a):focus-visible, :where(input, select, textarea):focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 4px; }
+:where(input, select, textarea) { accent-color: var(--brand-primary); }
+.academy-brand .academy-wordmark, .lp-demo .academy-wordmark { color: var(--brand-ink); font-weight: 750; letter-spacing: -.035em; }
+.academy-brand small { color: var(--muted); text-transform: uppercase; letter-spacing: .11em; font-size: .5rem; }
+.academy-brand .academy-wordmark > span, .lp-demo .academy-wordmark > span { color: var(--brand-primary); font-weight: inherit; }
+@supports (background-clip: text) {
+  .academy-brand .academy-wordmark > span, .lp-demo .academy-wordmark > span {
+    background: var(--brand-gradient); background-clip: text; color: transparent;
+  }
+}
+@media (forced-colors: active) {
+  .academy-brand .academy-wordmark > span, .lp-demo .academy-wordmark > span { background: none; color: LinkText; }
+}
 .button { min-height: 44px; border-radius: 11px; font-size: 13px; }
 .button.primary, .button.dark { box-shadow: 0 2px 3px #1b443514; }
 .button:disabled { transform: none; }
@@ -35,8 +53,8 @@ body { text-rendering: optimizeLegibility; }
   font-size: 13px;
   border-radius: 10px;
 }
-.field :is(input, select, textarea):focus { outline: 2px solid #6c956e33; outline-offset: 1px; border-color: #8caa83; }
-.field :is(input, textarea)::placeholder { color: #929e90; }
+.field :is(input, select, textarea):focus { outline: 2px solid #6a3df033; outline-offset: 1px; border-color: var(--brand-primary); }
+.field :is(input, textarea)::placeholder { color: #777187; }
 .field :is(input, select, textarea):disabled { opacity: .7; }
 .search-input { min-height: 44px; background: #fff; border-color: #e0e6dc; border-radius: 11px; }
 .search-input input { font-size: 13px; }

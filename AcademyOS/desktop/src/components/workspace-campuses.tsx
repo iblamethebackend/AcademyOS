@@ -1,4 +1,6 @@
 'use client';
+import {GooeySearch} from './ui/gooey-search';
+import {RainbowLoader} from './ui/rainbow-loader';
 import {useEffect,useId,useRef,useState,type FormEvent} from 'react';
 import {useSetup} from './setup-context';
 import {DashIcon as Icon} from './dashboard-icons';
@@ -21,8 +23,8 @@ export function CampusCard({campus,onManage}:{campus:Campus;onManage:(focusInCha
  const {state}=useSetup(),inCharge=state.members.find(member=>member.id===campus.inChargeId);
  return <article className="ws-panel campus-tile">
   {campus.photo&&<div className="campus-tile-photo"><CampusPhoto photo={campus.photo} name={campus.name}/></div>}
-  <div className="campus-tile-body"><div className="campus-tile-top"><span className="campus-tile-symbol"><Icon name="school" size={23}/></span><span className="campus-tile-code">{campus.code}</span>{campus.id===state.campuses[0]?.id&&<span className="campus-tile-primary">Primary</span>}</div>
-   <h2>{campus.name}</h2><p className="campus-tile-city"><Icon name="globe" size={13}/>{campus.city}</p>
+  <div className="campus-tile-body"><div className="campus-tile-top"><span className="campus-tile-symbol"><Icon name="school" size={23}/></span><span className="campus-tile-code">{campus.code}</span>{state.campuses.length>1&&campus.id===state.campuses[0]?.id&&<span className="campus-tile-primary">Primary</span>}</div>
+   <h2>{state.campuses.length===1&&campus.name==='Main campus'?state.school.name:campus.name}</h2><p className="campus-tile-city"><Icon name="globe" size={13}/>{campus.city}</p>
    {campus.address?.trim()&&<p className="campus-tile-address" title={campus.address}>{campus.address}</p>}
    <div className="campus-tile-lead">{inCharge?<><span className="campus-tile-avatar" aria-hidden="true">{inCharge.name.trim().split(/\s+/).map(word=>word[0]).slice(0,2).join('')}</span><div><small>In-charge</small><strong>{inCharge.name}</strong></div></>:<button type="button" onClick={()=>onManage(true)}><Icon name="addperson" size={16}/>Assign in-charge<Icon name="plus" size={13}/></button>}</div>
   </div><footer className="campus-tile-footer"><div><span><Icon name="people" size={14}/><strong>{campus.staffIds?.length||0}</strong>staff</span><span><Icon name="cap" size={15}/><strong>{campus.studentIds?.length||0}</strong>students</span></div><button type="button" onClick={()=>onManage()} aria-label={'Edit '+campus.name}>Manage<Icon name="arrow" size={15}/></button></footer>
@@ -30,11 +32,10 @@ export function CampusCard({campus,onManage}:{campus:Campus;onManage:(focusInCha
 }
 
 export function WorkspaceCampuses(){
- const {state,saving,storageError}=useSetup();
+ const {state}=useSetup();
  const [query,setQuery]=useState(''),[draft,setDraft]=useState<Campus|null>(null),[focusInCharge,setFocusInCharge]=useState(false);
  const filtered=state.campuses.filter(campus=>(campus.name+' '+campus.city+' '+campus.code+' '+(campus.address||'')+' '+(state.members.find(member=>member.id===campus.inChargeId)?.name||'')).toLowerCase().includes(query.toLowerCase()));
- function add(){setFocusInCharge(false);setDraft({id:id(),name:'',city:'',code:'',address:'',staffIds:[],studentIds:[]})}
- return <><div className="ws-page-tools campus-list-tools"><label className="search-input"><Icon name="search" size={17}/><input aria-label="Search campuses" placeholder="Search campuses" value={query} onChange={event=>setQuery(event.target.value)}/></label><div><span>{state.campuses.length} {state.campuses.length===1?'campus':'campuses'}</span><button type="button" className="button primary" disabled={!!saving||storageError} onClick={add}><Icon name="plus" size={17}/>Add campus</button></div></div><div className="ws-campus-grid campus-list-grid">{filtered.map(campus=><CampusCard key={campus.id} campus={campus} onManage={focus=>{setFocusInCharge(!!focus);setDraft(campus)}}/>)}</div>{!filtered.length&&<Empty title="No matching campuses" body="Try another search."/>}{draft&&<CampusEditor campus={draft} focusInCharge={focusInCharge} onClose={()=>setDraft(null)}/>}</>;
+ return <>{state.campuses.length>1&&<div className="ws-page-tools campus-list-tools"><GooeySearch className="search-input" aria-label="Search campuses" placeholder="Search campuses" value={query} onChange={event=>setQuery(event.target.value)}/><div><span>{state.campuses.length} {state.campuses.length===1?'campus':'campuses'}</span></div></div>}<div className="ws-campus-grid campus-list-grid">{filtered.map(campus=><CampusCard key={campus.id} campus={campus} onManage={focus=>{setFocusInCharge(!!focus);setDraft(campus)}}/>)}</div>{!filtered.length&&<Empty title="No matching campuses" body="Try another search."/>}{draft&&<CampusEditor campus={draft} focusInCharge={focusInCharge} onClose={()=>setDraft(null)}/>}</>;
 }
 
 export function CampusEditor({campus,onClose,focusInCharge=false}:{campus:Campus;onClose:()=>void;focusInCharge?:boolean}){
@@ -121,7 +122,7 @@ export function CampusEditor({campus,onClose,focusInCharge=false}:{campus:Campus
    </div>
    <footer className="campus-editor-footer">
     {error&&<p className="campus-editor-save-error" role="alert"><Icon name="warning" size={15}/>{error}</p>}
-    <div className="campus-editor-actions">{primary?<p className="campus-primary-note"><Icon name="shield" size={16}/><span>Your primary campus stays part of your school.</span></p>:existing?<button type="button" className="text-button danger-text" disabled={blocked} onClick={()=>setConfirmRemove(true)}>Remove campus</button>:<p className="campus-primary-note"><Icon name="school" size={16}/><span>A new location for your school.</span></p>}<div className="campus-save-actions"><button type="button" className="button" disabled={busy} onClick={onClose}>Cancel</button><button type="submit" className="button primary" disabled={blocked}>{busy?'Saving campus...':'Save campus'}{busy?<span className="save-action-spinner" aria-hidden="true"/>:<Icon name="check" size={16}/>}</button></div></div>
+    <div className="campus-editor-actions">{primary?<p className="campus-primary-note"><Icon name="shield" size={16}/><span>Your primary campus stays part of your school.</span></p>:existing?<button type="button" className="text-button danger-text" disabled={blocked} onClick={()=>setConfirmRemove(true)}>Remove campus</button>:<p className="campus-primary-note"><Icon name="school" size={16}/><span>A new location for your school.</span></p>}<div className="campus-save-actions"><button type="button" className="button" disabled={busy} onClick={onClose}>Cancel</button><button type="submit" className="button primary" disabled={blocked}>{busy?'Saving campus...':'Save campus'}{busy?<RainbowLoader size="inline"/>:<Icon name="check" size={16}/>}</button></div></div>
    </footer>
   </form>
  </Modal>;

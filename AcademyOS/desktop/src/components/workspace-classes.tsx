@@ -1,4 +1,5 @@
 'use client';
+import {GooeySearch} from './ui/gooey-search';
 import {useState,type FormEvent} from 'react';
 import './workspace-classes.css';
 import {useSetup} from './setup-context';
@@ -11,9 +12,12 @@ type Draft={id?:string;grade:string;section:string;room:string;campusId:string;c
 
 const emptyDraft=(grade=''):Draft=>({grade,section:'',room:'',campusId:'',classTeacherId:'',subjectTeachers:[],studentIds:[]});
 
-export function WorkspaceClasses(){
+export function WorkspaceClasses({initialClass}:{initialClass?:string}={}){
  const {state,update,saving,storageError}=useSetup();
+ const [selectedClass,setSelectedClass]=useState(initialClass);
  const classes=state.classes||[];
+ const selected=classes.find(group=>group.id===selectedClass);
+ const visibleClasses=selected?[selected]:classes;
  const [draft,setDraft]=useState<Draft|null>(null);
  const [error,setError]=useState('');
  const [confirmDelete,setConfirmDelete]=useState('');
@@ -40,11 +44,12 @@ export function WorkspaceClasses(){
  const candidates=draft?assignableStudents(state,draft.id).filter(student=>(student.name+' '+student.admissionNo+' '+student.grade).toLowerCase().includes(studentQuery.toLowerCase())):[];
  const placedElsewhere=draft?state.students.length-candidates.length-(draft.id?(state.classes?.find(c=>c.id===draft.id)?.studentIds.length||0):0):0;
 
- return <section className="wc-section">
+ return <section className="wc-section" id="school-classes">
   <SectionTitle title="Classes & rosters" description="Group your students into classes and assign the teachers who lead them. A student can belong to one class at a time.">
    <button type="button" className="button primary" onClick={openNew} disabled={saving||storageError}><Icon name="plus" size={16}/>New class</button>
   </SectionTitle>
-  {classes.length?<div className="wc-grid">{classes.map(schoolClass=>{
+  {selected&&<button type="button" className="text-button" onClick={()=>setSelectedClass(undefined)}>Show all classes</button>}
+  {visibleClasses.length?<div className="wc-grid">{visibleClasses.map(schoolClass=>{
    const teacherName=memberName(state,schoolClass.classTeacherId);
    const campus=state.campuses.find(item=>item.id===schoolClass.campusId);
    return <article className="wc-card" key={schoolClass.id}>
@@ -97,7 +102,7 @@ export function WorkspaceClasses(){
     </div>
     <div>
      <span className="wc-label">Students · {draft.studentIds.length} selected</span>
-     <input className="wc-search" type="search" aria-label="Search students" placeholder="Search by name, admission number or grade" value={studentQuery} onChange={e=>setStudentQuery(e.target.value)}/>
+     <GooeySearch className="wc-search" type="search" aria-label="Search students" placeholder="Search by name, admission number or grade" value={studentQuery} onChange={e=>setStudentQuery(e.target.value)}/>
      {candidates.length?<div className="wc-students">{candidates.map(student=>{
       const checked=draft.studentIds.includes(student.id);
       return <label key={student.id} className={'wc-student'+(checked?' checked':'')}>

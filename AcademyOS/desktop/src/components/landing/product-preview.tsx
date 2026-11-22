@@ -1,7 +1,8 @@
 'use client';
 
+import {GooeySearch} from '../ui/gooey-search';
 import {useId,useRef,useState,type CSSProperties,type KeyboardEvent} from 'react';
-import {BrandMark} from '../brand';
+import {BrandMark,BrandWordmark} from '../brand';
 import {DashIcon as Icon} from '../dashboard-icons';
 import './product-preview.css';
 
@@ -57,19 +58,25 @@ function AttendancePreview({campus}:{campus:'main'|'north'}) {
  const values=attendance[campus];
  const days=['Mon','Tue','Wed','Thu','Fri'];
  const gradient=useId();
- const points=values.map((value,index)=>[index*60+4,100-(value-85)*6]);
+ const width=250;
+ const step=width/days.length;
+ const points=values.map((value,index)=>[(index+.5)*step,100-(value-85)*6]);
+ const start=points[0][0],end=points[points.length-1][0];
  const line=points.slice(1).reduce((path,[x,y],index)=>{
   const [px,py]=points[index];
-  return path+` C ${px+30},${py} ${x-30},${y} ${x},${y}`;
+  return path+` C ${px+step/2},${py} ${x-step/2},${y} ${x},${y}`;
  },'M '+points[0].join(','));
  return <figure className="lp-attendance">
   <figcaption><strong>Attendance</strong><span>Sample week</span></figcaption>
   <div className="lp-attendance-value">{values[4]}% <small>on Friday</small></div>
-  <svg viewBox="0 0 248 110" role="img" aria-label={days.map((day,index)=>day+' '+values[index]+' percent').join(', ')}>
-   <defs><linearGradient id={gradient} x2="0" y2="1"><stop stopColor="#789e81" stopOpacity=".42"/><stop offset="1" stopColor="#789e81" stopOpacity=".03"/></linearGradient></defs>
-   {[30,60,90].map(y=><path key={y} d={`M 4 ${y} H 244`} stroke="#ede9e2"/>)}
-   <path d={line+' L 244,106 H 4 Z'} fill={`url(#${gradient})`}/>
-   <path d={line} stroke="#527960" strokeWidth="2.5" fill="none"/>
+  <svg viewBox={`0 0 ${width} 110`} preserveAspectRatio="none" role="img" aria-label={days.map((day,index)=>day+' '+values[index]+' percent').join(', ')}>
+   <defs>
+    <linearGradient id={gradient} x2="0" y2="1"><stop stopColor="#ae57e9" stopOpacity=".38"/><stop offset="1" stopColor="#ff6b6b" stopOpacity=".03"/></linearGradient>
+    <linearGradient id={gradient+'-line'}><stop stopColor="#db630d"/><stop offset=".52" stopColor="#dc356e"/><stop offset="1" stopColor="#8e3edf"/></linearGradient>
+   </defs>
+   {[30,60,90].map(y=><path key={y} d={`M ${start} ${y} H ${end}`} stroke="var(--lp-line)" vectorEffect="non-scaling-stroke"/>)}
+   <path d={`${line} L ${end},106 H ${start} Z`} fill={`url(#${gradient})`}/>
+   <path d={line} stroke={`url(#${gradient}-line)`} strokeWidth="2.5" fill="none" vectorEffect="non-scaling-stroke"/>
   </svg>
   <div className="lp-chart-days" aria-hidden="true">{days.map(day=><span key={day}>{day}</span>)}</div>
  </figure>;
@@ -104,7 +111,7 @@ export function ProductPreview(){
   <div className="lp-demo-window">
    <div className="lp-demo-shell">
     <div className="lp-demo-sidebar">
-     <div className="lp-demo-wordmark"><BrandMark/><strong>Academy<span>OS</span></strong></div>
+     <div className="lp-demo-wordmark"><BrandMark/><BrandWordmark/></div>
      <div className="lp-demo-tablist" role="tablist" aria-label="Explore the school workspace" style={{'--preview-tab':tabs.findIndex(item=>item.id===tab)} as CSSProperties}>
       {tabs.map((item,index)=><button key={item.id} type="button" role="tab" id={instanceId+'-tab-'+item.id} aria-controls={instanceId+'-panel-'+item.id} aria-selected={tab===item.id} tabIndex={tab===item.id?0:-1} ref={element=>{tabRefs.current[index]=element}} onClick={()=>changeTab(item.id)} onKeyDown={event=>moveTab(event,index)}><Icon name={item.icon} size={15}/><span>{item.label}</span></button>)}
      </div>
@@ -122,7 +129,7 @@ export function ProductPreview(){
       </>}
       {tab==='people'&&<>
        <div className="lp-demo-page-heading"><div><span>YOUR SCHOOL COMMUNITY</span><h3>People directory</h3><p>A place for everyone at {campus.name.toLowerCase()}.</p></div><span className="lp-demo-team-total">{campus.team} team members</span></div>
-       <label className="lp-demo-people-search"><Icon name="search" size={17}/><input type="search" aria-label="Search the example school team" placeholder="Find a name or role" value={peopleQuery} onChange={event=>setPeopleQuery(event.target.value)}/><span>{campus.city}</span></label>
+       <div className="lp-demo-people-search"><GooeySearch type="search" aria-label="Search the example school team" placeholder="Find a name or role" value={peopleQuery} onChange={event=>setPeopleQuery(event.target.value)}/><span>{campus.city}</span></div>
        <section className="lp-demo-directory" aria-label="Illustrative team directory"><div className="lp-demo-directory-label"><span>Your team</span><span>School role</span></div>{team.map(person=><div className="lp-demo-person" key={person.name}><span className={'lp-demo-avatar '+person.tone}>{person.initials}</span><div><strong>{person.name}</strong><small>{campus.name}</small></div><span className="lp-demo-role">{person.role}</span></div>)}{!team.length&&<div className="lp-demo-empty"><Icon name="search" size={25}/><strong>No matching people</strong><p>Try another name or school role.</p></div>}</section>
        <div className="lp-demo-insight"><span><Icon name="people" size={19}/></span><div><strong>One team. Room for everyone.</strong><p>Organise your staff, campus in-charges and school departments in one place.</p></div></div>
       </>}

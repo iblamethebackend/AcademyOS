@@ -1,0 +1,143 @@
+.rd-app[data-screen="access"] {
+  --rd-muted: #686d79;
+  --rd-violet: #6a3df0;
+}
+
+.rd-app[data-screen="access"] .rd-access-status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--rd-muted);
+}
+.rd-app[data-screen="access"] .rd-access-status em {
+  min-width: 112px;
+  font-weight: 500;
+}
+.rd-app[data-screen="access"] .rd-main p {line-height: 1.4}
+.rd-app[data-screen="access"] .rd-attention>div>a {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--rd-line);
+  min-height: 82px;
+  color: var(--rd-ink);
+}
+.rd-app[data-screen="access"] .rd-attention>div>a:hover {background: #faf9fd}
+
+@media (min-width: 761px) {
+  .rd-app[data-screen="access"] {
+    --section-inset: clamp(20px, 2.78vw, 40px);
+    --workspace-gap: clamp(16px, 1.67vw, 24px);
+    grid-template-columns: clamp(168px, 14.45vw, 208px) minmax(0, 1fr);
+  }
+  .rd-app[data-screen="access"] .rd-brand {height: 72px; font-weight: 600}
+  .rd-app[data-screen="access"] .rd-identity {margin: 18px 24px 28px; min-height: 66px}
+  .rd-app[data-screen="access"] .rd-side nav {gap: 8px}
+  .rd-app[data-screen="access"] .rd-side nav>small {margin-bottom: 8px}
+  .rd-app[data-screen="access"] .rd-side nav :is(a,button) {padding-block: 8px; min-height: 36px}
+  .rd-app[data-screen="access"] .rd-side-foot {margin-bottom: 40px; padding-top: 22px}
+  .rd-app[data-screen="access"] .rd-side-foot>span {padding-top: 20px}
+  .rd-app[data-screen="access"] .rd-side-foot small {margin: 8px 0 0; font-size: 11px}
+  .rd-app[data-screen="access"] .rd-side-foot button {margin-top: 32px; min-height: 34px; width:100%}
+  .rd-app[data-screen="access"] .rd-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 440fr) minmax(0, 200fr) minmax(0, 262fr) 50px minmax(150px, 200fr);
+    gap: 0;
+    padding-inline: var(--section-inset);
+  }
+  .rd-app[data-screen="access"] .rd-bar .rd-person {padding: 0 0 0 24px; min-height: 32px}
+  .rd-app[data-screen="access"] .rd-bar .rd-search {padding: 8px 12px}
+  .rd-app[data-screen="access"] .rd-bar > :first-child {font-weight: 500}
+  .rd-app[data-screen="access"] .rd-bar > small {font-size: 12px}
+  .rd-app[data-screen="access"] .rd-main {
+    padding: 16px var(--section-inset) 14px;
+    max-width: none;
+  }
+  .rd-app[data-screen="access"] .rd-heading {align-items: flex-start; min-height: 0}
+  .rd-app[data-screen="access"] .rd-heading small {display: block; line-height: 14px; font-weight: 500}
+  .rd-app[data-screen="access"] .rd-main h1 {font-size: 32px; line-height: 1.2; font-weight: 600; letter-spacing: -.03em; margin: 10px 0}
+  .rd-app[data-screen="access"] .rd-heading p {line-height: 1.4; font-size: 14px}
+  .rd-app[data-screen="access"] .rd-heading .rd-primary {margin-top: 24px; min-width: 164px; min-height: 40px}
+  .rd-app[data-screen="access"] .rd-stats {margin: 40px 0 23px; padding-bottom: 16px}
+  .rd-app[data-screen="access"] .rd-stats>div {position: relative; gap: 0; padding: 0 12px 0 0; border: 0}
+  .rd-app[data-screen="access"] .rd-stats>div+div::before {content: ''; position: absolute; width: 1px; height: 76px; top: 12px; left: -1px; background: var(--rd-line)}
+  .rd-app[data-screen="access"] .rd-stats span {font-size: 13px; line-height: 18px; font-weight: 500}
+  .rd-app[data-screen="access"] .rd-stats strong {font-size: 36px; line-height: 1.2; letter-spacing: -.03em; margin-top: 7px}
+  .rd-app[data-screen="access"] .rd-stats small {font-size: 11px; line-height: 15px; margin-top: 8px}
+  .rd-app[data-screen="access"] .rd-layout {grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--workspace-gap)}
+  .rd-app[data-screen="access"] .rd-panel>header {padding: 12px 19px 9px; min-height: 52px}
+  .rd-app[data-screen="access"] .rd-panel h2 {letter-spacing: 0; font-size: 20px; line-height: 1.4}
+  .rd-app[data-screen="access"] .rd-panel-body {padding: 21px 19px 24px; gap: 24px}
+  .rd-app[data-screen="access"] .rd-lanes[data-kind="cards"] {padding: 0; gap: 16px; grid-auto-columns: minmax(0, 1fr)}
+  .rd-app[data-screen="access"] .rd-lanes[data-kind="cards"] section {
+    display: grid;
+    grid-template-rows: minmax(36px,auto) minmax(58px,auto) minmax(88px,auto) auto;
+    align-content: start;
+    align-items: start;
+    padding: 22px 20px 28px;
+    gap: 0;
+    min-height: 252px;
+    position: relative;
+    border: 0;
+  }
+  .rd-app[data-screen="access"] .rd-lanes section+section::before {content:''; position:absolute; left:-8px; inset-block:0; width:1px; background:var(--rd-line)}
+  .rd-app[data-screen="access"] .rd-lanes h3 {font-size: 10px; font-weight: 500; letter-spacing: 0}
+  .rd-app[data-screen="access"] .rd-lanes h4 {font-size: 20px; line-height: 1.4; font-weight: 500}
+  .rd-app[data-screen="access"] .rd-lanes p {font-size: 13px; max-width: 300px}
+  .rd-app[data-screen="access"] .rd-link {font-weight: 500; line-height: 1.4; padding: 0; justify-self: start; background: transparent; border: 0}
+  .rd-app[data-screen="access"] .rd-attention {padding: 0 clamp(10px,1.67vw,24px); min-height: 400px}
+  .rd-app[data-screen="access"] .rd-attention h2 {font-size: 16px; line-height: 1.4; letter-spacing: 0}
+  .rd-app[data-screen="access"] .rd-attention>div {margin: 25px 0 27px}
+  .rd-app[data-screen="access"] .rd-attention>div>:is(button,a) {min-height: 90px; gap: 22px; padding: 10px 0 14px}
+  .rd-app[data-screen="access"] .rd-attention strong {font-size: 14px; line-height: 1.4; font-weight: 600}
+  .rd-app[data-screen="access"] .rd-attention>div small {font-size: 12px; line-height: 1.4}
+  .rd-app[data-screen="access"] .rd-related {margin-top: 24px; min-height: 224px}
+  .rd-app[data-screen="access"] .rd-related h2 {font-size: 12px; letter-spacing: 0; line-height: 17px; margin: 0 0 11px}
+  .rd-app[data-screen="access"] .rd-related>div {grid-template-columns: minmax(0, 360fr) minmax(0, 376fr) minmax(0, 416fr); gap: 0; padding: 23px 0 0}
+  .rd-app[data-screen="access"] .rd-related article {min-height: 126px; gap: 0; padding: 7px 10px 6px 0}
+  .rd-app[data-screen="access"] .rd-related article+article {border-color: #ebecf1; padding-left: 16px}
+  .rd-app[data-screen="access"] .rd-related h3 {font-size: 14px; line-height: 20px; letter-spacing: 0}
+  .rd-app[data-screen="access"] .rd-related p {margin: 12px 0; max-width: 328px}
+  .rd-app[data-screen="access"] .rd-related .rd-link {margin-top: auto}
+  .rd-app[data-screen="access"] .rd-main footer {margin-top: 20px}
+  .rd-app[data-screen="access"] .rd-main footer span:last-child {width: min(25.52%, 294px)}
+}
+@media (min-width: 1121px) and (max-width: 1439px) {
+  .rd-app[data-screen="access"] .rd-bar,.rd-app[data-screen="access"] .rd-brand {height:5vw}
+  .rd-app[data-screen="access"] .rd-main h1 {font-size:2.23vw}
+  .rd-app[data-screen="access"] .rd-stats {margin-block:2.7vw 1.6vw}
+  .rd-app[data-screen="access"] .rd-stats strong {font-size:2.5vw}
+  .rd-app[data-screen="access"] .rd-stats>div+div::before {height:5.2vw}
+  .rd-app[data-screen="access"] .rd-panel {min-height:30vw}
+  .rd-app[data-screen="access"] .rd-panel-body {min-height:0;gap:1.65vw;padding-block:1.45vw 1.65vw}
+  .rd-app[data-screen="access"] .rd-lanes[data-kind="cards"] section {
+    min-height:17.5vw;grid-template-rows:minmax(2.5vw,auto) minmax(4vw,auto) minmax(6.1vw,auto) auto;
+    padding:1.5vw 1.38vw 1.9vw;
+  }
+  .rd-app[data-screen="access"] .rd-attention {min-height:27.8vw}
+  .rd-app[data-screen="access"] .rd-attention>div {margin-block:1.7vw 1.8vw}
+  .rd-app[data-screen="access"] .rd-attention>div>:is(a,button) {min-height:6.25vw;gap:1.5vw}
+  .rd-app[data-screen="access"] .rd-related {min-height:15.55vw;margin-top:1.67vw}
+  .rd-app[data-screen="access"] .rd-related article {min-height:8.75vw}
+}
+@media (min-width: 761px) and (max-width: 1120px) {
+  .rd-app[data-screen="access"] .rd-bar {grid-template-columns: minmax(0,1fr) auto 48px 40px minmax(132px,auto)}
+  .rd-app[data-screen="access"] .rd-bar .rd-search {font-size: 0}
+  .rd-app[data-screen="access"] .rd-lanes[data-kind="cards"] section {padding-inline: 8px; grid-template-rows: minmax(36px,auto) minmax(64px,auto) minmax(100px,auto) auto}
+  .rd-app[data-screen="access"] .rd-attention {padding-inline: 14px 0}
+}
+@media (min-width: 761px) and (max-width: 940px) {
+  .rd-app[data-screen="access"] .rd-layout {grid-template-columns: minmax(0, 1fr)}
+  .rd-app[data-screen="access"] .rd-attention {border: 0; padding: 0; min-height: 0}
+  .rd-app[data-screen="access"] .rd-attention>div {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin-block: 12px}
+}
+@media (max-width: 760px) {
+  .rd-app[data-screen="access"] .rd-panel-body {padding: 0 16px 20px}
+  .rd-app[data-screen="access"] .rd-lanes[data-kind="cards"] {padding: 0; gap: 0}
+  .rd-app[data-screen="access"] .rd-lanes[data-kind="cards"] section {gap: 12px; padding: 20px 0}
+  .rd-app[data-screen="access"] .rd-lanes[data-kind="cards"] section h4 {font-size: 20px}
+  .rd-app[data-screen="access"] .rd-access-status {gap: 10px; flex-wrap: wrap}
+}

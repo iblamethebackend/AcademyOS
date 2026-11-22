@@ -1,73 +1,355 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
-import {useRef,useState,type CSSProperties,type KeyboardEvent,type ReactNode} from 'react';
+import {motion, scroll, useInView} from 'motion/react';
+import {useEffect, useId, useRef, useState, type ReactNode} from 'react';
+import {BrandMark, BrandWordmark} from '../brand';
 import {DashIcon as Icon} from '../dashboard-icons';
-import {CampusExplorer} from './campus-3d/explorer';
-import {ProductPreview} from './product-preview';
-import {featureGroups,featureStatusLabels,landingFeatures,type LandingFeatureStatus} from './feature-catalog';
-import {LandingAccountLink,MarketingShell,usePublicSettings} from './marketing-shell';
-import {ClosingCheck,DepartmentShowcase,ProductLinks,RoleStudio,RolloutPlanner,ScaleBand,SchoolsAndStories,SearchFAQ,WorkflowStudio,WorkspaceOrbit} from './platform-sections';
+import {LiquidButton} from '../ui/liquid-button';
+import {CylinderCarousel} from '../ui/cylinder-carousel';
+import {AnimatedGroup} from './animated-group';
+import {campuses, experiences, footer, modules, questions, roles, workflow} from './homepage-content';
+import {Bars, Dashboard, MiniRows, Snapshot} from './homepage-previews';
+import {MarketingShell, usePublicSettings} from './marketing-shell';
+import {SchoolPricing} from './school-pricing';
+import {Tabs, TabsContent, TabsList, TabsTrigger} from './workspace-tabs';
+import './homepage.css';
+import './homepage-dark.css';
 
-function MotionLines({first,second}:{first:ReactNode;second:ReactNode}) {
- return <><span className="lp-title-line"><span>{first}</span></span><span className="lp-title-line"><span>{second}</span></span></>;
-}
-const stagger=(index:number)=>({'--lp-order':index} as CSSProperties);
-
-const steps=[
- {title:'Make it official.',label:'Create your owner account',copy:'Register your school and verify your email. Your school workspace begins with you.',icon:'shield',detail:'A clear first step',items:['School owner account','Email verification','Your school workspace']},
- {title:'Make it your school.',label:'Shape your foundations',copy:'Add your identity, campuses, people and academic year. Bring the details together at your own pace.',icon:'palette',detail:'Built around your school',items:['Your school identity','Every campus and team','Academic foundations']},
- {title:'Bring the day together.',label:'Find your next step',copy:'Use your setup checklist to see what is ready and what needs attention. One considered step at a time.',icon:'check',detail:'A confident beginning',items:['A shared overview','Your setup progress','A place for every next step']},
+const ease = [.22, 1, .36, 1] as const;
+const demoHref = '/book-a-demo';
+const community = ['Administrators','Teachers','Finance teams','HR teams','Parents','Students'];
+const campusBenefits = ['Campus switching','Consolidated reporting','Centralized oversight','Campus-specific permissions','Unified financial visibility'];
+const campusImages=[
+ {src:'/images/campus.png'},
+ {src:'/images/landing/classroom.webp'},
+ {src:'/images/campus-explorer.webp'},
 ];
-const filters:{value:'all'|LandingFeatureStatus;label:string}[]=[{value:'all',label:'All modules'},{value:'available',label:'Available now'},{value:'planned',label:'On the roadmap'},{value:'prototype',label:'In prototype'}];
+const heroCarouselImages=Array.from({length:15},(_,index)=>campusImages[index%campusImages.length]);
+const ribbons = [
+ {name:'violet',x:-28,y:24,rotate:-3},
+ {name:'coral',x:24,y:-18,rotate:3},
+ {name:'gold',x:-28,y:24,rotate:-3},
+ {name:'luminous',x:24,y:-18,rotate:3},
+];
 
-export function LandingPage(){return <MarketingShell><HomeContent/></MarketingShell>}
+function Arrow({down=false}:{down?:boolean}){
+ return <span aria-hidden="true">{down?'↓':'↗'}</span>;
+}
 
-function HomeContent(){
- const {signedIn}=usePublicSettings();
- const root=useRef<HTMLElement>(null);
- const [step,setStep]=useState(0),[groupId,setGroupId]=useState(featureGroups[0].id),[query,setQuery]=useState(''),[filter,setFilter]=useState<'all'|LandingFeatureStatus>('all');
- const group=featureGroups.find(item=>item.id===groupId)!;
- const candidates=query.trim()?landingFeatures:landingFeatures.filter(feature=>feature.groupId===groupId);
- const matches=candidates.filter(feature=>(filter==='all'||feature.status===filter)&&(feature.name+' '+feature.description+' '+feature.groupLabel).toLowerCase().includes(query.trim().toLowerCase()));
+function Action({href,children,tone='coral'}:{href:string;children:ReactNode;tone?:'coral'|'white'|'neutral'}){
+ return <Link className="ah-action" data-tone={tone} href={href}>{children}<Arrow/></Link>;
+}
 
- function selectGroup(id:string){setGroupId(id);setQuery('');setFilter('all')}
- function tabKey(event:KeyboardEvent<HTMLButtonElement>,index:number){let next:number|undefined;if(event.key==='ArrowRight'||event.key==='ArrowDown')next=(index+1)%featureGroups.length;if(event.key==='ArrowLeft'||event.key==='ArrowUp')next=(index+featureGroups.length-1)%featureGroups.length;if(event.key==='Home')next=0;if(event.key==='End')next=featureGroups.length-1;if(next!==undefined){event.preventDefault();selectGroup(featureGroups[next].id);root.current?.querySelector<HTMLButtonElement>('#lp-category-'+featureGroups[next].id)?.focus()}}
+function HomeBrand(){
+ return <Link href="/" className="ah-brand" aria-label="AcademyOS home"><BrandMark/><BrandWordmark/></Link>;
+}
 
- return <main ref={root} id="landing-main" className="lp-main" tabIndex={-1}>
-   <section className="os-hero" data-lp-scene="hero" aria-labelledby="lp-hero-title">
-    <div className="os-campus-panorama" aria-hidden="true">
-     <Image src="/images/campus.png" alt="" fill sizes="100vw" preload className="os-campus-landscape"/>
+function Atmosphere(){
+ const ref=useRef<HTMLDivElement>(null);
+ const {paused}=usePublicSettings();
+ const inView=useInView(ref);
+ return <div className="ah-atmosphere" ref={ref} aria-hidden="true">
+  {ribbons.map(({name,x,y,rotate})=><div className={'ah-ribbon ah-ribbon-'+name} key={name}>
+   <motion.div
+    initial={false}
+    animate={inView&&!paused?{x:[0,x,0],y:[0,y,0],rotate:[0,rotate,0]}:{x:0,y:0,rotate:0}}
+    transition={{duration:inView&&!paused?8:0,times:[0,.5,1],ease:'easeInOut',repeat:inView&&!paused?Infinity:0}}
+   ><span/></motion.div>
+  </div>)}
+ </div>;
+}
+
+function Hero(){
+ const {paused}=usePublicSettings();
+ const carousel=useRef<HTMLDivElement>(null);
+ const carouselVisible=useInView(carousel);
+ const outlineMask=useId();
+ const outlineBounds={x:1,y:1,width:598,height:148,rx:74};
+ return <section className="ah-hero" aria-labelledby="ah-hero-title" data-node-id="4:33">
+  <Atmosphere/>
+  <div className="ah-hero-copy">
+   <AnimatedGroup className="ah-hero-intro" paused={paused}>
+    <p className="ah-hero-badge"><i/>The next generation of school management</p>
+    <h1 id="ah-hero-title">
+     <span>Your Entire School.</span>
+     <span>One <em>Powerful OS.<svg className="ah-hero-outline" viewBox="0 0 600 150" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <defs>
+       <mask id={outlineMask} maskUnits="userSpaceOnUse" x="-10" y="-10" width="620" height="170">
+        <rect className="ah-hero-outline-trace" {...outlineBounds} pathLength="1" stroke="white" strokeWidth="10"/>
+       </mask>
+      </defs>
+      <rect {...outlineBounds} mask={`url(#${outlineMask})`} vectorEffect="non-scaling-stroke"/>
+     </svg></em></span>
+    </h1>
+    <p className="ah-hero-summary">AcademyOS connects academics, administration, finances, staff, students, and parents in one intelligent platform, built for the way modern schools operate.</p>
+    <div className="ah-hero-actions">
+     <LiquidButton href={demoHref} size="lg" variant="accent">Book a Demo<Arrow/></LiquidButton>
+     <Action href="#platform-demo" tone="white">Explore the Platform</Action>
     </div>
-    <div className="os-hero-copy lp-hero-copy" data-lp-reveal="hero">
-     <span className="os-hero-tag"><i/> School operations platform</span>
-     <h1 id="lp-hero-title"><MotionLines first="Your school day," second={<em>in one place.</em>}/></h1>
-     <p>Connect campuses, classrooms and departments in one workspace for the people who run your school.</p>
-     <div className="lp-hero-actions"><LandingAccountLink className="os-button"/><a className="lp-text-link" href="#platform-demo">Explore AcademyOS <Icon name="down" size={14}/></a></div>
-    </div>
-    <div className="os-demo-frame" id="platform-demo" tabIndex={-1}><ProductPreview/></div>
-   </section>
-   <section id="campus-map" className="os-section lp-wrap os-campus-showcase" aria-labelledby="campus-showcase-title">
-    <div className="os-section-title"><h2 id="campus-showcase-title">Explore a connected campus.</h2><p>Take a walk through the school. Explore its buildings and meet the people behind each department.</p></div><CampusExplorer/>
-   </section>
-   <DepartmentShowcase/><RoleStudio/><WorkspaceOrbit/><ScaleBand/><WorkflowStudio/><SchoolsAndStories/>
-   <section id="features" className="lp-features lp-section" data-lp-scene="features" aria-labelledby="lp-features-title"><div className="lp-feature-orbits" aria-hidden="true"><span/><span/><span/></div><div className="lp-wrap">
-    <div className="lp-section-heading" data-lp-reveal="heading"><div><span className="lp-eyebrow">PRODUCT CATALOGUE</span><h2 id="lp-features-title"><MotionLines first="Explore the platform." second={<em>Module by module.</em>}/></h2></div><p>Start with the foundations available today. Explore the bigger picture, with a clear distinction between what is ready and what is on the roadmap.</p></div>
-    <div className="lp-catalog-tools" data-lp-reveal="rise"><label className="lp-feature-search"><Icon name="search" size={19}/><input type="search" aria-label="Search all features" placeholder="Find attendance, campuses, fees..." value={query} onChange={event=>setQuery(event.target.value)}/><span>29 modules</span></label><div className="lp-feature-filters" aria-label="Filter features by availability">{filters.map(item=><button key={item.value} type="button" aria-pressed={filter===item.value} onClick={()=>setFilter(item.value)}>{item.label}</button>)}</div></div>
-    <div className="lp-catalog" data-lp-reveal="catalog"><div className="lp-category-tabs" role="tablist" aria-label="Feature categories" aria-orientation="vertical">{featureGroups.map((item,index)=><button type="button" role="tab" id={'lp-category-'+item.id} key={item.id} aria-selected={groupId===item.id} aria-controls="lp-feature-panel" tabIndex={groupId===item.id?0:-1} onKeyDown={event=>tabKey(event,index)} onClick={()=>selectGroup(item.id)}><Icon name={item.icon} size={19}/><span>{item.label}</span><small>{String(item.features.length).padStart(2,'0')}</small><Icon name="chevron" size={13}/></button>)}</div>
-     <div className="lp-feature-panel" id="lp-feature-panel" role="tabpanel" aria-labelledby={'lp-category-'+groupId} tabIndex={0}><div className="lp-catalog-heading"><div><span>{query.trim()?'SEARCH RESULTS':group.label.toUpperCase()}</span><h3>{query.trim()?'A place for what you need.':group.name}</h3><p>{query.trim()?`Results across all ${landingFeatures.length} school modules.`:group.description}</p></div><span className="lp-result-count" role="status">{matches.length} {matches.length===1?'module':'modules'}</span></div>
-      <div className="lp-module-grid" key={groupId+filter}>{matches.map((feature,index)=><details className="lp-module" key={feature.id} style={stagger(index)} data-status={feature.status}><summary><span className="lp-module-icon"><Icon name={featureGroups.find(item=>item.id===feature.groupId)?.icon||'grid'} size={20}/></span><span className="lp-module-summary"><span className={'lp-status lp-status-'+feature.status}><i/>{featureStatusLabels[feature.status]}</span><strong>{feature.name}</strong></span><span className="lp-module-plus" aria-hidden="true"><Icon name="plus" size={17}/></span></summary><p>{feature.description}</p></details>)}</div>
-      {!matches.length&&<div className="lp-empty"><Icon name="search" size={27}/><h3>No modules found.</h3><p>Try another search or availability filter.</p><button type="button" onClick={()=>{setQuery('');setFilter('all')}}>Clear filters<Icon name="arrow" size={15}/></button></div>}
-     </div>
-    </div>
-    <ProductLinks/><div className="lp-roadmap-note" data-lp-reveal="rise"><Icon name="clock" size={17}/><p>Growing with your school. Planned modules and mobile experiences are part of our direction; release dates have not been announced.</p></div>
-   </div></section>
+   </AnimatedGroup>
+   <div className="ah-hero-carousel" aria-hidden="true" ref={carousel}>
+    <CylinderCarousel images={heroCarouselImages} paused={paused||!carouselVisible} animationDuration={42}/>
+   </div>
+  </div>
+  <div className="ah-community ah-wrap">
+   <p>One Connected Community</p>
+   <ul>{community.map(label=><li key={label}>{label}</li>)}</ul>
+  </div>
+  <a className="ah-scroll-cue" href="#platform-demo">Scroll to see your school, connected <Arrow down/></a>
+ </section>;
+}
 
-   <section id="getting-started" className="lp-journey lp-wrap lp-section" data-lp-scene="journey" aria-labelledby="lp-journey-title"><div className="lp-section-heading" data-lp-reveal="heading"><div><span className="lp-eyebrow">GETTING STARTED</span><h2 id="lp-journey-title"><MotionLines first="A big step for your school." second={<em>Three small steps for you.</em>}/></h2></div><p>Begin with what matters today. Your school workspace helps you find your footing, without having to figure everything out at once.</p></div>
-    <div className="lp-journey-grid"><div className="lp-journey-steps" aria-label="School setup steps">{steps.map((item,index)=><button type="button" key={item.title} data-lp-reveal="slide" style={stagger(index)} aria-pressed={step===index} onClick={()=>setStep(index)}><span className="lp-step-number">0{index+1}</span><span><small>{item.label}</small><strong>{item.title}</strong>{step===index&&<p>{item.copy}</p>}</span><Icon name="arrow" size={19}/></button>)}</div><div className="lp-journey-visual" data-lp-reveal="turn" data-step={step}><div className="lp-journey-chrome"><span/><span/><span/><small>YOUR NEXT CHAPTER</small></div><div key={step} className="lp-step-card"><span className="lp-step-symbol"><Icon name={steps[step].icon} size={35}/></span><span className="lp-eyebrow">STEP 0{step+1} / YOUR SCHOOL WORKSPACE</span><h3>{steps[step].detail}</h3><div className="lp-step-checks">{steps[step].items.map((item,index)=><div key={item} style={stagger(index)}><span><Icon name="check" size={13}/></span>{item}<small>0{index+1}</small></div>)}</div><LandingAccountLink label={signedIn?'Open your workspace':'Make your first move'}/></div></div></div>
-   </section>
+function Heading({eyebrow,title,children,mode='left'}:{eyebrow:string;title:ReactNode;children?:ReactNode;mode?:'left'|'center'|'split'}){
+ return <header className="ah-heading" data-align={mode}>
+  <div><p className="ah-eyebrow">{eyebrow}</p><h2>{title}</h2></div>
+  {children&&<p className="ah-heading-summary">{children}</p>}
+ </header>;
+}
 
-   <RolloutPlanner/><SearchFAQ/><ClosingCheck/>
-  </main>;
+function Reveal({children,className,offset=24}:{children:ReactNode;className?:string;offset?:number}){
+ const {paused}=usePublicSettings();
+ return <motion.div className={className} data-ah-reveal="" initial={paused?false:{y:offset,opacity:.75}} whileInView={{y:0,opacity:1}} viewport={{once:true,amount:.16}} transition={{duration:paused?0:.7,ease}}>{children}</motion.div>;
+}
+
+function ProductReveal(){
+ return <section id="platform-demo" className="ah-reveal ah-section" aria-label="AcademyOS product preview" data-node-id="4:2746">
+  <div className="ah-wrap">
+   <Heading mode="center" eyebrow="The big picture. Beautifully connected." title="Clarity, from the first click.">Your people, your operations, your next decision. In one place.</Heading>
+   <Reveal className="ah-reveal-stage" offset={64}>
+    <Dashboard/>
+    <div className="ah-insight ah-insight-attendance"><small>Attendance today</small><strong>96.8%</strong><span>● Across all classes</span></div>
+    <div className="ah-insight ah-insight-academic"><div><small>Academic performance</small><strong>84.2%</strong><span>Term average · Sample data</span></div><Bars values={[45,75,62,83,100]} accent={4}/></div>
+    <div className="ah-insight ah-insight-fees"><small>Fees collected</small><strong>₹24.8L</strong><span>November · Sample data</span></div>
+   </Reveal>
+   <p className="ah-caption">AcademyOS workspace / Illustrative product data</p>
+  </div>
+ </section>;
+}
+
+function Ecosystem(){
+ const orbit = useRef<HTMLDivElement>(null);
+ const {paused} = usePublicSettings();
+
+ useEffect(() => {
+  const diagram = orbit.current;
+  if (!diagram) return;
+  const core = diagram.querySelector<HTMLElement>('.ah-orbit-core')!;
+  const cards = Array.from(diagram.querySelectorAll<HTMLElement>('article'));
+  const wires = Array.from(diagram.querySelectorAll<SVGPathElement>('path[data-wire]'));
+  const mobile = matchMedia('(max-width: 620px)');
+  let stopScroll: (() => void) | undefined;
+
+  function measure() {
+   stopScroll?.();
+   const centerX = core.offsetLeft + core.offsetWidth / 2;
+   const centerY = core.offsetTop + core.offsetHeight / 2;
+   const origins = cards.map((card, index) => {
+    const x = card.offsetLeft + card.offsetWidth / 2;
+    const y = card.offsetTop + card.offsetHeight / 2;
+    const bend = (centerX + x) / 2;
+    wires[index].setAttribute('d', `M ${centerX} ${centerY} C ${bend} ${centerY}, ${bend} ${y}, ${x} ${y}`);
+    return {x: centerX - x, y: centerY - y};
+   });
+   if (paused) return;
+
+   // Opposite branches open in pairs, keeping the logo visually anchored.
+   const delays = [0.07, 0, 0.14, 0.14, 0.07, 0];
+   stopScroll = scroll(progress => {
+    cards.forEach((card, index) => {
+     const delay = mobile.matches ? index * 0.055 : delays[index];
+     const phase = Math.max(0, Math.min(1, (progress - delay) / (1 - delay)));
+     const remaining = (1 - phase) ** 2;
+     const origin = origins[index];
+     card.style.transform = phase === 1 ? '' :
+      `translate3d(${origin.x * remaining}px, ${origin.y * remaining}px, 0) scale(${1 - 0.85 * remaining})`;
+     card.style.opacity = phase === 1 ? '' : String(Math.min(1, phase * 3));
+     wires[index].style.strokeDashoffset = String(remaining);
+    });
+   }, {target: diagram!, offset: mobile.matches ? ['start 0.86', 'start 0.34'] : ['0.58 end', 'end 0.97']});
+  }
+
+  const observer = new ResizeObserver(measure);
+  [diagram, core, ...cards].forEach(element => observer.observe(element));
+  return () => {
+   stopScroll?.();
+   observer.disconnect();
+   cards.forEach(card => {card.style.removeProperty('transform'); card.style.removeProperty('opacity');});
+   wires.forEach(wire => wire.style.removeProperty('stroke-dashoffset'));
+  };
+ }, [paused]);
+
+ return <section className="ah-section ah-ecosystem" id="ecosystem" aria-label="Connected school" data-node-id="4:34"><div className="ah-wrap">
+  <Heading mode="split" eyebrow="The connected school" title={<>One School.<br/>Infinite Possibilities.</>}>Every department, every classroom, every connection. Finally working together.</Heading>
+  <div className="ah-orbit" ref={orbit}>
+   <svg className="ah-orbit-lines" fill="none" aria-hidden="true">
+    {modules.map(({short}) => <path key={short} data-wire="" pathLength="1" strokeDasharray="1" stroke="currentColor"/>)}
+   </svg>
+   <div className="ah-orbit-core"><BrandMark/><BrandWordmark/></div>
+   {modules.map(({short},index)=><article className="ah-orbit-node" key={short} data-position={index}>
+    <h3><Icon name={['building','cap','coins','addperson','chat','calendar'][index]} size={16}/>{short}</h3>
+    <Snapshot index={index}/>
+   </article>)}
+  </div>
+ </div></section>;
+}
+
+function Features(){
+ return <section id="features" className="ah-section" aria-label="Features" data-node-id="4:35"><div className="ah-wrap">
+  <Heading eyebrow="Everything, connected" title={<>Powerful by Design.<br/>Simple by Nature.</>}>The right tools. One beautiful rhythm.</Heading>
+  <Reveal className="ah-bento">
+   {modules.map(({name,tone,description,href},index)=><article className="ah-feature-card" data-tone={tone} key={name}>
+    <h3><Link href={href}>{name}<Arrow/></Link></h3>
+    <p>{description}</p>
+    <Snapshot index={index}/>
+   </article>)}
+  </Reveal>
+ </div></section>;
+}
+
+function Showcase(){
+ const [role,setRole]=useState<string>(roles[0].id);
+ return <section id="workspace" className="ah-dark ah-section ah-showcase" aria-label="Workspace showcase" data-node-id="4:36"><div className="ah-wrap">
+  <Heading eyebrow="Meet your new workspace" title={<>Beautifully Simple.<br/>Incredibly Powerful.</>}>A familiar place for everyone. A connected view of everything.</Heading>
+  <Tabs value={role} onValueChange={setRole}>
+   <TabsList className="ah-role-tabs" aria-label="Choose a workspace">
+    {roles.map(view=><TabsTrigger key={view.id} value={view.id}>{view.label}</TabsTrigger>)}
+   </TabsList>
+   {roles.map(view=><TabsContent key={view.id} value={view.id} className="ah-role-panel">
+    {role===view.id&&<Dashboard role={view}/>}
+   </TabsContent>)}
+  </Tabs>
+  <p className="ah-caption">Designed for clarity. Built for your school. / Sample interface</p>
+ </div></section>;
+}
+
+function Workflow(){
+ return <section id="getting-started" className="ah-section" aria-label="How it works" data-node-id="4:37"><div className="ah-wrap">
+  <Heading eyebrow="A better way together" title="From Chaos to Clarity."/>
+  <Reveal><ol className="ah-workflow">{workflow.map(({name,description,detail,rows},index)=><li key={name}>
+   <span className="ah-step-index" aria-hidden="true">0{index+1}</span>
+   <h3>{name}</h3><p>{description}</p><MiniRows title={detail} rows={rows}/>
+  </li>)}</ol></Reveal>
+ </div></section>;
+}
+
+function Experiences(){
+ return <section className="ah-section" id="solutions" aria-label="Solutions for school roles" data-node-id="4:38"><div className="ah-wrap">
+  <Heading eyebrow="Different roles. Shared possibilities." title={<>Built for Everyone.<br/>Designed Around You.</>}/>
+  <Reveal className="ah-experiences">
+   {experiences.map(({name,tone,description,detail,rows,href})=><article className="ah-role-card" data-tone={tone} key={name}>
+    <h3><Link href={href}>{name}<Arrow/></Link></h3><p>{description}</p><MiniRows title={detail} rows={rows}/>
+   </article>)}
+  </Reveal>
+ </div></section>;
+}
+
+function Analytics(){
+ return <section className="ah-section ah-dark ah-analytics" id="analytics" aria-label="School analytics" data-node-id="4:39"><div className="ah-wrap">
+  <Heading mode="split" eyebrow="See the whole picture" title={<>Turn School Data<br/>Into Better Decisions.</>}>A clear view of your institution.<br/>No spreadsheets between you and the bigger picture.</Heading>
+  <Reveal className="ah-analytics-grid">
+   <article className="ah-analytics-chart"><h3>Institution-wide reporting</h3><p>Attendance trends / Current term</p>
+    <Bars values={[28,34,31,50,43,64,57,79,71,89,82,100]} animate/>
+    <div className="ah-dashboard-days" aria-hidden="true"><span>JUL</span><span>AUG</span><span>SEP</span><span>OCT</span><span>NOV</span></div>
+    <p>Sample reporting data</p>
+   </article>
+   <div className="ah-analytics-metrics">
+    <article><h3>Fee collection insights</h3><strong>₹24.8L</strong><p>88.6% collection rate</p></article>
+    <article><h3>Academic performance</h3><strong>A−</strong><p>Current term overview</p></article>
+   </div>
+  </Reveal>
+  <div className="ah-analytics-links">
+   <Link href="/product/operations">Staff productivity <Arrow/></Link>
+   <Link href="/product/students">Enrollment analytics <Arrow/></Link>
+   <Link href="/product/community">Institution-wide reporting <Arrow/></Link>
+  </div>
+ </div></section>;
+}
+
+function Campuses(){
+ const [selected,setSelected]=useState<number|null>(null);
+ return <section className="ah-section" id="campuses" aria-label="Multi-campus management" data-node-id="4:40"><div className="ah-wrap ah-campus-grid">
+  <div><Heading eyebrow="Grow without growing complexity" title={<>One Platform.<br/>Every Campus.</>}>Keep every campus connected, without losing what makes each one unique.</Heading>
+   <ul className="ah-check-list">{campusBenefits.map(benefit=><li key={benefit}><Icon name="check" size={15}/>{benefit}</li>)}</ul>
+  </div>
+  <Reveal className="ah-campus-frame"><div className="ah-campus-list">
+   <h3>All campuses</h3><p className="ah-caption">Academic year 2025–26 · Sample data</p>
+   {campuses.map((campus,index)=><div key={campus.name} className="ah-campus-row" data-active={index===(selected??0)}>
+    <button type="button" aria-expanded={selected===index} aria-controls={'ah-campus-'+index} onClick={()=>setSelected(selected===index?null:index)}>
+     <span className="ah-campus-row-number" aria-hidden="true">0{index+1}</span>
+     <span><strong>{campus.name}</strong><small>{campus.students} students · {campus.attendance} attendance</small></span>
+     <Icon name={selected===index?'close':'down'} size={15}/>
+    </button>
+    <div className="ah-campus-detail" id={'ah-campus-'+index} hidden={selected!==index}>Staff present <strong>{campus.team}</strong></div>
+   </div>)}
+  </div></Reveal>
+ </div></section>;
+}
+
+function Stories(){
+ return <section className="ah-section" id="stories" aria-label="Customer stories" data-node-id="4:41"><div className="ah-wrap">
+  <Heading mode="split" eyebrow="Good schools deserve great systems" title={<>Real Schools.<br/>Real Possibilities.</>}>A space for the stories we’ll build together.</Heading>
+  <Reveal className="ah-stories">
+   <article data-tone="peach"><span aria-hidden="true">“</span><h3>Customer stories<br/>are coming soon.</h3></article>
+   <article data-tone="lilac"><p className="ah-eyebrow">Product preview</p><h3>A closer look at<br/>a connected school.</h3><Link href="/platform/try-now">Explore the sample workspace <Arrow/></Link></article>
+  </Reveal>
+ </div></section>;
+}
+
+function Pricing(){
+ return <SchoolPricing className="ah-section ah-wrap"/>;
+}
+
+function Faq(){
+ return <section className="ah-section ah-faq" id="faq" aria-label="Frequently asked questions" data-node-id="4:43"><div className="ah-wrap ah-faq-grid">
+  <div><Heading eyebrow="A little more clarity" title={<>Good Questions.<br/>Clear Answers.</>}/>
+   <div className="ah-faq-contact"><p>Still have questions?</p><Link href="/contact">Let’s talk about your school. <Arrow/></Link></div>
+  </div>
+  <div className="ah-questions">
+   {questions.map(([question,answer],index)=><details key={question} name="academyos-home-faq" open={index===0}>
+    <summary>{question}<span aria-hidden="true"><Icon name="plus" size={16}/></span></summary>
+    <p>{answer}</p>
+   </details>)}
+  </div>
+ </div></section>;
+}
+
+function Closing(){
+ return <section className="ah-dark ah-closing" aria-label="Book a demo" data-node-id="4:44"><div className="ah-wrap">
+  <div className="ah-closing-card">
+   <Heading mode="center" eyebrow="Your school’s next chapter" title={<>The Future of Your School<br/>Starts Here.</>}>Bring your people, processes, and possibilities together with AcademyOS.</Heading>
+   <LiquidButton href={demoHref} size="lg" variant="dark">Book Your Demo<Arrow/></LiquidButton>
+   <a className="ah-closing-explore" href="#platform-demo">Explore AcademyOS <Arrow/></a>
+   <div className="ah-closing-orbits" aria-hidden="true"><span/><span/><span/><div><BrandMark/><small>One connected OS</small></div></div>
+  </div>
+ </div></section>;
+}
+
+function HomeFooter(){
+ const {paused,reduced,toggleMotion}=usePublicSettings();
+ return <footer className="ah-dark ah-footer" data-node-id="4:45"><div className="ah-wrap">
+  <div className="ah-footer-grid">
+   <div className="ah-footer-summary"><HomeBrand/><p>One Operating System.<br/>Every Part of Your School.</p><p>From classrooms to administration, bring your entire school ecosystem together in one beautifully connected platform.</p></div>
+   {footer.map(group=><nav key={group.label} aria-label={group.label+' links'}>
+    <h2>{group.label}</h2>
+    {group.links.map(([label,href])=><Link key={label} className={label==='Register your school'?'ah-register':undefined} href={href} prefetch={false}>{label}</Link>)}
+   </nav>)}
+  </div>
+  <div className="ah-footer-legal"><span>© {new Date().getFullYear()} AcademyOS</span><div>
+   <Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms of Service</Link>
+   <button type="button" disabled={reduced} onClick={toggleMotion}>{paused?'Motion reduced':'Reduce motion'}</button>
+  </div></div>
+  <div className="ah-footer-wordmark" aria-hidden="true"><BrandMark/><BrandWordmark/></div>
+  <p className="ah-caption">Connected by design. / Ready for what’s next.</p>
+ </div></footer>;
+}
+
+export function LandingPage(){
+ return <MarketingShell layout="homepage">
+  <a href="#landing-main" className="ah-skip">Skip to content</a>
+  <main id="landing-main" tabIndex={-1}>
+   <Hero/><ProductReveal/><Ecosystem/><Features/><Showcase/><Workflow/><Experiences/><Analytics/><Campuses/><Stories/><Pricing/><Faq/><Closing/>
+  </main>
+  <HomeFooter/>
+ </MarketingShell>;
 }

@@ -1,0 +1,51 @@
+/* From Uiverse.io by narmesh_sah - https://uiverse.io/narmesh_sah/wicked-badger-71
+   MIT License, Copyright (c) Julia Miocene - https://codepen.io/miocene/pen/WNLQKEJ */
+.academy-rainbow-loader {
+  --rainbow-size: 88px;
+  --rainbow-count: 100;
+  --rainbow-turns: 6;
+  --rainbow-duration: 6s;
+  --rainbow-from: calc(var(--rainbow-size) * .455);
+  --rainbow-to: calc(var(--rainbow-size) * .091);
+  --rainbow-dot-size: calc(var(--rainbow-size) * .073);
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--rainbow-size);
+  height: var(--rainbow-size);
+  vertical-align: middle;
+  pointer-events: none;
+}
+.academy-rainbow-loader[data-size="section"] {--rainbow-size: 48px}
+.academy-rainbow-loader[data-size="inline"] {--rainbow-size: 22px}
+.academy-rainbow-loader__dot {
+  --rainbow-delay: calc(var(--rainbow-duration) / var(--rainbow-count) * -1 * var(--rainbow-index));
+  --rainbow-angle: calc(1turn * var(--rainbow-turns) / var(--rainbow-count) * var(--rainbow-index));
+  position: absolute;
+  top: calc(50% - var(--rainbow-dot-size) / 2);
+  left: calc(50% - var(--rainbow-dot-size) / 2);
+  rotate: var(--rainbow-angle);
+  transform: translateY(calc(var(--rainbow-size) * .31));
+  animation: academy-rainbow-orbit var(--rainbow-duration) var(--rainbow-delay) ease-in-out infinite;
+}
+.academy-rainbow-loader__dot::before {
+  content: '';
+  display: block;
+  width: var(--rainbow-dot-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: hsl(var(--rainbow-angle) 100% 70%);
+  animation: academy-rainbow-pulse var(--rainbow-duration) var(--rainbow-delay) ease-in-out infinite;
+}
+@keyframes academy-rainbow-orbit {
+  from {transform: translateY(var(--rainbow-from))}
+  to {transform: translateY(var(--rainbow-to))}
+}
+@keyframes academy-rainbow-pulse {
+  0%,100% {transform: scale(0)}
+  25%,50% {transform: scale(1)}
+}
+@media (prefers-reduced-motion: reduce) {
+  .academy-rainbow-loader__dot,
+  .academy-rainbow-loader__dot::before {animation: none}
+}

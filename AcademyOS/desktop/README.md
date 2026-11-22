@@ -37,7 +37,7 @@ Results and screenshots are written to the ignored `test-results/` directory. Th
 
 ### Site design and motion checks
 
-The public page is a native React experience with ThreeUI Community 1.2.0: OrbitalSphereBackground supplies the interactive hero and CircleButtons supplies the tactile primary controls. It includes light/dark modes, an illustrative interactive workspace, searchable feature groups, a setup walkthrough and FAQs. The 3D renderer loads on demand and is disposed when offscreen, hidden or paused; reduced motion uses static artwork. Workspace screens and dialogs also load on demand. Shared application motion uses opacity and transforms, with no JavaScript animation loop while the workspace is idle. ThreeUI source provenance and license references are recorded in `vendor/threeui-integration.json`.
+The landing page uses Motion Primitives Animated Group for the hero entrance and Watermelon Platform Tabs for the school role explorer. Source revisions and licenses are in `vendor/landing-ui-LICENSE.txt`. It includes light and dark modes, an interactive product example, the campus explorer, searchable feature groups, a setup walkthrough and FAQs. The hero entrance respects the system’s reduced-motion preference and the site’s motion setting.
 
 Run the current site regression check against a local **demo-mode** server (`NEXT_PUBLIC_SUPABASE_ENABLED=false`):
 
@@ -50,7 +50,7 @@ This check covers the public page, workspace routes, mobile navigation, profile 
 
 ## Assets
 
-- `public/brand/book-mark.svg` and `src/components/brand.tsx`: code-native interpretation of the supplied open-book brand mark; `src/app/icon.svg` is the favicon.
+- `public/brand/academy-mark.svg` is the AcademyOS orbit mark and favicon. `src/components/brand.tsx` combines the mark with the Inter wordmark.
 - `public/fonts/InterVariable.woff2`: locally served Inter from the upstream rsms/inter repository, with license in `public/fonts/OFL.txt`.
 - `public/images/campus.png`: original campus image generated with the built-in image-generation tool. The image is a fictional campus, not a photograph of a particular school. The original is retained in the image-generation output directory.
 

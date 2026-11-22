@@ -1,0 +1,243 @@
+.app-entry--signin, .academy-signin {
+  --signin-paper: #fbf9fd;
+  --signin-text: #211d2a;
+  --signin-muted: #61596b;
+  --signin-field: #fff;
+  --signin-line: #d7cde1;
+  --signin-link: #5935b2;
+  --signin-action: #643bda;
+  --signin-action-hover: #542fc1;
+  --signin-error: #972747;
+  --signin-note: #f1ebff;
+}
+
+.app-entry--signin[data-theme="dark"], [data-theme="dark"] .academy-signin {
+  --signin-paper: #18151f;
+  --signin-text: #f7f2fc;
+  --signin-muted: #c7bed2;
+  --signin-field: #221d2b;
+  --signin-line: #544960;
+  --signin-link: #c7aaff;
+  --signin-action: #7045e3;
+  --signin-action-hover: #653bd8;
+  --signin-error: #ff9eb2;
+  --signin-note: #302445;
+}
+
+.app-entry--signin { background: var(--signin-paper); }
+.app-entry--signin > .app-signin-main {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: var(--signin-paper);
+}
+.app-entry--signin > .app-entry-footer {
+  align-items: center;
+  min-height: 44px;
+  border-color: var(--signin-line);
+  color: var(--signin-muted);
+}
+.app-entry--signin > .app-entry-footer .text-button { color: var(--signin-link); }
+
+.academy-signin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: 100%;
+  font-family: 'AcademyOS Geist', Inter, sans-serif;
+  color: var(--signin-text);
+  background: var(--signin-paper);
+}
+
+.academy-signin[data-image="false"] { grid-template-columns: 1fr; }
+.academy-signin-panel {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: clamp(28px, 5svh, 56px) clamp(24px, 5vw, 80px);
+}
+.academy-signin-content { width: min(100%, 440px); }
+.academy-signin-heading { margin-bottom: clamp(22px, 3.6svh, 32px); }
+.academy-signin-heading h1 {
+  margin: 0 0 8px;
+  color: var(--signin-text);
+  font-size: clamp(32px, 4vw, 51px);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -.04em;
+}
+.academy-signin-heading p { margin: 0; color: var(--signin-muted); font-size: 15px; }
+.academy-signin-heading .academy-signin-preview { margin-bottom: 10px; font-size: 12px; }
+.academy-signin-form { display: grid; gap: 16px; }
+.academy-signin-field { display: grid; gap: 6px; }
+.academy-signin-field > label { font-size: 14px; font-weight: 600; }
+.academy-signin-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border: 1px solid var(--signin-line);
+  border-radius: 14px;
+  background: var(--signin-field);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.academy-signin-input:focus-within {
+  border-color: var(--signin-link);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--signin-link) 20%, transparent);
+}
+.academy-signin-input > input {
+  min-width: 0;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: inherit;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+.academy-signin-input:has(.academy-signin-visibility) > input { padding-inline-end: 52px; }
+.academy-signin-input > input::placeholder { color: var(--signin-muted); opacity: 1; }
+.academy-signin-visibility {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset-inline-end: 4px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--signin-muted);
+}
+.academy-signin-visibility:hover { color: var(--signin-text); }
+.academy-signin-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 14px;
+}
+.academy-signin-options > label { display: flex; align-items: center; min-height: 36px; gap: 8px; cursor: pointer; }
+.academy-signin-options input { width: 16px; height: 16px; margin: 0; accent-color: var(--signin-link); }
+.academy-signin :is(.academy-signin-options button, .academy-signin-back, .academy-signin-other a) {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--signin-link);
+  font-size: 14px;
+  font-weight: 600;
+}
+.academy-signin :is(.academy-signin-options button, .academy-signin-back) { min-height: 36px; }
+.academy-signin :is(.academy-signin-options button, .academy-signin-back, .academy-signin-other a):hover {
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+.academy-signin button:focus-visible, .academy-signin a:focus-visible {
+  outline: 2px solid var(--signin-link);
+  outline-offset: 3px;
+}
+.academy-signin :is(.academy-signin-submit, .academy-signin-google) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+.academy-signin-submit { border: 1px solid transparent; background: var(--signin-action); color: #fff; }
+.academy-signin-submit > span:not(.academy-sign-in-loader) { display: flex; align-items: center; gap: 10px; }
+.academy-signin-submit:hover:enabled { background: var(--signin-action-hover); box-shadow: 0 4px 10px #40218525; }
+.academy-signin-google { border: 1px solid var(--signin-line); background: var(--signin-field); color: var(--signin-text); }
+.academy-signin-google:hover:enabled { background: var(--signin-note); }
+.academy-signin button:disabled { cursor: wait; }
+.academy-signin-submit[aria-label="Signing in…"] { opacity: 1; }
+.academy-signin-feedback {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--signin-line);
+  border-radius: 10px;
+  background: var(--signin-note);
+  color: var(--signin-text);
+  font-size: 14px;
+}
+.academy-signin-feedback[data-error] { color: var(--signin-error); }
+.academy-signin-other { display: grid; gap: 14px; margin-top: 20px; }
+.academy-signin-other > p { margin: 0; text-align: center; color: var(--signin-muted); font-size: 14px; }
+.academy-signin-divider { display: flex; align-items: center; gap: 12px; color: var(--signin-muted); font-size: 13px; }
+.academy-signin-divider::before, .academy-signin-divider::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: var(--signin-line);
+}
+.academy-signin-back { margin-top: 12px; }
+
+.academy-signin-visual {
+  position: relative;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  background: #31213e;
+}
+.academy-signin-image { object-fit: cover; }
+.academy-signin-quotes {
+  position: absolute;
+  inset: auto 20px 20px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+.academy-signin-quote {
+  width: min(100%, 250px);
+  margin: 0;
+  padding: 14px;
+  border: 1px solid #ffffff3b;
+  border-radius: 16px;
+  background: #1c102fbd;
+  color: #fff;
+  backdrop-filter: blur(12px);
+}
+.academy-signin-quote blockquote { margin: 0 0 12px; font-size: 14px; }
+.academy-signin-quote figcaption { gap: 8px; }
+.academy-signin-quote img { border-radius: 9px; }
+.academy-signin-quote :is(strong, small) { display: block; }
+.academy-signin-quote small { color: #e5daef; }
+.academy-signin-quote:nth-child(n + 2) { display: none; }
+@media (min-width: 1200px) { .academy-signin-quote:nth-child(2) { display: block; } }
+@media (min-width: 1440px) { .academy-signin-quote:nth-child(3) { display: block; } }
+
+@media (max-width: 767px) {
+  .academy-signin { grid-template-columns: 1fr; align-items: start; }
+  .academy-signin-panel { padding: clamp(28px, 7svh, 54px) clamp(18px, 5vw, 36px) 30px; }
+  .academy-signin-visual { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .academy-signin-content { animation: academy-signin-enter 440ms cubic-bezier(.2,.7,.25,1) both; }
+  .academy-signin-image { animation: academy-signin-image-enter 520ms cubic-bezier(.2,.7,.25,1) both; }
+  .academy-signin-arrow { transition: transform 160ms ease; }
+  .academy-signin-submit:hover:enabled .academy-signin-arrow { transform: translateX(3px); }
+  .academy-signin-quote { animation: academy-signin-enter 480ms cubic-bezier(.2,.7,.25,1) 240ms both; }
+  .academy-signin-quote:nth-child(2) { animation-delay: 320ms; }
+  .academy-signin-quote:nth-child(3) { animation-delay: 400ms; }
+}
+@keyframes academy-signin-enter {
+  from { opacity: .2; transform: translateY(8px); filter: blur(3px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes academy-signin-image-enter {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}

@@ -183,8 +183,6 @@
 @media(prefers-reduced-motion:reduce){.os-band::before,.os-orbit-hub::after,.os-type-line,.os-ribbon>div{animation:none}}
 
 
-.os-public[data-theme="light"] .os-hero-copy h1 em {color:#a84430}
-.os-public[data-theme="dark"] .os-hero-copy h1 em {color:#e7a188}
 .os-public .os-hero-copy h1 {letter-spacing:-.061em}
 .os-public .os-hero-copy .lp-title-line {padding-block:.06em;margin-block:-.06em}
 .os-orbit-picker {border-radius:23px;background:radial-gradient(ellipse at center,#456452,#203a30 74%);box-shadow:inset 0 0 0 1px #395647; height:300px}

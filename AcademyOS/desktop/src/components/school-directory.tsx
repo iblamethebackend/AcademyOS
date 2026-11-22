@@ -1,4 +1,6 @@
 'use client';
+import {GooeySearch} from './ui/gooey-search';
+import {RainbowLoader} from './ui/rainbow-loader';
 import {useEffect,useState} from 'react';
 import type {SchoolDirectoryProfile} from '@/lib/school-directory';
 import {Modal} from './ui';
@@ -62,10 +64,10 @@ export function SchoolDirectory({school}:{school:string}){
   <summary>School directory</summary>
   {open&&<div className="school-directory-content">
    <div className="school-directory-controls">
-    <input type="search" aria-label="Search school directory" placeholder="Search name or department" value={query} onChange={event=>setQuery(event.target.value)}/>
+    <GooeySearch type="search" aria-label="Search school directory" placeholder="Search name or department" value={query} onChange={event=>setQuery(event.target.value)}/>
     <button type="button" className="button" onClick={refresh}>Refresh</button>
    </div>
-   {loading?<p role="status">Loading profiles…</p>:error?<p role="alert">{error}</p>:visible.length?<ul>{visible.map(person=><li key={person.memberId}>
+   {loading?<p role="status"><RainbowLoader size="inline"/> Loading profiles…</p>:error?<p role="alert">{error}</p>:visible.length?<ul>{visible.map(person=><li key={person.memberId}>
     <button type="button" onClick={()=>setSelected(person.memberId)}>
      <DirectoryAvatar name={person.name} photoUrl={person.photoUrl}/>
      <span><strong>{person.name}</strong><small>{person.department||person.role}</small></span>

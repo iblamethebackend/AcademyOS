@@ -9,12 +9,14 @@ import './workspace.css';
 import './workspace-theme.css';
 export const metadata={title:'School workspace · AcademyOS',description:'Your school community, setup and everyday essentials in one place.'};
 export default async function Layout({children}:{children:React.ReactNode}){
+ let ownerAccount:{email:string;emailConfirmed:boolean}|undefined;
  if(liveSupabase){
   const client=await serverSupabase();
   const {data:{user},error}=await client.auth.getUser();
   if(error||!user)redirect('/login?next=/workspace');
   const access=await accountAccess(client,user.id);
-  if(!access)redirect('/register-school');
+  if(!access)redirect('/dashboard');
   if(access.kind!=='owner')redirect(access.destination);
+  ownerAccount={email:user.email||'',emailConfirmed:!!user.email_confirmed_at};
  }
- return <DemoSessionGate><SetupProvider><WorkspaceShell>{children}</WorkspaceShell></SetupProvider></DemoSessionGate>}
+ return <DemoSessionGate><SetupProvider><WorkspaceShell ownerAccount={ownerAccount}>{children}</WorkspaceShell></SetupProvider></DemoSessionGate>}

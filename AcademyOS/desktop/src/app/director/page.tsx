@@ -1,7 +1,7 @@
 import {cookies} from 'next/headers';
 import {redirect} from 'next/navigation';
-import {Brand} from '@/components/brand';
-import {DemoSignOut} from '@/components/demo-session-gate';
+import {WorkspaceSummary} from '@/components/role-dashboard/workspace-summary';
+import {StaffWorkspaceFrame} from '@/components/staff-workspace-frame';
 import {serverSupabase} from '@/lib/supabase/server';
 import {directorOverview} from '@/lib/supabase/staff';
 import {liveSupabase} from '@/lib/supabase/config';
@@ -20,22 +20,18 @@ export default async function DirectorPage(){
  if(!overview)redirect('/staff');
  const {school,year,name,teachers}=overview;
  const tasks=teachers.flatMap(teacher=>teacher.tasks);
- return <div className="staff-dashboard director-workspace">
-  <header><Brand href="/"/><span>{name}</span><DemoSignOut/></header>
-  <main>
-   <div className="staff-heading"><span>DIRECTOR WORKSPACE</span><h1>Teacher oversight</h1><p>{school} · {year}</p></div>
-   <div className="staff-summary">
-    <section className="staff-card"><small>Active teachers</small><h2>{teachers.length}</h2></section>
-    <section className="staff-card"><small>Open teacher tasks</small><h2>{tasks.filter(task=>task.status!=='Completed').length}</h2></section>
-    <section className="staff-card"><small>Completed teacher tasks</small><h2>{tasks.filter(task=>task.status==='Completed').length}</h2></section>
-   </div>
-   <section className="staff-card"><h2>Teachers and assigned work</h2>
+ return <StaffWorkspaceFrame school={school} session={year} name={name} role="Director" anchors={[{id:'work',label:'Teachers & assigned work',href:'#director-work',icon:'people'}]}>
+   <WorkspaceSummary context={school+' · '+year} title="Director overview" description="Your school's teachers and their assigned work." action={<a className="button" href="#director-work">Review assigned work</a>} stats={[
+    {label:'Active teachers',value:teachers.length,note:'School-wide teaching team'},
+    {label:'Open teacher tasks',value:tasks.filter(t=>t.status!=='Completed').length,note:'Awaiting completion'},
+    {label:'Completed tasks',value:tasks.filter(t=>t.status==='Completed').length,note:'Across assigned teachers'},
+   ]}/>
+   <section className="staff-card" id="director-work"><h2>Teachers and assigned work</h2>
     {!teachers.length&&<p>Teachers appear here once they accept their school invitation.</p>}
     {teachers.map(teacher=><details key={teacher.id} className="director-teacher">
      <summary><span><strong>{teacher.name}</strong><small>{teacher.department||'No department assigned'} · {teacher.campuses.join(', ')||'No campus assigned'}</small></span><span>{teacher.tasks.length} {teacher.tasks.length===1?'task':'tasks'}</span></summary>
      {teacher.tasks.length?<ul>{teacher.tasks.map(task=><li key={task.id}><strong>{task.title}</strong><small>{task.status} · Due {task.dueDate}</small>{task.description&&<p>{task.description}</p>}</li>)}</ul>:<p>No work assigned.</p>}
     </details>)}
    </section>
-  </main>
- </div>;
+ </StaffWorkspaceFrame>;
 }

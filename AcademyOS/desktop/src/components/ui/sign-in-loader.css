@@ -1,0 +1,73 @@
+/* From Uiverse.io by JkHuger - https://uiverse.io/JkHuger/selfish-bulldog-36
+   MIT License, Copyright (c) JkHuger (JkHuger) */
+.login-submit[data-signing-in] {position: relative}
+.login-submit[data-signing-in]:disabled {opacity: 1}
+.login-submit[data-signing-in] > :is(.login-submit-label,svg) {visibility: hidden}
+.academy-sign-in-status {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap}
+
+.academy-sign-in-loader {
+ --sign-in-globe-size: 28px;
+ --sign-in-globe-travel: calc(var(--sign-in-globe-size) * 2.455);
+ position: absolute;
+ box-sizing: border-box;
+ inset: 0;
+ width: calc(var(--sign-in-globe-size) + var(--sign-in-globe-travel) + 6px);
+ height: calc(var(--sign-in-globe-size) + 6px);
+ margin: auto;
+ padding: 2px;
+ overflow: hidden;
+ border: 1px groove #e1e1e112;
+ border-radius: 999px;
+ background: #e6e6e6;
+ box-shadow: inset -1px 8px 4px #0000000f, inset -1px 13px 4px #0000000a;
+ pointer-events: none;
+}
+.academy-sign-in-loader__globe {
+ position: relative;
+ display: block;
+ width: var(--sign-in-globe-size);
+ height: var(--sign-in-globe-size);
+ overflow: hidden;
+ border-radius: 50%;
+ box-shadow: 0 4px 16px #000a;
+ animation: academy-sign-in-globe-slide 4s ease infinite;
+}
+.academy-sign-in-loader__globe::before {
+ content: '';
+ position: absolute;
+ z-index: 1;
+ inset: 0;
+ border-radius: inherit;
+ box-shadow: inset 0 0 6px #1a252f;
+ opacity: .4;
+}
+.academy-sign-in-loader__globe::after {
+ content: '';
+ position: absolute;
+ z-index: 2;
+ top: 23%;
+ left: 61%;
+ width: 8%;
+ height: 18%;
+ border-radius: 50%;
+ background: #ffffff1a;
+ box-shadow: 0 0 6px 3px #ffffff1a;
+}
+.academy-sign-in-loader__stripes {
+ position: absolute;
+ inset: 0 auto 0 0;
+ width: calc(var(--sign-in-globe-size) * 8);
+ background: repeating-linear-gradient(90deg,#5c477d 0 6.25%,#503e6d 6.25% 12.5%);
+ animation: academy-sign-in-globe-roll 4s ease infinite;
+}
+@keyframes academy-sign-in-globe-slide {
+ 50% {transform: translateX(var(--sign-in-globe-travel))}
+}
+@keyframes academy-sign-in-globe-roll {
+ 0%,100% {transform: translateX(calc(var(--sign-in-globe-size) * -7))}
+ 50% {transform: translateX(0)}
+}
+@media (prefers-reduced-motion: reduce) {
+ .academy-sign-in-loader__globe {animation: none; transform: translateX(calc(var(--sign-in-globe-travel) / 2))}
+ .academy-sign-in-loader__stripes {animation: none}
+}

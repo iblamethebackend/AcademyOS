@@ -1,4 +1,4 @@
 ﻿import type {Metadata} from 'next';
 import {LandingPage} from '@/components/landing/landing-page';
-export const metadata:Metadata={title:'AcademyOS · A smarter campus',description:'A connected school workspace. Explore available foundations and the AcademyOS roadmap for learning, operations and mobile.'};
+export const metadata:Metadata={title:'AcademyOS · Your Entire School. One Powerful OS.',description:'Explore how AcademyOS connects academics, administration, finances, staff, students, and parents in one school workspace.'};
 export default function Home(){return <LandingPage/>}

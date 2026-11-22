@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import {createContext,useRef,useState,type ComponentProps,type ComponentType,type ReactNode} from 'react';
+import {useRef,useState,type ComponentProps,type ComponentType,type ReactNode} from 'react';
 import {departmentHref,departmentTemplate} from '@/lib/department-workspaces';
 import type {Campus,Department} from '@/lib/model';
 import {SchoolLogo} from './school-logo';
@@ -10,28 +10,26 @@ import {WorkspaceTabIndicator} from './workspace-tab-indicator';
 import './workspace-navigation.css';
 
 const groups=[
- {label:'Workspace',pages:['overview']},
+ {label:'Workspace',pages:['overview','operations']},
  {label:'Your school',pages:['school','campuses','academics']},
  {label:'People & teams',pages:['people','staff-activity','departments']},
- {label:'Manage',pages:['branding','launch','settings']},
+ {label:'Manage',pages:['branding','settings']},
 ];
 
-export const WorkspaceCampusSelection=createContext({campusId:'',selectCampus:(_id:string)=>{}});
 
-export function WorkspaceNavigation({currentId,completed,schoolName,schoolCode,campuses,schoolLogo,schoolInitials,campusId,selectCampus,departments=[],footerAction}:{currentId:string;completed:string[];schoolName:string;schoolCode:string;campuses:Campus[];schoolLogo?:Campus['logo'];schoolInitials:string;campusId:string;selectCampus:(id:string)=>void;departments?:Department[];footerAction?:ReactNode}){
- const campus=campuses.find(item=>item.id===campusId);
- return <WorkspaceSectionNavigation currentId={currentId} schoolName={campus?.name||schoolName||'Your school'} schoolDetail={campus?schoolName:(schoolCode||'School')+' workspace'} campusLogo={campus?campus.logo:schoolLogo} initials={campus?undefined:schoolInitials} showCampusHeader campusPicker={campuses.length>0?<label className="ws-sidebar-campus-picker"><span>School or campus</span><select value={campus?.id||''} onChange={event=>selectCampus(event.target.value)}><option value="">Whole school</option>{campuses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>:undefined} groups={[...groups.map(group=>({label:group.label,pages:group.pages.map(id=>{const page=workspacePages.find(item=>item.id===id)!;return {...page,href:workspaceHref(page.id),complete:completed.includes(page.id)}})})),...(departments.length?[{label:'Department workspaces',pages:departments.map(d=>({id:'department:'+d.id,label:d.name,icon:departmentTemplate(d).icon,href:departmentHref(d.id)}))}]:[])]} navigationId="workspace-section-navigation" navigationLabel="School workspace sections" footerAction={footerAction} footer={<>Your school.<br/><strong>One connected workspace.</strong></>}/>;
+
+export function WorkspaceNavigation({currentId,completed,schoolName,schoolCode,schoolLogo,schoolInitials,departments=[],footerAction}:{currentId:string;completed:string[];schoolName:string;schoolCode:string;schoolLogo?:Campus['logo'];schoolInitials:string;departments?:Department[];footerAction?:ReactNode}){
+ return <WorkspaceSectionNavigation currentId={currentId} schoolName={schoolName||'Your school'} schoolDetail={(schoolCode||'School')+' workspace'} campusLogo={schoolLogo} initials={schoolInitials} showCampusHeader groups={[...groups.map(group=>({label:group.label,pages:group.pages.map(id=>{const page=workspacePages.find(item=>item.id===id)!;return {...page,href:workspaceHref(page.id),complete:completed.includes(page.id)}})})),...(departments.length?[{label:'Department workspaces',pages:departments.map(d=>({id:'department:'+d.id,label:d.name,icon:departmentTemplate(d).icon,href:departmentHref(d.id)}))}]:[])]} navigationId="workspace-section-navigation" navigationLabel="School workspace sections" footerAction={footerAction} footer={<>Your school.<br/><strong>One connected workspace.</strong></>}/>;
 }
 
 type NavigationItem={id:string;label:string;icon:string;href:string;complete?:boolean;count?:number};
-export function WorkspaceSectionNavigation({currentId,schoolName,schoolDetail,campusLogo,schoolLogoUrl,showCampusHeader,initials,campusPicker,groups,navigationId,navigationLabel,toggleLabel,footer,footerAction,SectionLink=Link}:{currentId:string;schoolName:string;schoolDetail:string;campusLogo?:Campus['logo'];schoolLogoUrl?:string;showCampusHeader?:boolean;initials?:string;campusPicker?:ReactNode;groups:{label:string;pages:NavigationItem[]}[];navigationId:string;navigationLabel:string;toggleLabel?:string;SectionLink?:ComponentType<ComponentProps<typeof Link>>;footer:ReactNode;footerAction?:ReactNode}){
+export function WorkspaceSectionNavigation({currentId,schoolName,schoolDetail,campusLogo,schoolLogoUrl,showCampusHeader,initials,groups,navigationId,navigationLabel,toggleLabel,footer,footerAction,SectionLink=Link}:{currentId:string;schoolName:string;schoolDetail:string;campusLogo?:Campus['logo'];schoolLogoUrl?:string;showCampusHeader?:boolean;initials?:string;groups:{label:string;pages:NavigationItem[]}[];navigationId:string;navigationLabel:string;toggleLabel?:string;SectionLink?:ComponentType<ComponentProps<typeof Link>>;footer:ReactNode;footerAction?:ReactNode}){
  const [open,setOpen]=useState(false);
  const [collapsedGroups,setCollapsedGroups]=useState<Record<string,boolean>>({});
  const toggle=useRef<HTMLButtonElement>(null);
  const current=groups.flatMap(group=>group.pages).find(page=>page.id===currentId);
  return <aside className="ws-sidebar" data-open={open} onKeyDown={event=>{if(event.key==='Escape'&&open){setOpen(false);toggle.current?.focus()}}}>
   <div className="ws-sidebar-school" data-campus-header={showCampusHeader}><SchoolLogo logo={campusLogo} signedUrl={schoolLogoUrl} fallback={initials||<Icon name="school" size={23}/>} className="ws-sidebar-emblem"/><div><strong>{schoolName}</strong><small>{schoolDetail}</small></div></div>
-  {campusPicker}
   <button ref={toggle} type="button" className="ws-navigation-toggle" aria-label={toggleLabel} aria-expanded={open} aria-controls={navigationId} onClick={()=>setOpen(value=>!value)}><Icon key={currentId} name={current?.icon||'home'} size={19}/><span>{current?.label||'Overview'}</span><Icon name={open?'close':'menu'} size={19}/></button>
   <nav id={navigationId} aria-label={navigationLabel}>
    <WorkspaceTabIndicator currentId={currentId}/>

@@ -1,0 +1,39 @@
+/* AcademyOS / Approved Orbit Brand / v1.0 */
+/* Brand artwork uses Coral + Amber + Violet. Product UI remains mostly neutral. */
+:root {
+  --aos-ink: #191726;
+  --aos-ink-muted: #625F70;
+  --aos-surface: #FFFFFF;
+  --aos-canvas: #FEFCFB;
+  --aos-cream: #FFF7F2;
+  --aos-border: #E9E4E7;
+  --aos-coral: #FF7A59;
+  --aos-coral-strong: #9A3A27; /* white-text button, contrast 6.98:1 */
+  --aos-amber: #FFB24D;
+  --aos-violet: #8B5CF6;
+  --aos-violet-strong: #6D36C2;
+  --aos-lavender: #E6D9FF;
+  --aos-coral-tint: #FFF0EC;
+  --aos-amber-tint: #FFF2DD;
+  --aos-violet-tint: #F1EBFF;
+  --aos-success: #16814A;
+  --aos-danger: #BD3437;
+  --aos-font: Inter, ui-sans-serif, system-ui, sans-serif;
+  --aos-radius-xs: 6px;
+  --aos-radius-sm: 8px;
+  --aos-radius-md: 12px;
+  --aos-radius-lg: 16px;
+  --aos-radius-xl: 22px;
+  --aos-shadow: 0 8px 28px rgba(25, 23, 38, .055);
+  --aos-focus: 0 0 0 3px rgba(139, 92, 246, .22);
+  --aos-page-max: 1440px;
+  --aos-sidebar: 252px;
+}
+.aos-app { color: var(--aos-ink); background: var(--aos-canvas); font-family: var(--aos-font); }
+.aos-card { background: var(--aos-surface); border: 1px solid var(--aos-border); border-radius: var(--aos-radius-lg); }
+.aos-btn-primary { color: white; background: var(--aos-coral-strong); border-radius: var(--aos-radius-sm); }
+.aos-btn-primary:hover { background: #822D1B; }
+.aos-btn-secondary { color: var(--aos-ink); background: white; border: 1px solid var(--aos-border); }
+.aos-nav-active { color: var(--aos-coral-strong); background: var(--aos-coral-tint); }
+:focus-visible { outline: none; box-shadow: var(--aos-focus); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }

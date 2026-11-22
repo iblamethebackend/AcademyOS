@@ -1,9 +1,38 @@
 /* A spacious, consistent sign-in and school registration experience. */
+.login-page.auth-split[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #17131f;
+  --ink: #faf7ff;
+  --muted: #c4bbd1;
+  --line: #4d405c;
+  --brand-primary: #ae94ff;
+  --brand-lavender: #34274b;
+  --action-hover: #e7d9ff;
+  color: var(--ink);
+}
+.login-page.auth-split[data-theme="dark"] .login-input {--auth-input-surface: #181321;color: var(--muted)}
+.login-page.auth-split[data-theme="dark"] .login-input input::placeholder {color: #b8abc9}
+.login-page.auth-split[data-theme="dark"] :is(.login-help,.login-retry,.login-preview-badge,.login-footer > button) {color: var(--muted)}
+.login-page.auth-split[data-theme="dark"] .login-options > button {color: #d4bfff}
+.login-page.auth-split[data-theme="dark"] .login-demo-copy a {color: #d4bfff}
+.login-page.auth-split[data-theme="dark"] .google-sign-in {background: #2b2337;color: var(--ink);border-color: var(--line)}
+.login-page.auth-split[data-theme="dark"] .google-sign-in:hover:not(:disabled) {background: #3a2e4b}
+.login-page.auth-split[data-theme="dark"] .login-background {opacity: .2}
+.login-page.auth-split[data-theme="dark"] .academy-wordmark {color: var(--ink)}
+.login-page.auth-split[data-theme="dark"] :is(.signup-welcome,.signup-invitation-summary) {background:#2b2337;border-color:var(--line);color:var(--ink)}
+.login-page.auth-split[data-theme="dark"] :is(.info-note,.login-form-error) {background:#34263d;color:var(--ink);border-color:var(--line)}
+.login-page.auth-split[data-theme="dark"] .login-demo-copy a,
+.login-page.auth-split[data-theme="light"] .login-demo-copy a {text-decoration: underline;text-underline-offset: .2em}
 body .login-page.auth-split { height: auto; min-height: 100dvh; overflow-x: clip; overflow-y: visible; background: var(--canvas); }
 .login-page.auth-split .login-main { height: auto; min-height: 100dvh; padding: 120px 6.5% 100px 55%; }
-.login-page.auth-split .login-story { width: 47%; background: #254735; }
+.login-page.auth-split .login-story { width: 47%; background: #30204f; }
 .login-page.auth-split .login-story > img { filter: grayscale(.5); opacity: .8; }
-.login-page.auth-split .auth-photo-shade { background: linear-gradient(180deg,#173d3033,transparent 35%,#15382be8); }
+.login-page.auth-split .auth-photo-shade { background: linear-gradient(180deg,#201436b8,transparent 38%,#241337f7); }
+.login-page.auth-split .login-book { background: var(--brand-lavender); border-color: var(--line); }
+@media (min-width: 761px) {
+ .login-page.auth-split .login-header .academy-wordmark { color:#fff; --brand-gradient:linear-gradient(105deg,#ffad68,#ff7697 54%,#c4a2ff); }
+ .login-page.auth-split .login-header .academy-brand small { color:#f6eeff; }
+}
 .login-page.auth-split .auth-story-copy { bottom: 10%; left: 9%; }
 .login-page.auth-split .auth-story-copy > span { font-size: 10px; letter-spacing: 2px; color: #dce8d2; }
 .login-page.auth-split .auth-story-copy h1 { font-size: clamp(44px, 4.5vw, 72px); font-weight: 500; line-height: 1.1; margin-top: 23px; }
@@ -19,14 +48,28 @@ body .login-page.auth-split { height: auto; min-height: 100dvh; overflow-x: clip
 .login-page.auth-split .login-form { gap: 21px; }
 .login-page.auth-split .login-field > label, .login-page.auth-split .signup-password-label { font-size: 12px; font-weight: 500; color: var(--ink); }
 .login-page.auth-split .login-input { --auth-input-surface: #fff; min-height: 50px; border-color: var(--line); background: var(--auth-input-surface); border-radius: 11px; padding-inline: 14px; gap: 11px; box-shadow: 0 2px 4px #243e2902; }
-.login-page.auth-split .login-input:focus-within { border-color: #8ca77e; box-shadow: 0 0 0 3px #789d630d; }
+.login-page.auth-split .login-input:focus-within { border-color: var(--brand-primary); box-shadow: 0 0 0 3px #6a3df01a; }
 .login-page.auth-split .login-input input { font-size: 14px; padding-block: 13px; color: var(--ink); }
-.login-page.auth-split .login-input input::placeholder { font-size: 13px; color: #9ba594; }
+.login-page.auth-split .login-input input::placeholder { font-size: 13px; color: #746c83; }
 .login-page.auth-split .workspace-suffix { font-size: 11px; color: #9aa58f; }
 .login-page.auth-split .login-options > span { font-size: 11px; color: var(--muted); line-height: 1.6; }
 .login-page.auth-split .login-options > button { font-size: 12px; }
 .login-page.auth-split .login-submit { border-radius: 11px; min-height: 49px; font-size: 13px; }
-.login-page.auth-split .demo-fill-button { min-height: 47px; border-color: #dce5d5; border-radius: 11px; font-size: 13px; background: transparent; color: #577344; }
+.login-page.auth-split .google-sign-in {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #747775;
+  border-radius: 11px;
+  background: #fff;
+  color: #1f1f1f;
+  font: 500 .875rem/1.4 'Google Sans', Inter, sans-serif;
+}
+.login-page.auth-split .google-sign-in:hover:not(:disabled) { background: #f5f8ff; }
+.login-page.auth-split .demo-fill-button { min-height: 47px; border-color: var(--line); border-radius: 11px; font-size: 13px; background: var(--brand-lavender); color: var(--action-hover); }
 .login-page.auth-split .login-divider { font-size: 8px; letter-spacing: 1.3px; color: var(--muted); }
 .login-page.auth-split .login-demo-copy { font-size: 11px; color: var(--muted); line-height: 1.8; margin-top: -6px; }
 .login-page.auth-split .login-card-footer { font-size: 10px; color: var(--muted); line-height: 1.7; padding-top: 9px; margin-top: 14px; }

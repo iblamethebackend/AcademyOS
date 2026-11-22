@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1171.2" height="642" viewBox="0 0 1171.2 642" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Coral atmospheric ribbon" opacity="0.18" filter="url(#filter0_f_0_32)">
+<ellipse cx="585.6" cy="321" rx="489.6" ry="225" fill="#FF674D"/>
+</g>
+<defs>
+<filter id="filter0_f_0_32" x="0" y="0" width="1171.2" height="642" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="48" result="effect1_foregroundBlur_0_32"/>
+</filter>
+</defs>
+</svg>

@@ -1,0 +1,176 @@
+/* Adapted from VengeanceUI GooeySearch. */
+.gooey-search[data-search-control]:is(label, button) {
+  --gooey-fill: #25212d;
+  --gooey-text: #fffaf7;
+  --gooey-placeholder: #d0c8d7;
+  --gooey-focus: #8c66f0;
+  --gooey-size: 42px;
+  --gooey-end: calc(var(--gooey-size) - 10px);
+  --gooey-ease: cubic-bezier(.22, 1, .36, 1);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: var(--gooey-size);
+  max-width: 100%;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: none;
+  color: var(--gooey-text);
+  font-size: .875rem;
+}
+
+[data-theme="dark"] .gooey-search[data-search-control]:is(label, button) {
+  --gooey-fill: #f4edf8;
+  --gooey-text: #25212d;
+  --gooey-placeholder: #5f5269;
+  --gooey-focus: #b797ff;
+}
+
+label.gooey-search[data-search-control="field"] {
+  padding: 0;
+  background: transparent;
+  cursor: text;
+}
+
+button.gooey-search[data-search-control="trigger"] {
+  background: var(--gooey-fill);
+  cursor: pointer;
+  transition: transform 220ms var(--gooey-ease);
+}
+
+button.gooey-search[data-search-control="trigger"]:hover { transform: scale(1.04); }
+button.gooey-search[data-search-control="trigger"]:active { transform: scale(.97); }
+
+.gooey-search[data-search-control]:is(:focus-within, :focus-visible) {
+  outline: 2px solid var(--gooey-focus);
+  outline-offset: 2px;
+}
+
+.gooey-search__defs,
+.gooey-search__surface {
+  position: absolute;
+  pointer-events: none;
+}
+
+.gooey-search__surface {
+  z-index: -1;
+  inset: 0;
+}
+
+.gooey-search__surface::before,
+.gooey-search__surface::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  background: var(--gooey-fill);
+  border-radius: 999px;
+}
+
+.gooey-search__surface::before {
+  inset-inline: 0;
+  transition: inset-inline-end 480ms var(--gooey-ease);
+}
+
+.gooey-search__surface::after {
+  inset-inline-end: 0;
+  width: var(--gooey-size);
+  transform: scale(.72) translateX(-16px);
+  transition: transform 550ms var(--gooey-ease);
+}
+
+.gooey-search:focus-within .gooey-search__surface::before { inset-inline-end: var(--gooey-end); }
+.gooey-search:focus-within .gooey-search__surface::after { transform: none; }
+
+/* Keep the pill and bubble animation on WebKit without the SVG filter. */
+@supports (-webkit-touch-callout: none) {
+  .gooey-search__surface { filter: none !important; }
+}
+
+label.gooey-search > input.gooey-search__input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--gooey-size);
+  padding: 0 calc(var(--gooey-size) + 1px) 0 16px;
+  color: var(--gooey-text);
+  caret-color: currentColor;
+  font: inherit;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+
+label.gooey-search > input.gooey-search__input:focus { box-shadow: none; }
+label.gooey-search > input.gooey-search__input::placeholder { color: var(--gooey-placeholder); opacity: 1; }
+label.gooey-search > input.gooey-search__input::-webkit-search-cancel-button { filter: grayscale(1) brightness(2); }
+.gooey-search:has(input:disabled) { opacity: .55; cursor: default; }
+
+.gooey-search__icon { flex: none; }
+.gooey-search[data-search-control="field"] > .gooey-search__icon {
+  position: absolute;
+  inset-inline-end: calc((var(--gooey-size) - 15px) / 2);
+  pointer-events: none;
+  opacity: .75;
+  transform: translateX(-3px) scale(.9);
+  transition: transform 550ms var(--gooey-ease), opacity 300ms ease;
+}
+.gooey-search[data-search-control="field"]:focus-within > .gooey-search__icon { transform: none; opacity: 1; }
+.gooey-search__text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.gooey-search[data-search-control="trigger"] > .gooey-search__key {
+  flex: none;
+  margin-inline-start: auto;
+  padding: 2px 5px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--gooey-placeholder);
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.invite-control > .gooey-search,
+.school-directory-controls > .gooey-search { flex: 1; }
+
+.rd-dialog > .gooey-search { margin-block: 4px 6px; }
+
+:is([data-gooey-results], .rd-dialog:has(> .gooey-search)) > :is(a, button) {
+  animation: gooey-result-in 340ms cubic-bezier(.22, 1, .36, 1) both;
+}
+[data-gooey-results] > :nth-child(2) { animation-delay: 35ms; }
+[data-gooey-results] > :nth-child(3) { animation-delay: 70ms; }
+[data-gooey-results] > :nth-child(n + 4) { animation-delay: 105ms; }
+
+@keyframes gooey-result-in {
+  from { opacity: 0; transform: translateY(-9px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 1050px) {
+  .gooey-search:is(.ws-search, .rd-search, .dash-search)[data-search-control="trigger"] {
+    justify-content: center;
+    width: var(--gooey-size);
+    height: var(--gooey-size);
+    padding: 0;
+  }
+  .gooey-search:is(.ws-search, .rd-search, .dash-search) > :is(.gooey-search__text, .gooey-search__key) { display: none; }
+}
+
+@media (max-width: 760px) {
+  label.gooey-search > input.gooey-search__input { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gooey-search[data-search-control],
+  .gooey-search__surface::before,
+  .gooey-search__surface::after,
+  .gooey-search[data-search-control="field"] > .gooey-search__icon { transition: none; }
+  button.gooey-search[data-search-control="trigger"]:is(:hover, :active) { transform: none; }
+  :is([data-gooey-results], .rd-dialog:has(> .gooey-search)) > :is(a, button) { animation: none; }
+}

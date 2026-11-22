@@ -1,0 +1,62 @@
+[data-liquid-button] {
+  --liquid-fill: #191426;
+  --liquid-text: #191426;
+  --liquid-border: #191426;
+  --liquid-active-text: #fff;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 48px;
+  padding-inline: 24px;
+  border: 1.5px solid var(--liquid-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--liquid-text);
+  text-decoration: none;
+  font-size: .875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .15s ease-out, box-shadow .15s ease-out;
+}
+[data-liquid-button][data-variant="accent"] {
+  --liquid-fill: #6842d2;
+  --liquid-text: #5130ae;
+  --liquid-border: #6842d2;
+}
+[data-liquid-button][data-variant="dark"] {
+  --liquid-fill: #f5eeff;
+  --liquid-text: #f5eeff;
+  --liquid-border: #f5eeff;
+  --liquid-active-text: #261a3c;
+}
+[data-liquid-button][data-variant="destructive"] {
+  --liquid-fill: #b92e3c;
+  --liquid-text: #a92031;
+  --liquid-border: #b92e3c;
+}
+[data-liquid-button][data-size="sm"] {min-height: 44px;padding-inline: 14px;font-size: .8125rem}
+[data-liquid-button][data-size="lg"] {min-height: 54px;padding-inline: 30px;font-size: 1rem}
+[data-liquid-button]:hover {transform: translateY(-2px)}
+[data-liquid-button][data-pressed] {transform: scale(.96)}
+[data-liquid-button]:focus-visible {outline: 2px solid #7755dd;outline-offset: 4px}
+[data-liquid-button]:disabled {opacity: .5;cursor: not-allowed}
+[data-liquid-button] .liquid-shape {position: absolute;inset: 0;width: 100%;height: 100%;pointer-events: none}
+[data-liquid-content], [data-liquid-inverted] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  pointer-events: none;
+}
+[data-liquid-content] {position: relative;z-index: 1;color: var(--liquid-text)}
+[data-liquid-inverted] {position: absolute;inset: 0;z-index: 2;padding-inline: inherit;color: var(--liquid-active-text)}
+[data-liquid-inverted] [data-liquid-text]::before {content: attr(data-liquid-text)}
+@media (prefers-reduced-motion: reduce) {
+  [data-liquid-button] {transition: none}
+  [data-liquid-button]:is(:hover,[data-pressed]) {transform: none}
+}

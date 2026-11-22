@@ -1,36 +1,153 @@
 'use client';
+
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import {usePathname} from 'next/navigation';
-import {useEffect,useRef,useState,type ReactNode} from 'react';
-import {Brand} from './brand';
-import {DashIcon as Icon} from './dashboard-icons';
-import {useSetup} from './setup-context';
-import {useActivityUnread} from './use-activity-unread';
-import {Modal} from './ui';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { DashIcon as Icon } from './dashboard-icons';
+import { useSetup } from './setup-context';
+import { useActivityUnread } from './use-activity-unread';
+import { OwnerEmailStatus } from './school-overview';
+import { Field, Modal } from './ui';
+import { ApplicationShell, type NavigationSection } from './ui/application-shell';
+import { GooeySearch, SearchTrigger } from './ui/gooey-search';
+import { RainbowLoader } from './ui/rainbow-loader';
+import { departmentHref, departmentTemplate } from '@/lib/department-workspaces';
+import { schoolClassName } from '@/lib/classes';
+import { workspacePages, workspaceHref } from '@/lib/workspace';
 
-import {departmentHref,departmentTemplate} from '@/lib/department-workspaces';
-import {workspacePages,workspaceHref} from '@/lib/workspace';
-import {SidebarProfileButton,WorkspaceCampusSelection,WorkspaceNavigation} from './workspace-navigation';
-const WorkspaceInvite=dynamic(()=>import('./workspace-invite').then(module=>module.WorkspaceInvite));
-const WorkspaceActivityPopup=dynamic(()=>import('./workspace-activity-popup').then(module=>module.WorkspaceActivityPopup));
-const WorkspaceProfile=dynamic(()=>import('./workspace-profile').then(module=>module.WorkspaceProfile));
-export function WorkspaceShell({children}:{children:ReactNode}){
- const {state,ready,toast,storageError,cloud,saving}=useSetup(),path=usePathname();const [panel,setPanel]=useState(''),[query,setQuery]=useState('');const scroll=useRef<HTMLDivElement>(null),activityButton=useRef<HTMLButtonElement>(null);const current=workspacePages.find(p=>workspaceHref(p.id)===path||(p.id!=='overview'&&path.startsWith(workspaceHref(p.id)+'/')))||workspacePages[0];const owner=state.members.find(m=>m.role==='School leader')||state.members[0],name=owner?.name||'School owner',initials=name.split(/\s+/).map(n=>n[0]).slice(0,2).join('');
- const [campusSelection,setCampusSelection]=useState({school:state.school.slug,id:''});
- const campusId=campusSelection.school===state.school.slug&&state.campuses.some(campus=>campus.id===campusSelection.id)?campusSelection.id:'';
- const selectCampus=(id:string)=>setCampusSelection({school:state.school.slug,id});
- const unreadActivity=useActivityUnread(state.school.slug+':'+(owner?.email||''),state.activity,panel==='activity');
- useEffect(()=>{scroll.current?.scrollTo(0,0);setPanel('');},[path]);
- useEffect(()=>{const listener=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();setQuery('');setPanel('search')}};window.addEventListener('keydown',listener);return()=>window.removeEventListener('keydown',listener)},[]);
- return <WorkspaceCampusSelection.Provider value={{campusId,selectCampus}}><div className="school-workspace"><svg className="ws-background" viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H400C190 210 95 80 0 390Z" fill="#a7c7b0" opacity=".28"/><path d="M0 155C230 180 160 30 400 0M0 390C95 80 190 210 400 0" fill="none" stroke="white"/><path d="M0 820c480 220 720-190 1100-50s360-80 500-190v420H0Z" fill="#a7c7b0" opacity=".26"/><path d="M0 820c480 220 720-190 1100-50s360-80 500-190" fill="none" stroke="white"/></svg><a className="skip-link" href="#workspace-main">Skip to school workspace</a><header className="ws-header"><Brand/><nav className="ws-primary" aria-label="Main workspace navigation"><Link href="/workspace" aria-current="page"><Icon name="school" size={17}/>School workspace</Link></nav><div className="ws-header-tools"><button className="ws-search" aria-label="Search school workspace" onClick={()=>{setQuery('');setPanel('search')}}><Icon name="search" size={17}/><span>Find something…</span><kbd>⌘ K</kbd></button><button ref={activityButton} className="ws-icon-button ws-activity-trigger" aria-label="Workspace activity" aria-haspopup="dialog" aria-expanded={panel==='activity'} aria-controls={panel==='activity'?'workspace-activity-popup':undefined} onClick={()=>setPanel(current=>current==='activity'?'':'activity')}><Icon name="bell" size={21}/>{unreadActivity&&<i aria-hidden="true"/>}</button><button className="ws-owner" onClick={()=>setPanel('profile')} aria-label="Open owner profile"><span>{initials}</span><div><strong>{name}</strong><small>School owner</small></div><Icon name="down" size={13}/></button></div></header>
- <div className="ws-body"><WorkspaceNavigation currentId={current.id==='departments'&&path.split('/')[3]?'department:'+decodeURIComponent(path.split('/')[3]):current.id} departments={state.departments} completed={state.completed} schoolName={state.school.name} schoolCode={state.school.slug} campuses={state.campuses} schoolLogo={state.brand.logo} schoolInitials={state.brand.initials} campusId={campusId} selectCampus={selectCampus} footerAction={<SidebarProfileButton name={name} initials={initials} onClick={()=>setPanel('profile')}/>}/><section className="ws-main-area"><div className="ws-context-bar"><div><span>School workspace</span><Icon name="chevron" size={12}/><strong>{current.label}</strong>{current.id==='departments'&&path.split('/')[3]&&<><Icon name="chevron" size={12}/><strong>{state.departments?.find(d=>encodeURIComponent(d.id)===path.split('/')[3])?.name||'Department'}</strong></>}</div><span className="ws-save-state" data-saving={saving}><i/>{storageError?'Changes not saved':saving?'Saving...':cloud?'Saved to school workspace':'Saved in this browser'}</span></div>{storageError&&<p className="ws-storage-warning" role="alert">Some changes could not be saved. Keep this page open and check the connection message.</p>}<div className="ws-page-scroll" ref={scroll} data-smooth-scroll><div className="ws-scroll-content"><main id="workspace-main" tabIndex={-1} className="ws-page-content"><div key={path} className="ws-route-content">{ready?children:<div className="loading" role="status">Preparing your school workspace…</div>}</div></main><footer className="ws-footer"><span>AcademyOS · School workspace</span><span>{cloud?'Your school workspace':'Local preview \u00b7 Fictional data'}</span></footer></div></div></section></div><div className={'toast ws-toast '+(toast?'show':'')} role="status" aria-live="polite">{toast&&<><Icon name="check" size={17}/>{toast}</>}</div>
- {panel==='activity'&&<WorkspaceActivityPopup activity={state.activity} anchor={activityButton} onClose={()=>setPanel('')}/>}
- {panel==='invite'&&<WorkspaceInvite onClose={()=>setPanel('')}/>}
- {['profile','search','help'].includes(panel)&&<Modal className={panel==='profile'?'workspace-profile-dialog':panel==='search'?'workspace-search-dialog':''} eyebrow={panel==='profile'?'SCHOOL WORKSPACE':undefined} title={{profile:'Your account',search:'Find your next step',activity:'A little progress, every day',help:'A thoughtful start'}[panel]||''} onClose={()=>setPanel('')}>
- {panel==='profile'&&<WorkspaceProfile name={name} email={owner?.email} school={state.school.name} onClose={()=>setPanel('')}/>}
- {panel==='search'&&<><label className="search-input"><Icon name="search" size={17}/><input autoFocus aria-label="Search workspace pages" placeholder="School profile, campuses, people…" value={query} onChange={e=>setQuery(e.target.value)}/></label><div className="search-results">{workspacePages.filter(p=>(p.id+' '+p.label+' '+p.description).toLowerCase().includes(query.toLowerCase())).map(p=><Link key={p.id} href={workspaceHref(p.id)} onClick={()=>setPanel('')}><Icon name={p.icon}/><span>{p.label}<small>{p.description}</small></span><Icon name="arrow" size={15}/></Link>)}{!workspacePages.some(p=>(p.id+' '+p.label+' '+p.description).toLowerCase().includes(query.toLowerCase()))&&!(state.departments||[]).some(d=>(d.name+' '+d.description).toLowerCase().includes(query.toLowerCase()))&&<p className="ws-search-empty">No matching pages. Try “campuses” or “people”.</p>}{(state.departments||[]).filter(d=>(d.name+' '+d.description).toLowerCase().includes(query.toLowerCase())).map(d=><Link key={'dept:'+d.id} href={departmentHref(d.id)} onClick={()=>setPanel('')}><Icon name={departmentTemplate(d).icon} size={20}/><div><strong>{d.name}</strong><small>Department workspace</small></div><Icon name="arrow" size={16}/></Link>)}</div></>}
+const WorkspaceInvite = dynamic(() => import('./workspace-invite').then(module => module.WorkspaceInvite));
+const WorkspaceActivityPopup = dynamic(() => import('./workspace-activity-popup').then(module => module.WorkspaceActivityPopup));
+const WorkspaceProfile = dynamic(() => import('./workspace-profile').then(module => module.WorkspaceProfile));
 
- {panel==='help'&&<div className="modal-body"><p>Complete your school profile, academic foundations, people review and branding. Your overview tracks each saved step.</p><ol className="guide-list"><li>Review your school details and campuses.</li><li>Set the academic year, subjects and grades.</li><li>Invite your team and bring in student records.</li><li>Preview your school’s branding and launch checks.</li></ol><div className="info-note"><Icon name="shield" size={19}/><p>This workspace uses browser-local preview data. Invitations and launch actions are simulations.</p></div><button className="button primary" onClick={()=>setPanel('invite')}>Invite your first teammate<Icon name="arrow" size={16}/></button></div>}
- </Modal>}</div></WorkspaceCampusSelection.Provider>
+const groups = [
+  { id: 'home', label: 'School overview', icon: 'home', pages: ['overview', 'operations'] },
+  { id: 'academics', label: 'Academics', icon: 'book', pages: ['academics'] },
+  { id: 'people', label: 'People', icon: 'people', pages: ['people', 'staff-activity'] },
+  { id: 'departments', label: 'Departments', icon: 'grid', pages: ['departments'] },
+  { id: 'institution', label: 'Institution', icon: 'building', pages: ['school', 'campuses'] },
+  { id: 'settings', label: 'Settings', icon: 'settings', pages: ['settings', 'branding'] },
+];
+
+export function WorkspaceShell({ children, ownerAccount }: { children: ReactNode; ownerAccount?: { email: string; emailConfirmed: boolean } }) {
+  const { state, ready, toast, storageError, cloud, saving } = useSetup();
+  const path = usePathname();
+  const [panel, setPanel] = useState('');
+  const [query, setQuery] = useState('');
+  const [schoolCode, setSchoolCode] = useState('');
+  const [switchError, setSwitchError] = useState('');
+  const [switching, setSwitching] = useState(false);
+  const scroll = useRef<HTMLDivElement>(null);
+  const activityButton = useRef<HTMLButtonElement>(null);
+  const current = path.split('/')[2] || 'overview';
+  const departments = ready ? state.departments ?? [] : [];
+  const selectedDepartment = current === 'departments' ? departments.find(department => departmentHref(department.id) === path) : undefined;
+  const activeId = selectedDepartment ? 'department:' + selectedDepartment.id : current;
+  const sections: NavigationSection[] = groups.map(group => ({
+    id: group.id, label: group.label, icon: group.icon,
+    links: [
+      ...group.pages.map(id => {
+        const page = workspacePages.find(item => item.id === id)!;
+        return { ...page, href: workspaceHref(id) };
+      }),
+      ...(group.id === 'departments' ? departments.map(department => ({
+        id: 'department:' + department.id, label: department.name, icon: departmentTemplate(department).icon, href: departmentHref(department.id),
+      })) : []),
+    ],
+  }));
+  const email = ownerAccount?.email;
+  const owner = state.members.find(member => email ? member.email.toLowerCase() === email.toLowerCase() : member.role === 'School leader');
+  const name = owner?.name || email || 'School owner';
+  const initials = name.split(/\s+/).filter(Boolean).map(word => word[0]).slice(0, 2).join('').toUpperCase();
+  const unreadActivity = useActivityUnread(state.school.slug + ':' + (email || ''), state.activity, panel === 'activity');
+  const close = () => setPanel('');
+
+  useEffect(() => { scroll.current?.scrollTo(0, 0); setPanel(''); }, [path]);
+
+  async function switchSchool(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (switching || saving || storageError) return;
+    setSwitchError('');
+    setSwitching(true);
+    try {
+      const params = new URLSearchParams({ school: schoolCode.trim() });
+      const response = await fetch('/api/account/destination?' + params, { cache: 'no-store' });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Could not switch schools.');
+      location.assign(result.destination);
+    } catch (error) {
+      setSwitchError((error as Error).message);
+      setSwitching(false);
+    }
+  }
+
+  const term = panel === 'search' ? query.trim().toLowerCase() : '';
+  const searchEntries = [
+    ...workspacePages.map(page => ({ label: page.label, detail: page.description, icon: page.icon, href: workspaceHref(page.id) })),
+    ...departments.map(department => ({ label: department.name, detail: department.description, icon: departmentTemplate(department).icon, href: departmentHref(department.id) })),
+    ...(ready && term ? [
+      ...state.students.map(student => ({ label: student.name, detail: student.grade + ' · ' + student.admissionNo, icon: 'cap', href: '/workspace/people?view=students&record=' + encodeURIComponent(student.id) })),
+      ...state.members.map(member => ({ label: member.name, detail: member.role + ' · ' + member.email, icon: 'people', href: '/workspace/people?record=' + encodeURIComponent(member.id) })),
+      ...(state.classes || []).map(group => ({ label: schoolClassName(group), detail: group.room || 'Class roster', icon: 'book', href: '/workspace/people?class=' + encodeURIComponent(group.id) + '#school-classes' })),
+    ] : []),
+  ];
+  const results = panel === 'search' ? searchEntries.filter(entry => (entry.label + ' ' + entry.detail).toLowerCase().includes(term)).slice(0, 24) : [];
+
+  return <ApplicationShell
+    className="owner-workspace"
+    label={cloud ? 'School owner workspace' : 'Local preview · Fictional data'}
+    institution={ready ? state.school.name : 'School workspace'}
+    session={ready ? state.academic.name : undefined}
+    activeId={activeId}
+    sections={sections}
+    brandHref="/workspace"
+    contentId="workspace-main"
+    scrollRef={scroll}
+    status={storageError ? 'Changes not saved' : saving ? 'Saving…' : cloud ? 'School workspace' : 'Local preview'}
+    switcher={() => { setSchoolCode(''); setSwitchError(''); setPanel('workspaces'); }}
+    search={<SearchTrigger commandKey aria-label="Search school workspace" aria-haspopup="dialog" aria-expanded={panel === 'search'} onClick={() => { setQuery(''); setPanel('search'); }}>Search school workspace</SearchTrigger>}
+    actions={<>
+      <button className="app-icon-button app-optional-action" type="button" title="Invite a teammate" aria-label="Invite a teammate" aria-haspopup="dialog" onClick={() => setPanel('invite')}><Icon name="plus" size={18}/></button>
+      <button className="app-icon-button" type="button" title="Notifications" aria-label="Workspace activity" ref={activityButton} aria-haspopup="dialog" aria-expanded={panel === 'activity'} onClick={() => setPanel(value => value === 'activity' ? '' : 'activity')}><Icon name="bell" size={18}/>{unreadActivity && <i/>}</button>
+      <button className="app-icon-button app-optional-action" type="button" title="Help" aria-label="Workspace help" aria-haspopup="dialog" onClick={() => setPanel('help')}><Icon name="help" size={18}/></button>
+      <button className="app-icon-button app-avatar" type="button" title="Account" aria-label="Open owner profile" aria-haspopup="dialog" onClick={() => setPanel('profile')}>{initials}</button>
+    </>}
+    overlays={<>
+      <div className={'toast ws-toast ' + (toast ? 'show' : '')} role="status" aria-live="polite">{toast && <><Icon name="check" size={17}/>{toast}</>}</div>
+      {panel === 'activity' && <WorkspaceActivityPopup activity={state.activity} anchor={activityButton} onClose={close}/>}
+      {panel === 'invite' && <WorkspaceInvite onClose={close}/>}
+      {panel === 'profile' && <Modal className="workspace-profile-dialog" title="Your account" eyebrow="School workspace" onClose={close}><WorkspaceProfile name={name} email={email || owner?.email} school={state.school.name} onClose={close}/></Modal>}
+      {panel === 'search' && <Modal className="app-search-dialog" title="Search school workspace" eyebrow="" onClose={close}>
+        <div className="modal-body">
+          <GooeySearch aria-label="Search workspace pages and records" placeholder="Search people, classes or pages" value={query} onChange={event => setQuery(event.target.value)}/>
+          <div className="search-results" data-gooey-results>{results.map(entry => <Link key={entry.href} href={entry.href} onClick={close}><Icon name={entry.icon} size={17}/><span>{entry.label}<small>{entry.detail}</small></span><Icon name="arrow" size={14}/></Link>)}
+            {!results.length && <p className="app-empty-copy" role="status">No matches. Try a name, class, or workspace page.</p>}
+          </div>
+        </div>
+      </Modal>}
+      {panel === 'workspaces' && <Modal title="School workspace" eyebrow={state.school.name} onClose={close}>
+        <div className="modal-body app-switcher">
+          <nav className="app-switcher-links" aria-label="Current school workspaces">
+            <Link href="/workspace/operations" onClick={close}>School administration<Icon name="arrow" size={15}/></Link>
+            <Link href="/workspace/campuses" onClick={close}>Campus directory<Icon name="arrow" size={15}/></Link>
+            {departments.map(department => <Link key={department.id} href={departmentHref(department.id)} onClick={close}>{department.name}<Icon name="arrow" size={15}/></Link>)}
+          </nav>
+          {cloud && <form className="app-school-switch-form" onSubmit={switchSchool}>
+            <Field label="Switch to another school"><input required value={schoolCode} onChange={event => setSchoolCode(event.target.value)} placeholder="School workspace code" autoCapitalize="none" maxLength={64}/></Field>
+            {switchError && <p className="error" role="alert">{switchError}</p>}
+            <button className="button primary" type="submit" disabled={!schoolCode.trim() || switching || saving || storageError}>{switching ? 'Switching…' : 'Switch school'}</button>
+          </form>}
+        </div>
+      </Modal>}
+      {panel === 'help' && <Modal title="Workspace help" eyebrow="" onClose={close}><div className="modal-body app-switcher-links">
+        <Link href="/workspace/school" onClick={close}>Review school and contact details<Icon name="arrow" size={15}/></Link>
+        <Link href="/workspace/academics" onClick={close}>Set up the academic year<Icon name="arrow" size={15}/></Link>
+        <Link href="/workspace/people" onClick={close}>Manage invitations and enrollment<Icon name="arrow" size={15}/></Link>
+        <Link href="/reset-password" onClick={close}>Recover your account<Icon name="arrow" size={15}/></Link>
+      </div></Modal>}
+    </>}
+  >
+    {storageError && <p className="ws-storage-warning" role="alert">Some changes could not be saved. Keep this page open and check the connection.</p>}
+    {ready ? <OwnerEmailStatus.Provider value={ownerAccount?.emailConfirmed}>{children}</OwnerEmailStatus.Provider> : <div className="loading" role="status"><RainbowLoader/><p>Preparing your school workspace…</p></div>}
+  </ApplicationShell>;
 }

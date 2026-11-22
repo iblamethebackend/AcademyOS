@@ -1,0 +1,20 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="387.2" height="192.2" viewBox="0 0 387.2 192.2" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Luminous orbital ribbon" opacity="0.24" filter="url(#filter0_f_0_51)">
+<mask id="stroke0_0_51" fill="white">
+<path d="M365.2 96.1C365.2 137.024 288.372 170.2 193.6 170.2C98.8279 170.2 22 137.024 22 96.1C22 55.1757 98.8279 22 193.6 22C288.372 22 365.2 55.1757 365.2 96.1Z"/>
+</mask>
+<ellipse cx="193.6" cy="96.1" rx="171.6" ry="74.1" stroke-width="100" stroke="url(#paint0_linear_0_51)" mask="url(#stroke0_0_51)"/>
+</g>
+<defs>
+<filter id="filter0_f_0_51" x="0" y="0" width="387.2" height="192.2" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="11" result="effect1_foregroundBlur_0_51"/>
+</filter>
+<linearGradient id="paint0_linear_0_51" x1="-29.48" y1="66.46" x2="153.797" y2="278.675" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FF674D"/>
+<stop offset="0.5" stop-color="#7960EB"/>
+<stop offset="1" stop-color="#F4C95D"/>
+</linearGradient>
+</defs>
+</svg>
