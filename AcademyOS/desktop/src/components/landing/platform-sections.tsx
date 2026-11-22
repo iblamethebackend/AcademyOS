@@ -1,5 +1,6 @@
 'use client';
 
+import {GooeySearch} from '../ui/gooey-search';
 import Link from 'next/link';
 import {useEffect,useId,useRef,useState} from 'react';
 import {DashIcon as Icon} from '../dashboard-icons';
@@ -124,7 +125,7 @@ export function RolloutPlanner(){
  const id=useId();
  const [campuses,setCampuses]=useState(1),[staff,setStaff]=useState(12),[chosen,setChosen]=useState<number|null>(null);
  const recommended=campuses>1?2:staff>20?1:0,selected=chosen??recommended;
- return <section className="os-section lp-wrap" id="pricing"><SectionTitle label="Rollout planner" title="Size the first step." copy="Use your campus and team counts to compare rollout options. Public subscription rates have not been announced."/>
+ return <section className="os-section lp-wrap" id="rollout-planner"><SectionTitle label="Rollout planner" title="Size the first step." copy="Use your campus and team counts to compare rollout options. Public subscription rates have not been announced."/>
   <div className="os-planner"><div>
    <label htmlFor={id+'-campuses'}>Campuses <span aria-hidden="true">{campuses}</span><input id={id+'-campuses'} type="range" min="1" max="20" value={campuses} onChange={e=>{setCampuses(+e.target.value);setChosen(null)}}/></label>
    <label htmlFor={id+'-staff'}>Staff members <span aria-hidden="true">{staff}</span><input id={id+'-staff'} type="range" min="1" max="500" value={staff} onChange={e=>{setStaff(+e.target.value);setChosen(null)}}/></label>
@@ -143,7 +144,7 @@ export function SearchFAQ(){
  const [query,setQuery]=useState(''),[group,setGroup]=useState(0);
  const groups=['All','Accounts','Platform','Rollout','Roadmap'];
  const filtered=faqRows.filter(q=>(!group||groups[group]===q.group)&&(q.question+' '+q.answer).toLowerCase().includes(query.trim().toLowerCase()));
- return <section className="os-section lp-wrap" id="faq"><SectionTitle label="Help centre" title="What would you like to know?"/><div className="os-faq-tools"><label><Icon name="search" size={18}/><input type="search" placeholder="Search questions" aria-label="Search questions" value={query} onChange={e=>setQuery(e.target.value)}/></label><Switcher options={groups} selected={group} onSelect={setGroup} label="FAQ category"/></div><div className="lp-faq-list">{filtered.map(q=><details key={q.question} className="lp-faq"><summary>{q.question}<span><Icon name="plus" size={16}/></span></summary><p>{q.answer}</p></details>)}{!filtered.length&&<p role="status">No matching questions. <button className="os-inline-link" onClick={()=>{setQuery('');setGroup(0)}}>Clear filters</button></p>}</div></section>
+ return <section className="os-section lp-wrap" id="faq"><SectionTitle label="Help centre" title="What would you like to know?"/><div className="os-faq-tools"><GooeySearch type="search" placeholder="Search questions" aria-label="Search questions" value={query} onChange={e=>setQuery(e.target.value)}/><Switcher options={groups} selected={group} onSelect={setGroup} label="FAQ category"/></div><div className="lp-faq-list">{filtered.map(q=><details key={q.question} className="lp-faq"><summary>{q.question}<span><Icon name="plus" size={16}/></span></summary><p>{q.answer}</p></details>)}{!filtered.length&&<p role="status">No matching questions. <button className="os-inline-link" onClick={()=>{setQuery('');setGroup(0)}}>Clear filters</button></p>}</div></section>
 }
 export function ReadinessTool({campuses,staff,rollout}:{campuses?:string;staff?:string;rollout?:string}){
  const id=useId(),[checked,set]=useState<number[]>([]),[downloaded,setDownloaded]=useState(false);

@@ -5,19 +5,27 @@ import {motion, scroll, useInView} from 'motion/react';
 import {useEffect, useId, useRef, useState, type ReactNode} from 'react';
 import {BrandMark, BrandWordmark} from '../brand';
 import {DashIcon as Icon} from '../dashboard-icons';
+import {LiquidButton} from '../ui/liquid-button';
+import {CylinderCarousel} from '../ui/cylinder-carousel';
 import {AnimatedGroup} from './animated-group';
-import {campuses, experiences, footer, modules, navigation, plans, questions, roles, workflow} from './homepage-content';
+import {campuses, experiences, footer, modules, questions, roles, workflow} from './homepage-content';
 import {Bars, Dashboard, MiniRows, Snapshot} from './homepage-previews';
 import {MarketingShell, usePublicSettings} from './marketing-shell';
+import {SchoolPricing} from './school-pricing';
 import {Tabs, TabsContent, TabsList, TabsTrigger} from './workspace-tabs';
 import './homepage.css';
+import './homepage-dark.css';
 
 const ease = [.22, 1, .36, 1] as const;
-const demoHref = '/register-school';
-const salesEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim();
-const salesHref = salesEmail ? `mailto:${salesEmail}?subject=AcademyOS%20school%20plans` : demoHref;
+const demoHref = '/book-a-demo';
 const community = ['Administrators','Teachers','Finance teams','HR teams','Parents','Students'];
 const campusBenefits = ['Campus switching','Consolidated reporting','Centralized oversight','Campus-specific permissions','Unified financial visibility'];
+const campusImages=[
+ {src:'/images/campus.png'},
+ {src:'/images/landing/classroom.webp'},
+ {src:'/images/campus-explorer.webp'},
+];
+const heroCarouselImages=Array.from({length:15},(_,index)=>campusImages[index%campusImages.length]);
 const ribbons = [
  {name:'violet',x:-28,y:24,rotate:-3},
  {name:'coral',x:24,y:-18,rotate:3},
@@ -37,47 +45,6 @@ function HomeBrand(){
  return <Link href="/" className="ah-brand" aria-label="AcademyOS home"><BrandMark/><BrandWordmark/></Link>;
 }
 
-function HomeNav(){
- const [open,setOpen]=useState(false);
- const menuButton=useRef<HTMLButtonElement>(null);
- const header=useRef<HTMLElement>(null);
- const {accountHref,accountLabel,signedIn}=usePublicSettings();
- const signInHref=signedIn?accountHref:'/login';
- const signInLabel=signedIn?accountLabel:'Sign in';
-
- useEffect(()=>{
-  if(!open)return;
-  function dismiss(event:PointerEvent){
-   if(!header.current?.contains(event.target as Node))setOpen(false);
-  }
-  document.addEventListener('pointerdown',dismiss);
-  return ()=>document.removeEventListener('pointerdown',dismiss);
- },[open]);
-
- return <header ref={header} className="ah-nav" onBlur={event=>{
-  if(event.relatedTarget&&!event.currentTarget.contains(event.relatedTarget))setOpen(false);
- }} onKeyDown={event=>{
-  if(event.key==='Escape'&&open){setOpen(false);menuButton.current?.focus();}
- }}>
-  <HomeBrand/>
-  <button type="button" className="ah-menu-button" ref={menuButton} aria-label={open?'Close navigation':'Open navigation'} aria-controls="ah-main-navigation" aria-expanded={open} onClick={()=>setOpen(!open)}>
-   <Icon name={open?'close':'menu'} size={19}/>
-  </button>
-  <nav className="ah-nav-links" data-open={open} id="ah-main-navigation" aria-label="Main navigation">
-   <div className="ah-nav-destinations">{navigation.map(({label,href})=><a key={href} href={href} onClick={()=>setOpen(false)}>{label}</a>)}</div>
-   <div className="ah-nav-mobile">
-    <Link className="ah-sign-in" href={signInHref}>{signInLabel}</Link>
-    <Link className="ah-nav-demo" href={demoHref}>Book a Demo <Arrow/></Link>
-    <Link className="ah-nav-register" href="/register-school">Register your school</Link>
-   </div>
-  </nav>
-  <div className="ah-nav-actions">
-   <Link className="ah-sign-in" href={signInHref}>{signInLabel}</Link>
-   <Link className="ah-nav-demo" href={demoHref}>Book a Demo <Arrow/></Link>
-  </div>
- </header>;
-}
-
 function Atmosphere(){
  const ref=useRef<HTMLDivElement>(null);
  const {paused}=usePublicSettings();
@@ -95,11 +62,12 @@ function Atmosphere(){
 
 function Hero(){
  const {paused}=usePublicSettings();
+ const carousel=useRef<HTMLDivElement>(null);
+ const carouselVisible=useInView(carousel);
  const outlineMask=useId();
  const outlineBounds={x:1,y:1,width:598,height:148,rx:74};
  return <section className="ah-hero" aria-labelledby="ah-hero-title" data-node-id="4:33">
   <Atmosphere/>
-  <HomeNav/>
   <div className="ah-hero-copy">
    <AnimatedGroup className="ah-hero-intro" paused={paused}>
     <p className="ah-hero-badge"><i/>The next generation of school management</p>
@@ -116,10 +84,13 @@ function Hero(){
     </h1>
     <p className="ah-hero-summary">AcademyOS connects academics, administration, finances, staff, students, and parents in one intelligent platform, built for the way modern schools operate.</p>
     <div className="ah-hero-actions">
-     <Action href={demoHref}>Book a Demo</Action>
+     <LiquidButton href={demoHref} size="lg" variant="accent">Book a Demo<Arrow/></LiquidButton>
      <Action href="#platform-demo" tone="white">Explore the Platform</Action>
     </div>
    </AnimatedGroup>
+   <div className="ah-hero-carousel" aria-hidden="true" ref={carousel}>
+    <CylinderCarousel images={heroCarouselImages} paused={paused||!carouselVisible} animationDuration={42}/>
+   </div>
   </div>
   <div className="ah-community ah-wrap">
    <p>One Connected Community</p>
@@ -326,18 +297,7 @@ function Stories(){
 }
 
 function Pricing(){
- return <section className="ah-section" id="pricing" aria-label="Pricing" data-node-id="4:42"><div className="ah-wrap">
-  <Heading eyebrow="A plan for your next chapter" title={<>Built to Grow<br/>With Your Institution.</>}>Let’s find the right fit for your school.</Heading>
-  <Reveal className="ah-plans">
-   {plans.map(plan=><article key={plan.name} data-recommended={!!plan.recommended}>
-    <div className="ah-plan-intro">{plan.recommended&&<span className="ah-plan-recommended">Recommended</span>}<h3>{plan.name}</h3><p>{plan.description}</p></div>
-    <strong>Contact Sales</strong><p>Pricing tailored to your institution</p>
-    <Action href={salesHref} tone={plan.recommended?'coral':'neutral'}>Talk to our team<span className="ah-sr"> about {plan.name}</span></Action>
-    <ul className="ah-check-list">{plan.includes.map(item=><li key={item}><Icon name="check" size={14}/>{item}</li>)}</ul>
-   </article>)}
-  </Reveal>
-  <p className="ah-pricing-note">Illustrative plan structure. Final pricing, features, and terms to be confirmed with AcademyOS.</p>
- </div></section>;
+ return <SchoolPricing className="ah-section ah-wrap"/>;
 }
 
 function Faq(){
@@ -358,7 +318,7 @@ function Closing(){
  return <section className="ah-dark ah-closing" aria-label="Book a demo" data-node-id="4:44"><div className="ah-wrap">
   <div className="ah-closing-card">
    <Heading mode="center" eyebrow="Your school’s next chapter" title={<>The Future of Your School<br/>Starts Here.</>}>Bring your people, processes, and possibilities together with AcademyOS.</Heading>
-   <Action href={demoHref}>Book Your Demo</Action>
+   <LiquidButton href={demoHref} size="lg" variant="dark">Book Your Demo<Arrow/></LiquidButton>
    <a className="ah-closing-explore" href="#platform-demo">Explore AcademyOS <Arrow/></a>
    <div className="ah-closing-orbits" aria-hidden="true"><span/><span/><span/><div><BrandMark/><small>One connected OS</small></div></div>
   </div>

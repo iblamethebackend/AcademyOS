@@ -2,6 +2,7 @@
 
 import {useState} from 'react';
 import {DashIcon as Icon} from '../dashboard-icons';
+import {RainbowLoader} from '../ui/rainbow-loader';
 import {usePublicSettings} from './marketing-shell';
 import './campus-demo-caption.css';
 
@@ -23,7 +24,7 @@ export function CampusDemoCaption() {
     <span className="os-walk-title"><i aria-hidden="true"/>Interactive campus demo</span>
     <div className="os-walk-sample">
       <span className="os-walk-script" aria-label={'Sample roster. ' + captions.result} role="img">
-        <span className="os-walk-symbol" aria-hidden="true"><Icon name={finished ? 'check' : visiblePhase === 'loading' ? 'clock' : 'people'} size={14}/></span>
+        <span className="os-walk-symbol" aria-hidden="true">{visiblePhase==='loading'?<RainbowLoader size="inline"/>:<Icon name={finished?'check':'people'} size={14}/>}</span>
         <span key={visiblePhase} className="os-walk-line" aria-hidden="true" onAnimationEnd={event => {
           if (event.target !== event.currentTarget || motionReduced) return;
           if (phase === 'prompt') setPhase('loading');

@@ -1,0 +1,22 @@
+.wc-section{margin-top:42px;border-top:1px solid var(--line);padding-top:30px}
+.wc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.wc-card{background:#fafbf6;border:1px solid #e8ecdf;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.wc-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wc-card-head h3{font-size:16px}
+.wc-meta{display:grid;gap:9px;margin:0}
+.wc-meta>div{display:flex;justify-content:space-between;gap:14px;font-size:11px}
+.wc-meta dt{color:#8a9780}
+.wc-meta dd{margin:0;color:#4d6044;font-weight:500;text-align:right;overflow-wrap:anywhere}
+.wc-roster{font-size:11px;color:#748366;line-height:1.7}
+.wc-card-actions{display:flex;justify-content:space-between;gap:10px;margin-top:auto;border-top:1px solid #edf0e5;padding-top:12px}
+.wc-label{display:block;font-size:11px;font-weight:600;color:#63765b;margin-bottom:10px}
+.wc-teacher-row{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:center;margin-bottom:10px}
+.wc-teacher-row select{min-height:43px;padding:11px 12px;border:1px solid #e0e5d8;border-radius:9px;background:#fdfefb;color:#4d6044;font-size:12px;width:100%;min-width:0}
+.wc-search{width:100%;min-height:43px;padding:11px 12px;border:1px solid #e0e5d8;border-radius:9px;background:#fdfefb;color:#4d6044;font-size:12px;margin-bottom:12px}
+.wc-students{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:260px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.wc-student{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1px solid #dfe8dc;border-radius:11px;background:#ffffff8c;cursor:pointer}
+.wc-student.checked{border-color:#9ab99b;background:#eaf2e5}
+.wc-student input{accent-color:#2e5d4e;margin-top:2px;width:15px;height:15px;flex-shrink:0}
+.wc-student strong{display:block;font-size:12px;font-weight:550;color:#3c6140}
+.wc-student small{display:block;font-size:10px;color:#7b9077;margin-top:3px}
+@media(max-width:640px){.wc-students{grid-template-columns:1fr}.wc-teacher-row{grid-template-columns:1fr}}

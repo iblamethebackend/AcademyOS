@@ -1,5 +1,6 @@
 'use client';
 
+import {GooeySearch} from '../ui/gooey-search';
 import {useState} from 'react';
 import type {WorkPanel} from './model';
 import './access-frame.css';
@@ -34,7 +35,7 @@ function Records({panel, inspect}: Props) {
   return <>
     {panel.context && <p className="rd-context">{panel.context}</p>}
     {canFilter && <div className="rd-tools">
-      <input aria-label="Search this view" placeholder="Search this view" value={search} onChange={e => setSearch(e.target.value)}/>
+      <GooeySearch aria-label="Search this view" placeholder="Search this view" value={search} onChange={e => setSearch(e.target.value)}/>
       <button aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)}>Filters {filter ? '· 1' : '⌄'}</button>
       {showFilters && <select aria-label={panel.columns[2]} value={filter} onChange={e => setFilter(e.target.value)}><option value="">All {panel.columns[2].toLowerCase()}</option>{[...new Set(panel.rows.map(row => row[2]))].map(value => <option key={value}>{value}</option>)}</select>}
       <button onClick={() => exportRows(panel.columns, rows)}>Export</button>

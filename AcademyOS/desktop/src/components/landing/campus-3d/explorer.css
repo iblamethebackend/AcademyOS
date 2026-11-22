@@ -109,6 +109,8 @@
 .cx-loading {
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 10px;
   background: #e7e8df;
   color: #344436;
 }

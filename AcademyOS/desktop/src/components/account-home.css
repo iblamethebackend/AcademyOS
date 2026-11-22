@@ -1,0 +1,62 @@
+.account-home {
+  min-height: 100dvh;
+  background: #f8f7fb;
+  color: #191426;
+}
+.account-home-header {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem clamp(1rem, 5vw, 4rem);
+  background: #fff;
+  border-bottom: 1px solid #e3deed;
+}
+.account-home-actions, .account-home-choices {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.account-home-actions .account-home-verification {
+  background: #f1ebff;
+  border-color: #dfd3f9;
+  color: #482587;
+  flex-wrap: wrap;
+}
+.account-home-verification strong {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.account-home-main {
+  width: min(100% - 2rem, 65rem);
+  margin-inline: auto;
+  padding-block: clamp(2rem, 8vw, 6rem);
+}
+.account-home-main h1 {font-size: clamp(2rem, 5vw, 3.5rem);letter-spacing: -.04em}
+.account-home-email {color: #62586e;overflow-wrap: anywhere}
+.account-home-main section {
+  max-width: 42rem;
+  margin-block-start: 2rem;
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid #e3deed;
+  border-radius: 14px;
+  background: #fff;
+}
+.account-home-main section p, .account-home .modal-body p {margin-block: .45rem 1rem}
+.account-home-error {color: #9d252d;margin-top: 1rem}
+.account-home[data-theme="dark"] {
+  color-scheme: dark;
+  background: #17131f;
+  color: #faf7ff;
+}
+.account-home[data-theme="dark"] :is(.account-home-header,main section,dialog.modal) {
+  background: #211a2c;
+  border-color: #4d405c;
+}
+.account-home[data-theme="dark"] :is(.academy-wordmark,.modal-head h2,.modal-body > p) {color: #faf7ff}
+.account-home[data-theme="dark"] .account-home-email {color: #c4bbd1}
+.account-home[data-theme="dark"] .account-home-error {color: #ffabb4}
+.account-home[data-theme="dark"] .button:not(.primary) {background: #34274b;color: #faf7ff;border-color: #554366}
+.account-home[data-theme="dark"] .info-note {background: #34274b;color: #faf7ff}

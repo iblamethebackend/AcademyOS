@@ -23,9 +23,9 @@ export function TeacherToday() {
   const preparation=sessions.length?Math.round(prepared/sessions.length*100):0;
   const taskCount=personalTasks.filter(task=>!state.completedTasks.includes(task.id)).length;
   return <>
-    <WorkspaceSummary context={dateLabel(state.referenceDate,{weekday:'long',day:'numeric',month:'long'})} title="Make room for great teaching."
-      description="Your assigned classes, lesson delivery and marking. One focused day."
-      action={<Link href="/teacher/attendance?class=6a">{finalized?'View attendance':'Take attendance'}</Link>}
+    <WorkspaceSummary context={dateLabel(state.referenceDate,{weekday:'long',day:'numeric',month:'long'})} title="My teaching day"
+      description="Class schedule, attendance and work to review."
+      action={<Link className="button primary" href="/teacher/attendance?class=6a">{finalized?'View attendance':'Take attendance'}</Link>}
       stats={[
         {label:'Classes today',value:sessions.length,note:prepared+' lessons prepared · '+preparation+'% ready'},
         {label:'Attendance to submit',value:finalized?'Complete':remaining,note:'Grade 6 A · morning register'},

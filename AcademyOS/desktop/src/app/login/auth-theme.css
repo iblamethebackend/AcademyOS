@@ -1,4 +1,28 @@
 /* A spacious, consistent sign-in and school registration experience. */
+.login-page.auth-split[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #17131f;
+  --ink: #faf7ff;
+  --muted: #c4bbd1;
+  --line: #4d405c;
+  --brand-primary: #ae94ff;
+  --brand-lavender: #34274b;
+  --action-hover: #e7d9ff;
+  color: var(--ink);
+}
+.login-page.auth-split[data-theme="dark"] .login-input {--auth-input-surface: #181321;color: var(--muted)}
+.login-page.auth-split[data-theme="dark"] .login-input input::placeholder {color: #b8abc9}
+.login-page.auth-split[data-theme="dark"] :is(.login-help,.login-retry,.login-preview-badge,.login-footer > button) {color: var(--muted)}
+.login-page.auth-split[data-theme="dark"] .login-options > button {color: #d4bfff}
+.login-page.auth-split[data-theme="dark"] .login-demo-copy a {color: #d4bfff}
+.login-page.auth-split[data-theme="dark"] .google-sign-in {background: #2b2337;color: var(--ink);border-color: var(--line)}
+.login-page.auth-split[data-theme="dark"] .google-sign-in:hover:not(:disabled) {background: #3a2e4b}
+.login-page.auth-split[data-theme="dark"] .login-background {opacity: .2}
+.login-page.auth-split[data-theme="dark"] .academy-wordmark {color: var(--ink)}
+.login-page.auth-split[data-theme="dark"] :is(.signup-welcome,.signup-invitation-summary) {background:#2b2337;border-color:var(--line);color:var(--ink)}
+.login-page.auth-split[data-theme="dark"] :is(.info-note,.login-form-error) {background:#34263d;color:var(--ink);border-color:var(--line)}
+.login-page.auth-split[data-theme="dark"] .login-demo-copy a,
+.login-page.auth-split[data-theme="light"] .login-demo-copy a {text-decoration: underline;text-underline-offset: .2em}
 body .login-page.auth-split { height: auto; min-height: 100dvh; overflow-x: clip; overflow-y: visible; background: var(--canvas); }
 .login-page.auth-split .login-main { height: auto; min-height: 100dvh; padding: 120px 6.5% 100px 55%; }
 .login-page.auth-split .login-story { width: 47%; background: #30204f; }

@@ -1,5 +1,6 @@
 'use client';
 
+import {GooeySearch} from '../ui/gooey-search';
 import Link from 'next/link';
 import {useState} from 'react';
 import {DashIcon as Icon} from '../dashboard-icons';
@@ -7,6 +8,7 @@ import {featureStatusLabels,type LandingFeatureStatus} from './feature-catalog';
 import {comparisons,guides,products,trustPages,workspaces,workflowSteps,type MarketingPage,type WorkflowComparison} from './marketing-catalog';
 import {LandingAccountLink,MarketingShell} from './marketing-shell';
 import {ReadinessTool,RolloutPlanner,SearchFAQ,WorkflowStudio} from './platform-sections';
+import {SchoolPricing} from './school-pricing';
 import './marketing-detail.css';
 
 const groupIndex:Record<string,{items:MarketingPage[];href:string}> = {
@@ -25,7 +27,7 @@ function ResourceIndex({index}:{index:(typeof resourceIndexes)[string]}) {
  const matches=index.items.filter(item=>(item.label+' '+item.title+' '+item.summary).toLowerCase().includes(query.trim().toLowerCase()));
  return <section className="lp-wrap os-detail-body md-library">
   <div className="md-library-bar">
-   <label className="md-search"><Icon name="search" size={17}/><input type="search" aria-label={'Search '+index.label} placeholder={'Search '+index.label} value={query} onChange={e=>setQuery(e.target.value)}/></label>
+   <GooeySearch className="md-search" type="search" aria-label={'Search '+index.label} placeholder={'Search '+index.label} value={query} onChange={e=>setQuery(e.target.value)}/>
    <span role="status">{matches.length} of {index.items.length} {index.label}</span>
   </div>
   <div className="os-index">{matches.map(item=><Link href={'/'+item.path} key={item.path}>
@@ -108,7 +110,7 @@ function PageBody({page,scope,focus}:DetailProps) {
  if(page.group==='Product') return <ProductModules page={page}/>;
  if(page.group==='Workspaces') return <WorkspaceBrief page={page}/>;
  switch(page.path) {
-  case 'pricing': return <RolloutPlanner/>;
+  case 'pricing': return <><SchoolPricing className="os-section lp-wrap" title="Compare AcademyOS plans"/><RolloutPlanner/></>;
   case 'faq': return <SearchFAQ/>;
   case 'how-it-works': return <WorkflowStudio/>;
   case 'contact': return <ContactPage/>;

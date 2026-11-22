@@ -1,5 +1,6 @@
 import type {ReactNode} from 'react';
-import './workspace-summary.css';
+import { WorkspaceHeader } from '../ui/application-shell';
+import { Metrics } from '../ui/workspace-data';
 
 type Props = {
   context: string;
@@ -10,7 +11,8 @@ type Props = {
 };
 
 export function WorkspaceSummary({context,title,description,action,stats}: Props) {
-  return <section className="rw-summary"><header><div><small>{context}</small><h1>{title}</h1><p>{description}</p></div>{action}</header>
-    <dl>{stats.map(stat=><div key={stat.label}><dt>{stat.label}</dt><dd>{stat.value}</dd><small>{stat.note}</small></div>)}</dl>
+  return <section className="app-summary" aria-label={context}>
+    <WorkspaceHeader title={title} description={description} actions={action}/>
+    <Metrics entries={stats}/>
   </section>;
 }

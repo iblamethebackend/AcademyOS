@@ -1,0 +1,20 @@
+/* The existing application owns resets and base element styles. */
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "tw-animate-css";
+@source "../components/ui";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --font-geist: 'AcademyOS Geist', Inter, sans-serif;
+  --color-background: var(--app-bg, var(--canvas));
+  --color-foreground: var(--app-text, var(--ink));
+  --color-card: var(--app-surface, var(--surface));
+  --color-muted-foreground: var(--app-muted, var(--muted));
+  --color-border: var(--app-line, var(--line));
+  --color-secondary: var(--app-subtle, var(--brand-lavender));
+  --color-primary: var(--brand-primary);
+  --color-primary-foreground: white;
+}

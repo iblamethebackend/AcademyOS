@@ -17,7 +17,7 @@ export function WorkspaceDemoPage(){
       <p>Switch campuses, browse the people directory and see how school setup fits together in an interactive example.</p>
       <Link className="button" href="/platform/preview/access">Explore the 27 role dashboards ↗</Link>
      </header>
-     <div className="os-demo-frame"><ProductPreview/></div>
+     <div className="os-demo-frame app-demo-surface"><ProductPreview/></div>
     </div>
    </section>
    <RoleStudio/>

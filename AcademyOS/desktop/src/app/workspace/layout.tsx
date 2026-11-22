@@ -15,7 +15,7 @@ export default async function Layout({children}:{children:React.ReactNode}){
   const {data:{user},error}=await client.auth.getUser();
   if(error||!user)redirect('/login?next=/workspace');
   const access=await accountAccess(client,user.id);
-  if(!access)redirect('/register-school');
+  if(!access)redirect('/dashboard');
   if(access.kind!=='owner')redirect(access.destination);
   ownerAccount={email:user.email||'',emailConfirmed:!!user.email_confirmed_at};
  }

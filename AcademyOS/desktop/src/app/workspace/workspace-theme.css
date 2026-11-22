@@ -1,9 +1,6 @@
 /* Quiet, opaque surfaces keep the workspace readable and inexpensive to paint. */
 .school-workspace dialog.modal { background: #fcfdf9; backdrop-filter: none; border-color: #e0e7da; box-shadow: 0 24px 80px #173c2929; }
 .ws-section-loading { display: flex; align-items: center; justify-content: center; gap: 11px; min-height: 180px; color: #819272; font-size: 12px; }
-.ws-section-loading > span { width: 19px; height: 19px; border: 2px solid #e0e9d5; border-top-color: #5d7e4c; border-radius: 50%; animation: section-loading-spin .8s linear infinite; }
-@keyframes section-loading-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .ws-section-loading > span { animation: none; } }
 .school-workspace { background: linear-gradient(150deg,var(--brand-peach),var(--brand-lavender)); padding: 18px 22px 0; }
 .school-workspace .ws-background { display: none; }
 .school-workspace .ws-header {

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { signupPauseMessage } from '@/lib/signup-availability';
 import { DashIcon as Icon } from './dashboard-icons';
+import { AnimatedEmailInput } from './ui/animated-email-input';
 
 const fields = [
   { name: 'name', label: 'Your name', type: 'text', autoComplete: 'name', maxLength: 100, icon: 'people' },
@@ -57,10 +58,12 @@ export function PreregistrationForm({ available }: { available: boolean }) {
           {fields.map(({ name, label, icon, ...input }) => (
             <div className="login-field" key={name}>
               <label htmlFor={`preregister-${name}`}>{label}</label>
-              <div className="login-input">
+              {input.type === 'email' ? (
+                <AnimatedEmailInput containerClassName="login-input" id={`preregister-${name}`} name={name} autoComplete={input.autoComplete} maxLength={input.maxLength} required disabled={busy}/>
+              ) : <div className="login-input">
                 <Icon name={icon} size={18}/>
                 <input {...input} id={`preregister-${name}`} name={name} required disabled={busy}/>
-              </div>
+              </div>}
             </div>
           ))}
           <div hidden><label>Website <input name="website" autoComplete="off" tabIndex={-1}/></label></div>

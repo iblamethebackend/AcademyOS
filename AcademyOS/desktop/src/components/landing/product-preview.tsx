@@ -1,5 +1,6 @@
 'use client';
 
+import {GooeySearch} from '../ui/gooey-search';
 import {useId,useRef,useState,type CSSProperties,type KeyboardEvent} from 'react';
 import {BrandMark,BrandWordmark} from '../brand';
 import {DashIcon as Icon} from '../dashboard-icons';
@@ -128,7 +129,7 @@ export function ProductPreview(){
       </>}
       {tab==='people'&&<>
        <div className="lp-demo-page-heading"><div><span>YOUR SCHOOL COMMUNITY</span><h3>People directory</h3><p>A place for everyone at {campus.name.toLowerCase()}.</p></div><span className="lp-demo-team-total">{campus.team} team members</span></div>
-       <label className="lp-demo-people-search"><Icon name="search" size={17}/><input type="search" aria-label="Search the example school team" placeholder="Find a name or role" value={peopleQuery} onChange={event=>setPeopleQuery(event.target.value)}/><span>{campus.city}</span></label>
+       <div className="lp-demo-people-search"><GooeySearch type="search" aria-label="Search the example school team" placeholder="Find a name or role" value={peopleQuery} onChange={event=>setPeopleQuery(event.target.value)}/><span>{campus.city}</span></div>
        <section className="lp-demo-directory" aria-label="Illustrative team directory"><div className="lp-demo-directory-label"><span>Your team</span><span>School role</span></div>{team.map(person=><div className="lp-demo-person" key={person.name}><span className={'lp-demo-avatar '+person.tone}>{person.initials}</span><div><strong>{person.name}</strong><small>{campus.name}</small></div><span className="lp-demo-role">{person.role}</span></div>)}{!team.length&&<div className="lp-demo-empty"><Icon name="search" size={25}/><strong>No matching people</strong><p>Try another name or school role.</p></div>}</section>
        <div className="lp-demo-insight"><span><Icon name="people" size={19}/></span><div><strong>One team. Room for everyone.</strong><p>Organise your staff, campus in-charges and school departments in one place.</p></div></div>
       </>}

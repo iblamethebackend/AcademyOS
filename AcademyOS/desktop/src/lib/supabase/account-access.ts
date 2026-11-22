@@ -36,3 +36,13 @@ export async function accountAccess(client:SupabaseClient,userId:string,slug?:st
  const staff=await staffAccount(userId,slug);
  return staff?asStaff(staff):null;
 }
+
+export async function selectAccountWorkspace(access:NonNullable<Awaited<ReturnType<typeof accountAccess>>>) {
+ const store=await cookies();
+ const isOwner=access.kind==='owner';
+ store.delete(isOwner?'academyos-staff-workspace':'academyos-workspace');
+ if(isOwner)store.delete('academyos-staff-view');
+ store.set(isOwner?'academyos-workspace':'academyos-staff-workspace',access.workspaceId,{
+  httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',path:'/',maxAge:604800,
+ });
+}

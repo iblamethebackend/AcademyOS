@@ -1,12 +1,3 @@
-export const navigation = [
- {label:'Platform',href:'#platform-demo'},
- {label:'Solutions',href:'#solutions'},
- {label:'Features',href:'#features'},
- {label:'How It Works',href:'#getting-started'},
- {label:'Pricing',href:'#pricing'},
- {label:'Resources',href:'#faq'},
-];
-
 export const modules = [
  {short:'Administration',name:'School Administration',tone:'peach',description:'Manage admissions, student records, departments, infrastructure, and daily operations.',href:'/product/school'},
  {short:'Academics',name:'Academic Management',tone:'lilac',description:'Timetables, curriculum planning, examinations, grading, assignments, and academic analytics.',href:'/product/learning'},
@@ -44,9 +35,9 @@ export const campuses = [
 ] as const;
 
 export const plans = [
- {name:'Essential',description:'A connected foundation.',includes:['Core school administration','Student and staff records','Attendance and academics','Parent and student access']},
- {name:'Professional',description:'Bring every team together.',recommended:true,includes:['Everything in Essential','Finance and fee workflows','Staff and HR management','Institution-wide reporting']},
- {name:'Enterprise',description:'Built around your organization.',includes:['Everything in Professional','Multi-campus oversight','Campus-specific permissions','Implementation planning']},
+ {id:'essential',name:'Essential',description:'A connected foundation.',accent:'#3b5bff',includes:['Core school administration','Student and staff records','Attendance and academics','Parent and student access']},
+ {id:'professional',name:'Professional',description:'Bring every team together.',accent:'#b4b4bb',recommended:true,includes:['Everything in Essential','Finance and fee workflows','Staff and HR management','Institution-wide reporting']},
+ {id:'enterprise',name:'Enterprise',description:'Built around your organization.',includes:['Everything in Professional','Multi-campus oversight','Campus-specific permissions','Implementation planning']},
 ];
 
 export const questions = [
@@ -65,5 +56,5 @@ export const footer = [
  {label:'Solutions',links:[['Private Schools','#solutions'],['School Groups','#campuses'],['Multi-Campus','#campuses'],['School Leaders','/workspaces/director']]},
  {label:'Company',links:[['About AcademyOS','#ecosystem'],['Contact','/contact']]},
  {label:'Resources',links:[['Product Overview','#platform-demo'],['Implementation','#getting-started'],['Help & Support','/contact'],['Customer Stories','#stories']]},
- {label:'Connect',links:[['Book a Demo','/register-school'],['Contact our team','/contact'],['Register your school','/register-school']]},
+ {label:'Connect',links:[['Book a Demo','/book-a-demo'],['Contact our team','/contact'],['Register your school','/register-school']]},
 ] as const;

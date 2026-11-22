@@ -1,0 +1,30 @@
+{
+  "brand": "AcademyOS",
+  "approved_direction": "Orbit / Coral Amber Violet",
+  "colors": {
+    "ink": "#191726",
+    "muted": "#625F70",
+    "line": "#E9E4E7",
+    "white": "#FFFFFF",
+    "cream": "#FFF7F2",
+    "bg": "#FEFCFB",
+    "coral": "#FF7A59",
+    "coralStrong": "#9A3A27",
+    "amber": "#FFB24D",
+    "violet": "#8B5CF6",
+    "violetStrong": "#6D36C2",
+    "lavender": "#E6D9FF",
+    "green": "#16814A",
+    "red": "#BD3437"
+  },
+  "font": "Inter",
+  "radiusPx": [
+    6,
+    8,
+    12,
+    16,
+    22
+  ],
+  "gridPx": 8,
+  "appSidebarPx": 252
+}

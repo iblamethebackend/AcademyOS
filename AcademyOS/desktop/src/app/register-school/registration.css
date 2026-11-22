@@ -11,9 +11,6 @@
 .register-account-check .login-eyebrow{margin:0}.register-account-check h2{font-size:30px;letter-spacing:-1px;line-height:1.25;color:#203b30;font-weight:550}
 .register-account-check p{font-size:12px;line-height:1.8;color:#758a7b;max-width:360px}
 .register-account-check>a{font-size:11px;color:#4e765a;text-decoration:underline;text-underline-offset:4px}
-.register-check-spinner{width:21px;height:21px;border:2px solid #dce7d8;border-top-color:#4b7656;border-radius:50%;animation:register-check-spin .8s linear infinite}
-@keyframes register-check-spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.register-check-spinner{animation:none}}
 .school-registration-page.auth-split .login-card{max-width:440px}
 .school-registration-page .register-progress{gap:0;margin-bottom:30px;padding-bottom:22px;border-bottom:1px solid #e6ebe7}
 .school-registration-page .register-progress>span{position:relative;flex:1;gap:7px;font-size:11px;color:#78847d}

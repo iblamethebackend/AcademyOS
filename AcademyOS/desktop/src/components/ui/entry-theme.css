@@ -1,0 +1,65 @@
+.app-entry {
+  min-height: 100dvh;
+  background: var(--app-bg);
+  color: var(--app-text);
+}
+.app-entry[data-theme="dark"] {
+  color-scheme: dark;
+  --app-bg: #151b22;
+  --app-surface: #1c242d;
+  --app-sidebar: #222c36;
+  --app-subtle: #26313b;
+  --app-text: #f0f3f6;
+  --app-muted: #bbc6d0;
+  --app-line: #394654;
+  --app-control-line: #547080;
+  --app-accent: #79c8db;
+  --app-accent-hover: #a3deea;
+  --app-active: #273e49;
+  --app-danger: #ff9fa5;
+}
+.app-entry[data-theme="dark"] :is(.login-submit,.button.primary) { color: #12323c; }
+.academy-auth { display: grid; grid-template-rows: auto 1fr auto; }
+.app-entry-main { display: grid; place-items: center; padding: 32px 16px; min-width: 0; }
+.app-entry-card {
+  width: min(100%, 436px); min-width: 0; padding: 24px; border: 1px solid var(--app-line); border-radius: var(--app-radius); background: var(--app-surface);
+}
+.app-entry-card[data-registration="true"] { width: min(100%, 600px); }
+.app-entry-status { margin: 0 0 10px; color: var(--app-muted); font-size: 11px; }
+.app-entry-footer { display: flex; justify-content: space-between; gap: 12px; padding: 9px clamp(12px,3vw,42px); border-top: 1px solid var(--app-line); color: var(--app-muted); font-size: 12px; }
+.app-entry-footer .text-button { color: var(--app-accent); }
+.app-entry :is(.login-introduction,.invitation-heading,.account-home-main) h2, .app-entry :is(.invitation-heading,.account-home-main,.staff-card) h1 { margin: 0 0 5px; color: var(--app-text); font-size: 22px; font-weight: 650; letter-spacing: -.028em; line-height: 1.27; }
+.app-entry :is(.login-introduction,.invitation-heading) p { margin: 0; color: var(--app-muted); font-size: 13px; line-height: 1.5; }
+.app-entry .login-eyebrow { display: none; }
+.app-entry :is(.login-form,.invitation-card form) { gap: 12px; margin-top: 16px; }
+.app-entry :is(.login-field,.invitation-field) { gap: 5px; color: var(--app-text); font-size: 12px; }
+.app-entry :is(.login-field,.invitation-field) > label { color: var(--app-text); }
+.app-entry :is(.login-input,.invitation-input,.google-sign-in,.demo-fill-button) {
+  --auth-input-surface: var(--app-surface);
+  min-height: 38px; border: 1px solid var(--app-control-line); border-radius: var(--app-control-radius); background: var(--app-surface); color: var(--app-text); box-shadow: none;
+}
+.app-entry :is(.login-input,.invitation-input) input { min-width: 0; color: var(--app-text); padding-block: 8px; }
+.app-entry :is(.login-input,.invitation-input) input::placeholder { color: var(--app-muted); }
+.app-entry :is(.login-input,.invitation-input):focus-within { border-color: var(--app-accent); outline: 2px solid var(--app-accent); outline-offset: 1px; box-shadow: none; }
+.app-entry :is(.login-submit,.invitation-submit) { min-height: 38px; padding: 7px 11px; background: var(--app-accent); border: 1px solid var(--app-accent); border-radius: var(--app-control-radius); box-shadow: none; font-size: 13px; }
+.app-entry :is(.login-submit,.invitation-submit):hover:not(:disabled) { background: var(--app-accent-hover); box-shadow: none; transform: none; }
+.app-entry :is(.login-retry,.login-demo-copy a,.login-options a,.invitation-signin a) { color: var(--app-accent); }
+.app-entry :is(.signup-welcome,.signup-invitation-summary,.register-review,.register-note,.info-note,.invitation-account,.staff-card) { border: 1px solid var(--app-line); border-radius: var(--app-radius); background: var(--app-subtle); color: var(--app-muted); box-shadow: none; }
+.app-entry :is(.login-form-error,.login-field-error,.invitation-error,.account-home-error) { color: var(--app-danger); }
+.app-entry :is(.modal,.invitation-card) { border: 1px solid var(--app-line); border-radius: var(--app-radius); background: var(--app-surface); color: var(--app-text); box-shadow: none; }
+.app-entry .modal { box-shadow: var(--app-overlay); }
+.app-entry .modal::backdrop { backdrop-filter: none; background: #15263359; }
+.app-entry .modal-head h2 { color: var(--app-text); font-size: 17px; }
+.app-entry .invitation-card { padding: 24px; animation: none; }
+.app-entry .invitation-topbar { padding-block: 10px; }
+.app-entry .invitation-symbol { background: var(--app-active); color: var(--app-accent); border-color: var(--app-line); border-radius: var(--app-radius); }
+.app-entry :is(.invitation-eyebrow,.invitation-footer,.invitation-bottom,.invitation-topbar>span,.invitation-signin,.invitation-requirements li,.invitation-steps li) { color: var(--app-muted); }
+.app-entry .invitation-steps .current>span { background: var(--app-accent); border-color: var(--app-accent); box-shadow: none; }
+.app-entry.account-home .account-home-main { background: var(--app-surface); border: 1px solid var(--app-line); border-radius: var(--app-radius); box-shadow: none; }
+.app-entry.account-home .account-home-header { background: var(--app-surface); border-bottom: 1px solid var(--app-line); padding-block: 7px; }
+.app-entry.account-home { background: var(--app-bg); }
+@media (max-width: 540px) {
+  .app-entry-main { padding: 20px 12px; }
+  .app-entry-card { padding: 17px; }
+  .app-entry :is(.login-input,.invitation-input) input { font-size: 16px; }
+}

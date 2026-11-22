@@ -35,6 +35,7 @@ export function validCampusConfiguration(value:unknown):boolean{
  });
 }
 export function saveCampus(state:State,campus:Campus):State{
+ if(state.campuses.length&&!state.campuses.some(item=>item.id===campus.id))throw new Error('Adding another campus is currently unavailable.');
  const saved={...campus,name:campus.name.trim(),city:campus.city.trim(),code:campus.code.trim().toUpperCase(),address:(campus.address||'').trim(),staffIds:Array.from(new Set([...(campus.staffIds||[]),...(campus.inChargeId?[campus.inChargeId]:[])])),studentIds:Array.from(new Set(campus.studentIds||[]))};
  if(saved.address.length<5)throw new Error('Enter the full campus address (at least 5 characters).');
  if(state.campuses.some(item=>item.id!==saved.id&&item.code.toLowerCase()===saved.code.toLowerCase()))throw new Error('This campus code is already used. Choose a unique code.');

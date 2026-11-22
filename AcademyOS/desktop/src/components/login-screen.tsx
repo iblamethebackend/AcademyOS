@@ -1,47 +1,47 @@
 'use client';
-import '@/app/login/auth-theme.css';
-import Image from 'next/image';
-import Link from 'next/link';
-import {SchoolRegistrationForm} from './school-registration-form';
-import {PreregistrationForm} from './preregistration-form';
-import {SignupChoice} from './signup-choice';
-import {findRegisteredSchool} from '@/lib/school-registration';
-import {liveSupabase} from '@/lib/supabase/config';
-import {LiveLoginForm,LiveResetPasswordForm,LiveJoinForm} from './live-auth';
-import {SignupForm} from './signup-form';
-import {useEffect,useRef,useState,type FormEvent} from 'react';
-import {useRouter} from 'next/navigation';
-import {Brand,BrandMark} from './brand';
-import {DashIcon as Icon} from './dashboard-icons';
-import {Modal} from './ui';
-import {signupsPaused} from '@/lib/signup-availability';
-import {getDemoSession} from '@/lib/demo-auth';
 
-type Errors={school?:string;email?:string;password?:string;form?:string};
-function Eye({visible}:{visible:boolean}){return <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>{visible&&<path d="m3 3 18 18"/>}</svg>}
-export function LoginScreen({destination,variant='login',preregistrationAvailable=false}:{destination:string;variant?:'login'|'signup'|'signup-choice'|'register-school'|'reset-password'|'signup-paused';preregistrationAvailable?:boolean}){
- const router=useRouter();const [view,setView]=useState<'login'|'recovery'|'sent'>('login'),[school,setSchool]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[visible,setVisible]=useState(false),[errors,setErrors]=useState<Errors>({}),[busy,setBusy]=useState(false),[status,setStatus]=useState(''),[help,setHelp]=useState(false),[hasSession,setHasSession]=useState(false);
- const timer=useRef<ReturnType<typeof setTimeout>|null>(null);const heading=useRef<HTMLHeadingElement>(null);
- useEffect(()=>{setHasSession(!!getDemoSession());return()=>{if(timer.current)clearTimeout(timer.current)}},[]);
- function changeView(next:typeof view){setView(next);setErrors({});setStatus('');setBusy(false);if(timer.current)clearTimeout(timer.current);setTimeout(()=>heading.current?.focus(),0)}
- function validate(includePassword:boolean){const next:Errors={};if(!school.trim())next.school='Enter your school’s workspace code.';else if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(school.trim()))next.school='Use letters, numbers and hyphens only.';if(!email.trim())next.email='Enter your email address.';else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))next.email='Enter a valid email address.';if(includePassword&&!password)next.password='Enter your password.';setErrors(next);if(Object.keys(next).length){const field=next.school?'school-code':next.email?'login-email':'login-password';document.getElementById(field)?.focus();return false}return true}
- function submit(e:FormEvent){e.preventDefault();if(busy||!validate(view==='login'))return;if(view==='login'){setErrors({form:'School sign-in is unavailable in this local preview. Register a school preview to continue.'});setStatus('');return}setBusy(true);setStatus('Preparing recovery preview...');timer.current=setTimeout(()=>{setBusy(false);setStatus('');setView('sent');setTimeout(()=>heading.current?.focus(),0)},450)}
- return <div className={"login-page auth-split"+(variant==='register-school'?' school-registration-page':variant==='login'?' school-login-page':'')}><svg className="login-background" viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="login-wave" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#a7c7b0" stopOpacity=".55"/><stop offset="1" stopColor="#6b8f7a" stopOpacity=".25"/></linearGradient></defs><path d="M0 0h370C252 197 154 66 0 316Z" fill="url(#login-wave)"/><path d="M0 110C198 155 198 21 370 0M0 316C154 66 252 197 370 0" stroke="white" strokeOpacity=".7" fill="none"/><path d="M0 830C338 987 689 754 962 854s430-19 638-214v360H0Z" fill="url(#login-wave)"/><path d="M1600 785c-323-75-416 182-707 160S425 858 0 935v65h1600Z" fill="#a7c7b0" fillOpacity=".3"/><path d="M0 830C338 987 689 754 962 854s430-19 638-214M1600 785c-323-75-416 182-707 160S425 858 0 935" fill="none" stroke="white" strokeOpacity=".8"/></svg>
- <header className="login-header"><Brand href="/"/><button className="login-help" onClick={()=>setHelp(true)}><Icon name="help" size={17}/> Need a hand?</button></header>
- <main className="login-main"><section className="login-story" aria-label="A connected school community"><Image src="/images/campus.png" alt="A sunlit school campus surrounded by greenery" fill priority sizes="(max-width: 760px) 0px, 49vw"/><div className="auth-photo-shade"/><div className="auth-story-copy"><span>SCHOOL OPERATING SYSTEM</span><h1>Your school.<br/>One connected system.</h1><p>Academics, operations, people and parent engagement in one place.</p><div><Icon name="book" size={18}/><span>Welcome to your next chapter.</span></div></div></section>
- <section className={'login-card '+(variant!=='login'?'signup-card':'')} aria-label={variant==='signup-paused'?'Registration status':variant==='signup'?'Sign-up form':'Sign-in form'}><div className="login-card-top"><span className="login-book"><BrandMark/></span>{variant!=='signup-paused'&&<span className="login-preview-badge">{liveSupabase?'SCHOOL SIGN-IN':'UI PREVIEW'}</span>}</div>
- {variant==='signup-paused'?<PreregistrationForm available={preregistrationAvailable}/>:variant==='register-school'?<SchoolRegistrationForm/>:variant==='signup-choice'?<SignupChoice/>:variant==='signup'?(liveSupabase?<LiveJoinForm/>:<SignupForm/>):variant==='reset-password'?<LiveResetPasswordForm/>:liveSupabase?<LiveLoginForm destination={destination}/>:<>{view!=='login'&&<button className="login-back" onClick={()=>changeView('login')}><span><Icon name="arrow" size={15}/></span>Back to sign in</button>}
- <div className="login-introduction"><div className="login-eyebrow">{view==='login'?'YOUR SCHOOL DAY STARTS HERE':view==='recovery'?'LET’S GET YOU BACK IN':'A CLEAR NEXT STEP'}</div><h2 ref={heading} tabIndex={-1}>{view==='login'?'Welcome back.':view==='recovery'?'Forgot your password?':'Recovery preview ready.'}</h2><p>{view==='login'?signupsPaused?null:<>New to AcademyOS? <Link href="/signup">Create an account</Link></>:view==='recovery'?'It happens. Enter your school code and the email linked to your account.':'Here’s what password recovery will look like.'}</p></div>
- {view==='sent'?<div className="recovery-success"><span className="recovery-icon"><Icon name="mail" size={31}/></span><h3>Check your inbox</h3><p>If an account exists for <strong>{email.trim()}</strong> at <strong>{school.trim()}</strong>, we’ll send instructions to reset its password.</p><div className="recovery-demo-note"><Icon name="file" size={18}/><span><strong>Preview only — no email was sent.</strong> Recovery links and password changes will be connected when authentication is implemented.</span></div><button className="login-submit" onClick={()=>changeView('login')}>Return to sign in <Icon name="arrow" size={18}/></button><button className="login-retry" onClick={()=>changeView('recovery')}>Use a different email address</button></div>:
- <form noValidate onSubmit={submit} className="login-form" aria-busy={busy}>
- <div className="login-field"><label htmlFor="school-code">School workspace</label><div className={'login-input '+(errors.school?'invalid':'')}><Icon name="school" size={18}/><input id="school-code" name="school" autoComplete="organization" autoCapitalize="none" spellCheck={false} maxLength={40} value={school} onChange={e=>{setSchool(e.target.value);setErrors({...errors,school:undefined,form:undefined})}} placeholder="Your school code" aria-invalid={!!errors.school} aria-describedby={errors.school?'school-error':'school-hint'} disabled={busy}/><span className="workspace-suffix">.academyos.app</span></div>{errors.school?<span id="school-error" className="login-field-error">{errors.school}</span>:<small id="school-hint">Your school’s workspace code, shared by the office.</small>}</div>
- <div className="login-field"><label htmlFor="login-email">Email address</label><div className={'login-input '+(errors.email?'invalid':'')}><Icon name="mail" size={18}/><input id="login-email" name="email" type="email" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={254} placeholder="you@school.com" value={email} onChange={e=>{setEmail(e.target.value);setErrors({...errors,email:undefined,form:undefined})}} aria-invalid={!!errors.email} aria-describedby={errors.email?'email-error':undefined} disabled={busy}/></div>{errors.email&&<span id="email-error" className="login-field-error">{errors.email}</span>}</div>
- {view==='login'&&<><div className="login-field"><label htmlFor="login-password">Password</label><div className={'login-input '+(errors.password?'invalid':'')}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M8 10V6a4 4 0 0 1 8 0v4M12 15v3"/></svg><input id="login-password" name="password" type={visible?'text':'password'} autoComplete="current-password" maxLength={128} placeholder="Enter your password" value={password} onChange={e=>{setPassword(e.target.value);setErrors({...errors,password:undefined,form:undefined})}} aria-invalid={!!errors.password} aria-describedby={errors.password?'password-error':undefined} disabled={busy}/><button type="button" className="password-visibility" aria-label={visible?'Hide password':'Show password'} aria-pressed={visible} onClick={()=>setVisible(!visible)} disabled={busy}><Eye visible={visible}/></button></div>{errors.password&&<span id="password-error" className="login-field-error">{errors.password}</span>}</div><div className="login-options"><span>School-managed sign-in</span><button type="button" onClick={()=>changeView('recovery')} disabled={busy}>Forgot password?</button></div></>}
- {errors.form&&<div className="login-form-error" role="alert"><Icon name="warning" size={18}/><p>{errors.form}</p></div>}
- <button className="login-submit" disabled={busy}>{busy?<><span className="login-spinner"/>{view==='login'?'Signing in…':'Preparing preview…'}</>:<>{view==='login'?'Sign in':'Preview recovery'}<Icon name="arrow" size={19}/></>}</button>
- {view==='login'?<>{!signupsPaused&&<><div className="login-divider"><span/>YOUR SCHOOL WORKSPACE<span/></div><Link className="demo-fill-button" href="/register-school"><Icon name="school" size={18}/><span>Register your school</span><Icon name="arrow" size={16}/></Link><p className="login-demo-copy">School sign-in requires a connected account service. You can create a local school preview to explore setup.</p></>}{hasSession&&<button type="button" className="login-retry" onClick={()=>router.replace(destination)}>Continue your school preview <Icon name="arrow" size={14}/></button>}</>:<p className="login-demo-copy">Recovery is a UI preview. No email will be sent.</p>}
- </form>}
- <div className="login-status" role="status" aria-live="polite">{status}</div><div className="login-card-footer"><Icon name="shield" size={14}/><span>{view==='login'?'Your school controls your account and access.':'Need help? Your school office can guide you.'}</span></div></>}</section></main>
- <footer className="login-footer"><span>© 2026 AcademyOS <span className="footer-separator">·</span> A smarter campus for modern schools.</span><button onClick={()=>setHelp(true)}>Contact your school <Icon name="arrow" size={13}/></button></footer>
- {help&&<Modal title="A little help getting started" onClose={()=>setHelp(false)}><div className="modal-body"><p>Your school office provides your workspace code and account invitation. Parents, students, and staff use the same sign-in screen; their assigned permissions determine the workspace they see.</p>{!liveSupabase&&<p className="muted small">This local preview has no built-in accounts. Register a school preview to explore setup, or connect your school account service for sign-in.</p>}</div></Modal>}</div>
+import { useState } from 'react';
+import { SchoolRegistrationForm } from './school-registration-form';
+import { PreregistrationForm } from './preregistration-form';
+import { liveSupabase } from '@/lib/supabase/config';
+import { LiveLoginForm, LiveResetPasswordForm, LiveJoinForm } from './live-auth';
+import { SignupForm } from './signup-form';
+import { Modal } from './ui';
+import { useTheme } from './theme-toggle';
+import { PublicNavbar } from './landing/public-navbar';
+
+type Variant = 'login' | 'signup' | 'account-signup' | 'register-school' | 'reset-password' | 'signup-paused';
+const pageTitles: Record<Variant, string> = {
+  login: 'Sign in',
+  signup: 'Join your school',
+  'account-signup': 'Create your account',
+  'register-school': 'Register your school',
+  'reset-password': 'Account recovery',
+  'signup-paused': 'School registration',
+};
+
+export function LoginScreen({ variant = 'login', preregistrationAvailable = false }: {
+  variant?: Variant;
+  preregistrationAvailable?: boolean;
+}) {
+  const [help, setHelp] = useState(false);
+  const { theme, toggleTheme } = useTheme();
+  return <div data-theme={theme} className={variant === 'login' ? 'app-entry academy-auth app-entry--signin' : 'app-entry academy-auth'}>
+    <PublicNavbar theme={theme} toggleTheme={toggleTheme}/>
+    {variant === 'login' ? <main className="app-signin-main"><LiveLoginForm/></main> : <main className="app-entry-main">
+      <section className="app-entry-card" data-registration={variant === 'register-school' || variant === 'signup-paused'} aria-label={pageTitles[variant]}>
+        {!liveSupabase && variant !== 'signup-paused' && <p className="app-entry-status">Local preview</p>}
+        {variant === 'signup-paused' ? <PreregistrationForm available={preregistrationAvailable}/>
+          : variant === 'register-school' ? <SchoolRegistrationForm/>
+          : variant === 'signup' ? (liveSupabase ? <LiveJoinForm/> : <SignupForm/>)
+          : variant === 'reset-password' ? <LiveResetPasswordForm/>
+          : <LiveLoginForm signUp/>}
+      </section>
+    </main>}
+    <footer className="app-entry-footer">AcademyOS <button className="text-button" onClick={() => setHelp(true)}>Get sign-in help</button></footer>
+    {help && <Modal title="Account help" eyebrow="" onClose={() => setHelp(false)}><div className="modal-body">
+      <p>Your school office can send an invitation or help recover your account. Sign in using the email address your school has on file.</p>
+      {!liveSupabase && <p className="muted">This preview runs locally using fictional records.</p>}
+    </div></Modal>}
+  </div>;
 }
