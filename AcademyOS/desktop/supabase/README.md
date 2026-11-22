@@ -46,6 +46,8 @@ Implementation references: [Supabase SSR clients](https://supabase.com/docs/guid
 
 Use a separate Supabase project to try this flow while production registration is paused. Apply `account-signup-rate.sql`, enable new users and email confirmation in Supabase Auth, and allow the local `/auth/callback` URL. Set `NEXT_PUBLIC_ACCOUNT_SIGNUP_ENABLED=true` in the local environment and restart Next.js.
 
+Vercel supplies the IP used for signup rate limiting. In self-hosted production, configure your ingress to overwrite a dedicated header with one client IP, restrict access to the app to that ingress, and set `TRUSTED_SIGNUP_IP_HEADER` to the header name. Signup returns 503 when production cannot verify the client IP. Local development falls back to a bucket per normalized email.
+
 The password signup route creates an unconfirmed Auth user. Its temporary dashboard session grants access only to the verification screen. **Verify now** requests the Supabase confirmation email. Configure confirmation email delivery and use the repository's `email-templates/confirm-owner.html` template for a link that opens the callback directly. Verified users can then join a school or register their own.
 
 ## Google sign-in for local development

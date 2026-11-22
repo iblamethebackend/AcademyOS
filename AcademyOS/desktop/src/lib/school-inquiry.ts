@@ -8,7 +8,7 @@ function field(value: unknown) {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-export async function submitSchoolInquiry(request: NextRequest, kind: 'preregistration' | 'demo', enabled = true) {
+export async function submitSchoolInquiry(request: NextRequest, kind: 'preregistration' | 'demo', preregistrationOpen = true) {
   const demo = kind === 'demo';
   const subject = demo ? 'New AcademyOS school demo request' : 'New AcademyOS pre-registration';
   const unavailable = demo
@@ -18,7 +18,9 @@ export async function submitSchoolInquiry(request: NextRequest, kind: 'preregist
   if (!host || request.headers.get('origin') !== `${request.nextUrl.protocol}//${host}`) {
     return reply({ error: 'Invalid request origin.' }, 403);
   }
-  if (!enabled) return reply({ error: 'School registration is now open.' }, 404);
+  if (!demo && !preregistrationOpen) {
+    return reply({ error: 'Pre-registration is closed.' }, 404);
+  }
 
   const config = preregistrationEmailConfig();
   if (!config) return reply({ error: unavailable }, 503);

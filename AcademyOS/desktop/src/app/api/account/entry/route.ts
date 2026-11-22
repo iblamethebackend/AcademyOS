@@ -1,5 +1,6 @@
 import {NextResponse,type NextRequest} from 'next/server';
 import {createHmac} from 'node:crypto';
+import {isIP} from 'node:net';
 import {adminSupabase} from '@/lib/supabase/admin';
 import {serverSupabase} from '@/lib/supabase/server';
 import {liveSupabase,supabaseConfig} from '@/lib/supabase/config';
@@ -13,6 +14,16 @@ async function providerAllowsSignup(){
  const {url,key}=supabaseConfig();
  const response=await fetch(new URL('/auth/v1/settings',url),{headers:{apikey:key},cache:'no-store',signal:AbortSignal.timeout(5000)});
  return response.ok&&(await response.json()).disable_signup===false;
+}
+
+function signupSource(headers:Headers,email:string){
+ const header=process.env.VERCEL==='1'
+  ?'x-vercel-forwarded-for'
+  :process.env.TRUSTED_SIGNUP_IP_HEADER?.trim();
+ const ip=header?headers.get(header)?.trim():undefined;
+ if(ip&&isIP(ip))return ip;
+ if(process.env.NODE_ENV==='development')return 'email:'+email;
+ return null;
 }
 
 export async function POST(request:NextRequest){
@@ -49,8 +60,9 @@ export async function POST(request:NextRequest){
    if(password.length<8||Buffer.byteLength(password)>72||!/[a-z]/i.test(password)||!/[0-9]/.test(password))return reply({error:'Use at least 8 characters, including a letter and a number. Use at most 72 bytes.'},400);
    const {data:{user}}=await auth.getUser();
    if(user)return reply({error:'Sign out of your current account before creating another.'},409);
+   const source=signupSource(request.headers,email);
+   if(!source)return reply({error:'Account creation is temporarily unavailable.'},503);
    const admin=adminSupabase();
-   const source=process.env.VERCEL==='1'?(request.headers.get('x-vercel-forwarded-for')||'unknown'):'local';
    const key=process.env.SUPABASE_SERVICE_ROLE_KEY!.trim();
    const bucket=createHmac('sha256',key).update('academyos:signup:'+source).digest('hex');
    const limit=await admin.rpc('academyos_allow_account_signup',{p_bucket:bucket});

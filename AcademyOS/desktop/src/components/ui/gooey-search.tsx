@@ -15,7 +15,7 @@ function SearchIcon({ className }: { className: string }) {
   );
 }
 
-export function GooeySearch({ className = '', type = 'text', placeholder, ...props }: ComponentPropsWithRef<'input'>) {
+export function GooeySearch({ className = '', type = 'text', placeholder, ref, ...props }: ComponentPropsWithRef<'input'>) {
   const filterId = `gooey-search-${useId().replace(/[^\w-]/g, '')}`;
 
   return (
@@ -37,6 +37,7 @@ export function GooeySearch({ className = '', type = 'text', placeholder, ...pro
         role="searchbox"
         aria-keyshortcuts="/"
         {...props}
+        ref={ref}
         className="gooey-search__input"
         type={type}
         placeholder={placeholder ?? 'Search…'}

@@ -65,13 +65,16 @@ export function LiveLoginForm({signUp=false}:{signUp?:boolean}){
   setPending('google');setError('');setMessage('');
   try{
    const callback=new URL('/auth/callback?flow=google',location.origin);
-   const {error}=await browserSupabase().auth.signInWithOAuth({
-    provider:'google',options:{redirectTo:callback.href,queryParams:{prompt:'select_account'}},
+   const {data,error}=await browserSupabase().auth.signInWithOAuth({
+    provider:'google',
+    options:{redirectTo:callback.href,queryParams:{prompt:'select_account'},skipBrowserRedirect:true},
    });
-   if(error)throw error;
+   if(error||!data.url)throw new Error('Google sign-in did not return a redirect.');
+   location.assign(data.url);
   }catch{
-   setPending(null);
    setError('Could not open Google. Try again or continue with email.');
+  }finally{
+   setPending(null);
   }
  }
 
