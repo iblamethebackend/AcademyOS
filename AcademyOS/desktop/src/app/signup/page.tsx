@@ -6,12 +6,12 @@ import {readPendingSignup} from '@/lib/supabase/pending-signup';
 import '../login/login.css';
 export const metadata={title:'Create your account · AcademyOS'};
 export default async function Page({searchParams}:{searchParams:Promise<{verification?:string}>}){
- let pendingEmail:string|null=null;
+ let pending:Awaited<ReturnType<typeof readPendingSignup>>=null;
  if(liveSupabase){
   const client=await serverSupabase();
   const {data:{user}}=await client.auth.getUser();
   if(user?.email_confirmed_at)redirect('/dashboard');
-  pendingEmail=await readPendingSignup();
+  pending=await readPendingSignup();
  }
- return <LoginScreen variant="account-signup" pendingSignupEmail={pendingEmail} expiredSignupLink={(await searchParams).verification==='expired'}/>;
+ return <LoginScreen variant="account-signup" pendingSignupEmail={pending?.email} pendingSignupRole={pending?.role} expiredSignupLink={(await searchParams).verification==='expired'}/>;
 }

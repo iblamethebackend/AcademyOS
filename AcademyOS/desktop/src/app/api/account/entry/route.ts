@@ -3,9 +3,11 @@ import {createHmac} from 'node:crypto';
 import {isIP} from 'node:net';
 import {adminSupabase} from '@/lib/supabase/admin';
 import {serverSupabase} from '@/lib/supabase/server';
-import {liveSupabase,supabaseConfig} from '@/lib/supabase/config';
+import {googleAuthEnabled,liveSupabase,supabaseConfig} from '@/lib/supabase/config';
 import {accountSignupsEnabled} from '@/lib/signup-availability';
-import {clearPendingSignup,readPendingSignup,setPendingSignup} from '@/lib/supabase/pending-signup';
+import {clearPendingSignup,readPendingSignup,setGoogleSignupRole,setPendingSignup} from '@/lib/supabase/pending-signup';
+import {rememberSignupRole} from '@/lib/supabase/account-onboarding';
+import {signupRole} from '@/lib/account-routing';
 import {accountAccess,selectAccountWorkspace} from '@/lib/supabase/account-access';
 import {signupMailAvailable,signupVerificationLimit} from '@/lib/supabase/signup-verification';
 
@@ -63,6 +65,14 @@ export async function POST(request:NextRequest){
  try{
   const client=await serverSupabase();
   const {auth}=client;
+  if(action==='prepare-google'){
+   if(!googleAuthEnabled)return reply({error:'Google sign-in is unavailable. Continue with email.'},503);
+   const role=signupRole(body.role);
+   if(body.role!==null&&!role)return reply({error:'Choose a signup account type.'},400);
+   if(role&&!accountSignupsEnabled)return reply({error:'New account signups are temporarily paused.'},403);
+   await setGoogleSignupRole(role);
+   return reply({ok:true});
+  }
   if(action==='sign-out'){
    await clearPendingSignup();
    const {error}=await auth.signOut({scope:'local'});
@@ -82,7 +92,7 @@ export async function POST(request:NextRequest){
     :reply({verified:false});
   }
   if(action==='resend-code'){
-   const email=await readPendingSignup();
+   const email=(await readPendingSignup())?.email;
    if(!email)return reply({code:'session-ended',error:'This signup session ended. Sign in or start again.'},401);
    if(!signupMailAvailable(origin))return reply({error:'Local signup email requires a local Supabase project with Mailpit.'},503);
    const source=signupSource(request.headers,origin);
@@ -95,7 +105,8 @@ export async function POST(request:NextRequest){
     'Please wait before requesting another code.':'We couldn’t send the email. Try resending the code.'},delivery==='rate-limited'?429:503);
   }
   if(action==='verify-code'){
-   const email=await readPendingSignup();
+   const signup=await readPendingSignup();
+   const email=signup?.email;
    if(!email)return reply({code:'session-ended',error:'This signup session ended. Sign in or start again.'},401);
    const token=typeof body.code==='string'?body.code.trim():'';
    if(!/^[0-9]{6}$/.test(token))return reply({error:'Enter the six-digit code from your email.'},400);
@@ -112,6 +123,7 @@ export async function POST(request:NextRequest){
     return reply({error:'Could not verify your code. Try again in a moment.'},503);
    }
    if(!data.session||!data.user?.email_confirmed_at)return reply({error:'Could not finish verification. Try signing in again.'},503);
+   await rememberSignupRole(data.user,signup?.role);
    await clearPendingSignup();
    return reply({destination:'/dashboard'});
   }
@@ -120,6 +132,7 @@ export async function POST(request:NextRequest){
   const password=typeof body.password==='string'?body.password:'';
   if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!password||password.length>1024)return reply({error:'Enter a valid email address and password.'},400);
   if(action==='sign-up'){
+   const role=signupRole(body.role)??'school';
    if(!accountSignupsEnabled)return reply({error:'New account signups are temporarily paused.'},403);
    if(password.length<8||Buffer.byteLength(password)>72||!/[a-z]/i.test(password)||!/[0-9]/.test(password))return reply({error:'Use at least 8 characters, including a letter and a number. Use at most 72 bytes.'},400);
    if(!signupMailAvailable(origin))return reply({error:'Local signup email requires a local Supabase project with Mailpit.'},503);
@@ -136,14 +149,14 @@ export async function POST(request:NextRequest){
    if(limit.data!==true)return reply({error:'Too many account creation attempts. Try again later.'},429);
    const deliveryLimit=await signupVerificationLimit('send',email,{source});
    if(deliveryLimit.status!=='allowed'||!deliveryLimit.stamp)return verificationLimitReply(deliveryLimit);
-   const {data,error}=await admin.auth.admin.createUser({email,password,email_confirm:false});
+   const {data,error}=await admin.auth.admin.createUser({email,password,email_confirm:false,app_metadata:{academyos_signup_role:role}});
    if(error?.code!=='email_exists'&&error?.code!=='user_already_exists'&&(error||!data.user)){
     await signupVerificationLimit('failed',email,{stamp:deliveryLimit.stamp});
     return reply({error:'Could not create this account. Please try again.'},400);
    }
-   await setPendingSignup(email);
+   await setPendingSignup(email,role);
    const delivery=await sendSignupEmail(auth,email,origin,deliveryLimit.stamp);
-   return reply({verification:{email,resendAt:deliveryLimit.retryAt,sent:delivery==='sent'}},201);
+   return reply({verification:{email,role,resendAt:deliveryLimit.retryAt,sent:delivery==='sent'}},201);
   }
   const {data,error}=await auth.signInWithPassword({email,password});
   // Supabase checks the password before returning email_not_confirmed.

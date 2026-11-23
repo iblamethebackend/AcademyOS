@@ -7,7 +7,7 @@ import {id,download} from '@/lib/model';
 import {reviewCSV,type ImportRow} from '@/lib/imports';
 import {departmentInfo} from '@/lib/workspace';
 import {invitationDepartment,normalizeDepartmentName} from '@/lib/invitation-department';
-import {WorkspaceInvite} from './workspace-invite';
+import {InvitationCode,WorkspaceInvite} from './workspace-invite';
 import {WorkspaceClasses} from './workspace-classes';
 import {useSetup} from './setup-context';
 import {Icon} from './icons';
@@ -16,12 +16,36 @@ import {Badge,Field,Modal} from './ui';
 export function PeopleScreen({initialView,initialRecord,initialClass}:{initialView?:string;initialRecord?:string;initialClass?:string}={}){
  const {state,update,saving,storageError,cloud,workspaceId,revision,syncCloud,notify}=useSetup();const departments=state.departments||[];const suggestions=Object.keys(departmentInfo).filter(name=>!departments.some(department=>normalizeDepartmentName(department.name)===normalizeDepartmentName(name)));const [departmentError,setDepartmentError]=useState('');const [tab,setTab]=useState<'staff'|'students'>(initialView==='students'?'students':'staff'),[query,setQuery]=useState(()=>(initialView==='students'?state.students:state.members).find(person=>person.id===initialRecord)?.name||''),[modal,setModal]=useState<'invite'|'import'|null>(null),[error,setError]=useState(''),[csv,setCSV]=useState(''),[rows,setRows]=useState<ImportRow[]|null>(null),[filter,setFilter]=useState('All');
  const [sending,setSending]=useState(false);
+ const [renewedInvite,setRenewedInvite]=useState<{code:string;email:string;error?:string}|null>(null);
  const [selectedProfile,setSelectedProfile]=useState('');
  const directory=useSchoolDirectory(cloud&&tab==='staff'?state.school.slug:'');
  const activeIds=new Set(state.members.filter(member=>member.status==='Active').map(member=>member.id));
  const profiles=new Map(directory.profiles.filter(profile=>activeIds.has(profile.memberId)).map(profile=>[profile.memberId,profile]));
  const selected=profiles.get(selectedProfile);
- async function resend(member:(typeof state.members)[number]){if(sending||saving||storageError)return;if(!cloud){update(s=>({...s,members:s.members.map(m=>m.id===member.id?{...m,status:'Invited'}:m)}),'Invitation preview renewed. No email sent.');return}setSending(true);setDepartmentError('');try{const response=await fetch('/api/invitations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...member,departmentId:member.departmentId||'',workspaceId,revision})});const result=await response.json();if(result.workspace)syncCloud?.(result.workspace);if(!response.ok)throw new Error(result.error);notify(result.message)}catch(error){setDepartmentError((error as Error).message)}finally{setSending(false)}}
+ async function resend(member:(typeof state.members)[number]){
+  if(sending||saving||storageError)return;
+  if(!cloud){
+   update(state=>({...state,members:state.members.map(person=>person.id===member.id?{...person,status:'Invited'}:person)}),'Invitation preview renewed. No email sent.');
+   return;
+  }
+  setSending(true);
+  setDepartmentError('');
+  try{
+   const response=await fetch('/api/invitations',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({...member,departmentId:member.departmentId||'',workspaceId,revision}),
+   });
+   const result=await response.json();
+   if(result.workspace)syncCloud?.(result.workspace);
+   if(typeof result.inviteCode==='string'){
+    setRenewedInvite({code:result.inviteCode,email:member.email,error:response.ok?undefined:result.error});
+   }else if(!response.ok){
+    throw new Error(result.error||'The invitation could not be sent.');
+   }
+   if(response.ok)notify(result.message);
+  }catch(error){setDepartmentError((error as Error).message);}
+  finally{setSending(false);}
+ }
  const members=state.members.filter(m=>((profiles.get(m.id)?.name||m.name)+' '+m.name+' '+m.email+' '+m.role).toLowerCase().includes(query.trim().toLowerCase())&&(filter==='All'||m.status===filter));const students=state.students.filter(s=>(s.name+' '+s.admissionNo+' '+s.grade).toLowerCase().includes(query.trim().toLowerCase()));
  function assignDepartment(memberId:string,selection:string,name:string){if(saving||storageError)return;try{const assignment=invitationDepartment(departments,selection);setDepartmentError('');update(current=>({...current,departments:assignment.departments,members:current.members.map(person=>person.id===memberId?{...person,departmentId:assignment.departmentId}:person)}),'Department assignment updated for '+name+'.',false)}catch(error){setDepartmentError((error as Error).message)}}
  function openImport(){setCSV('');setRows(null);setError('');setModal('import')}
@@ -97,6 +121,13 @@ export function PeopleScreen({initialView,initialRecord,initialClass}:{initialVi
  </section>
  {tab==='staff'&&selected&&<DirectoryProfile profile={selected} onClose={()=>setSelectedProfile('')}/>}
  {modal==='invite'&&<WorkspaceInvite onClose={()=>setModal(null)}/> }
+ {renewedInvite&&<Modal title="School invitation code" onClose={()=>setRenewedInvite(null)} className="workspace-invite-modal">
+  <div className="invite-body">
+   {renewedInvite.error&&<p role="alert" className="invite-error">{renewedInvite.error}</p>}
+   <InvitationCode code={renewedInvite.code} email={renewedInvite.email}/>
+  </div>
+  <div className="invite-actions"><button className="invite-submit" type="button" onClick={()=>setRenewedInvite(null)}>Done</button></div>
+ </Modal>}
  {modal==='import'&&<Modal wide title={'Bring your '+(tab==='staff'?'team':'students')+' together'} onClose={()=>setModal(null)}><div className="modal-body"><div className="between"><p className="muted">Upload or paste a CSV. Review every row before importing.</p><button className="text-button" onClick={template}><Icon name="download" size={16}/>Template</button></div><label className="file-drop"><Icon name="upload" size={25}/><strong>Choose a CSV file</strong><span>Up to 500 rows · Maximum 1 MB</span><input type="file" accept=".csv,text/csv" aria-label="Upload CSV" onChange={async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>1024*1024){setError('Choose a CSV smaller than 1 MB.');return}try{setCSV(await f.text());setRows(null);setError('')}catch{setError('The file could not be read. Try pasting its contents.')}e.target.value=''}}/></label><Field label="CSV contents" hint={tab==='staff'?'Columns: name, email, role':'Columns: name, admissionNo, grade'}><textarea rows={5} value={csv} onChange={e=>{setCSV(e.target.value);setRows(null)}} placeholder={tab==='staff'?'name,email,role\nMeera Shah,meera@greenfield.example,Teacher':'name,admissionNo,grade\nDiya Rao,GF-003,Grade 3'}/></Field>{error&&<p className="error" role="alert">{error}</p>}{rows&&<><div className="between"><Badge>{rows.filter(r=>!r.errors.length).length} valid rows</Badge><Badge tone={rows.some(r=>r.errors.length)?'rose':'sage'}>{rows.filter(r=>r.errors.length).length} need attention</Badge></div><div className="table-scroll import-table"><table><thead><tr><th>ROW</th><th>NAME</th><th>{tab==='staff'?'EMAIL':'ADMISSION'}</th><th>RESULT</th></tr></thead><tbody>{rows.map(r=><tr key={r.line}><td>{r.line}</td><td>{r.name||'—'}</td><td>{r.key||'—'}</td><td>{r.errors.length?<span className="error-text">{r.errors.join(' · ')}</span>:<Badge>Ready</Badge>}</td></tr>)}</tbody></table></div></>}<div className="form-actions"><button className="button" disabled={!csv.trim()} onClick={review}>Review rows<Icon name="search" size={16}/></button><button className="button primary" disabled={!rows?.length||rows.some(r=>r.errors.length>0)} onClick={commit}>Import {rows?.length||''} records<Icon name="arrow" size={17}/></button></div></div></Modal>}
  <WorkspaceClasses initialClass={initialClass}/></>
 }

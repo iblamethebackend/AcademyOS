@@ -84,3 +84,15 @@
 @media (width < 480px) {
   .account-home-connected.account-home .account-home-choices { display: grid; }
 }
+
+.account-join-page.app-entry {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100svh;
+  padding-top: 0;
+}
+.account-join-page .account-signup-form-wrap { padding: 32px 20px; }
+.account-join-page .account-join form { display: grid; gap: 16px; }
+.account-join-code-copy, .account-join-matching { color: var(--label-2); overflow-wrap: anywhere; }
+.account-join-matching { display: flex; align-items: center; gap: 10px; }
+.account-join form + .account-join-code-copy { margin-top: 12px; }

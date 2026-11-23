@@ -61,8 +61,8 @@ export async function POST(request:NextRequest){
   }
   await admin.from('academyos_invitations').update({delivery_status:sendError?'failed':'sent'}).eq('id',invite.id);
   const {data:workspace}=await client.from('academyos_workspaces').select('id,slug,school_name,configuration,revision').eq('id',w.id).single();
-  if(sendError)return reply({error:'The invitation email could not be sent. Check your email settings or wait a minute and resend.',workspace},502);
-  return reply({ok:true,message:'Invitation email sent to '+email+'.',workspace});
+  if(sendError)return reply({error:'The invitation email could not be sent. You can share the invitation code directly.',workspace,inviteCode:invite.id},502);
+  return reply({ok:true,message:'Invitation email sent to '+email+'.',workspace,inviteCode:invite.id});
  }catch(error){
   if(error instanceof InvitationConfigurationError)return reply({error:error.message,code:error.code},503);
   // Never log credentials, recipient addresses, verification links, or raw provider errors.

@@ -69,3 +69,9 @@ dialog.modal.workspace-invite-modal {
 .invite-role-box[data-open="true"] { z-index: 3; }
 .invite-options { position: absolute; inset: calc(100% + 4px) -1px auto; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; overflow: hidden; box-shadow: var(--app-overlay); }
 .invite-options[data-above="true"] { inset: auto -1px calc(100% + 4px); }
+
+.invite-code { display: grid; gap: 8px; min-width: 0; }
+.invite-code p { margin: 0 0 6px; color: var(--muted); overflow-wrap: anywhere; }
+.invite-code label { font-weight: 500; }
+.invite-code-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.invite-code-controls input { flex: 1 1 250px; min-width: 0; font-variant-numeric: tabular-nums; }

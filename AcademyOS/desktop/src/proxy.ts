@@ -61,4 +61,4 @@ export async function proxy(request:NextRequest){
  }
  response.headers.set('Cache-Control','private, no-store');return response;
 }
-export const config={matcher:[{source:'/',has:[{type:'query',key:'code'}]},'/director/:path*','/teacher/:path*','/staff/:path*','/invite/:path*','/api/invitations/:path*','/api/account/:path*','/workspace/:path*','/setup/:path*','/dashboard/:path*','/login','/register-school','/reset-password','/auth/:path*','/api/workspace/:path*']};
+export const config={matcher:[{source:'/',has:[{type:'query',key:'code'}]},'/director/:path*','/teacher/:path*','/staff/:path*','/invite/:path*','/api/invitations/:path*','/api/account/:path*','/workspace/:path*','/setup/:path*','/dashboard/:path*','/login','/signup/:path*','/register-school','/reset-password','/auth/:path*','/api/workspace/:path*']};

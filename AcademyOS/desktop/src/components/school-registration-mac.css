@@ -1,0 +1,387 @@
+.app-entry--registration > .registration-layout {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  min-width: 0;
+  padding: clamp(28px, 5svh, 52px) 20px max(32px, env(safe-area-inset-bottom));
+}
+
+.registration-layout .registration-mac[data-ui="mac"] {
+  width: min(100%, 560px);
+  min-width: 0;
+  --registration-control-radius: 10px;
+  --registration-ease: var(--signup-ease, cubic-bezier(.22, 1, .36, 1));
+  --registration-menu-shadow: 0 10px 28px color-mix(in srgb, var(--primary-bg) 13%, transparent);
+}
+
+.registration-progress { margin-bottom: 24px; }
+.registration-progress ol {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.registration-progress li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--label-2);
+  font-size: 12px;
+}
+.registration-progress li:not(:last-child) { flex: 1; }
+.registration-progress li:not(:last-child)::after {
+  flex: 1;
+  min-width: 7px;
+  height: 2px;
+  margin-inline: 2px 9px;
+  border-radius: 99px;
+  background: linear-gradient(var(--accent), var(--accent)) left center / 0% 100% no-repeat var(--separator);
+  content: "";
+  transition: background-size 300ms var(--registration-ease);
+}
+.registration-progress li[data-complete="true"]::after { background-size: 100% 100%; }
+.registration-node {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--label-3);
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 500;
+}
+.registration-progress li[aria-current="step"] { color: var(--label); font-weight: 500; }
+.registration-progress li[aria-current="step"] .registration-node {
+  border-color: var(--accent);
+  background: var(--field-bg);
+  color: var(--accent);
+}
+.registration-progress li[data-complete="true"] .registration-node {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--primary-ink);
+}
+.registration-step-label button {
+  min-height: 28px;
+  padding: 0 4px;
+  border-radius: 6px;
+  color: var(--accent);
+}
+.registration-step-label button:hover { background: var(--eye-hover); }
+.registration-progress-mobile { display: none; }
+
+.registration-heading { margin-bottom: 24px; }
+.registration-heading > p {
+  margin: 8px 0 0;
+  color: var(--label-2);
+  line-height: 1.55;
+}
+.registration-heading a { color: var(--accent); }
+.registration-heading h1:focus, .registration-alert:focus { outline: none; }
+.registration-stage { --registration-slide: 12px; }
+.registration-stage[data-back="true"] { --registration-slide: -12px; }
+.registration-stage[data-enter="true"] { animation: registration-stage-in 220ms var(--registration-ease) both; }
+.registration-stage[data-exit="true"] { animation: registration-stage-out 220ms var(--registration-ease) both; }
+@keyframes registration-stage-in {
+  from { opacity: 0; translate: var(--registration-slide) 0; }
+  to { opacity: 1; translate: none; }
+}
+@keyframes registration-stage-out {
+  from { opacity: 1; translate: none; }
+  to { opacity: 0; translate: calc(-1 * var(--registration-slide)) 0; }
+}
+.registration-form, .registration-check {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+}
+.registration-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.registration-field, .registration-review-group { min-width: 0; }
+.registration-field :is(input, textarea, button), .registration-heading h1, .registration-alert { scroll-margin-block: 110px 24px; }
+.registration-field:focus-within { position: relative; z-index: 2; }
+.registration-wide { grid-column: 1 / -1; }
+.registration-form .registration-fields > :nth-child(2), .registration-review > :nth-child(2) { --registration-delay: 40ms; }
+.registration-form .registration-fields > :nth-child(3), .registration-review > :nth-child(3) { --registration-delay: 80ms; }
+.registration-form .registration-fields > :nth-child(4) { --registration-delay: 120ms; }
+.registration-form .registration-fields > :nth-child(5) { --registration-delay: 160ms; }
+.registration-form .registration-fields > :nth-child(n + 6) { --registration-delay: 200ms; }
+.registration-fields > *, .registration-review > * {
+  animation: registration-item-in 220ms var(--registration-ease) var(--registration-delay, 0ms) backwards;
+}
+@keyframes registration-item-in { from { opacity: 0; } to { opacity: 1; } }
+
+.registration-mac[data-ui="mac"] .account-signup-input > input {
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+.registration-mac[data-ui="mac"] .account-signup-input > input:-webkit-autofill {
+  box-shadow: inset 0 0 0 50px var(--autofill-surface, var(--field-bg));
+}
+.registration-mac[data-ui="mac"] :is(.registration-slug, .registration-phone, .registration-board .account-signup-input:has(.mac-select)) {
+  padding: 0;
+  gap: 0;
+}
+.registration-mac[data-ui="mac"] :is(.registration-slug, .registration-phone) > input { padding-inline: 12px; }
+.registration-suffix {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  border-left: 1px solid var(--separator);
+  border-radius: 0 calc(var(--radius-control) - 1px) calc(var(--radius-control) - 1px) 0;
+  padding-inline: 10px;
+  background: var(--thumb-hover);
+  color: var(--label-2);
+  white-space: nowrap;
+  cursor: text;
+  user-select: none;
+}
+.registration-mac[data-ui="mac"] .registration-address {
+  display: block;
+  width: 100%;
+  min-height: 72px;
+  max-height: 160px;
+  padding: 8px 12px;
+  field-sizing: content;
+  resize: none;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--field-border-hover) transparent;
+  outline: none;
+  color: var(--label);
+  font: inherit;
+  font-size: var(--field-text-size, 13px);
+}
+.registration-address::placeholder { color: color-mix(in srgb, var(--label-3), var(--label) 22%); }
+.registration-address::-webkit-scrollbar { width: 6px; }
+.registration-address::-webkit-scrollbar-button { display: none; }
+.registration-address::-webkit-scrollbar-thumb { border-radius: 99px; background: var(--field-border-hover); }
+.registration-help { margin: 0; color: var(--label-2); font-size: 12px; line-height: 1.5; }
+.registration-field > .registration-help { margin-top: 6px; }
+.registration-field-error {
+  font-size: 12px;
+  overflow: hidden;
+  animation: registration-error-in 150ms var(--registration-ease) backwards;
+}
+.registration-field-error svg { flex: none; }
+@keyframes registration-error-in {
+  from { opacity: 0; max-height: 0; margin-top: 0; }
+  to { opacity: 1; max-height: 4.5em; margin-top: 6px; }
+}
+
+.mac-select { position: relative; min-width: 0; width: 100%; }
+.registration-phone .mac-select { flex: none; width: auto; border-right: 1px solid var(--separator); }
+.mac-select-trigger {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: calc(var(--field-height) - 2 * var(--control-border-width));
+  padding: 0 10px;
+  border-radius: calc(var(--radius-control) - 1px);
+  text-align: left;
+  color: var(--label);
+  font-size: var(--field-text-size, 13px);
+}
+.registration-mac[data-ui="mac"] .mac-select-trigger:focus-visible { box-shadow: inset 0 0 0 1px var(--accent); }
+.mac-select-trigger svg { flex: none; margin-left: auto; }
+.mac-select-trigger img, .mac-select-panel img { flex: none; border-radius: 2px; }
+.mac-select-value { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mac-select-panel {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(420px, calc(100vw - 40px));
+  min-width: 100%;
+  padding: 4px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--registration-control-radius);
+  background: var(--signup-surface);
+  color: var(--label);
+  box-shadow: var(--registration-menu-shadow);
+}
+.registration-phone .mac-select-panel { width: min(300px, calc(100vw - 40px)); }
+.mac-select-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--separator);
+  color: var(--label-2);
+}
+.mac-select-search svg { flex: none; }
+.registration-mac[data-ui="mac"] .mac-select-search input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  outline: none;
+  box-shadow: none;
+}
+.mac-select-panel ul { max-height: min(220px, 32svh); margin: 0; padding: 0; overflow: auto; list-style: none; scrollbar-width: thin; }
+.mac-select-panel ul:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; border-radius: 6px; }
+.mac-select-panel [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.mac-select-panel [role="option"][data-active="true"] { background: var(--accent); color: var(--primary-ink); }
+.mac-select-check { flex: 0 0 14px; }
+.mac-select-empty { margin: 0; padding: 8px; color: var(--label-2); }
+
+.registration-review { display: grid; gap: 16px; }
+.registration-review-group > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  gap: 8px;
+  padding-left: 2px;
+}
+.registration-review-group h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--label-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+.registration-review-group dl {
+  margin: 4px 0 0;
+  border: 1px solid var(--separator);
+  border-radius: var(--registration-control-radius);
+  background: var(--field-bg);
+}
+.registration-review-group dl > div {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 128px) minmax(0, 1fr);
+  align-items: baseline;
+  min-height: 44px;
+  padding: 10px 16px;
+  gap: 4px 12px;
+}
+.registration-review-group dl > div + div::before {
+  position: absolute;
+  inset: 0 0 auto 16px;
+  height: 1px;
+  background: var(--separator);
+  content: "";
+}
+.registration-review-group dt { display: flex; align-items: center; gap: 5px; color: var(--label-2); }
+.registration-review-group dd {
+  min-width: 0;
+  margin: 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.registration-review-suffix { color: var(--label-2); }
+.registration-empty-value { color: var(--label-3); }
+.registration-owner-email { margin-right: 8px; }
+.registration-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
+  color: var(--ok-label);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.registration-edit, .registration-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 28px;
+  border-radius: 6px;
+  padding-inline: 8px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+.registration-edit:hover { background: var(--eye-hover); }
+.registration-back {
+  justify-self: center;
+  min-height: var(--field-height);
+  color: var(--label-2);
+}
+.registration-back:hover:enabled, .registration-back:hover:not(button) { color: var(--accent); }
+.registration-demo-actions { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.registration-primary { width: 100%; margin-top: 8px; }
+.registration-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 28%, transparent);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--danger) 9%, transparent);
+  color: var(--danger-label);
+}
+.registration-alert:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent); }
+.registration-alert p { margin: 0; }
+.registration-alert svg { flex: none; }
+.registration-mac[data-ui="mac"] .registration-primary .registration-spinner { animation: registration-spin .65s linear infinite; }
+@keyframes registration-spin { to { rotate: 360deg; } }
+
+@media (max-width: 639px), (pointer: coarse) {
+  .registration-layout .registration-mac[data-ui="mac"] { --field-height: 44px; --button-height: 44px; --field-text-size: 16px; }
+  .registration-edit, .registration-step-label button { min-height: 44px; }
+  .mac-select-panel [role="option"] { min-height: 36px; }
+}
+@media (max-width: 639px) {
+  .registration-fields { grid-template-columns: minmax(0, 1fr); }
+  .registration-back { width: 100%; }
+  .registration-phone .mac-select-panel { width: min(420px, calc(100vw - 42px)); }
+}
+@media (max-width: 479px) {
+  .registration-progress { display: flex; flex-direction: column-reverse; gap: 8px; }
+  .registration-progress-mobile { display: block; margin: 0; color: var(--label-2); font-size: 12px; }
+  .registration-progress ol { gap: 4px; }
+  .registration-progress ol li { display: block; flex: 1; }
+  .registration-progress li:not(:last-child)::after { content: none; }
+  .registration-progress .registration-node {
+    width: 100%;
+    height: 3px;
+    border: 0;
+    border-radius: 99px;
+    background: var(--separator);
+    color: transparent;
+    transition: background-color 300ms var(--registration-ease);
+  }
+  .registration-progress li[data-reached="true"] .registration-node { background: var(--accent); color: transparent; }
+  .registration-progress .registration-node svg { display: none; }
+  .registration-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .registration-step-label button { display: none; }
+  .registration-review-group dl > div { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .registration-mac *, .registration-progress li::after { scroll-behavior: auto; }
+  .registration-stage, .registration-stage[data-back="true"] { --registration-slide: 0px; }
+  .registration-fields > *, .registration-review > * { animation-delay: 0ms; }
+  .registration-field-error { animation-name: registration-item-in; }
+  .registration-mac[data-ui="mac"] .registration-primary .registration-spinner { animation: none; }
+}

@@ -1,4 +1,4 @@
-export type SignupRole = 'school' | 'employee';
+import type {SignupRole} from './account-routing';
 
 export type SignupVerification = {
  email: string;
@@ -10,14 +10,14 @@ export type SignupVerification = {
 export const signupVerificationStorageKey = 'academyos.signup-verification';
 export const signupVerifiedEvent = 'academyos.signup-verified';
 
-export function readSignupVerification(email: string): SignupVerification {
+export function readSignupVerification(email: string, role: SignupRole): SignupVerification {
  try {
   const saved = JSON.parse(sessionStorage.getItem(signupVerificationStorageKey) ?? 'null');
   if (saved?.email === email && Number.isFinite(saved.resendAt)) {
-   return {email, role: saved.role === 'employee' ? 'employee' : 'school', resendAt: saved.resendAt};
+   return {email, role, resendAt: saved.resendAt};
   }
  } catch { /* The signed server cookie is enough to restore the pending signup. */ }
- return {email, role: 'school', resendAt: 0};
+ return {email, role, resendAt: 0};
 }
 
 export function saveSignupVerification(verification: SignupVerification | null) {
