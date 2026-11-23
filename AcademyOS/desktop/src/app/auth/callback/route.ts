@@ -48,6 +48,10 @@ export async function GET(request:NextRequest){
  if(url.searchParams.get('flow')==='google')return finishGoogleSignIn(request);
  const next=url.searchParams.get('next');
  const type=url.searchParams.get('type');
+ const signupLink=type==='signup'&&url.searchParams.has('token_hash')&&!next;
+ if(signupLink&&url.protocol!=='https:'&&!['localhost','127.0.0.1','[::1]'].includes(url.hostname)){
+  return redirectToCallbackTarget(new URL('/signup/verified?status=expired',request.url));
+ }
  const destination=next==='/reset-password'||type==='recovery'?'/reset-password':!next||next==='/dashboard'?'/dashboard':next==='/teacher'?'/teacher':safeDestination(next);
  let success=false;
  if(liveSupabase){
@@ -55,12 +59,16 @@ export async function GET(request:NextRequest){
    const client=await serverSupabase();
    const code=url.searchParams.get('code'),hash=url.searchParams.get('token_hash');
    if(code){const {error}=await client.auth.exchangeCodeForSession(code);success=!error}
-   else if(hash&&(type==='signup'||type==='email_change'||type==='email'||type==='recovery')){const {error}=await client.auth.verifyOtp({token_hash:hash,type});success=!error}
+   else if(hash&&(type==='signup'||type==='email_change'||type==='email'||type==='recovery')){
+    const {data,error}=await client.auth.verifyOtp({token_hash:hash,type});
+    success=!error&&(!signupLink||!!data.user?.email_confirmed_at);
+   }
    // A reused link may still have a valid session in this browser.
    if(!success&&!code&&!hash&&!url.searchParams.has('error')&&!url.searchParams.has('error_code')){const {data,error}=await client.auth.getUser();success=!error&&!!data.user?.email_confirmed_at}
    if(success&&destination!=='/reset-password')await clearPendingSignup();
   }catch{/* Show an actionable recovery screen without exposing tokens or Auth errors. */}
  }
+ if(signupLink)return redirectToCallbackTarget(new URL(success?'/signup/verified':'/signup/verified?status=expired',request.url));
  const target=new URL(success||destination==='/dashboard'||destination==='/register-school'?destination:'/login',request.url);
  if(!success){target.searchParams.set('confirmation','expired');if(destination!=='/register-school')target.searchParams.set('next',destination)}
  return redirectToCallbackTarget(target);

@@ -1,4 +1,4 @@
--- Required only when enabling the dashboard-first account signup flow.
+-- Required for password signup alongside account-signup-verification.sql.
 create table if not exists public.academyos_account_signup_limits (
   bucket text primary key,
   window_started_at timestamptz not null,

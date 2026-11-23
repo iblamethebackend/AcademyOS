@@ -1,7 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { createContext, useContext, useState, type CSSProperties, type ReactNode } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { createContext, memo, useContext, useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react';
+import { dashboardStagger, dashboardTransition } from '@/lib/motion';
 import { setupSteps } from '@/lib/model';
 import { schoolTasks } from '@/lib/staff-tasks';
 import { workspaceHref } from '@/lib/workspace';
@@ -10,6 +12,9 @@ import { useSetup } from './setup-context';
 import { ContextPanel, WorkspaceTabs } from './ui/application-shell';
 import { DataPanel, Metrics } from './ui/workspace-data';
 import { AnimatedCount } from './ui/animated-count';
+import { AnimatedGroup } from './landing/animated-group';
+import { InView } from './motion-primitives/in-view';
+import './school-overview.css';
 
 export const OwnerEmailStatus = createContext<boolean | undefined>(undefined);
 const number = new Intl.NumberFormat('en-IN');
@@ -19,6 +24,16 @@ const tabs = [
   { href: '/workspace/staff-activity', label: 'Staff activity' },
 ];
 const overviewPanel = 'school-overview-panel';
+const sectionMotion = {
+  hidden: { opacity: 0, y: 8 },
+  visible: { opacity: 1, y: 0 },
+};
+const sectionFade = { hidden: { opacity: 0 }, visible: { opacity: 1 } };
+const ActivityRow = memo(function ActivityRow({ text, reduced }: { text: string; reduced: boolean }) {
+  const variants = reduced ? sectionFade : sectionMotion;
+  return <motion.li layout={reduced ? false : 'position'} initial={variants.hidden} animate={variants.visible}
+    exit={{ opacity: 0 }} transition={dashboardTransition.base}>{text}</motion.li>;
+});
 const quickActions = [
   { href: '/workspace/school', label: 'School profile', icon: 'building' },
   { href: '/workspace/campuses', label: 'Manage school locations', icon: 'globe' },
@@ -45,8 +60,16 @@ function ChartEmpty({ icon, message, href, action }: { icon: string; message: st
 
 export function SchoolOverview({ administration = false }: { administration?: boolean }) {
   const { state, cloud } = useSetup();
+  const metricsTitle = useId();
   const emailConfirmed = useContext(OwnerEmailStatus);
   const [campusId, setCampusId] = useState('');
+  const [firstSummary] = useState(() =>
+    !administration && (typeof document === 'undefined' || document.documentElement.dataset.workspaceSummaryEntered !== 'true')
+  );
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    if (!administration) document.documentElement.dataset.workspaceSummaryEntered = 'true';
+  }, [administration]);
   const campus = state.campuses.find(item => item.id === campusId);
   const students = campus ? state.students.filter(student => campus.studentIds?.includes(student.id)) : state.students;
   const active = state.members.filter(member => member.status === 'Active' && (!campus || campus.staffIds?.includes(member.id)));
@@ -78,24 +101,30 @@ export function SchoolOverview({ administration = false }: { administration?: bo
             {setupSteps.map(step => <Link key={step.id} href={workspaceHref(step.id)}><Icon name={step.icon} size={16}/><strong>{step.label}</strong><span>{state.completed.includes(step.id) ? 'Complete' : 'To review'}</span><Icon name="chevron" size={15}/></Link>)}
           </div></DataPanel>
         </> : <>
-          <section aria-labelledby="metrics-title">
-            <div className="app-section-title"><h2 id="metrics-title">School at a glance</h2>
+          <AnimatedGroup className="summary-first-sections" initial={firstSummary} variants={{
+            container: { visible: { transition: { staggerChildren: reduced ? 0 : dashboardStagger } } },
+            item: { hidden: sectionMotion.hidden, visible: { ...sectionMotion.visible, transition: dashboardTransition.slow } },
+          }}>
+          <section aria-labelledby={metricsTitle}>
+            <div className="app-section-title"><h2 id={metricsTitle}>School at a glance</h2>
               {state.campuses.length > 1 && <select className="app-campus-filter" aria-label="Filter overview by campus" value={campus?.id || ''} onChange={event => setCampusId(event.target.value)}>
                 <option value="">All campuses</option>{state.campuses.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
               </select>}
             </div>
             <Metrics entries={[
-              { label: 'Students', value: <AnimatedCount value={students.length}/>, icon: 'cap' },
-              { label: 'Active staff', value: <AnimatedCount value={active.length}/>, icon: 'people' },
-              { label: 'Classes', value: <AnimatedCount value={(state.classes || []).filter(group => !campus || group.campusId === campus.id).length}/>, icon: 'book' },
+              { label: 'Students', value: <AnimatedCount value={students.length} fromZero={firstSummary}/>, icon: 'cap' },
+              { label: 'Active staff', value: <AnimatedCount value={active.length} fromZero={firstSummary}/>, icon: 'people' },
+              { label: 'Classes', value: <AnimatedCount value={(state.classes || []).filter(group => !campus || group.campusId === campus.id).length} fromZero={firstSummary}/>, icon: 'book' },
             ]}/>
           </section>
           <DataPanel title="Staff workload" action={<Link className="summary-ghost-link" href="/workspace/staff-activity">View tasks <Icon name="arrow" size={14}/></Link>}>
-            <dl className="app-workload">{status.map(item => <div key={item.id}><dt><i data-state={item.id}/>{item.label}</dt><dd>{number.format(item.value)}</dd></div>)}</dl>
-            <div className="summary-workload-track" aria-hidden="true">
+            <dl className="app-workload">{status.map(item => <div key={item.id}><dt><i data-state={item.id}/>{item.label}</dt><dd><AnimatedCount value={item.value} fromZero={firstSummary}/></dd></div>)}</dl>
+            <div className="summary-workload-track" data-enter={firstSummary} aria-hidden="true">
               {status.filter(item => item.value > 0).map(item => <span key={item.id} data-state={item.id} style={{ flexGrow: item.value }}/>)}
             </div>
           </DataPanel>
+          </AnimatedGroup>
+          <InView className="summary-in-view" enabled={firstSummary} once variants={sectionMotion} transition={dashboardTransition.base}>
           <div className="app-chart-grid">
             <DataPanel title="Enrollment by grade">
               {grades.length ? <ul className="app-bar-chart" aria-label="Students by grade">{grades.map(([grade, count]) => <li key={grade}><span>{grade}</span><span className="app-bar-track" aria-hidden="true"><i style={{ width: (count / maxGroup * 100) + '%' }}/></span><strong>{number.format(count)}</strong></li>)}</ul>
@@ -108,13 +137,21 @@ export function SchoolOverview({ administration = false }: { administration?: bo
               </div> : <ChartEmpty icon="check" message="No tasks yet" href="/workspace/staff-activity" action="Assign work"/>}
             </DataPanel>
           </div>
+          </InView>
         </>}
+        <InView className="summary-in-view" enabled={firstSummary} once variants={sectionMotion} transition={dashboardTransition.base}>
         <DataPanel title="Recent activity">
-          {state.activity.length ? <ul className="app-activity-feed">{state.activity.slice(0, 6).map(item => <li key={item.id}><span className="summary-activity-icon"><Icon name="clock" size={16}/></span><span>{item.text}</span></li>)}</ul>
+          {state.activity.length ? <ul className="app-activity-feed"><AnimatePresence initial={false}>
+            {state.activity.slice(0, 6).map(item => (
+              <ActivityRow key={item.id} text={item.text} reduced={Boolean(reduced)}/>
+            ))}
+          </AnimatePresence></ul>
             : <p className="app-empty-copy">{administration ? 'Updates will appear here as people make changes to the workspace.' : 'No activity yet'}</p>}
         </DataPanel>
+        </InView>
       </div>
       <aside className={administration ? undefined : 'summary-details'} aria-label="School details and actions">
+        <InView className={administration ? undefined : 'summary-in-view summary-detail-content'} enabled={firstSummary} once variants={sectionMotion} transition={dashboardTransition.base}>
         <ContextPanel title={campus ? campus.name : 'School details'}>
           <dl>
             <div><dt>Institution</dt><dd>{state.school.name}</dd></div>
@@ -137,6 +174,7 @@ export function SchoolOverview({ administration = false }: { administration?: bo
             <Link href={action.href}><Icon name={action.icon} size={17}/><span>{action.label}</span><Icon name="chevron" size={15}/></Link>
           </li>)}</ul>
         </DataPanel>}
+        </InView>
       </aside>
   </SchoolOverviewPanel>;
 }

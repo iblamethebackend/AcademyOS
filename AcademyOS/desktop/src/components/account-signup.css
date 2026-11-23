@@ -1,4 +1,4 @@
-.app-entry--signup {
+:is(.app-entry--signup, .app-entry--signin) {
   --signup-paper: #fcfbfd;
   --signup-surface: #fff;
   --signup-glass: #ffffffdf;
@@ -26,7 +26,7 @@
   font-family: 'AcademyOS Geist', Inter, sans-serif;
 }
 
-.app-entry--signup[data-theme="dark"] {
+:is(.app-entry--signup, .app-entry--signin)[data-theme="dark"] {
   --signup-paper: #19151f;
   --signup-surface: #241f2c;
   --signup-glass: #241f2ce8;
@@ -59,7 +59,7 @@
   min-width: 0;
   padding: clamp(24px, 5svh, 58px) clamp(24px, 4vw, 64px);
 }
-.app-entry--signup :is(.account-signup-signin a, .account-signup-legal a, .app-entry-footer button) { color: var(--signup-accent); font-weight: 600; }
+:is(.app-entry--signup, .app-entry--signin) :is(.account-signup-legal a, .app-entry-footer button) { color: var(--signup-accent); font-weight: 600; }
 .app-entry--signup :is(a, button):focus-visible, .account-signup-submit-wrap:focus-visible { outline: 2px solid var(--signup-accent); outline-offset: 4px; }
 .account-signup-form { width: min(100%, 420px); min-width: 0; }
 .account-signup-form h1 {
@@ -90,6 +90,45 @@
 .account-signup-form > .account-signup-notice { margin-bottom: 20px; }
 .account-signup-alert { background: var(--signup-error-bg); color: var(--signup-error); border-color: var(--signup-error); }
 .account-signup-form form { display: grid; gap: 14px; }
+.account-signup-form form[hidden] { display: none; }
+.account-signup-type { min-width: 0; padding: 0; margin: 0 0 18px; border: 0; }
+.account-signup-type legend { padding: 0; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+.account-signup-type-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.account-signup-type-options label { position: relative; }
+.account-signup-type-options .signup-segment-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--signup-line);
+  border-radius: 12px;
+  background: var(--signup-surface);
+  color: var(--signup-muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.account-signup-type-options input:checked + span {
+  border-color: var(--signup-accent);
+  background: var(--signup-ring);
+  color: var(--signup-accent);
+}
+.account-signup-type-options input:focus-visible + span { outline: 2px solid var(--signup-accent); outline-offset: 3px; }
+.account-signup-type:disabled .signup-segment-label { cursor: default; }
+.account-signup-employee {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--signup-line);
+  border-radius: 12px;
+  background: var(--signup-surface);
+}
+.account-signup-employee h2 { font-size: 17px; font-weight: 650; }
+.account-signup-employee p { color: var(--signup-muted); font-size: 14px; line-height: 1.5; }
+.account-signup-employee a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; justify-self: start; color: var(--signup-accent); font-size: 14px; font-weight: 600; }
+.account-signup-employee a:hover { text-decoration: underline; }
 .account-signup-field { display: grid; gap: 6px; }
 .account-signup-field label { font-size: 14px; font-weight: 600; }
 .account-signup-input {
@@ -142,7 +181,7 @@
 .signup-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .account-signup-submit-wrap { position: relative; border-radius: 12px; }
-.account-signup-form :is(.account-signup-submit, .account-signup-google) {
+.account-signup-form :is(.account-signup-submit, .account-signup-google, .account-signup-secondary) {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -156,14 +195,15 @@
   background: var(--signup-surface);
   font-weight: 600;
   line-height: 1.3;
+  text-decoration: none;
   transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms var(--signup-ease);
 }
 .account-signup-form .account-signup-submit { border-color: transparent; background: linear-gradient(#ffffff17, transparent 65%) var(--signup-cta); color: var(--signup-cta-text); box-shadow: inset 0 1px #ffffff22, 0 2px 5px #1b152423; }
 .account-signup-submit svg, .account-signup-google svg { display: block; flex: none; transition: transform 160ms var(--signup-ease); }
-.account-signup-form .account-signup-submit:hover:enabled { transform: translateY(-1px); box-shadow: 0 5px 14px #1b152438; }
-.account-signup-submit:hover:enabled svg { transform: translateX(3px); }
-.account-signup-form .account-signup-submit:active:enabled { transform: scale(.98); }
-.account-signup-form .account-signup-google:hover:enabled { background: var(--signup-paper); box-shadow: 0 2px 7px #1b152418; }
+.account-signup-form .account-signup-submit:hover:is(a, :enabled) { transform: translateY(-1px); box-shadow: 0 5px 14px #1b152438; }
+.account-signup-submit:hover:is(a, :enabled) svg { transform: translateX(3px); }
+.account-signup-form .account-signup-submit:active:is(a, :enabled) { transform: scale(.98); }
+.account-signup-form :is(.account-signup-google:enabled, .account-signup-secondary):hover { background: var(--signup-paper); box-shadow: 0 2px 7px #1b152418; }
 .account-signup-form button:disabled { opacity: .55; cursor: not-allowed; }
 .account-signup-submit-wrap[tabindex] { cursor: not-allowed; }
 .account-signup-submit-wrap[tabindex] button { pointer-events: none; }
@@ -186,9 +226,7 @@
 .account-signup-divider::before, .account-signup-divider::after { content: ''; flex: 1; height: 1px; background: var(--signup-line); }
 .account-signup-legal { color: var(--signup-muted); font-size: 12px; line-height: 1.5; }
 .account-signup-legal a { text-decoration: underline; text-underline-offset: .15em; }
-.account-signup-signin { margin-top: 16px; color: var(--signup-muted); font-size: 13px; line-height: 1.5; }
-.account-signup-signin a:hover { text-decoration: underline; text-underline-offset: .15em; }
-.app-entry--signup > .app-entry-footer {
+:is(.app-entry--signup, .app-entry--signin) > .app-entry-footer {
   width: 100%;
   padding: 12px max(24px, calc((100% - 1350px) / 2));
   align-items: center;
@@ -196,7 +234,28 @@
   background: var(--signup-paper);
   border-color: var(--signup-line);
 }
-.app-entry--signup > .app-entry-footer button { padding: 5px 0; }
+:is(.app-entry--signup, .app-entry--signin) > .app-entry-footer button { padding: 5px 0; }
+
+.account-join h1 { margin-bottom: 12px; }
+.account-join-intro { color: var(--signup-muted); font-size: 16px; line-height: 1.5; }
+.account-join-invitation {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  margin-block: 22px;
+  padding: 16px;
+  border: 1px solid var(--signup-line);
+  border-radius: 12px;
+  background: var(--signup-surface);
+}
+.account-join-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; background: var(--signup-ring); color: var(--signup-accent); }
+.account-join-invitation h2 { margin: 0 0 4px; font-size: 15px; line-height: 1.4; font-weight: 650; }
+.account-join-invitation p { margin: 0; color: var(--signup-muted); font-size: 14px; line-height: 1.5; }
+.account-join-actions { display: grid; gap: 10px; }
+@media (prefers-reduced-motion: reduce) {
+  .account-join-actions .account-signup-submit:is(:hover, :active),
+  .account-join-actions .account-signup-submit:hover svg { transform: none; }
+}
 
 .signup-brand-panel {
   position: relative;
@@ -260,6 +319,36 @@
   .account-signup-form-wrap { padding: 20px clamp(16px, 4vw, 32px) 28px; background: radial-gradient(ellipse at 50% 31%, var(--signup-ring), transparent 70%); }
   .account-signup-form { width: min(100%, 498px); padding: clamp(22px, 5vw, 40px); border: 1px solid var(--signup-line); border-radius: 24px; background: var(--signup-glass); box-shadow: 0 14px 42px #26144411, 0 1px 3px #26144409; backdrop-filter: blur(18px); }
 }
+
+/* Keep the form in view on short desktops while allowing space for validation messages. */
+@media (min-width: 1024px) and (max-height: 900px) {
+  .account-signup-form-wrap:has(.account-signup-stage) { padding-block: clamp(12px, 2.3svh, 22px); }
+  .account-signup-create h1 { font-size: clamp(28px, 4.1svh, 36px); margin-bottom: 14px; }
+  .account-signup-create > .account-signup-notice { margin-bottom: 10px; }
+  .account-signup-create .account-signup-type { margin-bottom: 12px; }
+  .account-signup-create form { gap: 9px; }
+  .account-signup-create .account-signup-field { gap: 0; }
+  .account-signup-create .account-signup-field > label { margin-bottom: 4px; }
+  .account-signup-create .account-signup-field .account-signup-error { margin-top: 4px; }
+  .account-signup-create .account-signup-input input { height: 42px; }
+  .account-signup-create .account-signup-password-guide { gap: 5px; margin: 6px 0 0; }
+  .account-signup-create :is(.account-signup-submit, .account-signup-google) { min-height: 44px; }
+  .account-signup-layout:has(.account-signup-stage) .signup-brand-panel { padding-block: clamp(16px, 3.6svh, 32px); }
+  .account-signup-layout:has(.account-signup-stage) .signup-brand-quote { padding-block: clamp(18px, 3.6svh, 34px); }
+  .account-signup-layout:has(.account-signup-stage) .signup-brand-quote blockquote { font-size: clamp(31px, 5.8svh, 52px); }
+  .account-signup-layout:has(.account-signup-stage) .signup-brand-quote figcaption { margin-top: 16px; }
+  .account-signup-layout:has(.account-signup-stage) .signup-preview { margin-block: 14px; }
+}
+
+@media (min-width: 1024px) and (max-height: 800px) {
+  .account-signup-form-wrap:has(.account-signup-stage) { padding-block: 10px; }
+  .account-signup-create form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .account-signup-create form > :not(.account-signup-submit-wrap, .account-signup-google) { grid-column: 1 / -1; }
+  .account-signup-create .account-signup-divider { display: none; }
+  .account-signup-create .account-signup-google { gap: 6px; padding-inline: 6px; font-size: 13px; }
+  .app-entry--signup:has(.account-signup-stage) > .app-entry-footer { padding-block: 6px; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .signup-enter { animation: signup-enter 400ms var(--signup-ease) both; }
   .account-signup-form > .signup-enter:nth-child(2) { animation-delay: 65ms; }

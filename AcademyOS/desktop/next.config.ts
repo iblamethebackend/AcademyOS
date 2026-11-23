@@ -16,6 +16,7 @@ const config:NextConfig={
   }));
  },
  // Let browser checks run without sharing the active developer server's cache.
- distDir:process.env.ACADEMYOS_ISOLATED_PREVIEW==='1'?'.next-preview':'.next',
+ distDir:process.env.ACADEMYOS_SIGNUP_REVIEW==='1'?'.next/signup-review':
+  process.env.ACADEMYOS_ISOLATED_PREVIEW==='1'?'.next-preview':'.next',
 };
 export default config;

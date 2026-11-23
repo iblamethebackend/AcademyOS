@@ -1,14 +1,16 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { RainbowLoader } from './ui/rainbow-loader';
 import { WorkspaceHeader } from './ui/application-shell';
 import { SchoolOverview, SchoolOverviewPanel } from './school-overview';
 import { AcademicYearSkeleton } from './academic-year-skeleton';
 import { workspacePages } from '@/lib/workspace';
 
 function SectionLoading() {
-  return <div className="ws-section-loading" role="status"><RainbowLoader size="section"/>Opening section…</div>;
+  return <div className="workspace-inline-skeleton" role="status">
+    <span className="summary-sr-only">Opening section…</span>
+    <div aria-hidden="true"/><div aria-hidden="true"/><div aria-hidden="true"/>
+  </div>;
 }
 const loading = SectionLoading;
 const SchoolScreen = dynamic(() => import('./setup-forms').then(module => module.SchoolScreen), { loading });

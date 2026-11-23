@@ -1,6 +1,6 @@
 // Adapted from VengeanceUI GooeySearch.
 // https://github.com/Ashutoshx7/VengeanceUI/blob/main/public/r/gooey-search.json
-import { useId, type ComponentPropsWithRef, type ComponentPropsWithoutRef } from 'react';
+import { useId, type ComponentPropsWithRef } from 'react';
 import './gooey-search.css';
 
 function SearchIcon({ className }: { className: string }) {
@@ -48,7 +48,7 @@ export function GooeySearch({ className = '', type = 'text', placeholder, ref, .
   );
 }
 
-export function SearchTrigger({ className = '', children, type = 'button', commandKey = false, ...props }: ComponentPropsWithoutRef<'button'> & { commandKey?: boolean }) {
+export function SearchTrigger({ className = '', children, type = 'button', commandKey = false, ...props }: ComponentPropsWithRef<'button'> & { commandKey?: boolean }) {
   return (
     <button {...props} type={type} className={`gooey-search ${className}`} data-search-control="trigger" aria-keyshortcuts={commandKey ? 'Control+K Meta+K /' : '/'}>
       <SearchIcon className="gooey-search__icon" />
