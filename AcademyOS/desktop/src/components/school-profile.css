@@ -15,6 +15,10 @@
 .school-detail-section a{color:inherit;text-underline-offset:3px}.school-detail-section a:hover{text-decoration:underline}
 .school-detail-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.school-detail-heading .text-button{padding:0;min-height:22px;font-size:10px}
 .school-detail-location p{margin:0;color:#4e6951;font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.workspace-ui .school-profile-form .input-affix{border-color:var(--app-control-line);border-radius:var(--app-control-radius);background:var(--app-surface)}
+.workspace-ui .school-profile-form .input-affix:focus-within{outline:2px solid var(--app-accent);outline-offset:1px}
+.workspace-ui .school-profile-form .input-affix>input{padding-inline-start:12px}
+.workspace-ui .school-profile-form .input-affix>span{color:var(--app-muted)}
 .school-profile-form.is-readonly .school-profile-view-footer{margin-top:22px;padding-top:17px;font-size:10px;color:#81917d}
 .school-profile-form.is-editing .school-profile-fields{margin-top:23px}
 .school-profile-form .school-profile-edit{border-radius:10px;background:#e6efdf;border-color:#d3e2cc;color:#3e6747}

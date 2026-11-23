@@ -69,7 +69,7 @@ export function PeopleScreen({initialView,initialRecord,initialClass}:{initialVi
     <h2 id="directory-title">{view==='students'?'Student records':view==='pending'?'Pending invitations':'Team directory'}</h2>
     <div className="people-filters">
      <GooeySearch className="people-query" type="search" aria-label="Search people" placeholder={tab==='students'?'Search name, admission no. or grade':'Search name, email or role'} value={query} onChange={e=>setQuery(e.target.value)}/>
-     {tab==='staff'&&<label className="people-filter"><select aria-label="Filter team status" value={filter} onChange={e=>setFilter(e.target.value)}>
+     {tab==='staff'&&<label className="people-filter" data-input-frame><select aria-label="Filter team status" value={filter} onChange={e=>setFilter(e.target.value)}>
       {['All','Active','Invited','Revoked'].map(status=><option key={status} value={status}>{status==='All'?'All statuses':status}</option>)}
      </select><Icon name="down" size={14}/></label>}
     </div>

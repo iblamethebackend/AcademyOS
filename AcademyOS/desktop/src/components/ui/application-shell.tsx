@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useId, useRef, useSyncExternalStore, useState, type ComponentType, type ComponentProps, type ReactNode, type RefObject } from 'react';
+import { useEffect, useId, useRef, useSyncExternalStore, useState, type ComponentType, type ComponentProps, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { Brand } from '../brand';
 import { DashIcon as Icon } from '../dashboard-icons';
+import { ThemeToggle, useTheme } from '../theme-toggle';
 
 export type WorkspaceLink = {
   id: string;
@@ -23,10 +24,10 @@ export type NavigationSection = {
 
 const sidebarKey = 'academyos.workspace-sidebar';
 const sidebarEvent = 'academyos-sidebar-change';
-const compactLayout = '(max-width: 760px)';
-function isCompact() { return window.matchMedia(compactLayout).matches; }
+const compactQuery = '(width < 768px)';
+function isCompact() { return window.matchMedia(compactQuery).matches; }
 function subscribeLayout(callback: () => void) {
-  const media = window.matchMedia(compactLayout);
+  const media = window.matchMedia(compactQuery);
   media.addEventListener('change', callback);
   return () => media.removeEventListener('change', callback);
 }
@@ -43,7 +44,8 @@ function subscribe(callback: () => void) {
 }
 
 export function ApplicationShell({ label, institution, session, activeId, sections, brandHref = '/', switcher, search, actions,
-  contentId = 'application-main', status, children, overlays, scrollRef, link: RouteLink = Link, className = '' }: {
+  contentId = 'application-main', status, children, overlays, scrollRef, link: RouteLink = Link, className = '',
+  hideBreadcrumb = false, sessionHref, drawerActions }: {
   label: string;
   institution: string;
   session?: string;
@@ -60,9 +62,14 @@ export function ApplicationShell({ label, institution, session, activeId, sectio
   scrollRef?: RefObject<HTMLDivElement | null>;
   link?: ComponentType<ComponentProps<typeof Link>>;
   className?: string;
+  hideBreadcrumb?: boolean;
+  sessionHref?: string;
+  drawerActions?: ReactNode;
 }) {
   const sidebarId = useId();
   const menuButton = useRef<HTMLButtonElement>(null);
+  const rail = useRef<HTMLElement>(null);
+  const { theme, toggleTheme } = useTheme();
   const compact = useSyncExternalStore(subscribeLayout, isCompact, () => false);
   const savedCollapsed = useSyncExternalStore(subscribe, readPreference, () => false);
   const [temporaryCollapse, setTemporaryCollapse] = useState<boolean>();
@@ -71,6 +78,12 @@ export function ApplicationShell({ label, institution, session, activeId, sectio
   const section = sections.find(group => group.links.some(item => item.id === activeId)) ?? sections[0];
   const active = section?.links.find(item => item.id === activeId) ?? section?.links[0];
   const collapsed = temporaryCollapse ?? savedCollapsed;
+  const drawerOpen = compact && drawer;
+  const schoolInitials = institution.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
+
+  useEffect(() => {
+    if (drawerOpen) rail.current?.querySelector<HTMLAnchorElement>('[aria-current]')?.focus({ preventScroll: true });
+  }, [drawerOpen]);
 
   function toggleSidebar() {
     if (compact) {
@@ -89,10 +102,13 @@ export function ApplicationShell({ label, institution, session, activeId, sectio
     if (compact && drawer) menuButton.current?.focus({ preventScroll: true });
   }
 
-  return <div className={`app-shell ${className}`} data-sidebar-collapsed={collapsed} data-sidebar-open={drawer} onKeyDown={event => {
-    if (event.key === 'Escape' && compact && drawer && !(event.target instanceof Element && event.target.closest('dialog'))) {
+  const school = <><span className="app-school-initials" aria-hidden="true">{schoolInitials}</span><span>{institution}</span></>;
+  const academicYear = session && <><Icon name="calendar" size={15}/><span>{session}</span></>;
+
+  return <div className={`app-shell workspace-ui ${className}`} data-theme={theme} data-sidebar-collapsed={collapsed} data-sidebar-open={drawerOpen} onKeyDown={event => {
+    if (event.key === 'Escape' && drawerOpen && !(event.target instanceof Element && event.target.closest('dialog'))) {
       navigate();
-      menuButton.current?.focus();
+      event.preventDefault();
     }
   }}>
     <a className="skip-link" href={`#${contentId}`}>Skip to workspace</a>
@@ -101,15 +117,19 @@ export function ApplicationShell({ label, institution, session, activeId, sectio
         {section && <button ref={menuButton} type="button" className="app-icon-button app-nav-toggle" aria-label="Toggle workspace sidebar" aria-controls={sidebarId} aria-expanded={compact ? drawer : !collapsed}
           onClick={toggleSidebar}><Icon name="menu" size={18}/></button>}
         <Brand compact href={brandHref}/>
-        {switcher ? <button type="button" className="app-institution" aria-haspopup="dialog" onClick={switcher}><span>{institution}</span><Icon name="down" size={14}/></button>
-          : <span className="app-institution"><span>{institution}</span></span>}
+        {switcher ? <button type="button" className="app-institution" aria-haspopup="dialog" title={institution} onClick={switcher}>
+          {school}<Icon name="down" size={14}/>
+        </button>
+          : <span className="app-institution" title={institution}>{school}</span>}
       </div>
       {search && <div className="app-global-search">{search}</div>}
-      <div className="app-top-actions">{session && <span className="app-session">{session}</span>}{actions}</div>
+      <div className="app-top-actions">{session && (sessionHref
+        ? <RouteLink className="app-session" href={sessionHref} aria-label={`Academic year ${session}`}>{academicYear}</RouteLink>
+        : <span className="app-session">{academicYear}</span>)}{actions}</div>
     </header>
     <div className="app-shell-body" data-has-nav={!!section}>
       {section && <>
-        <nav className="app-icon-rail" aria-label="Workspace modules">
+        <nav ref={rail} className="app-icon-rail" aria-label="Workspace modules">
           {sections.map(group => <RouteLink key={group.id} href={group.links[0].href} title={group.label} aria-label={group.label}
             aria-current={group.id === section.id ? 'true' : undefined} onClick={event => {
               if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -118,7 +138,7 @@ export function ApplicationShell({ label, institution, session, activeId, sectio
               if (compact) setDrawer(true);
             }}><Icon name={group.icon} size={19}/></RouteLink>)}
         </nav>
-        {drawer && <button type="button" className="app-nav-scrim" aria-label="Dismiss workspace navigation" onClick={navigate}/>}
+        {drawerOpen && <button type="button" className="app-nav-scrim" aria-label="Dismiss workspace navigation" tabIndex={-1} onClick={navigate}/>}
         <aside className="app-sidebar" id={sidebarId}>
           <div className="app-sidebar-heading"><Icon name={section.icon} size={16}/><strong>{section.label}</strong></div>
           <nav aria-label={`${section.label} navigation`}>
@@ -135,11 +155,23 @@ export function ApplicationShell({ label, institution, session, activeId, sectio
               </RouteLink>)}
             </div>
           </nav>
-          <div className="app-sidebar-footer"><Icon name="shield" size={15}/><span>{label}</span></div>
+          <div className="app-drawer-actions">
+            {switcher
+              ? <button type="button" aria-haspopup="dialog" onClick={() => { navigate(); switcher(); }}>{school}<Icon name="down" size={15}/></button>
+              : <div>{school}</div>}
+            {academicYear && (sessionHref
+              ? <RouteLink href={sessionHref} aria-label={`Academic year ${session}`} onClick={navigate}>{academicYear}</RouteLink>
+              : <div>{academicYear}</div>)}
+            {drawerActions && <div className="app-drawer-shortcuts" onClick={navigate}>{drawerActions}</div>}
+          </div>
+          <div className="app-sidebar-footer">
+            <span className="app-sidebar-access"><Icon name="shield" size={15}/>{label}</span>
+            <ThemeToggle theme={theme} onToggle={toggleTheme}/>
+          </div>
         </aside>
       </>}
-      <div className="app-workspace" inert={compact && drawer}>
-        {(section || status) && <div className="app-breadcrumbs">
+      <div className="app-workspace" inert={drawerOpen}>
+        {!hideBreadcrumb && (section || status) && <div className="app-breadcrumbs">
           {section && <div><span>{section.label}</span>{active && <><Icon name="chevron" size={12}/><strong>{active.label}</strong></>}</div>}
           {status && <span className="app-workspace-status" role="status">{status}</span>}
         </div>}
@@ -159,10 +191,34 @@ export function WorkspaceHeader({ title, description, actions }: { title: string
   </header>;
 }
 
-export function WorkspaceTabs({ items, label }: { items: { href: string; label: string; current?: boolean }[]; label: string }) {
-  return <nav className="app-page-tabs" aria-label={label}>
-    {items.map(item => <Link key={item.href} href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</Link>)}
-  </nav>;
+export function WorkspaceTabs({ items, label, panelId }: { items: { href: string; label: string; current?: boolean }[]; label: string; panelId: string }) {
+  const current = items.findIndex(item => item.current);
+  const [focused, setFocused] = useState<number>();
+
+  return <div className="app-page-tabs app-segmented-tabs" role="tablist" aria-label={label}
+    style={{ '--tab-count': items.length, '--active-tab': Math.max(0, current) } as CSSProperties}
+    onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(undefined); }}
+    onKeyDown={event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLAnchorElement>('[role="tab"]'));
+      const index = tabs.indexOf(event.target as HTMLAnchorElement);
+      if (index < 0) return;
+      let next: number;
+      switch (event.key) {
+        case 'ArrowLeft': next = (index - 1 + tabs.length) % tabs.length; break;
+        case 'ArrowRight': next = (index + 1) % tabs.length; break;
+        case 'Home': next = 0; break;
+        case 'End': next = tabs.length - 1; break;
+        case ' ': event.preventDefault(); tabs[index].click(); return;
+        default: return;
+      }
+      event.preventDefault();
+      tabs[next].focus();
+    }}>
+    {items.map((item, index) => <Link key={item.href} href={item.href} id={`${panelId}-tab-${index}`} role="tab" aria-controls={panelId}
+      aria-selected={item.current === true} aria-current={item.current ? 'page' : undefined} tabIndex={(focused ?? current) === index ? 0 : -1}
+      onFocus={() => setFocused(index)}>{item.label}</Link>)}
+  </div>;
 }
 
 export function ContextPanel({ title, children }: { title: string; children: ReactNode }) {

@@ -26,7 +26,7 @@ export function StaffWorkspaceFrame({ school, session, name, role, children, anc
   }
   const links = [{ id: 'overview', label: 'Overview', icon: 'home', href: '#staff-overview' }, ...anchors];
   const results = links.filter(link => link.label.toLowerCase().includes(query.trim().toLowerCase()));
-  return <ApplicationShell label={role + ' workspace'} institution={school} session={session} activeId={active}
+  return <ApplicationShell className="staff-workspace" label={role + ' workspace'} institution={school} session={session} activeId={active}
     sections={[
       { id: 'overview', label: 'Overview', icon: 'home', links: [{ ...links[0], onSelect: () => navigate(links[0]) }] },
       { id: 'work', label: 'School work', icon: 'file', links: anchors.map(anchor => ({ ...anchor, onSelect: () => navigate(anchor) })) },

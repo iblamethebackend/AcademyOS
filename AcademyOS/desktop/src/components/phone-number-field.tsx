@@ -17,7 +17,7 @@ export function PhoneNumberField({value,onChange,error,disabled=false,label='Sch
   onChange(next.digits?'+'+getCountryCallingCode(next.country)+' '+next.digits:'');
  }
  return <div className="login-field phone-number-field"><label htmlFor={inputId}>{label}</label>
-  <div className={'login-input phone-number-input'+(error?' invalid':'')}>
+  <div className={'login-input phone-number-input'+(error?' invalid':'')} data-input-frame>
    <div className="phone-country-picker">
     <span className="phone-country-display" aria-hidden="true"><img src={'/country-flags/'+country+'.svg'} alt="" width="22" height="15"/><span>{dial}</span><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="m3 4.5 3 3 3-3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
     <select aria-label="Phone country and calling code" value={country} disabled={disabled} onChange={e=>{const next=e.target.value as CountryCode;setCountry(next);const digits=limitNationalDigits(national,next);onChange(digits?'+'+getCountryCallingCode(next)+' '+digits:'')}}>

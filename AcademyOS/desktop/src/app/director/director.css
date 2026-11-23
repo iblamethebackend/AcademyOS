@@ -1,6 +1,8 @@
 .director-teacher { border-top: 1px solid var(--line); padding: 14px 0; }
-.director-teacher summary { display: list-item; cursor: pointer; padding: 6px 0; overflow-wrap: anywhere; }
-.director-teacher summary > span:first-child { display: inline-block; vertical-align: middle; max-width: 80%; }
+.director-teacher summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; cursor: pointer; padding: 6px 0; overflow-wrap: anywhere; list-style: none; }
+.director-teacher summary::-webkit-details-marker { display: none; }
+.director-teacher summary > svg { color: var(--app-muted); }
+.director-teacher[open] summary > svg { transform: rotate(90deg); }
 .director-teacher small { display: block; margin-top: 4px; }
-.director-teacher summary > span:last-child { margin-left: 12px; font-size: .85rem; color: var(--muted); }
+.director-teacher .director-task-count { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .director-teacher li { margin: 12px 0; overflow-wrap: anywhere; }

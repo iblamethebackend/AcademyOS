@@ -23,5 +23,16 @@ export default async function Page(){
  {label:'Assigned campuses',value:account.campuses.length,note:account.campuses.map(c=>c.name).join(', ')||'No campus assigned'},
  {label:'Assigned classes',value:account.classes.length,note:account.department},
  {label:'Open tasks',value:account.tasks.filter(t=>t.status!=='Completed').length,note:'Work awaiting completion'},
- ]}/><section className="staff-card staff-tasks" id="assigned-work"><h2>Your assigned work</h2>{account.tasks.length?account.tasks.map(task=><article key={task.id}><div><h3>{task.title}</h3><p>{task.description}</p><small>Due {task.dueDate}</small></div><span>{task.status}</span></article>):<p>No tasks assigned yet. Work from your school will appear here.</p>}</section><div id="school-directory"><SchoolDirectory school={account.slug}/></div></StaffWorkspaceFrame>;
+ ]}/>
+  <div className="staff-overview-columns">
+   <section className="staff-card staff-tasks" id="assigned-work">
+    <h2>Your assigned work</h2>
+    {account.tasks.length ? account.tasks.map(task => <article key={task.id}>
+     <div><h3>{task.title}</h3>{task.description && <p>{task.description}</p>}<small>Due {task.dueDate}</small></div>
+     <span data-task-status={task.status}>{task.status}</span>
+    </article>) : <p>No tasks assigned yet. Work from your school will appear here.</p>}
+   </section>
+   <aside id="school-directory" aria-label="School directory"><SchoolDirectory school={account.slug}/></aside>
+  </div>
+ </StaffWorkspaceFrame>;
 }

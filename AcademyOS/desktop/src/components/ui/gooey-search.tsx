@@ -15,11 +15,11 @@ function SearchIcon({ className }: { className: string }) {
   );
 }
 
-export function GooeySearch({ className = '', type = 'text', placeholder, ...props }: ComponentPropsWithRef<'input'>) {
+export function GooeySearch({ className = '', type = 'text', placeholder, ref, ...props }: ComponentPropsWithRef<'input'>) {
   const filterId = `gooey-search-${useId().replace(/[^\w-]/g, '')}`;
 
   return (
-    <label className={`gooey-search ${className}`} data-search-control="field">
+    <label className={`gooey-search ${className}`} data-search-control="field" data-input-frame>
       <svg className="gooey-search__defs" aria-hidden="true" width="0" height="0">
         <defs>
           <filter id={filterId} x="-20%" width="140%" y="-50%" height="200%">
@@ -37,6 +37,7 @@ export function GooeySearch({ className = '', type = 'text', placeholder, ...pro
         role="searchbox"
         aria-keyshortcuts="/"
         {...props}
+        ref={ref}
         className="gooey-search__input"
         type={type}
         placeholder={placeholder ?? 'Search…'}
