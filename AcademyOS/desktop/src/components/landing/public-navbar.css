@@ -19,12 +19,6 @@
   --nav-switch-sky: #a69cc4;
   --nav-switch-sun: #fff1c9;
   --nav-switch-night: #373147;
-  --nav-cta: #111;
-  --nav-cta-hover: #252328;
-  --nav-cta-text: #fff;
-  --nav-cta-sheen: rgb(255 255 255 / .12);
-  --nav-cta-depth: 0 2px 4px rgb(19 14 24 / .14);
-  --nav-cta-hover-depth: 0 5px 12px rgb(19 14 24 / .22);
   --nav-shadow: 0 1px 2px rgb(23 15 34 / .04), 0 8px 24px rgb(23 15 34 / .06), 0 24px 48px -12px rgb(23 15 34 / .08);
   --nav-shadow-scrolled: 0 1px 3px rgb(23 15 34 / .06), 0 10px 28px rgb(23 15 34 / .10), 0 22px 48px -12px rgb(23 15 34 / .12);
   --nav-highlight: inset 0 1px 0 rgb(255 255 255 / .8);
@@ -56,12 +50,6 @@
   --nav-border: rgb(255 255 255 / .08);
   --nav-divider: rgb(255 255 255 / .14);
   --nav-hover: rgb(255 255 255 / .08);
-  --nav-cta: #fafafa;
-  --nav-cta-hover: #eae7ee;
-  --nav-cta-text: #17171d;
-  --nav-cta-sheen: rgb(255 255 255 / .2);
-  --nav-cta-depth: 0 2px 4px rgb(0 0 0 / .22);
-  --nav-cta-hover-depth: 0 5px 12px rgb(0 0 0 / .36);
   --nav-shadow: 0 1px 2px rgb(0 0 0 / .15), 0 8px 24px rgb(0 0 0 / .18), 0 24px 48px -12px rgb(0 0 0 / .22);
   --nav-shadow-scrolled: 0 1px 3px rgb(0 0 0 / .2), 0 10px 28px rgb(0 0 0 / .25), 0 22px 48px -12px rgb(0 0 0 / .3);
   --nav-highlight: inset 0 1px 0 rgb(255 255 255 / .08);
@@ -171,7 +159,13 @@
 .public-navbar-demo { gap: 7px; }
 .public-navbar-divider { width: 1px; height: 18px; flex: none; background: var(--nav-divider); }
 
-.public-navbar-cta {
+:is(.public-navbar-cta, .public-primary) {
+  --public-primary-fill: #111;
+  --public-primary-hover: #252328;
+  --public-primary-ink: #fff;
+  --public-primary-sheen: rgb(255 255 255 / .12);
+  --public-primary-shadow: 0 2px 4px rgb(19 14 24 / .14);
+  --public-primary-hover-shadow: 0 5px 12px rgb(19 14 24 / .22);
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -179,26 +173,34 @@
   min-height: 42px;
   padding: 0 16px;
   border-radius: 9999px;
-  background: linear-gradient(var(--nav-cta-sheen), transparent 64%) var(--nav-cta);
-  box-shadow: inset 0 1px var(--nav-cta-sheen), var(--nav-cta-depth);
-  color: var(--nav-cta-text);
+  background: linear-gradient(var(--public-primary-sheen), transparent 64%) var(--public-primary-fill);
+  box-shadow: inset 0 1px var(--public-primary-sheen), var(--public-primary-shadow);
+  color: var(--public-primary-ink);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: -.015em;
   line-height: 1.2;
   white-space: nowrap;
-  transition: transform 180ms var(--nav-ease), box-shadow 180ms ease, background-color 180ms ease;
+  transition: transform 180ms cubic-bezier(.22, 1, .36, 1), box-shadow 180ms ease, background-color 180ms ease;
 }
-.public-navbar-cta:hover {
+:where([data-theme="dark"]) :is(.public-navbar-cta, .public-primary) {
+  --public-primary-fill: #fafafa;
+  --public-primary-hover: #eae7ee;
+  --public-primary-ink: #17171d;
+  --public-primary-sheen: rgb(255 255 255 / .2);
+  --public-primary-shadow: 0 2px 4px rgb(0 0 0 / .22);
+  --public-primary-hover-shadow: 0 5px 12px rgb(0 0 0 / .36);
+}
+:is(.public-navbar-cta, .public-primary):hover:not(:disabled) {
   transform: translateY(-1px);
-  background-color: var(--nav-cta-hover);
-  box-shadow: inset 0 1px var(--nav-cta-sheen), var(--nav-cta-hover-depth);
-  color: var(--nav-cta-text);
+  background-color: var(--public-primary-hover);
+  box-shadow: inset 0 1px var(--public-primary-sheen), var(--public-primary-hover-shadow);
+  color: var(--public-primary-ink);
 }
-.public-navbar-cta:active { transform: scale(.98); }
+:is(.public-navbar-cta, .public-primary):active:not(:disabled) { transform: scale(.98); }
 .public-navbar-cta > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.public-navbar-cta svg { flex: none; transition: transform 180ms var(--nav-ease); }
-.public-navbar-cta:hover svg { transform: translateX(3px); }
+:is(.public-navbar-cta, .public-primary) svg { flex: none; transition: transform 180ms cubic-bezier(.22, 1, .36, 1); }
+:is(.public-navbar-cta, .public-primary):hover:not(:disabled) svg { transform: translateX(3px); }
 .public-navbar :is(a, button):focus-visible { outline: 2px solid var(--nav-focus); outline-offset: 3px; }
 .public-navbar .public-announcement :focus-visible { outline-color: var(--nav-announcement-text); }
 
