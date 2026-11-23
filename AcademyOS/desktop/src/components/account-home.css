@@ -60,3 +60,67 @@
 .account-home[data-theme="dark"] .account-home-error {color: #ffabb4}
 .account-home[data-theme="dark"] .button:not(.primary) {background: #34274b;color: #faf7ff;border-color: #554366}
 .account-home[data-theme="dark"] .info-note {background: #34274b;color: #faf7ff}
+.account-home-confirmation {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #c2e5d1;
+  border-radius: 12px;
+  background: #edf9f1;
+  color: #215c3b;
+}
+.account-home-confirmation-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: #d5efdd;
+}
+.account-home-main .account-home-confirmation p { margin: 3px 0 0; }
+.account-home[data-theme="dark"] .account-home-confirmation { border-color: #38654f; background: #21372d; color: #c4edcd; }
+.account-home[data-theme="dark"] .account-home-confirmation-mark { background: #325341; }
+
+.account-home.app-entry.account-home-connected {
+  --app-bg: #fff;
+  --app-surface: #fff;
+  --app-text: #18181b;
+  --app-muted: #62626d;
+  --app-line: #eef0f3;
+  --app-accent: #7c3aed;
+  --account-action: #111113;
+  --account-action-ink: #fff;
+  background: var(--app-bg);
+  color: var(--app-text);
+}
+.account-home.app-entry.account-home-connected[data-theme="dark"] {
+  --app-bg: #17171a;
+  --app-surface: #1c1c20;
+  --app-text: #f4f4f5;
+  --app-muted: #b3b3bc;
+  --app-line: #303037;
+  --app-accent: #b692fa;
+  --account-action: #f4f4f5;
+  --account-action-ink: #18181b;
+}
+.account-home-connected.account-home :is(.account-home-header, .account-home-main, .account-home-main section, .modal) { background: var(--app-surface); border-color: var(--app-line); }
+.account-home-connected.account-home .account-home-header { min-height: 64px; padding-inline: clamp(16px, 4vw, 48px); }
+.account-home-connected.account-home .account-home-main { width: min(100% - 32px, 750px); padding: 32px 0; border: 0; }
+.account-home-connected.account-home .account-home-main h1 { font-size: 28px; letter-spacing: -.02em; }
+.account-home-connected.account-home .account-home-main section { padding: 24px; border-radius: 16px; box-shadow: 0 1px 2px rgb(16 24 40 / 4%); }
+.account-home-connected.account-home :is(.account-home-email, .account-home-main section p) { color: var(--app-muted); }
+.account-home-connected.account-home .account-home-choices { align-items: stretch; }
+.account-home-connected.account-home .button { min-height: 40px; border-radius: 999px; padding-inline: 14px; }
+.account-home-connected.account-home .button.primary { background: var(--account-action); border-color: var(--account-action); color: var(--account-action-ink); }
+@media (width < 480px) {
+  .account-home-connected.account-home .account-home-choices { display: grid; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .account-home-confirmation-mark { animation: account-verification-check 300ms cubic-bezier(.22, 1, .36, 1) both; }
+}
+@keyframes account-verification-check {
+  from { transform: scale(.75); opacity: .4; }
+  to { transform: none; opacity: 1; }
+}

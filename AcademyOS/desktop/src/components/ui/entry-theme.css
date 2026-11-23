@@ -40,7 +40,7 @@
 }
 .app-entry :is(.login-input,.invitation-input) input { min-width: 0; color: var(--app-text); padding-block: 8px; }
 .app-entry :is(.login-input,.invitation-input) input::placeholder { color: var(--app-muted); }
-.app-entry :is(.login-input,.invitation-input):focus-within { border-color: var(--app-accent); outline: 2px solid var(--app-accent); outline-offset: 1px; box-shadow: none; }
+.app-entry :is(.login-input,.invitation-input):focus-within { border-color: var(--app-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-accent) 18%, transparent); }
 .app-entry :is(.login-submit,.invitation-submit) { min-height: 38px; padding: 7px 11px; background: var(--app-accent); border: 1px solid var(--app-accent); border-radius: var(--app-control-radius); box-shadow: none; font-size: 13px; }
 .app-entry :is(.login-submit,.invitation-submit):hover:not(:disabled) { background: var(--app-accent-hover); box-shadow: none; transform: none; }
 .app-entry :is(.login-retry,.login-demo-copy a,.login-options a,.invitation-signin a) { color: var(--app-accent); }

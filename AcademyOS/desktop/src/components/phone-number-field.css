@@ -7,4 +7,11 @@
 .phone-number-field .phone-number-input>input{border:0;background:transparent;outline:none;box-shadow:none;flex:1;min-width:0;width:100%;padding:12px 0;font:inherit;font-size:13px;color:#34523d;line-height:1.6}
 .phone-number-field .phone-number-input>input:focus-visible{outline:none}.phone-number-field .phone-number-input>input::placeholder{font-size:12px;color:#89968e}
 .phone-number-field .phone-number-input.invalid{border-color:#c78779}
+.workspace-ui .phone-number-field .phone-number-input{border-color:var(--app-control-line);border-radius:var(--app-control-radius);background:var(--app-surface)}
+.workspace-ui .phone-number-field .phone-number-input>input{color:var(--app-text)}
+.workspace-ui .phone-number-field .phone-number-input.invalid{border-color:var(--app-danger)}
+.workspace-ui .phone-number-field .phone-number-input:focus-within{outline:2px solid var(--app-accent);outline-offset:1px}
+.workspace-ui .phone-number-field :is(label,.phone-country-display),.workspace-ui .phone-number-field .phone-number-input>input::placeholder{color:var(--app-muted)}
+.workspace-ui .phone-number-field .phone-country-picker{border-color:var(--app-line)}
+.workspace-ui .phone-number-field .phone-country-picker:has(select:focus-visible){background:var(--app-active)}
 @media(max-width:760px){.phone-number-field .phone-number-input>input{font-size:16px}}

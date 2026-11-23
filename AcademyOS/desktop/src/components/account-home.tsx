@@ -37,7 +37,7 @@ export function AccountHome({email,verified,expired=false}:{email:string;verifie
   <Link className="button" href="/register-school"><Icon name="school" size={17}/>Register my school</Link>
  </div>;
 
- return <div className="account-home app-entry" data-theme={theme}>
+ return <div className={'account-home app-entry'+(verified?' account-home-connected':'')} data-theme={theme}>
   <header className="account-home-header">
    <Brand href="/"/>
    <div className="account-home-actions">
@@ -58,7 +58,10 @@ export function AccountHome({email,verified,expired=false}:{email:string;verifie
    </section>:<section>
     <h2>Verify your email to continue</h2>
     <p>Use Verify now to send a link to your email address. Once verified, you can join a school or register your own.</p>
-    {sent&&<p className="info-note" role="status">Check your inbox or spam folder for your verification link.</p>}
+    {sent&&<div className="account-home-confirmation" role="status">
+     <span className="account-home-confirmation-mark"><Icon name="check" size={17}/></span>
+     <div><strong>Check your email</strong><p>Check your inbox or spam folder for your verification link.</p></div>
+    </div>}
    </section>}
    {error&&<p className="account-home-error" role="alert">{error}</p>}
   </main>

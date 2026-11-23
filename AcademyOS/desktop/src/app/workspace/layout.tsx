@@ -9,7 +9,7 @@ import './workspace.css';
 import './workspace-theme.css';
 export const metadata={title:'School workspace · AcademyOS',description:'Your school community, setup and everyday essentials in one place.'};
 export default async function Layout({children}:{children:React.ReactNode}){
- let ownerAccount:{email:string;emailConfirmed:boolean}|undefined;
+ let ownerAccount:{email:string;emailConfirmed:boolean;photoUrl?:string}|undefined;
  if(liveSupabase){
   const client=await serverSupabase();
   const {data:{user},error}=await client.auth.getUser();
@@ -17,6 +17,8 @@ export default async function Layout({children}:{children:React.ReactNode}){
   const access=await accountAccess(client,user.id);
   if(!access)redirect('/dashboard');
   if(access.kind!=='owner')redirect(access.destination);
-  ownerAccount={email:user.email||'',emailConfirmed:!!user.email_confirmed_at};
+  const photo=user.user_metadata.avatar_url??user.user_metadata.picture;
+  ownerAccount={email:user.email||'',emailConfirmed:!!user.email_confirmed_at,
+   photoUrl:typeof photo==='string'&&photo.startsWith('https://')?photo:undefined};
  }
  return <DemoSessionGate><SetupProvider><WorkspaceShell ownerAccount={ownerAccount}>{children}</WorkspaceShell></SetupProvider></DemoSessionGate>}

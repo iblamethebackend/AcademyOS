@@ -1,10 +1,12 @@
 dialog.modal.workspace-invite-modal {
   width: 590px; max-width: calc(100% - 24px); max-height: calc(100dvh - 24px);
-  padding: 0; border: 1px solid var(--line); border-radius: 18px; background: white; color: var(--ink);
+  padding: 0; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink);
 }
 .workspace-invite-modal .modal-head { padding: 23px 25px 19px; margin: 0; border-bottom: 1px solid var(--line); align-items: center; }
 .workspace-invite-modal .modal-head .eyebrow { font-size: 11px; letter-spacing: .04em; color: var(--muted); overflow-wrap: anywhere; }
-.workspace-invite-modal .modal-head h2 { font-size: 27px; letter-spacing: -.045em; line-height: 1.12; margin: 6px 0 0; color: var(--ink); }
+.workspace-invite-modal .modal-head h2 { font-size: 27px; letter-spacing: -.03em; line-height: 1.12; margin: 6px 0 0; color: var(--ink); }
+.workspace-ui dialog.workspace-invite-modal > .modal-head h2 { color: var(--app-text); }
+.workspace-ui dialog.workspace-invite-modal > .modal-head .icon-button { background: var(--app-subtle); color: var(--app-muted); }
 .workspace-invite-modal .invite-form { display: block; padding: 0; }
 .invite-body { padding: 22px 25px; display: grid; gap: 21px; }
 .invite-body fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -13,32 +15,47 @@ dialog.modal.workspace-invite-modal {
 .invite-field { min-width: 0; display: grid; align-content: start; gap: 6px; }
 .invite-field > :is(label,span) { display: flex; align-items: baseline; gap: 6px; font-size: 13px; color: var(--ink); font-weight: 500; }
 .invite-field label small { font-size: 11px; color: var(--muted); font-weight: 400; }
-.invite-control { display: flex; align-items: center; min-width: 0; gap: 7px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: white; }
-.invite-control > svg { flex: none; color: #70796f; }
-.invite-control input { width: 100%; min-width: 0; min-height: 43px; padding: 8px 0; border: 0; outline: none; background: transparent; color: var(--ink); font: inherit; }
-.invite-control input::placeholder { color: #76716c; }
-.invite-role-box { position: relative; border: 1px solid var(--line); border-radius: 8px; background: white; }
-.invite-role-box .invite-control { border: 0; padding-right: 3px; }
-.invite-control:focus-within,.invite-role-box:focus-within { outline: 2px solid var(--green); outline-offset: 1px; }
-.invite-role-box .invite-control:focus-within { outline: none; }
+.invite-control { display: flex; align-items: center; min-width: 0; gap: 9px; padding: 0 11px; }
+.invite-control[data-input-frame], .invite-role-box { border: 1px solid var(--app-control-line, var(--line)); border-radius: var(--app-control-radius, 10px); background: var(--surface); }
+.invite-control > svg { flex: none; color: var(--muted); }
+.invite-control input { width: 100%; min-width: 0; min-height: 44px; padding: 8px 0; border: 0; outline: none; background: transparent; color: var(--ink); font: inherit; }
+.invite-control input::placeholder { color: var(--muted); }
+.invite-role-box { position: relative; }
+.invite-role-box .invite-control { padding-inline: 0 4px; background: transparent; }
+.workspace-invite-modal .invite-role-box .invite-control > .gooey-search[data-search-control="field"] {
+  --gooey-size: 44px;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+.invite-role-box .gooey-search__surface { display: none; }
+.invite-control[data-input-frame]:focus-within, .invite-role-box:focus-within {
+  border-color: var(--app-accent, var(--green));
+  outline: 1px solid var(--app-accent, var(--green));
+  outline-offset: 0;
+}
+.invite-control[data-input-frame]:focus-within > svg { color: var(--app-accent, var(--green)); }
 .invite-role-box .invite-control button { display: grid; place-items: center; min-width: 30px; min-height: 40px; background: transparent; border: 0; color: var(--muted); }
 .invite-role-box[data-open="true"] button svg { transform: rotate(180deg); }
 .invite-role-box ul { margin: 0; padding: 4px; list-style: none; max-height: 190px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .invite-role-box ul:empty { padding: 0; }
 .invite-role-box [role="option"] { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px; min-height: 36px; border-radius: 5px; font-size: 13px; cursor: pointer; overflow-wrap: anywhere; }
-.invite-role-box [role="option"]:is(:hover,[data-active="true"]) { background: #f5f3ee; }
+.invite-role-box [role="option"]:is(:hover,[data-active="true"]) { background: var(--app-subtle, var(--canvas)); }
 .invite-role-box [aria-selected="true"] { font-weight: 600; color: var(--action-hover); }
 .invite-role-box [aria-disabled="true"] { opacity: .5; cursor: default; }
 .invite-group-title { list-style: none; padding: 10px 8px 3px; font-size: 11px; font-weight: 600; color: var(--muted); }
 .invite-role-box p,.invite-department-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
 .invite-role-box p { margin: 0; padding: 12px; }
-.invite-preview-note,.invite-error { display: flex; align-items: flex-start; gap: 9px; padding: 11px 13px; margin: 0; border-radius: 8px; background: #f5f5f1; color: #565f55; font-size: 12px; line-height: 1.55; }
+.invite-preview-note,.invite-error { display: flex; align-items: flex-start; gap: 9px; padding: 11px 13px; margin: 0; border-radius: 8px; background: var(--app-subtle, var(--canvas)); color: var(--muted); font-size: 12px; line-height: 1.55; }
 .invite-preview-note svg,.invite-error svg { flex: none; margin-top: 1px; }
-.invite-error { background: #fcf0eb; color: var(--action-hover); }
+.invite-error { background: color-mix(in srgb, var(--app-danger) 8%, var(--surface)); color: var(--app-danger); }
 .invite-actions { position: sticky; bottom: 0; background: white; display: flex; justify-content: flex-end; gap: 8px; padding: 15px 25px; border-top: 1px solid var(--line); }
 .invite-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 9px 15px; border-radius: 8px; font-size: 13px; font-weight: 550; }
-.invite-cancel { border: 1px solid var(--line); background: white; color: var(--ink); }
-.invite-cancel:hover { background: #f7f6f3; }
+.invite-cancel { border: 1px solid var(--app-control-line, var(--line)); background: var(--surface); color: var(--ink); }
+.invite-cancel:hover { background: var(--app-subtle, var(--canvas)); }
 .invite-submit { border: 1px solid var(--action); background: var(--action); color: white; }
 .invite-submit:hover { background: var(--action-hover); }
 .invite-actions button:disabled { opacity: .6; cursor: default; }
@@ -50,5 +67,5 @@ dialog.modal.workspace-invite-modal {
 @media(pointer:coarse) { .invite-role-box [role="option"], .invite-actions button { min-height: 44px; } }
 
 .invite-role-box[data-open="true"] { z-index: 3; }
-.invite-options { position: absolute; inset: calc(100% + 4px) -1px auto; background: white; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; box-shadow: 0 5px 16px #34251a18; }
+.invite-options { position: absolute; inset: calc(100% + 4px) -1px auto; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; overflow: hidden; box-shadow: var(--app-overlay); }
 .invite-options[data-above="true"] { inset: auto -1px calc(100% + 4px); }

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { DashIcon as Icon } from '../dashboard-icons';
 
-export type Metric = { label: string; value: string | number; note?: string; icon?: string };
+export type Metric = { label: string; value: ReactNode; note?: string; icon?: string };
 
 export function Metrics({ entries }: { entries: Metric[] }) {
   return <dl className="app-metrics">{entries.map(entry => <div key={entry.label}>

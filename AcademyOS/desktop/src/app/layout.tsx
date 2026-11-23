@@ -4,6 +4,7 @@ import './design-system.css';
 import './motion.css';
 import '@/components/ui/application-shell.css';
 import '@/components/ui/workspace-patterns.css';
+import '@/components/ui/workspace-design.css';
 import '@/components/ui/entry-theme.css';
 import {AppMotion} from '@/components/app-motion';
 import {PreviewAccountCleanup} from '@/components/preview-account-cleanup';

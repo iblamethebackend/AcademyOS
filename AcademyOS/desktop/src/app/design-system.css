@@ -53,8 +53,8 @@ body { text-rendering: optimizeLegibility; -moz-osx-font-smoothing: grayscale; }
   font-size: 13px;
   border-radius: 10px;
 }
-.field :is(input, select, textarea):focus { outline: 2px solid #6a3df033; outline-offset: 1px; border-color: var(--brand-primary); }
-.field :is(input, textarea)::placeholder { color: #777187; }
+.field :is(input, select, textarea):focus { outline: 2px solid color-mix(in srgb, var(--app-accent, var(--brand-primary)) 20%, transparent); outline-offset: 1px; border-color: var(--app-accent, var(--brand-primary)); }
+.field :is(input, textarea)::placeholder { color: var(--app-muted, #777187); }
 .field :is(input, select, textarea):disabled { opacity: .7; }
 .search-input { min-height: 44px; background: #fff; border-color: #e0e6dc; border-radius: 11px; }
 .search-input input { font-size: 13px; }
@@ -71,9 +71,9 @@ dialog.modal {
 }
 dialog.modal::backdrop { background: #102d255c; backdrop-filter: none; }
 dialog.modal .modal-head .eyebrow { font-size: 9px; }
-dialog.modal .modal-head h2 { color: #213d30; font-size: 25px; font-weight: 600; letter-spacing: -.8px; }
-dialog.modal .modal-head > .icon-button { min-width: 36px; min-height: 36px; background: #f0f4ec; }
-dialog.modal .modal-body > p { color: #6e8068; }
+dialog.modal .modal-head h2 { color: var(--app-text, #213d30); font-size: 25px; font-weight: 600; letter-spacing: -.8px; }
+dialog.modal .modal-head > .icon-button { min-width: 36px; min-height: 36px; background: var(--app-subtle, #f0f4ec); color: var(--app-muted, inherit); }
+dialog.modal .modal-body > p:not(.error) { color: var(--app-muted, #6e8068); }
 dialog.modal :is(.invite-control input, .invite-control select), dialog.modal.department-dialog :is(input, textarea) { font-size: 13px; }
 .toast { border-color: #467154; box-shadow: 0 8px 26px #173c2924; font-size: 13px; }
 @media (max-width: 600px) {

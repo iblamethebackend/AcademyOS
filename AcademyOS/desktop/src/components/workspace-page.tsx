@@ -3,7 +3,8 @@
 import dynamic from 'next/dynamic';
 import { RainbowLoader } from './ui/rainbow-loader';
 import { WorkspaceHeader } from './ui/application-shell';
-import { SchoolOverview } from './school-overview';
+import { SchoolOverview, SchoolOverviewPanel } from './school-overview';
+import { AcademicYearSkeleton } from './academic-year-skeleton';
 import { workspacePages } from '@/lib/workspace';
 
 function SectionLoading() {
@@ -11,7 +12,7 @@ function SectionLoading() {
 }
 const loading = SectionLoading;
 const SchoolScreen = dynamic(() => import('./setup-forms').then(module => module.SchoolScreen), { loading });
-const AcademicsScreen = dynamic(() => import('./setup-forms').then(module => module.AcademicsScreen), { loading });
+const AcademicsScreen = dynamic(() => import('./academic-year').then(module => module.AcademicsScreen), { loading: AcademicYearSkeleton });
 const BrandingScreen = dynamic(() => import('./setup-forms').then(module => module.BrandingScreen), { loading });
 const PeopleScreen = dynamic(() => import('./setup-people').then(module => module.PeopleScreen), { loading });
 const LifecycleScreen = dynamic(() => import('./setup-launch').then(module => module.LifecycleScreen), { loading });
@@ -39,5 +40,6 @@ export function WorkspacePage({ section, view, record, initialClass }: {
   if (section === 'people') return <PeopleScreen key={JSON.stringify([view, record, initialClass])} initialView={view} initialRecord={record} initialClass={initialClass}/>;
   const meta = workspacePages.find(page => page.id === section)!;
   const Screen = screens[section as keyof typeof screens];
+  if (section === 'staff-activity') return <SchoolOverviewPanel current={2}><Screen/></SchoolOverviewPanel>;
   return <><WorkspaceHeader title={meta.label} description={meta.description}/><Screen/></>;
 }
