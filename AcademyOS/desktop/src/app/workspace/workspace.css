@@ -27,7 +27,7 @@
 .school-profile-form.is-readonly .phone-country-display>svg{display:none}
 .school-profile-form.is-readonly .phone-country-picker{border-right:0;padding-right:0}
 .school-profile-form.is-readonly .phone-number-input{gap:8px}
-.school-profile-form.is-editing :is(.field input,.field select,.field textarea,.input-affix,.phone-number-input){border-color:#d9e3d9;background:#ffffffb0}
+.school-profile-form.is-editing .field :is(input,select,textarea):not(:where([data-input-frame] *)){border-color:var(--app-control-line);background:var(--app-surface)}
 .school-profile-form :is(.field input,.field select,.field textarea,.input-affix,.phone-number-input){transition:background-color 180ms,border-color 180ms}
 .school-profile-view-footer{display:flex;border-top:1px solid #e5ebdf;padding-top:18px;margin-top:24px;color:#87998a;font-size:10px;line-height:1.7}
 .school-profile-view-footer>span{display:flex;align-items:center;gap:7px}

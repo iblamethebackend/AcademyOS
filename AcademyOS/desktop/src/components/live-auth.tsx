@@ -6,8 +6,8 @@ import {useRouter} from 'next/navigation';
 import {browserSupabase} from '@/lib/supabase/browser';
 import {googleAuthEnabled,liveSupabase} from '@/lib/supabase/config';
 import {DashIcon as Icon} from './dashboard-icons';
-import {RainbowLoader} from './ui/rainbow-loader';
 import {GoogleMark,SignInPage} from './ui/sign-in';
+import {AccountSignupForm} from './account-signup-form';
 function AuthField({label,name,value,onChange,type='text',readOnly=false,suffix,placeholder,autoComplete,disabled=false,required=true}:{label:string;name?:string;value?:string;onChange?:(value:string)=>void;type?:string;readOnly?:boolean;suffix?:string;placeholder?:string;autoComplete?:string;disabled?:boolean;required?:boolean}){
  const [visible,setVisible]=useState(false);const password=type==='password';const id='auth-'+label.toLowerCase().replace(/[^a-z0-9]+/g,'-');
  return <div className="login-field"><label htmlFor={id}>{label}</label><div className="login-input"><Icon name={suffix?'school':type==='email'?'mail':password?'shield':'people'} size={18}/><input id={id} name={name} aria-label={label} type={password&&visible?'text':type} required={required} value={value} readOnly={readOnly} disabled={disabled} placeholder={placeholder} onChange={e=>onChange?.(e.target.value)} autoComplete={autoComplete||(password?'current-password':type==='email'?'email':'organization')}/>{suffix&&<span className="workspace-suffix">{suffix}</span>}{password&&<button type="button" className="password-visibility" aria-label={visible?'Hide password':'Show password'} aria-pressed={visible} onClick={()=>setVisible(!visible)}><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>{visible&&<path d="m3 3 18 18"/>}</svg></button>}</div></div>
@@ -96,27 +96,8 @@ export function LiveLoginForm({signUp=false}:{signUp?:boolean}){
   onBackToSignIn={()=>switchRecovery(false)}
  />;
 
- return <>
-  <div className="login-introduction">
-   <h2>Create your AcademyOS account</h2>
-   {blocked&&<p>New account signups are temporarily paused.</p>}
-  </div>
-  <form className="login-form" onSubmit={submit} aria-busy={!!pending}>
-   <AuthField label="Email address" name="email" type="email" autoComplete="username" placeholder="you@example.com" disabled={!!pending||blocked}/>
-   <AuthField label="Password" name="password" type="password" autoComplete="new-password" placeholder="At least 8 characters" disabled={!!pending||blocked}/>
-   <p className="login-demo-copy">Use at least 8 characters, including a letter and a number.</p>
-   {error&&<div className="login-form-error" role="alert"><Icon name="warning" size={18}/><p>{error}</p></div>}
-   {message&&<p className="info-note" role="status">{message}</p>}
-   <button type="submit" className="login-submit" disabled={!!pending||blocked}>
-    {pending==='form'?<><RainbowLoader size="inline"/>Creating account…</>:<><span className="login-submit-label">Sign up</span><Icon name="arrow" size={18}/></>}
-   </button>
-   <div className="login-divider" aria-hidden="true"><span/>OR<span/></div>
-   <button type="button" className="google-sign-in" onClick={continueWithGoogle} disabled={!!pending||blocked}>
-    {pending==='google'?<><RainbowLoader size="inline"/>Opening Google…</>:<><GoogleMark/>Sign up with Google</>}
-   </button>
-   <p className="login-demo-copy">Already have an account? <Link href="/login">Sign in</Link></p>
-  </form>
- </>;
+ return <AccountSignupForm blocked={blocked} pending={pending} error={error} message={message}
+  onSubmit={submit} onGoogleSignUp={continueWithGoogle} googleIcon={<GoogleMark/>}/>;
 }
 
 

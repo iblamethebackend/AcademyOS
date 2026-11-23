@@ -4,7 +4,8 @@ import {sections,setupSteps,readiness} from '@/lib/model';
 import {Icon} from './icons';
 import {useSetup} from './setup-context';
 import {Badge} from './ui';
-import {SchoolScreen,AcademicsScreen,BrandingScreen} from './setup-forms';
+import {SchoolScreen,BrandingScreen} from './setup-forms';
+import {AcademicsScreen} from './academic-year';
 import {PeopleScreen} from './setup-people';
 import {LaunchScreen,LifecycleScreen} from './setup-launch';
 export function SetupScreen({section}:{section:string}){

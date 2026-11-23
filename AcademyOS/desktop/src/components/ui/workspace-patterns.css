@@ -20,7 +20,7 @@
 .app-text-link { display: inline-flex; align-items: center; gap: 5px; }
 .app-shell .text-button:hover, .app-text-link:hover { text-decoration: underline; }
 .app-shell :is(.field,.tr-field) { color: var(--app-text); font-size: 12px; }
-.app-shell :is(.field,.tr-field,.form-card,.modal,.tr-select,.dw-record-tools,.staff-filters,.campus-roster-picker) :is(select,textarea,input:not([type=checkbox],[type=radio],[type=color],[type=file],[data-search-field])), .app-campus-filter {
+.app-shell :is(.field,.tr-field,.form-card,.modal,.tr-select,.dw-record-tools,.staff-filters,.campus-roster-picker) :is(select,textarea,input:not([type=checkbox],[type=radio],[type=color],[type=file],[data-search-field])):not(:where([data-input-frame] *)), .app-campus-filter {
   min-height: var(--app-control);
   padding: 6px 9px;
   border: 1px solid var(--app-control-line);
@@ -43,6 +43,11 @@
   background: var(--app-subtle);
 }
 .app-shell :is(.app-content,.modal) label.gooey-search > input.gooey-search__input { padding-inline-start: 10px; font-size: 13px; }
+.app-shell :is(.app-content,.modal) label.gooey-search[data-search-control="field"]:not(:where(.invite-role-box *)):focus-within {
+  border-color: var(--app-accent);
+  outline-offset: 0;
+  box-shadow: none;
+}
 .app-shell label.gooey-search .gooey-search__surface { opacity: .55; }
 .app-shell .app-search-dialog { width: min(570px, calc(100% - 24px)); }
 .app-shell .app-search-dialog .search-results { margin-top: 8px; }

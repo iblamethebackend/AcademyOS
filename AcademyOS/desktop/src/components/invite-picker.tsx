@@ -10,6 +10,7 @@ export function InvitePicker({label,listLabel,options,value,onChange,disabled,op
  const [open,setOpen]=useState(false),[query,setQuery]=useState(''),[active,setActive]=useState(0);
  const [placement,setPlacement]=useState({above:false,height:190});
  const matches=options.filter(option=>option.label.toLowerCase().includes(query.trim().toLowerCase()));
+ const selectedLabel=options.find(option=>option.value===value)?.label??value;
  function expand(){
   setQuery('');setActive(Math.max(0,options.findIndex(option=>option.value===value)));setOpen(true);
  }
@@ -38,12 +39,12 @@ export function InvitePicker({label,listLabel,options,value,onChange,disabled,op
   if(!event.currentTarget.contains(event.relatedTarget))setOpen(false);
  }}>
   <label htmlFor={id}>{label}{optional&&<small>Optional</small>}</label>
-  <div className="invite-role-box" data-open={open}>
+  <div className="invite-role-box" data-open={open} data-input-frame>
    <div className="invite-control">
     <GooeySearch ref={input} id={id} type="text" role="combobox" autoComplete="off" aria-autocomplete="list"
      aria-expanded={open} aria-controls={open?id+'-list':undefined}
      aria-activedescendant={open&&matches[active]?id+'-'+active:undefined}
-     disabled={disabled} value={open?query:value} placeholder="Search roles…"
+     disabled={disabled} value={open?query:selectedLabel} placeholder={`Search ${listLabel.toLowerCase()}…`}
      onClick={()=>{if(!open)expand()}}
      onChange={event=>{setOpen(true);setQuery(event.target.value);setActive(0)}}
      onFocus={event=>event.target.select()}

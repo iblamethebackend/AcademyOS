@@ -53,6 +53,20 @@
   outline: 2px solid var(--app-accent);
   outline-offset: 2px;
 }
+/* A composed field draws its border and focus indicator on its frame. */
+:is(.app-shell, .app-entry, .academy-signin) :is([data-input-frame], .login-input, .invitation-input, .account-signup-input, .academy-signin-input)
+  :is(input, select, textarea):not(:where([type="checkbox"], [type="radio"], [type="color"], [type="file"])) {
+  background-color: transparent;
+  border: 0;
+  box-shadow: none;
+  outline: none;
+}
+@media (forced-colors: active) {
+  :is([data-input-frame], .login-input, .invitation-input, .account-signup-input, .academy-signin-input):not(:where([data-input-frame] *)):has(:is(input, select, textarea):focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
 .app-shell ::selection { background: #cce6ef; color: #182c35; }
 .app-topbar {
   position: relative;
