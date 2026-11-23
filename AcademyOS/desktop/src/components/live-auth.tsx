@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import {AnimatePresence,motion,useReducedMotion} from 'motion/react';
 import {accountSignupsEnabled} from '@/lib/signup-availability';
 import {useEffect,useState,type FormEvent} from 'react';
 import {useRouter} from 'next/navigation';
@@ -8,17 +9,33 @@ import {googleAuthEnabled,liveSupabase} from '@/lib/supabase/config';
 import {DashIcon as Icon} from './dashboard-icons';
 import {GoogleMark,SignInPage} from './ui/sign-in';
 import {AccountSignupForm} from './account-signup-form';
+import {SignupEmailVerification,SignupStage} from './signup-email-verification';
+import {dashboardEase} from '@/lib/motion';
+import {readSignupVerification,saveSignupVerification,type SignupVerification} from '@/lib/signup-verification-client';
 function AuthField({label,name,value,onChange,type='text',readOnly=false,suffix,placeholder,autoComplete,disabled=false,required=true}:{label:string;name?:string;value?:string;onChange?:(value:string)=>void;type?:string;readOnly?:boolean;suffix?:string;placeholder?:string;autoComplete?:string;disabled?:boolean;required?:boolean}){
  const [visible,setVisible]=useState(false);const password=type==='password';const id='auth-'+label.toLowerCase().replace(/[^a-z0-9]+/g,'-');
  return <div className="login-field"><label htmlFor={id}>{label}</label><div className="login-input"><Icon name={suffix?'school':type==='email'?'mail':password?'shield':'people'} size={18}/><input id={id} name={name} aria-label={label} type={password&&visible?'text':type} required={required} value={value} readOnly={readOnly} disabled={disabled} placeholder={placeholder} onChange={e=>onChange?.(e.target.value)} autoComplete={autoComplete||(password?'current-password':type==='email'?'email':'organization')}/>{suffix&&<span className="workspace-suffix">{suffix}</span>}{password&&<button type="button" className="password-visibility" aria-label={visible?'Hide password':'Show password'} aria-pressed={visible} onClick={()=>setVisible(!visible)}><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>{visible&&<path d="m3 3 18 18"/>}</svg></button>}</div></div>
 }
 export function LiveResetPasswordForm(){const router=useRouter();const [password,setPassword]=useState(''),[confirm,setConfirm]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);async function submit(e:FormEvent){e.preventDefault();if(password.length<8||!/[a-z]/i.test(password)||!/[0-9]/.test(password)||password!==confirm){setError('Use matching passwords with 8+ characters, a letter and a number.');return}setBusy(true);const result=await browserSupabase().auth.updateUser({password});setBusy(false);if(result.error){setError('Your reset session is invalid or expired. Request a new recovery email.');return}await browserSupabase().auth.signOut();router.replace('/login');router.refresh()}return <><div className="login-introduction"><h2>A fresh start.</h2><p>Choose a new password for your school account.</p></div><form className="login-form" onSubmit={submit}><AuthField label="New password" type="password" autoComplete="new-password" value={password} onChange={setPassword}/><AuthField label="Confirm new password" type="password" autoComplete="new-password" value={confirm} onChange={setConfirm}/>{error&&<div className="login-form-error" role="alert"><Icon name="warning" size={18}/><p>{error}</p></div>}<button className="login-submit" disabled={busy}>{busy?'Updating password…':'Save new password'}</button><Link href="/login" className="login-retry">Back to sign in</Link></form><div className="login-card-footer"><Icon name="shield" size={14}/><span>Your school controls your account and access.</span></div></>}
-export function LiveLoginForm({signUp=false}:{signUp?:boolean}){
+export function LiveLoginForm({signUp=false,pendingSignupEmail=null,expiredSignupLink=false}:{
+ signUp?:boolean;pendingSignupEmail?:string|null;expiredSignupLink?:boolean;
+}){
  const [recovery,setRecovery]=useState(false);
  const [pending,setPending]=useState<'form'|'google'|null>(null);
  const [error,setError]=useState('');
  const [message,setMessage]=useState('');
+ const [verification,setVerification]=useState<SignupVerification|null>(
+  pendingSignupEmail?{email:pendingSignupEmail,role:'school',resendAt:0}:null,
+ );
+ const [signupDefaults,setSignupDefaults]=useState<SignupVerification|null>(null);
+ const [linkExpired,setLinkExpired]=useState(expiredSignupLink);
+ const reducedMotion=useReducedMotion();
  const blocked=signUp&&!accountSignupsEnabled;
+
+ useEffect(()=>{
+  if(pendingSignupEmail)setVerification(readSignupVerification(pendingSignupEmail));
+  else if(signUp)saveSignupVerification(null);
+ },[pendingSignupEmail,signUp]);
 
  useEffect(()=>{
   const query=new URLSearchParams(location.search);
@@ -52,7 +69,20 @@ export function LiveLoginForm({signUp=false}:{signUp?:boolean}){
    });
    const data=await response.json();
    if(!response.ok)throw new Error(data.error||'Unable to access your account.');
-   location.assign('/dashboard');
+   if(signUp&&data.verification?.email){
+    const details:SignupVerification={
+     email:data.verification.email,
+     role:'school',
+     resendAt:Date.parse(data.verification.resendAt)||0,
+     sent:data.verification.sent,
+    };
+    setLinkExpired(false);
+    setVerification(details);
+    saveSignupVerification(details);
+    setPending(null);
+    return;
+   }
+   location.assign(data.destination==='/signup'?'/signup':'/dashboard');
   }catch(e){
    setError((e as Error).message);
    setPending(null);
@@ -96,9 +126,48 @@ export function LiveLoginForm({signUp=false}:{signUp?:boolean}){
   onBackToSignIn={()=>switchRecovery(false)}
  />;
 
- return <AccountSignupForm blocked={blocked} pending={pending} error={error} message={message}
-  onSubmit={submit} onGoogleSignUp={continueWithGoogle} googleIcon={<GoogleMark/>}/>;
+ return <motion.div className="account-signup-stage" layout={!reducedMotion} transition={{layout:{duration:.26,ease:dashboardEase}}}>
+  <AnimatePresence initial={false} mode="wait">
+   {verification?<SignupStage key="verification" id="verification">
+    <SignupEmailVerification verification={verification} expiredLink={linkExpired}
+     onResent={(resendAt,sent)=>{
+      const details={...verification,resendAt,sent:sent??verification.sent};
+      setVerification(details);
+      saveSignupVerification(details);
+     }}
+     onChangeEmail={()=>{
+      setSignupDefaults(verification);
+      saveSignupVerification(null);
+      setLinkExpired(false);
+      setVerification(null);
+     }}/>
+   </SignupStage>:<SignupStage key="signup" id="signup">
+    <AccountSignupForm blocked={blocked} pending={pending} error={error}
+     message={linkExpired?'That link has expired. Start again to request a new one.':message}
+     initialEmail={signupDefaults?.email} initialRole={signupDefaults?.role}
+     onSubmit={submit} onGoogleSignUp={continueWithGoogle} googleIcon={<GoogleMark/>}/>
+   </SignupStage>}
+  </AnimatePresence>
+ </motion.div>;
 }
 
 
-export function LiveJoinForm(){return <div className="signup-content signup-invite"><div className="signup-progress" aria-label="Sign-up steps"><span className="active"><i>1</i>School invitation</span><span className="signup-progress-line"/><span><i>2</i>Your account</span></div><div className="login-introduction"><div className="login-eyebrow">FIND YOUR PLACE AT SCHOOL</div><h2>Create your account.</h2><p>Already part of AcademyOS? <Link href="/login">Sign in</Link></p></div><div className="login-form signup-invite-form"><div className="signup-welcome"><span><Icon name="people" size={29}/></span><h3>A place for everyone.</h3><p>Parents, students, and staff join through their school. Your school assigns the right access to your account.</p></div><div className="signup-invitation-summary"><span><Icon name="mail" size={22}/></span><div><strong>Your invitation starts at school.</strong><small>Contact your school office for account details.</small></div></div><p className="signup-note">Open the invitation email from your school to verify your email and set your password. Already joined? Sign in below.</p><Link href="/login" className="login-submit">Sign in to your school <Icon name="arrow" size={18}/></Link><div className="login-divider"><span/>BRING YOUR SCHOOL TOGETHER<span/></div><Link href="/register-school" className="demo-fill-button"><Icon name="school" size={18}/><span>Register your school</span><Icon name="arrow" size={16}/></Link></div><div className="login-card-footer"><Icon name="shield" size={14}/><span>Your school manages invitations and account access.</span></div></div>}
+export function LiveJoinForm() {
+ return (
+  <section className="account-signup-form account-join" aria-labelledby="school-join-title">
+   <h1 id="school-join-title">Join your school</h1>
+   <p className="account-join-intro">Staff, students, and parents join AcademyOS through a school invitation.</p>
+   <div className="account-join-invitation">
+    <span className="account-join-icon"><Icon name="mail" size={20} aria-hidden="true"/></span>
+    <div>
+     <h2>Open your invitation email</h2>
+     <p>Follow the link to verify your email and finish setting up your account. Need an invitation? Contact your school office.</p>
+    </div>
+   </div>
+   <div className="account-join-actions">
+    <Link href="/login" className="account-signup-submit">Sign in to your school <Icon name="arrow" size={17} aria-hidden="true"/></Link>
+    <Link href="/register-school" className="account-signup-secondary"><Icon name="school" size={17} aria-hidden="true"/> Register your school</Link>
+   </div>
+  </section>
+ );
+}

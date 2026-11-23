@@ -1,0 +1,12 @@
+AcademyOS
+
+Use this code to verify your email:
+
+{{ .Token }}
+
+Or open this link:
+{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=signup
+
+If you didn’t create an account, you can ignore this email.
+
+@www.academy-os.live #{{ .Token }}

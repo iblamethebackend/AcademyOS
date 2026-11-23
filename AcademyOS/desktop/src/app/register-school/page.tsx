@@ -4,7 +4,6 @@ import {LoginScreen} from '@/components/login-screen';
 import {redirect} from 'next/navigation';
 import {liveSupabase} from '@/lib/supabase/config';
 import {serverSupabase} from '@/lib/supabase/server';
-import {readPendingSignup} from '@/lib/supabase/pending-signup';
 import '../login/login.css';
 import './registration.css';
 export const metadata=signupsPaused
@@ -14,7 +13,7 @@ export default async function Page(){
  if(!signupsPaused&&liveSupabase){
   const client=await serverSupabase();
   const {data:{user}}=await client.auth.getUser();
-  if(!user?.email_confirmed_at)redirect(await readPendingSignup()?'/dashboard':'/signup');
+  if(!user?.email_confirmed_at)redirect('/signup');
  }
  return <LoginScreen variant={signupsPaused?"signup-paused":"register-school"} preregistrationAvailable={signupsPaused&&!!preregistrationEmailConfig()}/>;
 }

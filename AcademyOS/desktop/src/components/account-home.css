@@ -19,16 +19,6 @@
   flex-wrap: wrap;
   gap: .75rem;
 }
-.account-home-actions .account-home-verification {
-  background: #f1ebff;
-  border-color: #dfd3f9;
-  color: #482587;
-  flex-wrap: wrap;
-}
-.account-home-verification strong {
-  text-decoration: underline;
-  text-underline-offset: .18em;
-}
 .account-home-main {
   width: min(100% - 2rem, 65rem);
   margin-inline: auto;
@@ -60,29 +50,6 @@
 .account-home[data-theme="dark"] .account-home-error {color: #ffabb4}
 .account-home[data-theme="dark"] .button:not(.primary) {background: #34274b;color: #faf7ff;border-color: #554366}
 .account-home[data-theme="dark"] .info-note {background: #34274b;color: #faf7ff}
-.account-home-confirmation {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid #c2e5d1;
-  border-radius: 12px;
-  background: #edf9f1;
-  color: #215c3b;
-}
-.account-home-confirmation-mark {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 29px;
-  height: 29px;
-  border-radius: 50%;
-  background: #d5efdd;
-}
-.account-home-main .account-home-confirmation p { margin: 3px 0 0; }
-.account-home[data-theme="dark"] .account-home-confirmation { border-color: #38654f; background: #21372d; color: #c4edcd; }
-.account-home[data-theme="dark"] .account-home-confirmation-mark { background: #325341; }
-
 .account-home.app-entry.account-home-connected {
   --app-bg: #fff;
   --app-surface: #fff;
@@ -116,11 +83,4 @@
 .account-home-connected.account-home .button.primary { background: var(--account-action); border-color: var(--account-action); color: var(--account-action-ink); }
 @media (width < 480px) {
   .account-home-connected.account-home .account-home-choices { display: grid; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .account-home-confirmation-mark { animation: account-verification-check 300ms cubic-bezier(.22, 1, .36, 1) both; }
-}
-@keyframes account-verification-check {
-  from { transform: scale(.75); opacity: .4; }
-  to { transform: none; opacity: 1; }
 }

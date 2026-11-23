@@ -8,7 +8,7 @@ import {readPendingSignup} from '@/lib/supabase/pending-signup';
 
 export const metadata={title:'Your workspace · AcademyOS'};
 
-export default async function Page({searchParams}:{searchParams:Promise<{confirmation?:string}>}){
+export default async function Page(){
  if(!liveSupabase)redirect('/workspace');
 
  let verifiedEmail:string|undefined;
@@ -34,9 +34,6 @@ export default async function Page({searchParams}:{searchParams:Promise<{confirm
   </div>;
  }
  if(destination)redirect(destination);
- if(verifiedEmail!==undefined)return <AccountHome email={verifiedEmail} verified/>;
-
- const email=await readPendingSignup();
- if(!email)redirect('/login');
- return <AccountHome email={email} verified={false} expired={(await searchParams).confirmation==='expired'}/>;
+ if(verifiedEmail!==undefined)return <AccountHome email={verifiedEmail}/>;
+ redirect(await readPendingSignup()?'/signup':'/login');
 }

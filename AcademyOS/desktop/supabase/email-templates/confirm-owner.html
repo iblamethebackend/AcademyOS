@@ -1,3 +1,42 @@
-<h2>Verify your AcademyOS email</h2>
-<p>Confirm your email address to connect your AcademyOS account to a school.</p>
-<p><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=signup">Verify my email</a></p>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your AcademyOS verification code</title>
+</head>
+<body style="margin:0;padding:0;background-color:#ffffff;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#ffffff">
+    <tr>
+      <td align="center" style="padding:36px 20px;font-family:Arial,Helvetica,sans-serif;">
+        <!--[if mso]><table role="presentation" width="480" cellspacing="0" cellpadding="0" border="0"><tr><td><![endif]-->
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:480px;">
+          <tr>
+            <td align="center" style="padding-bottom:24px;">
+              <img src="{{ .SiteURL }}/images/role-dashboards/AcademyOsSuppliedConnectedDotMark.png" width="36" height="36" alt="AcademyOS logo" style="display:block;margin:auto;border:0;">
+              <p style="margin:8px 0 0;color:#1d1d1f;font-size:20px;font-weight:bold;letter-spacing:-.5px;">Academy<span style="color:#6733d4;">OS</span></p>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="border-top:1px solid #eae8ef;padding:28px 0;">
+              <h1 style="margin:0;color:#1d1d1f;font-size:24px;line-height:1.25;font-weight:bold;">Verify your email</h1>
+              <p style="margin:12px 0 20px;color:#595762;font-size:15px;line-height:1.5;">Enter this code in AcademyOS, or use the link below.</p>
+              <p dir="ltr" style="margin:0 0 24px;padding-left:5px;color:#1d1d1f;font-family:Consolas,'Courier New',monospace;font-size:34px;font-weight:bold;letter-spacing:5px;line-height:1.3;">{{ .Token }}</p>
+              <table role="presentation" align="center" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td bgcolor="#111111" style="border-radius:999px;mso-padding-alt:12px 24px;">
+                    <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=signup" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 24px;border-radius:999px;color:#ffffff;font-size:15px;line-height:20px;font-weight:bold;text-decoration:none;mso-padding-alt:0;">Verify email</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr><td align="center" style="border-top:1px solid #eae8ef;padding:18px 0 8px;color:#595762;font-size:13px;line-height:1.55;">If you didn’t create an account, you can ignore this email.</td></tr>
+          <tr><td align="center" style="color:#595762;font-family:Consolas,'Courier New',monospace;font-size:12px;">@www.academy-os.live #{{ .Token }}</td></tr>
+        </table>
+        <!--[if mso]></td></tr></table><![endif]-->
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

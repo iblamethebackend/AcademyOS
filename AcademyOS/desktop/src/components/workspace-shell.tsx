@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { dashboardIndicator } from '@/lib/motion';
 import { DashIcon as Icon } from './dashboard-icons';
 import { useSetup } from './setup-context';
 import { useActivityUnread } from './use-activity-unread';
@@ -11,8 +12,8 @@ import { OwnerEmailStatus, SchoolOverviewTabs } from './school-overview';
 import { Field, Modal } from './ui';
 import { ApplicationShell, WorkspaceHeader, type NavigationSection } from './ui/application-shell';
 import { GooeySearch, SearchTrigger } from './ui/gooey-search';
-import { RainbowLoader } from './ui/rainbow-loader';
-import { SchoolOverviewSkeleton } from './workspace-loading';
+import { WorkspaceLoadingStatus } from './workspace-loading';
+import { AnimatedBackground } from './motion-primitives/animated-background';
 import { departmentHref, departmentTemplate } from '@/lib/department-workspaces';
 import { schoolClassName } from '@/lib/classes';
 import { workspacePages, workspaceHref } from '@/lib/workspace';
@@ -44,13 +45,22 @@ export function WorkspaceShell({ children, ownerAccount }: { children: ReactNode
   const [switchError, setSwitchError] = useState('');
   const [switching, setSwitching] = useState(false);
   const scroll = useRef<HTMLDivElement>(null);
+  const lastScrolledPath = useRef<string | null>(null);
   const activityButton = useRef<HTMLButtonElement>(null);
   const profileButton = useRef<HTMLButtonElement>(null);
+  const searchButton = useRef<HTMLButtonElement>(null);
+  const topInviteButton = useRef<HTMLButtonElement>(null);
+  const inviteTrigger = useRef<HTMLButtonElement | null>(null);
   const current = path.split('/')[2] || 'overview';
   const academics = current === 'academics';
   const showToast = !!toast && !(academics && toast === 'Academic foundations saved.');
   const summary = path === '/workspace' || path === '/workspace/overview';
   const overviewTab = summary ? 0 : path === '/workspace/operations' ? 1 : path === '/workspace/staff-activity' ? 2 : undefined;
+  const [tabMotion, setTabMotion] = useState({ tab: overviewTab, direction: 0 });
+  if (overviewTab !== tabMotion.tab) {
+    const direction = overviewTab === undefined || tabMotion.tab === undefined ? 0 : Math.sign(overviewTab - tabMotion.tab);
+    setTabMotion({ tab: overviewTab, direction });
+  }
   const departments = ready ? state.departments ?? [] : [];
   const selectedDepartment = current === 'departments' ? departments.find(department => departmentHref(department.id) === path) : undefined;
   const activeId = selectedDepartment ? 'department:' + selectedDepartment.id : current;
@@ -72,13 +82,22 @@ export function WorkspaceShell({ children, ownerAccount }: { children: ReactNode
   const initials = name.split(/\s+/).filter(Boolean).map(word => word[0]).slice(0, 2).join('').toUpperCase();
   const unreadActivity = useActivityUnread(state.school.slug + ':' + (email || ''), state.activity, panel === 'activity');
   const close = () => setPanel('');
+  function openInvite(event: MouseEvent<HTMLButtonElement>) {
+    inviteTrigger.current = event.currentTarget;
+    setPanel('invite');
+  }
   function openSwitcher() {
     setSchoolCode('');
     setSwitchError('');
     setPanel('workspaces');
   }
 
-  useEffect(() => { scroll.current?.scrollTo(0, 0); setPanel(''); }, [path]);
+  useEffect(() => {
+    if (lastScrolledPath.current === path) return;
+    lastScrolledPath.current = path;
+    scroll.current?.scrollTo(0, 0);
+    setPanel('');
+  }, [path]);
 
   async function switchSchool(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -124,24 +143,26 @@ export function WorkspaceShell({ children, ownerAccount }: { children: ReactNode
     status={storageError ? 'Changes not saved' : saving ? 'Saving…' : cloud ? 'School workspace' : 'Local preview'}
     switcher={openSwitcher}
     drawerActions={<>
-      <button type="button" aria-haspopup="dialog" onClick={() => setPanel('invite')}><Icon name="plus" size={18}/>Invite a teammate</button>
+      <button type="button" aria-haspopup="dialog" onClick={openInvite}><Icon name="plus" size={18}/>Invite a teammate</button>
       <button type="button" aria-haspopup="dialog" onClick={() => setPanel('help')}><Icon name="help" size={18}/>Workspace help</button>
     </>}
-    search={<SearchTrigger commandKey aria-label="Search school workspace" aria-haspopup="dialog" aria-expanded={panel === 'search'} onClick={() => { setQuery(''); setPanel('search'); }}>Search school workspace</SearchTrigger>}
-    actions={<>
-      <button className="app-icon-button app-optional-action" type="button" title="Invite a teammate" aria-label="Invite a teammate" aria-haspopup="dialog" onClick={() => setPanel('invite')}><Icon name="plus" size={18}/></button>
-      <button className="app-icon-button" type="button" title="Notifications" aria-label="Workspace activity" ref={activityButton} aria-haspopup="dialog" aria-expanded={panel === 'activity'} onClick={() => setPanel(value => value === 'activity' ? '' : 'activity')}><Icon name="bell" size={18}/>{unreadActivity && <i/>}</button>
-      <button className="app-icon-button app-optional-action" type="button" title="Help" aria-label="Workspace help" aria-haspopup="dialog" onClick={() => setPanel('help')}><Icon name="help" size={18}/></button>
-      <button className="app-icon-button app-avatar" type="button" title="Account" aria-label="Open owner profile" aria-haspopup="dialog" aria-expanded={panel === 'profile'} ref={profileButton} onClick={() => setPanel('profile')}>{initials}</button>
-    </>}
+    search={<SearchTrigger ref={searchButton} commandKey aria-label="Search school workspace" aria-haspopup="dialog" aria-expanded={panel === 'search'} aria-controls={panel === 'search' ? 'workspace-search-panel' : undefined} onClick={() => { setQuery(''); setPanel('search'); }}>Search school workspace</SearchTrigger>}
+    actions={<AnimatedBackground enableHover value={panel || undefined} transition={dashboardIndicator}>
+      <button data-id="invite" ref={topInviteButton} className="app-icon-button app-optional-action" type="button" title="Invite a teammate" aria-label="Invite a teammate" aria-haspopup="dialog" aria-expanded={panel === 'invite' && inviteTrigger.current === topInviteButton.current} aria-controls={panel === 'invite' ? 'workspace-invite-panel' : undefined} onClick={openInvite}><Icon name="plus" size={18}/></button>
+      <button data-id="activity" className="app-icon-button" type="button" title="Notifications" aria-label="Workspace activity" ref={activityButton} aria-haspopup="dialog" aria-expanded={panel === 'activity'} aria-controls={panel === 'activity' ? 'workspace-activity-popup' : undefined} onClick={() => setPanel(value => value === 'activity' ? '' : 'activity')}><Icon name="bell" size={18}/>{unreadActivity && <i/>}</button>
+      <button data-id="help" className="app-icon-button app-optional-action" type="button" title="Help" aria-label="Workspace help" aria-haspopup="dialog" onClick={() => setPanel('help')}><Icon name="help" size={18}/></button>
+      <button data-id="profile" className="app-icon-button app-avatar" type="button" title="Account" aria-label="Open owner profile" aria-haspopup="dialog" aria-expanded={panel === 'profile'} aria-controls={panel === 'profile' ? 'workspace-profile-panel' : undefined} ref={profileButton} onClick={() => setPanel('profile')}>{initials}</button>
+    </AnimatedBackground>}
     overlays={<>
       <div className={'toast ws-toast ' + (showToast ? 'show' : '')} role="status" aria-live="polite">{showToast && <><Icon name="check" size={17}/>{toast}</>}</div>
       {panel === 'activity' && <WorkspaceActivityPopup activity={state.activity} anchor={activityButton} onClose={close}/>}
-      {panel === 'invite' && <WorkspaceInvite onClose={close}/>}
-      {panel === 'profile' && <Modal className="workspace-profile-dialog" title="Your account" eyebrow="" mobileSheet returnFocus={profileButton} onClose={close}>
+      {panel === 'invite' && <WorkspaceInvite onClose={close} dialogId="workspace-invite-panel" returnFocus={inviteTrigger}
+        anchor={inviteTrigger.current === topInviteButton.current ? topInviteButton : undefined}/>}
+      {panel === 'profile' && <Modal className="workspace-profile-dialog workspace-floating-panel" title="Your account" eyebrow="" mobileSheet returnFocus={profileButton}
+        dialogId="workspace-profile-panel" anchor={profileButton} workspaceMotion onClose={close}>
         <WorkspaceProfile name={name} email={email || owner?.email} school={state.school.name} photoUrl={ownerAccount?.photoUrl} onClose={close}/>
       </Modal>}
-      {panel === 'search' && <Modal className="app-search-dialog" title="Search school workspace" eyebrow="" onClose={close}>
+      {panel === 'search' && <Modal className="app-search-dialog workspace-search-panel workspace-floating-panel" title="Search school workspace" eyebrow="" dialogId="workspace-search-panel" returnFocus={searchButton} workspaceMotion onClose={close}>
         <div className="modal-body">
           <GooeySearch aria-label="Search workspace pages and records" placeholder="Search people, classes or pages" value={query} onChange={event => setQuery(event.target.value)}/>
           <div className="search-results" data-gooey-results>{results.map(entry => <Link key={entry.href} href={entry.href} onClick={close}><Icon name={entry.icon} size={17}/><span>{entry.label}<small>{entry.detail}</small></span><Icon name="arrow" size={14}/></Link>)}
@@ -175,13 +196,14 @@ export function WorkspaceShell({ children, ownerAccount }: { children: ReactNode
     {summary && saving && !storageError && <span className="summary-sr-only" role="status">Saving…</span>}
     {ready && overviewTab !== undefined && <>
       <WorkspaceHeader {...overviewHeaders[overviewTab]} actions={overviewTab !== 2 &&
-        <button type="button" className={summary ? 'summary-invite' : 'button primary'} aria-haspopup="dialog" onClick={() => setPanel('invite')}>
+        <button type="button" className={summary ? 'summary-invite' : 'button primary'} aria-haspopup="dialog" aria-controls={panel === 'invite' ? 'workspace-invite-panel' : undefined} onClick={openInvite}>
           <Icon name="plus" size={summary ? 17 : 15}/>Invite staff
         </button>}/>
       <SchoolOverviewTabs current={overviewTab}/>
     </>}
-    {ready ? <OwnerEmailStatus.Provider value={ownerAccount?.emailConfirmed}>{children}</OwnerEmailStatus.Provider>
-      : summary ? <SchoolOverviewSkeleton/>
-        : <div className="loading" role="status"><RainbowLoader/><p>Preparing your school workspace…</p></div>}
+    {ready ? <OwnerEmailStatus.Provider value={ownerAccount?.emailConfirmed}>
+      {overviewTab === undefined ? children : <div key={overviewTab} className="workspace-tab-content" data-direction={tabMotion.direction}>{children}</div>}
+    </OwnerEmailStatus.Provider>
+      : <WorkspaceLoadingStatus/>}
   </ApplicationShell>;
 }

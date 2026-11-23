@@ -1,10 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useId, useRef, useSyncExternalStore, useState, type ComponentType, type ComponentProps, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { MotionConfig } from 'motion/react';
+import { useEffect, useId, useRef, useSyncExternalStore, useState, type ComponentType, type ComponentProps, type ReactNode, type RefObject } from 'react';
+import { dashboardIndicator, dashboardMotionStyles, dashboardTransition } from '@/lib/motion';
 import { Brand } from '../brand';
 import { DashIcon as Icon } from '../dashboard-icons';
+import { AnimatedBackground } from '../motion-primitives/animated-background';
 import { ThemeToggle, useTheme } from '../theme-toggle';
+import './workspace-motion.css';
 
 export type WorkspaceLink = {
   id: string;
@@ -105,7 +109,8 @@ export function ApplicationShell({ label, institution, session, activeId, sectio
   const school = <><span className="app-school-initials" aria-hidden="true">{schoolInitials}</span><span>{institution}</span></>;
   const academicYear = session && <><Icon name="calendar" size={15}/><span>{session}</span></>;
 
-  return <div className={`app-shell workspace-ui ${className}`} data-theme={theme} data-sidebar-collapsed={collapsed} data-sidebar-open={drawerOpen} onKeyDown={event => {
+  return <MotionConfig reducedMotion="user" transition={dashboardTransition.base}>
+  <div className={`app-shell workspace-ui ${className}`} style={dashboardMotionStyles} data-theme={theme} data-sidebar-collapsed={collapsed} data-sidebar-open={drawerOpen} onKeyDown={event => {
     if (event.key === 'Escape' && drawerOpen && !(event.target instanceof Element && event.target.closest('dialog'))) {
       navigate();
       event.preventDefault();
@@ -130,13 +135,15 @@ export function ApplicationShell({ label, institution, session, activeId, sectio
     <div className="app-shell-body" data-has-nav={!!section}>
       {section && <>
         <nav ref={rail} className="app-icon-rail" aria-label="Workspace modules">
-          {sections.map(group => <RouteLink key={group.id} href={group.links[0].href} title={group.label} aria-label={group.label}
+          <AnimatedBackground enableHover value={section.id} transition={dashboardIndicator}>
+          {sections.map(group => <RouteLink key={group.id} data-id={group.id} href={group.links[0].href} aria-label={group.label}
             aria-current={group.id === section.id ? 'true' : undefined} onClick={event => {
               if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               setClosedGroups(list => list.filter(id => id !== group.id));
               if (group.links[0].onSelect) { event.preventDefault(); group.links[0].onSelect(); }
               if (compact) setDrawer(true);
-            }}><Icon name={group.icon} size={19}/></RouteLink>)}
+            }}><Icon name={group.icon} size={18}/><span className="workspace-rail-tooltip" aria-hidden="true">{group.label}</span></RouteLink>)}
+          </AnimatedBackground>
         </nav>
         {drawerOpen && <button type="button" className="app-nav-scrim" aria-label="Dismiss workspace navigation" tabIndex={-1} onClick={navigate}/>}
         <aside className="app-sidebar" id={sidebarId}>
@@ -144,15 +151,17 @@ export function ApplicationShell({ label, institution, session, activeId, sectio
           <nav aria-label={`${section.label} navigation`}>
             <button type="button" className="app-sidebar-group" aria-expanded={!closedGroups.includes(section.id)} aria-controls={`${sidebarId}-pages`}
               onClick={() => setClosedGroups(previous => previous.includes(section.id) ? previous.filter(id => id !== section.id) : [...previous, section.id])}>
-              Workspace pages <Icon name={closedGroups.includes(section.id) ? 'chevron' : 'down'} size={13}/>
+              Workspace pages <Icon name="down" size={13}/>
             </button>
             <div className="app-sidebar-links" id={`${sidebarId}-pages`} hidden={closedGroups.includes(section.id)}>
-              {section.links.map(item => <RouteLink href={item.href} key={item.id} onClick={event => {
+              <AnimatedBackground enableHover value={activeId} transition={dashboardIndicator}>
+              {section.links.map(item => <RouteLink href={item.href} key={item.id} data-id={item.id} onClick={event => {
                 navigate();
                 if (item.onSelect && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); item.onSelect(); }
               }} aria-current={item.id === activeId ? 'page' : undefined}>
-                <Icon name={item.icon} size={16}/><span>{item.label}</span>{!!item.count && <small aria-label={`${item.count} unread`}>{item.count}</small>}
+                <Icon name={item.icon} size={18}/><span>{item.label}</span>{!!item.count && <small aria-label={`${item.count} unread`}>{item.count}</small>}
               </RouteLink>)}
+              </AnimatedBackground>
             </div>
           </nav>
           <div className="app-drawer-actions">
@@ -181,7 +190,8 @@ export function ApplicationShell({ label, institution, session, activeId, sectio
       </div>
     </div>
     {overlays}
-  </div>;
+  </div>
+  </MotionConfig>;
 }
 
 export function WorkspaceHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
@@ -196,7 +206,6 @@ export function WorkspaceTabs({ items, label, panelId }: { items: { href: string
   const [focused, setFocused] = useState<number>();
 
   return <div className="app-page-tabs app-segmented-tabs" role="tablist" aria-label={label}
-    style={{ '--tab-count': items.length, '--active-tab': Math.max(0, current) } as CSSProperties}
     onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(undefined); }}
     onKeyDown={event => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -215,9 +224,11 @@ export function WorkspaceTabs({ items, label, panelId }: { items: { href: string
       event.preventDefault();
       tabs[next].focus();
     }}>
-    {items.map((item, index) => <Link key={item.href} href={item.href} id={`${panelId}-tab-${index}`} role="tab" aria-controls={panelId}
+    <AnimatedBackground value={String(Math.max(0, current))} transition={dashboardIndicator}>
+    {items.map((item, index) => <Link key={item.href} data-id={String(index)} href={item.href} id={`${panelId}-tab-${index}`} role="tab" aria-controls={panelId}
       aria-selected={item.current === true} aria-current={item.current ? 'page' : undefined} tabIndex={(focused ?? current) === index ? 0 : -1}
       onFocus={() => setFocused(index)}>{item.label}</Link>)}
+    </AnimatedBackground>
   </div>;
 }
 

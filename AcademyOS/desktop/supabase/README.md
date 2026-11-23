@@ -42,11 +42,15 @@ The service-role key shared in chat should be rotated in Supabase before product
 
 Implementation references: [Supabase SSR clients](https://supabase.com/docs/guides/auth/server-side/creating-a-client), [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security).
 
-## Dashboard-first account signup
+## Account signup verification
 
-Use a separate Supabase project to try this flow while production registration is paused. Apply `account-signup-rate.sql`, enable new users and email confirmation in Supabase Auth, and allow the local `/auth/callback` URL. Set `NEXT_PUBLIC_ACCOUNT_SIGNUP_ENABLED=true` in the local environment and restart Next.js.
+Apply `account-signup-rate.sql` and `account-signup-verification.sql` to the intended Supabase database. Enable new users and email confirmation in Supabase Auth. Set the email OTP length to 6, the minimum email resend interval to 30 seconds, and the email OTP expiry to 3600 seconds. If you use a different expiry, set `SIGNUP_EMAIL_OTP_EXPIRY_SECONDS` to the same value in the Next.js server environment. Configure the [confirmation template and callback allow list](email-templates/README.md#account-signup-verification).
 
-The password signup route creates an unconfirmed Auth user. Its temporary dashboard session grants access only to the verification screen. **Verify now** requests the Supabase confirmation email. Configure confirmation email delivery and use the repository's `email-templates/confirm-owner.html` template for a link that opens the callback directly. Verified users can then join a school or register their own.
+Vercel supplies the IP used for signup rate limiting. In self-hosted production, configure your ingress to overwrite a dedicated header with one client IP, restrict access to the app to that ingress, and set `TRUSTED_SIGNUP_IP_HEADER` to the header name. Signup returns 503 when production cannot verify the client IP. The app allows up to five code attempts, five sends per hour per email, and 20 sends per hour per IP. Supabase applies its own limits to Auth requests.
+
+Password signup creates an unconfirmed Auth user and sends one email. The user verifies on `/signup` or through the link in the email. A signup pending cookie resumes verification on refresh and does not grant access to a workspace.
+
+For local development, connect Next.js to the loopback URL of a local Supabase CLI stack with Mailpit enabled. Apply both signup SQL files, allow `http://127.0.0.1:3000/auth/callback`, and configure `auth.email.template.confirmation` in the local Supabase config with the subject above and `content_path = "./supabase/email-templates/confirm-owner.html"`. Set `NEXT_PUBLIC_SUPABASE_ENABLED=true`, `NEXT_PUBLIC_ACCOUNT_SIGNUP_ENABLED=true`, and `NEXT_PUBLIC_SIGNUPS_PAUSED=false` in Next.js. Use the local Supabase project's URL and keys. Open Mailpit at `http://127.0.0.1:54324` to read the email. Signup on a localhost app blocks email delivery through hosted Supabase.
 
 ## Google sign-in for local development
 

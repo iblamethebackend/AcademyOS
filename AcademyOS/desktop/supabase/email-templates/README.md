@@ -14,12 +14,10 @@ The correct hosted configuration keys are `mailer_templates_invite_content` and 
 
 The magic-link template is currently dedicated to invitations because this app uses email/password for ordinary sign-in. If ordinary magic-link sign-in is added, provide separate copy and routing for that flow before enabling it. Existing delivered emails retain their original appearance; resend an invitation to receive the updated design.
 
-## Owner registration
+## Account signup verification
 
-Use `confirm-owner.html` for Supabase Auth's **Confirm signup** email template.
-Allow the exact `/auth/callback` URL for each deployed origin and each local origin used for testing.
-Registration and resend request that plain URL. The template sends a signup token hash
-directly to the app callback so verification also works in a browser without the
-original PKCE cookie. The default Supabase confirmation template uses the original
-browser's verifier. An owner who opens that link elsewhere can continue with their
-verified credentials inside registration. Invitation and recovery templates are separate.
+In **Authentication → Emails → Confirm signup**, set the subject to **Your AcademyOS verification code** and paste [confirm-owner.html](confirm-owner.html) into the body. Use the template editor or local Mailpit to preview it. [confirm-owner.txt](confirm-owner.txt) is the plain-text source for a sender that supports a separate text part. The hosted template editor accepts one HTML body.
+
+Set Site URL to `https://www.academy-os.live` and allow the exact `/auth/callback` URL for each origin you support. Keep the last line’s domain in sync with the production hostname so Safari can suggest the code.
+
+Supabase fills `{{ .Token }}` and `{{ .TokenHash }}` from the same signup verification. The code is entered on `/signup`. The link goes to the app callback and works in a browser without the original signup cookies. Both use Supabase’s email OTP expiry and whichever succeeds first consumes the token. Invitation and recovery templates are separate.

@@ -199,16 +199,11 @@ html:has(.workspace-profile-dialog[open]) { overflow: hidden; overscroll-behavio
 }
 @keyframes workspace-profile-spin { to { rotate: 1turn; } }
 
-@keyframes workspace-profile-enter { from { opacity: 0; translate: 0 8px; scale: .96; } to { opacity: 1; translate: 0 0; scale: 1; } }
 @keyframes workspace-profile-slide { from { opacity: 0; translate: 0 100%; } to { opacity: 1; translate: 0 0; } }
 @keyframes workspace-profile-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes workspace-profile-backdrop-out { to { opacity: 0; } }
-.workspace-ui dialog.modal.workspace-profile-dialog[open] { animation: workspace-profile-enter 220ms var(--app-ease); }
-.workspace-ui dialog.modal.workspace-profile-dialog[open]::backdrop { animation: workspace-profile-fade 150ms ease-out both; }
-.workspace-ui dialog.modal.workspace-profile-dialog.is-closing::backdrop { animation: workspace-profile-backdrop-out 150ms ease-in forwards; }
-.workspace-profile-dialog[open] .workspace-profile-body > :not([role="status"]) { animation: workspace-profile-fade 180ms ease-out both; }
-.workspace-profile-dialog[open] .workspace-profile-details { animation-delay: 40ms; }
-.workspace-profile-dialog[open] .workspace-profile-actions { animation-delay: 80ms; }
+.workspace-ui dialog.modal.workspace-profile-dialog[open]::backdrop { animation: workspace-profile-fade var(--workspace-fast) var(--workspace-ease) both; }
+.workspace-ui dialog.modal.workspace-profile-dialog.is-closing::backdrop { animation: workspace-profile-backdrop-out var(--workspace-base) var(--workspace-ease) forwards; }
 
 @media (hover: none) {
   .workspace-profile-copy { opacity: 1; }
@@ -224,7 +219,7 @@ html:has(.workspace-profile-dialog[open]) { overflow: hidden; overscroll-behavio
     border-radius: 24px 24px 0 0;
     translate: 0 var(--sheet-drag, 0px);
   }
-  .workspace-ui dialog.modal.workspace-profile-dialog[open] { animation-name: workspace-profile-slide; }
+  .workspace-ui dialog.modal.workspace-profile-dialog.workspace-floating-panel[open] { animation-name: workspace-profile-slide; }
   .workspace-profile-dialog .modal-sheet-handle {
     display: grid;
     place-items: center;
@@ -237,8 +232,8 @@ html:has(.workspace-profile-dialog[open]) { overflow: hidden; overscroll-behavio
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .workspace-ui dialog.modal.workspace-profile-dialog[open] { animation: workspace-profile-fade 150ms ease-out !important; }
-  .workspace-profile-dialog[open] .workspace-profile-body > :not([role="status"]), .workspace-signout-spinner { animation: none; }
+  .workspace-ui dialog.modal.workspace-profile-dialog.workspace-floating-panel[open] { animation-name: workspace-profile-fade; }
+  .workspace-signout-spinner { animation: none; }
   .workspace-profile-actions *, .workspace-profile-copy { transition: none; }
   .workspace-profile-manage:is(:hover, :active), .workspace-profile-manage:hover > svg { translate: none; scale: 1; }
 }

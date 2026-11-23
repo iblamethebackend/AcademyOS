@@ -1,13 +1,31 @@
 'use client';
-import {useEffect,useRef,useId,cloneElement,isValidElement,type PointerEvent,type ReactElement,type ReactNode,type RefObject} from 'react';
+import {useEffect,useLayoutEffect,useRef,useId,cloneElement,isValidElement,type PointerEvent,type ReactElement,type ReactNode,type RefObject} from 'react';
+import {dashboardDuration,dashboardEase} from '@/lib/motion';
 import {Icon} from './icons';
-export function Modal({title,children,onClose,wide=false,className='',eyebrow='ACADEMYOS WORKSPACE',closeOnBackdrop=true,mobileSheet=false,returnFocus}:{
+export function Modal({title,children,onClose,wide=false,className='',eyebrow='ACADEMYOS WORKSPACE',closeOnBackdrop=true,mobileSheet=false,returnFocus,anchor,dialogId,workspaceMotion=false}:{
  title:string;children:ReactNode;onClose:()=>void;wide?:boolean;className?:string;eyebrow?:string;closeOnBackdrop?:boolean;
  mobileSheet?:boolean;returnFocus?:RefObject<HTMLElement|null>;
+ anchor?:RefObject<HTMLElement|null>;dialogId?:string;workspaceMotion?:boolean;
 }){
  const titleId=useId(),closing=useRef(false),ref=useRef<HTMLDialogElement>(null),closeAnimation=useRef<Animation|null>(null);
  const closeControl=useRef<HTMLButtonElement>(null);
  const dragStart=useRef<number|null>(null);
+ useLayoutEffect(()=>{
+  if(!anchor)return;
+  function position(){
+   const element=ref.current;
+   const bounds=anchor?.current?.getBoundingClientRect();
+   const anchored=Boolean(bounds?.width)&&matchMedia('(width >= 768px)').matches;
+   element?.classList.toggle('workspace-anchored-dialog',anchored);
+   if(anchored&&bounds){
+    element?.style.setProperty('--workspace-panel-top',`${bounds.bottom+8}px`);
+    element?.style.setProperty('--workspace-panel-right',`${Math.max(12,innerWidth-bounds.right)}px`);
+   }
+  }
+  position();
+  window.addEventListener('resize',position);
+  return()=>window.removeEventListener('resize',position);
+ },[anchor]);
  useEffect(()=>{
   const el=ref.current;
   const focusTarget=returnFocus?.current;
@@ -30,11 +48,13 @@ export function Modal({title,children,onClose,wide=false,className='',eyebrow='A
   closing.current=true;el.classList.add('is-closing');
   const sheet=mobileSheet&&matchMedia('(width < 640px)').matches;
   const dragged=el.style.getPropertyValue('--sheet-drag')||'0px';
-  const frames=reduced ? [{opacity:1},{opacity:0}] : [
+  const frames=reduced ? [{opacity:1},{opacity:0}] : workspaceMotion&&!sheet ? [
+   {opacity:1,scale:1},{opacity:0,scale:.98},
+  ] : [
    {opacity:1,translate:`0 ${dragged}`,scale:1},
    {opacity:0,translate:sheet ? '0 100%' : mobileSheet ? '0 8px' : '0 6px',scale:sheet ? 1 : mobileSheet ? 0.96 : 0.99},
   ];
-  const animation=el.animate(frames,{duration:150,easing:'ease-in',fill:'forwards'});
+  const animation=el.animate(frames,{duration:workspaceMotion?dashboardDuration.base:150,easing:workspaceMotion?`cubic-bezier(${dashboardEase.join(',')})`:'ease-in',fill:'forwards'});
   closeAnimation.current=animation;
   function finish(){
    if(closeAnimation.current!==animation)return;
@@ -54,7 +74,7 @@ export function Modal({title,children,onClose,wide=false,className='',eyebrow='A
   if(event.type==='pointerup'&&started!==null&&event.clientY-started>56)close();
   else ref.current?.style.removeProperty('--sheet-drag');
  }
- return <dialog ref={ref} className={'modal'+(wide?' wide':'')+(className?' '+className:'')} aria-modal="true" aria-labelledby={titleId} data-lenis-prevent
+ return <dialog ref={ref} id={dialogId} className={'modal'+(wide?' wide':'')+(className?' '+className:'')} aria-modal="true" aria-labelledby={titleId} data-lenis-prevent
   onCancel={event=>{event.preventDefault();close()}} onClick={event=>{
    if(!closeOnBackdrop||event.target!==event.currentTarget)return;
    const bounds=event.currentTarget.getBoundingClientRect();

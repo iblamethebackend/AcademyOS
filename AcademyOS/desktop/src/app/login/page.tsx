@@ -2,7 +2,6 @@ import {redirect} from 'next/navigation';
 import {googleAuthEnabled,liveSupabase} from '@/lib/supabase/config';
 import {serverSupabase} from '@/lib/supabase/server';
 import {accountAccess} from '@/lib/supabase/account-access';
-import {readPendingSignup} from '@/lib/supabase/pending-signup';
 import {LoginScreen} from '@/components/login-screen';
 
 import './login.css';
@@ -15,7 +14,6 @@ export default async function Page({searchParams}:{searchParams:Promise<{next?:s
   try{
    const client=await serverSupabase(),{data:{user}}=await client.auth.getUser();
    if(user?.email_confirmed_at)destination=(await accountAccess(client,user.id))?.destination||'/dashboard';
-   else if(await readPendingSignup())destination='/dashboard';
   }catch{/* Keep sign-in available during a service interruption. */}
   if(destination)redirect(destination);
  }
