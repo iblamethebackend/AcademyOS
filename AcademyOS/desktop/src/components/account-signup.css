@@ -20,7 +20,6 @@
   --signup-good: #8d9a37;
   --signup-strong: #389367;
   --signup-ease: cubic-bezier(.22, 1, .36, 1);
-  grid-template-rows: 1fr auto;
   min-width: 0;
   background: var(--signup-paper);
   color: var(--signup-text);
@@ -54,28 +53,14 @@
   margin: 0;
   padding: 0;
 }
-.account-signup-left {
+.account-signup-form-wrap {
   display: grid;
-  grid-template-rows: auto 1fr;
+  place-items: center;
   min-width: 0;
-  padding: 24px clamp(24px, 4vw, 64px) 32px;
+  padding: clamp(24px, 5svh, 58px) clamp(24px, 4vw, 64px);
 }
-.account-signup-header, .account-signup-header-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.account-signup-header .academy-brand { gap: 8px; }
-.account-signup-header .academy-brand > svg { width: 31px; height: 31px; }
-.account-signup-header .academy-wordmark { color: var(--signup-text); }
-.account-signup-header .academy-wordmark > span { color: var(--signup-accent); }
-.account-signup-header-actions { gap: 12px; }
-.account-signup-header-actions .academy-theme-switch { font-size: 8px; }
-.account-signup-header-actions p { color: var(--signup-muted); font-size: 13px; white-space: nowrap; }
-.app-entry--signup :is(.account-signup-header-actions a, .account-signup-legal a, .app-entry-footer button) { color: var(--signup-accent); font-weight: 600; }
+.app-entry--signup :is(.account-signup-signin a, .account-signup-legal a, .app-entry-footer button) { color: var(--signup-accent); font-weight: 600; }
 .app-entry--signup :is(a, button):focus-visible, .account-signup-submit-wrap:focus-visible { outline: 2px solid var(--signup-accent); outline-offset: 4px; }
-.account-signup-form-wrap { display: grid; place-items: center; min-width: 0; padding-block: clamp(24px, 5svh, 58px); }
 .account-signup-form { width: min(100%, 420px); min-width: 0; }
 .account-signup-form h1 {
   color: var(--signup-text);
@@ -201,6 +186,8 @@
 .account-signup-divider::before, .account-signup-divider::after { content: ''; flex: 1; height: 1px; background: var(--signup-line); }
 .account-signup-legal { color: var(--signup-muted); font-size: 12px; line-height: 1.5; }
 .account-signup-legal a { text-decoration: underline; text-underline-offset: .15em; }
+.account-signup-signin { margin-top: 16px; color: var(--signup-muted); font-size: 13px; line-height: 1.5; }
+.account-signup-signin a:hover { text-decoration: underline; text-underline-offset: .15em; }
 .app-entry--signup > .app-entry-footer {
   width: 100%;
   padding: 12px max(24px, calc((100% - 1350px) / 2));
@@ -270,14 +257,8 @@
 @media (max-width: 1023px) {
   .app-entry--signup > .account-signup-layout { grid-template-columns: minmax(0, 1fr); }
   .signup-brand-panel { display: none; }
-  .account-signup-left { padding: 15px clamp(16px, 4vw, 32px) 24px; background: radial-gradient(ellipse at 50% 31%, var(--signup-ring), transparent 70%); }
-  .account-signup-form-wrap { padding-block: 22px; }
+  .account-signup-form-wrap { padding: 20px clamp(16px, 4vw, 32px) 28px; background: radial-gradient(ellipse at 50% 31%, var(--signup-ring), transparent 70%); }
   .account-signup-form { width: min(100%, 498px); padding: clamp(22px, 5vw, 40px); border: 1px solid var(--signup-line); border-radius: 24px; background: var(--signup-glass); box-shadow: 0 14px 42px #26144411, 0 1px 3px #26144409; backdrop-filter: blur(18px); }
-}
-@media (max-width: 460px) {
-  .account-signup-header-actions p > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .account-signup-header .academy-wordmark { font-size: 19px; }
-  .account-signup-header .academy-brand > svg { width: 26px; height: 26px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .signup-enter { animation: signup-enter 400ms var(--signup-ease) both; }

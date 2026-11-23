@@ -100,6 +100,7 @@ export function AccountSignupForm({ blocked, pending, error, message, onSubmit, 
         </button>
         <p className="account-signup-legal signup-enter">By signing up you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>
       </form>
+      <p className="account-signup-signin">Already have an account? <Link href="/login">Sign in</Link></p>
     </section>
   );
 }
