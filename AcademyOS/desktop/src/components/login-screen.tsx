@@ -1,15 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
-import { Brand } from './brand';
 import { SchoolRegistrationForm } from './school-registration-form';
 import { PreregistrationForm } from './preregistration-form';
 import { liveSupabase } from '@/lib/supabase/config';
 import { LiveLoginForm, LiveResetPasswordForm, LiveJoinForm } from './live-auth';
 import { SignupForm } from './signup-form';
 import { Modal } from './ui';
-import { ThemeToggle, useTheme } from './theme-toggle';
+import { useTheme } from './theme-toggle';
 import { PublicNavbar } from './landing/public-navbar';
 import { SignupBrandPanel } from './account-signup-form';
 
@@ -32,18 +30,9 @@ export function LoginScreen({ variant = 'login', preregistrationAvailable = fals
   const isAccountSignup = variant === 'account-signup';
   const entryStyle = isAccountSignup ? ' app-entry--signup' : variant === 'login' ? ' app-entry--signin' : '';
   return <div data-theme={theme} className={'app-entry academy-auth' + entryStyle}>
-    {!isAccountSignup && <PublicNavbar theme={theme} toggleTheme={toggleTheme}/>}
+    <PublicNavbar theme={theme} toggleTheme={toggleTheme}/>
     {isAccountSignup ? <main className="account-signup-layout">
-      <div className="account-signup-left">
-        <header className="account-signup-header">
-          <Brand href="/" compact/>
-          <div className="account-signup-header-actions">
-            <ThemeToggle theme={theme} onToggle={toggleTheme}/>
-            <p><span>Already have an account? </span><Link href="/login">Sign in</Link></p>
-          </div>
-        </header>
-        <div className="account-signup-form-wrap"><LiveLoginForm signUp/></div>
-      </div>
+      <div className="account-signup-form-wrap"><LiveLoginForm signUp/></div>
       <SignupBrandPanel/>
     </main> : variant === 'login' ? <main className="app-signin-main"><LiveLoginForm/></main> : <main className="app-entry-main">
       <section className="app-entry-card" data-registration={variant === 'register-school' || variant === 'signup-paused'} aria-label={pageTitles[variant]}>
