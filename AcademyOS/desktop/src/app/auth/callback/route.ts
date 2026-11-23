@@ -3,7 +3,8 @@ import {serverSupabase} from '@/lib/supabase/server';
 import {googleAuthEnabled,liveSupabase} from '@/lib/supabase/config';
 import {accountAccess,selectAccountWorkspace} from '@/lib/supabase/account-access';
 import {safeDestination} from '@/lib/demo-auth';
-import {clearPendingSignup} from '@/lib/supabase/pending-signup';
+import {clearPendingSignup,readPendingSignup,takeGoogleSignupRole} from '@/lib/supabase/pending-signup';
+import {rememberSignupRole} from '@/lib/supabase/account-onboarding';
 
 function googleRedirect(request:NextRequest,path:string,error?:string) {
  const target=new URL(path,request.url);
@@ -21,6 +22,7 @@ function redirectToCallbackTarget(target:URL){
 
 async function finishGoogleSignIn(request:NextRequest) {
  const query=request.nextUrl.searchParams;
+ const role=await takeGoogleSignupRole();
  const code=query.get('code');
  if(!googleAuthEnabled||!code||query.has('error')||query.has('error_code'))return googleRedirect(request,'/login','failed');
  try{
@@ -37,6 +39,7 @@ async function finishGoogleSignIn(request:NextRequest) {
    await selectAccountWorkspace(access);
    return googleRedirect(request,access.destination);
   }
+  await rememberSignupRole(data.user,role);
   return googleRedirect(request,'/dashboard');
  }catch{
   return googleRedirect(request,'/login','failed');
@@ -62,6 +65,10 @@ export async function GET(request:NextRequest){
    else if(hash&&(type==='signup'||type==='email_change'||type==='email'||type==='recovery')){
     const {data,error}=await client.auth.verifyOtp({token_hash:hash,type});
     success=!error&&(!signupLink||!!data.user?.email_confirmed_at);
+    if(success&&signupLink&&data.user){
+     const pending=await readPendingSignup();
+     if(pending?.email===data.user.email?.toLowerCase())await rememberSignupRole(data.user,pending?.role);
+    }
    }
    // A reused link may still have a valid session in this browser.
    if(!success&&!code&&!hash&&!url.searchParams.has('error')&&!url.searchParams.has('error_code')){const {data,error}=await client.auth.getUser();success=!error&&!!data.user?.email_confirmed_at}

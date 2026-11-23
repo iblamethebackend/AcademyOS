@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { ArrowRight, CalendarCheck, Check, CircleAlert, CreditCard, Eye, EyeOff, Info, Landmark, LockKeyhole, Mail, Users } from 'lucide-react';
 import { MotionConfig } from 'motion/react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import type { SignupRole } from '@/lib/signup-verification-client';
+import type { SignupRole } from '@/lib/account-routing';
 import { BrandMark } from './brand';
 import { AnimatedBackground } from './motion-primitives/animated-background';
 import { RainbowLoader } from './ui/rainbow-loader';
@@ -16,8 +16,8 @@ type SignupFormProps = {
   pending: 'form' | 'google' | null;
   error: string;
   message: string;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
-  onGoogleSignUp: () => void;
+  onSubmit: (event: FormEvent<HTMLFormElement>, role: SignupRole) => void;
+  onGoogleSignUp: (role: SignupRole) => void;
   googleIcon: ReactNode;
   initialEmail?: string;
   initialRole?: SignupRole;
@@ -70,7 +70,7 @@ export function AccountSignupForm({ blocked, pending, error, message, onSubmit, 
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (accountType !== 'school' || blocked || pending) return;
+    if (blocked || pending) return;
     const fields = new FormData(event.currentTarget);
     const enteredPassword = String(fields.get('password') ?? '');
     const enteredConfirmation = String(fields.get('confirmPassword') ?? '');
@@ -83,7 +83,7 @@ export function AccountSignupForm({ blocked, pending, error, message, onSubmit, 
       return;
     }
     submitted.current = true;
-    onSubmit(event);
+    onSubmit(event, accountType);
   }
 
   return (
@@ -111,13 +111,9 @@ export function AccountSignupForm({ blocked, pending, error, message, onSubmit, 
           </MotionConfig>
         </div>
       </fieldset>
-      {accountType === 'employee' && <div className="account-signup-employee">
-        <h2>Join your school</h2>
-        <p>Open your school’s invitation email. Need an invite? Ask your school administrator.</p>
-        {!blocked && <Link href="/signup/join">Invitation help <ArrowRight size={15} aria-hidden="true"/></Link>}
-      </div>}
+      {accountType === 'employee' && <p className="account-signup-role-hint">Use the email address your school invited.</p>}
 
-      <form ref={formRef} method="post" onSubmit={submit} aria-busy={!!pending} hidden={accountType === 'employee'}>
+      <form ref={formRef} method="post" onSubmit={submit} aria-busy={!!pending}>
         <div className="account-signup-field signup-enter">
           <label htmlFor="account-signup-email">Email</label>
           <div className="account-signup-input" data-invalid={emailInvalid}>
@@ -187,7 +183,7 @@ export function AccountSignupForm({ blocked, pending, error, message, onSubmit, 
           {blocked && <span className="account-signup-tooltip" role="tooltip" id="signup-paused-hint">{pauseTooltip}</span>}
         </div>
         <div className="account-signup-divider signup-enter">OR</div>
-        <button className="account-signup-google signup-enter" type="button" onClick={onGoogleSignUp} disabled={blocked || !!pending}>
+        <button className="account-signup-google signup-enter" type="button" onClick={() => onGoogleSignUp(accountType)} disabled={blocked || !!pending}>
           {pending === 'google' ? <><RainbowLoader size="inline"/>Opening Google…</> : <>{googleIcon}Continue with Google</>}
         </button>
         <p className="account-signup-legal signup-enter">By signing up, you accept our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>

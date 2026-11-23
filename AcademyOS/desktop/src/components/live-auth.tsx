@@ -12,20 +12,21 @@ import {AccountSignupForm} from './account-signup-form';
 import {SignupEmailVerification,SignupStage} from './signup-email-verification';
 import {dashboardEase} from '@/lib/motion';
 import {readSignupVerification,saveSignupVerification,type SignupVerification} from '@/lib/signup-verification-client';
+import {signupRole,type SignupRole} from '@/lib/account-routing';
 function AuthField({label,name,value,onChange,type='text',readOnly=false,suffix,placeholder,autoComplete,disabled=false,required=true}:{label:string;name?:string;value?:string;onChange?:(value:string)=>void;type?:string;readOnly?:boolean;suffix?:string;placeholder?:string;autoComplete?:string;disabled?:boolean;required?:boolean}){
  const [visible,setVisible]=useState(false);const password=type==='password';const id='auth-'+label.toLowerCase().replace(/[^a-z0-9]+/g,'-');
  return <div className="login-field"><label htmlFor={id}>{label}</label><div className="login-input"><Icon name={suffix?'school':type==='email'?'mail':password?'shield':'people'} size={18}/><input id={id} name={name} aria-label={label} type={password&&visible?'text':type} required={required} value={value} readOnly={readOnly} disabled={disabled} placeholder={placeholder} onChange={e=>onChange?.(e.target.value)} autoComplete={autoComplete||(password?'current-password':type==='email'?'email':'organization')}/>{suffix&&<span className="workspace-suffix">{suffix}</span>}{password&&<button type="button" className="password-visibility" aria-label={visible?'Hide password':'Show password'} aria-pressed={visible} onClick={()=>setVisible(!visible)}><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>{visible&&<path d="m3 3 18 18"/>}</svg></button>}</div></div>
 }
 export function LiveResetPasswordForm(){const router=useRouter();const [password,setPassword]=useState(''),[confirm,setConfirm]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);async function submit(e:FormEvent){e.preventDefault();if(password.length<8||!/[a-z]/i.test(password)||!/[0-9]/.test(password)||password!==confirm){setError('Use matching passwords with 8+ characters, a letter and a number.');return}setBusy(true);const result=await browserSupabase().auth.updateUser({password});setBusy(false);if(result.error){setError('Your reset session is invalid or expired. Request a new recovery email.');return}await browserSupabase().auth.signOut();router.replace('/login');router.refresh()}return <><div className="login-introduction"><h2>A fresh start.</h2><p>Choose a new password for your school account.</p></div><form className="login-form" onSubmit={submit}><AuthField label="New password" type="password" autoComplete="new-password" value={password} onChange={setPassword}/><AuthField label="Confirm new password" type="password" autoComplete="new-password" value={confirm} onChange={setConfirm}/>{error&&<div className="login-form-error" role="alert"><Icon name="warning" size={18}/><p>{error}</p></div>}<button className="login-submit" disabled={busy}>{busy?'Updating password…':'Save new password'}</button><Link href="/login" className="login-retry">Back to sign in</Link></form><div className="login-card-footer"><Icon name="shield" size={14}/><span>Your school controls your account and access.</span></div></>}
-export function LiveLoginForm({signUp=false,pendingSignupEmail=null,expiredSignupLink=false}:{
- signUp?:boolean;pendingSignupEmail?:string|null;expiredSignupLink?:boolean;
+export function LiveLoginForm({signUp=false,pendingSignupEmail=null,pendingSignupRole='school',expiredSignupLink=false}:{
+ signUp?:boolean;pendingSignupEmail?:string|null;pendingSignupRole?:SignupRole;expiredSignupLink?:boolean;
 }){
  const [recovery,setRecovery]=useState(false);
  const [pending,setPending]=useState<'form'|'google'|null>(null);
  const [error,setError]=useState('');
  const [message,setMessage]=useState('');
  const [verification,setVerification]=useState<SignupVerification|null>(
-  pendingSignupEmail?{email:pendingSignupEmail,role:'school',resendAt:0}:null,
+  pendingSignupEmail?{email:pendingSignupEmail,role:pendingSignupRole,resendAt:0}:null,
  );
  const [signupDefaults,setSignupDefaults]=useState<SignupVerification|null>(null);
  const [linkExpired,setLinkExpired]=useState(expiredSignupLink);
@@ -33,9 +34,9 @@ export function LiveLoginForm({signUp=false,pendingSignupEmail=null,expiredSignu
  const blocked=signUp&&!accountSignupsEnabled;
 
  useEffect(()=>{
-  if(pendingSignupEmail)setVerification(readSignupVerification(pendingSignupEmail));
+  if(pendingSignupEmail)setVerification(readSignupVerification(pendingSignupEmail,pendingSignupRole));
   else if(signUp)saveSignupVerification(null);
- },[pendingSignupEmail,signUp]);
+ },[pendingSignupEmail,pendingSignupRole,signUp]);
 
  useEffect(()=>{
   const query=new URLSearchParams(location.search);
@@ -47,7 +48,7 @@ export function LiveLoginForm({signUp=false,pendingSignupEmail=null,expiredSignu
   return ()=>window.removeEventListener('pageshow',restoreForm);
  },[]);
 
- async function submit(event:FormEvent<HTMLFormElement>){
+ async function submit(event:FormEvent<HTMLFormElement>,role?:SignupRole){
   event.preventDefault();
   if(pending||blocked)return;
   const fields=new FormData(event.currentTarget);
@@ -65,14 +66,14 @@ export function LiveLoginForm({signUp=false,pendingSignupEmail=null,expiredSignu
    }
    const response=await fetch('/api/account/entry',{
     method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({action:signUp?'sign-up':'sign-in',email,password}),
+    body:JSON.stringify({action:signUp?'sign-up':'sign-in',email,password,role}),
    });
    const data=await response.json();
    if(!response.ok)throw new Error(data.error||'Unable to access your account.');
    if(signUp&&data.verification?.email){
     const details:SignupVerification={
      email:data.verification.email,
-     role:'school',
+     role:signupRole(data.verification.role)??role??'school',
      resendAt:Date.parse(data.verification.resendAt)||0,
      sent:data.verification.sent,
     };
@@ -89,11 +90,16 @@ export function LiveLoginForm({signUp=false,pendingSignupEmail=null,expiredSignu
   }
  }
 
- async function continueWithGoogle(){
+ async function continueWithGoogle(role?:SignupRole){
   if(pending||blocked)return;
   if(!googleAuthEnabled){setError('Google sign-in is unavailable. Continue with email.');return}
   setPending('google');setError('');setMessage('');
   try{
+   const prepare=await fetch('/api/account/entry',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action:'prepare-google',role:role??null}),
+   });
+   if(!prepare.ok)throw new Error('Could not prepare Google sign-in.');
    const callback=new URL('/auth/callback?flow=google',location.origin);
    const {data,error}=await browserSupabase().auth.signInWithOAuth({
     provider:'google',
@@ -121,7 +127,7 @@ export function LiveLoginForm({signUp=false,pendingSignupEmail=null,expiredSignu
   localPreview={!liveSupabase}
   createAccountHref="/signup"
   onSignIn={submit}
-  onGoogleSignIn={continueWithGoogle}
+  onGoogleSignIn={()=>continueWithGoogle()}
   onResetPassword={()=>switchRecovery(true)}
   onBackToSignIn={()=>switchRecovery(false)}
  />;

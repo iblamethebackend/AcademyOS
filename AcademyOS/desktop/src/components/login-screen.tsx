@@ -11,6 +11,7 @@ import { useTheme } from './theme-toggle';
 import { PublicNavbar } from './landing/public-navbar';
 import { SignupBrandPanel } from './account-signup-form';
 import { SignupVerificationResult } from './signup-email-verification';
+import type {SignupRole} from '@/lib/account-routing';
 
 type Variant = 'login' | 'signup' | 'account-signup' | 'register-school' | 'reset-password' | 'signup-paused' | 'signup-result';
 const pageTitles: Record<Variant, string> = {
@@ -24,11 +25,12 @@ const pageTitles: Record<Variant, string> = {
 };
 
 export function LoginScreen({
-  variant = 'login', preregistrationAvailable = false, pendingSignupEmail = null, expiredSignupLink = false, signupVerified = false,
+  variant = 'login', preregistrationAvailable = false, pendingSignupEmail = null, pendingSignupRole, expiredSignupLink = false, signupVerified = false,
 }: {
   variant?: Variant;
   preregistrationAvailable?: boolean;
   pendingSignupEmail?: string | null;
+  pendingSignupRole?: SignupRole;
   expiredSignupLink?: boolean;
   signupVerified?: boolean;
 }) {
@@ -37,19 +39,20 @@ export function LoginScreen({
   const isAccountSignup = variant === 'account-signup';
   const isSchoolJoin = variant === 'signup' && liveSupabase;
   const useSignupLayout = isAccountSignup || isSchoolJoin;
-  const entryStyle = useSignupLayout || variant === 'signup-result' ? ' app-entry--signup' : variant === 'login' ? ' app-entry--signin' : '';
+  const isRegistration = variant === 'register-school';
+  const entryStyle = isRegistration ? ' app-entry--signup app-entry--registration' : useSignupLayout || variant === 'signup-result' ? ' app-entry--signup' : variant === 'login' ? ' app-entry--signin' : '';
   return <div data-theme={theme} className={'app-entry academy-auth' + entryStyle}>
     <PublicNavbar theme={theme} toggleTheme={toggleTheme}/>
     {useSignupLayout ? <main className="account-signup-layout">
-      <div className="account-signup-form-wrap">{isSchoolJoin ? <LiveJoinForm/> : <LiveLoginForm signUp pendingSignupEmail={pendingSignupEmail} expiredSignupLink={expiredSignupLink}/>}</div>
+      <div className="account-signup-form-wrap">{isSchoolJoin ? <LiveJoinForm/> : <LiveLoginForm signUp pendingSignupEmail={pendingSignupEmail} pendingSignupRole={pendingSignupRole} expiredSignupLink={expiredSignupLink}/>}</div>
       <SignupBrandPanel/>
     </main> : variant === 'signup-result' ? <main className="account-signup-form-wrap signup-result-wrap">
       <SignupVerificationResult verified={signupVerified}/>
-    </main> : variant === 'login' ? <main className="app-signin-main"><LiveLoginForm/></main> : <main className="app-entry-main">
-      <section className="app-entry-card" data-registration={variant === 'register-school' || variant === 'signup-paused'} aria-label={pageTitles[variant]}>
+    </main> : variant === 'login' ? <main className="app-signin-main"><LiveLoginForm/></main>
+    : isRegistration ? <main className="registration-layout"><SchoolRegistrationForm/></main> : <main className="app-entry-main">
+      <section className="app-entry-card" data-registration={variant === 'signup-paused'} aria-label={pageTitles[variant]}>
         {!liveSupabase && variant !== 'signup-paused' && <p className="app-entry-status">Local preview</p>}
         {variant === 'signup-paused' ? <PreregistrationForm available={preregistrationAvailable}/>
-          : variant === 'register-school' ? <SchoolRegistrationForm/>
           : variant === 'signup' ? <SignupForm/>
           : <LiveResetPasswordForm/>}
       </section>

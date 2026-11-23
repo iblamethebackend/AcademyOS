@@ -1,9 +1,22 @@
 import {validSchoolTimezone,validSchoolAddress} from './school-timezones';
 import {initialState,type State,slugValid,id} from './model';
+import {validContactNumber} from './phone-input';
 export const REGISTERED_SCHOOLS_KEY='academyos.registered-schools.v1';
 export const SETUP_KEY='academyos.desktop.setup.v1';
 export type RegisteredSchool=Registration & {createdAt:number};
 export type Registration={ownerName:string;email:string;name:string;slug:string;board:string;city:string;phone:string;timezone?:string;address:string};
+
+export function schoolRegistrationErrors(data: Registration) {
+ const errors: Partial<Record<keyof Registration, string>> = {};
+ if (data.ownerName.trim().length < 2) errors.ownerName = 'Enter your full name as the school owner.';
+ if (data.name.trim().length < 3) errors.name = 'Enter the school name using at least 3 characters.';
+ if (data.phone.trim().length > 20 || !validContactNumber(data.phone.trim())) errors.phone = 'Enter a valid school contact number.';
+ if (data.board.trim().length < 2) errors.board = 'Enter your board or curriculum.';
+ if (data.city.trim().length < 2) errors.city = 'Enter your campus city using at least 2 characters.';
+ if (!validSchoolAddress(data.address)) errors.address = 'Enter your school address (5–500 characters).';
+ if (!slugValid(data.slug)) errors.slug = 'Use 3–40 lowercase letters, numbers or single hyphens for the workspace address.';
+ return errors;
+}
 export function registeredSchools():RegisteredSchool[]{try{const value=JSON.parse(localStorage.getItem(REGISTERED_SCHOOLS_KEY)||'[]');return Array.isArray(value)?value.filter(s=>s&&slugValid(s.slug||'')&&typeof s.email==='string'&&typeof s.ownerName==='string'&&typeof s.createdAt==='number'&&['name','board','city','phone'].every(k=>typeof s[k]==='string')):[]}catch{return []}}
 export function findRegisteredSchool(slug:string,email:string){return registeredSchools().find(s=>s.slug===slug.toLowerCase()&&s.email===email.toLowerCase())}
 export function schoolSlugTaken(slug:string){return ['greenfield','admin','login','signup','register','api','www','setup','dashboard'].includes(slug)||registeredSchools().some(s=>s.slug===slug)}

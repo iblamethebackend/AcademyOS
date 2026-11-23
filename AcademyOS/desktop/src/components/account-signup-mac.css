@@ -91,6 +91,7 @@
   text-wrap: balance;
 }
 .account-signup-create[data-ui="mac"] .account-signup-type { margin-bottom: 16px; }
+.account-signup-role-hint { margin: -4px 0 16px; color: var(--label-2); }
 .account-signup-form[data-ui="mac"] .account-signup-field > label {
   margin-bottom: 6px;
   color: var(--label);
