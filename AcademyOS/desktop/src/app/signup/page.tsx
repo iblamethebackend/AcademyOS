@@ -3,9 +3,12 @@ import {LoginScreen} from '@/components/login-screen';
 import {liveSupabase} from '@/lib/supabase/config';
 import {serverSupabase} from '@/lib/supabase/server';
 import {readPendingSignup} from '@/lib/supabase/pending-signup';
+import {ClerkSignupScreen} from '@/components/clerk-account-screen';
+import {clerkAccountMode} from '@/lib/clerk-account';
 import '../login/login.css';
 export const metadata={title:'Create your account · AcademyOS'};
 export default async function Page({searchParams}:{searchParams:Promise<{verification?:string}>}){
+ if(clerkAccountMode())return <ClerkSignupScreen entry/>;
  let pending:Awaited<ReturnType<typeof readPendingSignup>>=null;
  if(liveSupabase){
   const client=await serverSupabase();

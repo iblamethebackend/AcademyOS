@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { SchoolRegistrationForm } from './school-registration-form';
 import { PreregistrationForm } from './preregistration-form';
 import { liveSupabase } from '@/lib/supabase/config';
@@ -25,7 +25,7 @@ const pageTitles: Record<Variant, string> = {
 };
 
 export function LoginScreen({
-  variant = 'login', preregistrationAvailable = false, pendingSignupEmail = null, pendingSignupRole, expiredSignupLink = false, signupVerified = false,
+  variant = 'login', preregistrationAvailable = false, pendingSignupEmail = null, pendingSignupRole, expiredSignupLink = false, signupVerified = false, accountContent,
 }: {
   variant?: Variant;
   preregistrationAvailable?: boolean;
@@ -33,18 +33,19 @@ export function LoginScreen({
   pendingSignupRole?: SignupRole;
   expiredSignupLink?: boolean;
   signupVerified?: boolean;
+  accountContent?: ReactNode;
 }) {
   const [help, setHelp] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const isAccountSignup = variant === 'account-signup';
   const isSchoolJoin = variant === 'signup' && liveSupabase;
-  const useSignupLayout = isAccountSignup || isSchoolJoin;
+  const useSignupLayout = isAccountSignup || isSchoolJoin || (variant==='login'&&!!accountContent);
   const isRegistration = variant === 'register-school';
   const entryStyle = isRegistration ? ' app-entry--signup app-entry--registration' : useSignupLayout || variant === 'signup-result' ? ' app-entry--signup' : variant === 'login' ? ' app-entry--signin' : '';
   return <div data-theme={theme} className={'app-entry academy-auth' + entryStyle}>
     <PublicNavbar theme={theme} toggleTheme={toggleTheme}/>
     {useSignupLayout ? <main className="account-signup-layout">
-      <div className="account-signup-form-wrap">{isSchoolJoin ? <LiveJoinForm/> : <LiveLoginForm signUp pendingSignupEmail={pendingSignupEmail} pendingSignupRole={pendingSignupRole} expiredSignupLink={expiredSignupLink}/>}</div>
+      <div className="account-signup-form-wrap">{accountContent ?? (isSchoolJoin ? <LiveJoinForm/> : <LiveLoginForm signUp pendingSignupEmail={pendingSignupEmail} pendingSignupRole={pendingSignupRole} expiredSignupLink={expiredSignupLink}/>)}</div>
       <SignupBrandPanel/>
     </main> : variant === 'signup-result' ? <main className="account-signup-form-wrap signup-result-wrap">
       <SignupVerificationResult verified={signupVerified}/>

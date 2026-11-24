@@ -1,4 +1,7 @@
 import {NextResponse,type NextRequest} from 'next/server';
+import {auth as clerkAuth} from '@clerk/nextjs/server';
+import {cookies} from 'next/headers';
+import {clerkAccountMode,clerkAccountConfigured} from '@/lib/clerk-account';
 import {createHmac} from 'node:crypto';
 import {isIP} from 'node:net';
 import {adminSupabase} from '@/lib/supabase/admin';
@@ -10,6 +13,7 @@ import {rememberSignupRole} from '@/lib/supabase/account-onboarding';
 import {signupRole} from '@/lib/account-routing';
 import {accountAccess,selectAccountWorkspace} from '@/lib/supabase/account-access';
 import {signupMailAvailable,signupVerificationLimit} from '@/lib/supabase/signup-verification';
+import {clerkWorkspaceCookie,revokeClerkWorkspaceSession} from '@/lib/supabase/clerk-session';
 
 const reply=(body:object,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 
@@ -57,11 +61,13 @@ export async function POST(request:NextRequest){
  const origin=request.headers.get('origin');
  const host=request.headers.get('host');
  if(!host||origin!==request.nextUrl.protocol+'//'+host)return reply({error:'Invalid request origin.'},403);
- if(!liveSupabase)return reply({error:'Account access requires a connected Supabase project.'},503);
  let body;
  try{body=await request.json()}catch{return reply({error:'Invalid account request.'},400)}
  if(!body||typeof body!=='object')return reply({error:'Invalid account request.'},400);
  const {action}=body;
+ const clerkMode=clerkAccountMode();
+ if(clerkMode&&action!=='sign-out')return reply({error:'Use Clerk to sign in or create an account.'},410);
+ if(!liveSupabase)return reply({error:'Account access requires a connected Supabase project.'},503);
  try{
   const client=await serverSupabase();
   const {auth}=client;
@@ -74,6 +80,13 @@ export async function POST(request:NextRequest){
    return reply({ok:true});
   }
   if(action==='sign-out'){
+   if(clerkMode==='connected'){
+    if(!clerkAccountConfigured())return reply({error:'Sign-out is temporarily unavailable.'},503);
+    await revokeClerkWorkspaceSession((await clerkAuth()).sessionId);
+    const store=await cookies();
+    store.delete(clerkWorkspaceCookie);
+    store.delete('academyos-clerk-invitation');
+   }
    await clearPendingSignup();
    const {error}=await auth.signOut({scope:'local'});
    if(error&&error.name!=='AuthSessionMissingError')return reply({error:'Sign-out failed. Try again.'},503);
