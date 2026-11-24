@@ -10,6 +10,8 @@
     "test:e2e": "node scripts/review.mjs"
   },
   "dependencies": {
+    "@clerk/nextjs": "7.10.8",
+    "@clerk/ui": "1.44.4",
     "@designcodeio/threeui": "1.2.0",
     "@radix-ui/react-tabs": "1.2.1",
     "@react-three/drei": "10.7.9",

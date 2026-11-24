@@ -9,6 +9,7 @@ import {schoolLogoObjectPath} from '@/lib/campuses';
 import {schoolFilesBucket} from '@/lib/staff-tasks';
 import {teacherPhotoBucket,teacherPhotoPath} from '@/lib/teacher/profile-photo';
 import {TeacherShell} from '@/components/teacher/teacher-shell';
+import {clerkAccountMode} from '@/lib/clerk-account';
 import '../workspace/workspace.css';
 import '../workspace/workspace-theme.css';
 import './teacher.css';
@@ -35,7 +36,7 @@ export default async function TeacherLayout({children}:{children:React.ReactNode
   const photoUrl=photo?.data?.signedUrl;
   const schoolLogoUrl=logo?.data?.signedUrl;
   const text=(value:unknown)=>typeof value==='string'?value.trim():'';
-  account={...teacher,schoolLogoUrl,member:{...teacher.member,name:text(metadata.teacher_profile_name)||teacher.member.name,email:user.email||teacher.member.email},
+  account={...teacher,schoolLogoUrl,clerkManagedEmail:clerkAccountMode()==='connected',member:{...teacher.member,name:text(metadata.teacher_profile_name)||teacher.member.name,email:user.email||teacher.member.email},
    profile:{phone:text(metadata.contact_phone),bio:text(metadata.bio),pendingEmail:user.new_email||'',photoPath,photoUrl}};
 
  }

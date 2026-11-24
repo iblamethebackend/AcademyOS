@@ -7,13 +7,14 @@ import {adminSupabase} from '@/lib/supabase/admin';
 import {invitationIdValid,invitationPasswordValid} from '@/lib/invitations';
 import {hasGoogleIdentity} from '@/lib/supabase/account-onboarding';
 import {accountAccess,selectAccountWorkspace} from '@/lib/supabase/account-access';
+import {clerkAccountMode} from '@/lib/clerk-account';
 import type {User} from '@supabase/supabase-js';
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 
 type ServerClient = Awaited<ReturnType<typeof serverSupabase>>;
 
 async function needsInvitationPassword(client: ServerClient,user: User) {
- if (!user.invited_at || hasGoogleIdentity(user)) return false;
+ if (clerkAccountMode()==='connected'||!user.invited_at||hasGoogleIdentity(user)) return false;
  const {data} = await client.auth.getClaims();
  return !data?.claims.amr?.some(entry => typeof entry === 'string' ? entry === 'password' : entry.method === 'password');
 }
@@ -56,6 +57,9 @@ export async function POST(request:NextRequest){
  try{
   const body=await request.json();
   if(!body||typeof body!=='object')return reply({error:'Invalid invitation request.'},400);
+  if(clerkAccountMode()==='connected'&&body.action!=='join-matching'&&body.action!=='join-code'){
+   return reply({error:'Sign in with Clerk and use your school invitation code.'},410);
+  }
   const client=await serverSupabase();
   if(body.action==='join-matching'||body.action==='join-code'){
    const {data:{user}}=await client.auth.getUser();

@@ -16,6 +16,22 @@ School setup uses an owner-controlled workspace document with revision checks. S
 
 Run `npm ci` and `npm run dev` from this directory. Open `http://localhost:3000`. Connected mode requires the Supabase configuration described in [the backend setup guide](supabase/README.md). Browser-local preview mode uses fictional records and device storage.
 
+### Clerk authentication preview
+
+Use the development instance of the selected Clerk application. Set `ACADEMYOS_CLERK_PREVIEW=true` in `.env.local` and configure `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` with that instance's test keys. Restart Next.js and open `/clerk-preview/sign-in`. The sign-up link opens the Clerk sign-up flow. A successful session lands on `/clerk-preview`, where you can sign out.
+
+The preview requires the flag and test keys. Clerk users created here exist in the Clerk development instance. School workspaces and invitations continue to use Supabase. The standard account routes use Supabase Auth when no Clerk account mode is configured.
+
+### Clerk on the standard account routes
+
+Set `ACADEMYOS_CLERK_AUTH_MODE=preview` with Clerk development keys to test the regular `/login` and `/signup` routes. Signup and sign-in land on a signed-in test page. Unsetting the mode restores Supabase entry. The standalone `/clerk-preview` remains available under its own flag.
+
+To test real school access, use a staging database and Clerk instance. In Supabase apply `supabase/clerk-invited-identity.sql` after `supabase/invitations.sql`. Set `ACADEMYOS_CLERK_AUTH_MODE=connected` with the existing Supabase server configuration and matching Clerk keys. In Clerk, configure the desired email and social sign-in methods, require verified email, and set the session inactivity limit to three days to match AcademyOS. Match Clerk sign-up availability to the AcademyOS signup pause when signup is closed.
+
+Before enabling connected mode for existing accounts, migrate them to the target Clerk instance with their Supabase Auth UUID as Clerk `externalId`. Workspace ownership and invitation membership use that UUID. The handoff requires a verified matching primary email. Users who previously enrolled in MFA must enroll in Clerk. Use the same account during migration instead of creating a duplicate Clerk user. New Clerk users and pending invited identities get a linked Supabase identity for workspace access and Storage policies. AcademyOS roles and memberships stay in Supabase.
+
+Verify a migrated owner, a new school signup, an employee invitation, and sign-out on staging before using connected mode on the live site. [Clerk's Supabase migration guide](https://clerk.com/docs/guides/development/migrating/supabase)
+
 ## Validation
 
 ```powershell

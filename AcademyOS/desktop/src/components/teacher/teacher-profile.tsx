@@ -46,7 +46,7 @@ export function TeacherProfile({account,onClose}:{account:TeacherAccount;onClose
   if(busy)return;
   const displayName=name.trim();
   if(!displayName){setError('Enter your name.');return}
-  const address=email.trim(),changeEmail=address.toLowerCase()!==account.member.email.toLowerCase();
+  const address=email.trim(),changeEmail=!account.clerkManagedEmail&&address.toLowerCase()!==account.member.email.toLowerCase();
   setBusy(true);setError('');
   try{
    const client=browserSupabase();
@@ -116,8 +116,8 @@ export function TeacherProfile({account,onClose}:{account:TeacherAccount;onClose
     <small className="tr-profile-wide">Your name, photo, phone number and bio are visible to your school team.</small>
     <label>Full name<input autoComplete="name" required maxLength={100} value={name} onChange={e=>setName(e.target.value)}/></label>
     <label>Phone number<input type="tel" autoComplete="tel" maxLength={32} placeholder="Add a phone number" value={phone} onChange={e=>setPhone(e.target.value)}/></label>
-    <label className="tr-profile-wide">Sign-in email<input type="email" autoComplete="email" required maxLength={254} value={email} onChange={e=>setEmail(e.target.value)}/>
-     {account.profile?.pendingEmail&&<small>Awaiting email confirmation for {account.profile.pendingEmail}</small>}
+    <label className="tr-profile-wide">Sign-in email<input type="email" autoComplete="email" required maxLength={254} value={email} readOnly={account.clerkManagedEmail} onChange={e=>setEmail(e.target.value)}/>
+     {account.clerkManagedEmail?<small>Contact your school administrator to change your sign-in email.</small>:account.profile?.pendingEmail&&<small>Awaiting email confirmation for {account.profile.pendingEmail}</small>}
     </label>
     <label className="tr-profile-wide">About me <textarea rows={3} maxLength={500} placeholder="Tell your team a little about yourself" value={bio} onChange={e=>setBio(e.target.value)}/></label>
    </fieldset>

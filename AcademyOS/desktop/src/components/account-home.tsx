@@ -20,7 +20,7 @@ async function joinSchool(action:'join-matching'|'join-code',code?:string,signal
  return result;
 }
 
-export function AccountHome({email,autoMatch}:{email:string;autoMatch:boolean}){
+export function AccountHome({email,autoMatch,invitationCode}:{email:string;autoMatch:boolean;invitationCode?:string}){
  const [signingOut,setSigningOut]=useState(false);
  const [error,setError]=useState('');
  const [matching,setMatching]=useState(autoMatch);
@@ -89,7 +89,7 @@ export function AccountHome({email,autoMatch}:{email:string;autoMatch:boolean}){
        <div className="account-signup-input" data-invalid={!!error}>
         <Mail size={15} aria-hidden="true"/>
         <input id="school-invitation-code" name="code" autoComplete="off" autoCapitalize="none" spellCheck={false}
-         maxLength={80} onChange={()=>setError('')}
+         maxLength={80} defaultValue={invitationCode} onChange={()=>setError('')}
          placeholder="Enter your code" required disabled={submitting||signingOut}
          aria-invalid={!!error} aria-describedby={error?'join-school-error':'join-school-email'}/>
        </div>

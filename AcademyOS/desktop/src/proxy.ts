@@ -1,11 +1,51 @@
 import {createServerClient} from '@supabase/ssr';
-import {NextResponse,type NextRequest} from 'next/server';
+import {clerkMiddleware} from '@clerk/nextjs/server';
+import {NextResponse,type NextFetchEvent,type NextRequest} from 'next/server';
 import type {User} from '@supabase/supabase-js';
+import {clerkPreview,clerkPreviewEnabled} from '@/lib/clerk-preview';
+import {clerkAccount,clerkAccountConfigured,clerkAccountMode} from '@/lib/clerk-account';
+import {clerkWorkspaceCookie,revokeClerkWorkspaceSession,validClerkWorkspaceSession} from '@/lib/supabase/clerk-session';
+import {signupsPaused} from '@/lib/signup-availability';
 import {checkSessionActivity} from '@/lib/supabase/session-activity';
 import {liveSupabase,supabaseConfig} from '@/lib/supabase/config';
-export async function proxy(request:NextRequest){
+const clerkPreviewMiddleware=clerkMiddleware({signInUrl:clerkPreview.signIn,signUpUrl:clerkPreview.signUp});
+const clerkEntryPath=(path:string)=>path==='/login'||path.startsWith('/login/')||
+ (path==='/signup'||path.startsWith('/signup/'))&&!['/signup/join','/signup/verified'].includes(path)||path.startsWith('/auth/clerk/');
+const clerkAccountMiddleware=clerkMiddleware(async (auth,request)=>{
+ const path=request.nextUrl.pathname;
+ if(clerkEntryPath(path)||path==='/api/account/entry'||path==='/invite/accept'||path==='/register-school'&&signupsPaused)return;
+ if(path==='/auth/callback'||path==='/signup/verified'||path==='/reset-password')return NextResponse.redirect(new URL('/login',request.url));
+ const {userId,sessionId}=await auth();
+ return supabaseProxy(request,{userId,sessionId});
+},{signInUrl:clerkAccount.signIn,signUpUrl:clerkAccount.signUp});
+
+const withoutClerkSelfRewrite=(request:NextRequest,response:Response|null|void)=>{
+  // Clerk forwards session headers with a self-rewrite. Keep the headers, while
+  // avoiding a loopback proxy when Next normalizes 127.0.0.1 to localhost.
+ if(response?.headers.get('x-middleware-rewrite')===request.url){
+  response.headers.delete('x-middleware-rewrite');
+  response.headers.set('x-middleware-next','1');
+ }
+ return response;
+};
+
+export async function proxy(request:NextRequest,event:NextFetchEvent){
+ const path=request.nextUrl.pathname;
+ if(path===clerkPreview.home||path.startsWith(clerkPreview.home+'/')){
+  return clerkPreviewEnabled()?withoutClerkSelfRewrite(request,await clerkPreviewMiddleware(request,event)):NextResponse.next();
+ }
+ const mode=clerkAccountMode();
+ if(mode==='connected'||mode==='preview'&&(clerkEntryPath(path)||path==='/api/account/entry'||path==='/auth/callback')){
+  if(clerkAccountConfigured())return withoutClerkSelfRewrite(request,await clerkAccountMiddleware(request,event));
+  return clerkEntryPath(path)?NextResponse.next():new NextResponse('Account access is temporarily unavailable.',{status:503});
+ }
+ return supabaseProxy(request);
+}
+
+async function supabaseProxy(request:NextRequest,clerk?:{userId:string|null;sessionId:string|null}){
  // The destination handler verifies both identity and activity on its own client.
- if(!liveSupabase||request.nextUrl.pathname==='/api/account/destination')return NextResponse.next();
+ if(clerk&&!liveSupabase)return new NextResponse('Workspace storage is temporarily unavailable.',{status:503});
+ if(!liveSupabase||!clerk&&request.nextUrl.pathname==='/api/account/destination')return NextResponse.next();
 
  // Supabase can return PKCE codes to the Site URL when a callback URL is unavailable.
  if(request.nextUrl.pathname==='/'){
@@ -36,11 +76,23 @@ export async function proxy(request:NextRequest){
  let authenticated=false,inactive=false;let user:User|null=null;
  try{const {data,error}=await client.auth.getUser();user=data.user;authenticated=!!user&&!error}
  catch{/* Fail closed when the Auth service is unavailable. */}
- if(authenticated&&user&&request.nextUrl.pathname!=='/api/account/activity'){
+ if(clerk){
+  const linked=authenticated&&user&&clerk.userId&&clerk.sessionId&&await validClerkWorkspaceSession(client,user,clerk.userId,clerk.sessionId,request.cookies.get(clerkWorkspaceCookie)?.value);
+  if(!linked){
+   if(request.nextUrl.pathname.startsWith('/api/'))return NextResponse.json({code:'SIGNED_OUT'},{status:401,headers:{'Cache-Control':'private, no-store'}});
+   return NextResponse.redirect(new URL(clerk.userId?clerkAccount.complete:clerkAccount.signIn,request.url));
+  }
+ }
+ if(authenticated&&user&&(clerk||request.nextUrl.pathname!=='/api/account/activity')){
   try{
    const touch=request.headers.get('sec-fetch-dest')==='document'&&!request.headers.has('next-router-prefetch')&&request.headers.get('purpose')!=='prefetch';
    const activity=await checkSessionActivity(client,user,touch);
-   if(!activity.active){inactive=true;authenticated=false;await client.auth.signOut({scope:'local'})}
+   if(!activity.active){
+    inactive=true;authenticated=false;
+    if(clerk)await revokeClerkWorkspaceSession(clerk.sessionId);
+    await client.auth.signOut({scope:'local'});
+    if(clerk)response.cookies.delete(clerkWorkspaceCookie);
+   }
   }catch{
    const failed=NextResponse.json({error:'Unable to verify your session. Please retry.'},{status:503});response.cookies.getAll().forEach(c=>failed.cookies.set(c));failed.headers.set('Cache-Control','private, no-store');return failed;
   }
@@ -48,7 +100,7 @@ export async function proxy(request:NextRequest){
  if(inactive&&request.nextUrl.pathname.startsWith('/api/')){const denied=NextResponse.json({code:'SESSION_INACTIVE',error:'You have been signed out after three days of inactivity.'},{status:401});response.cookies.getAll().forEach(c=>denied.cookies.set(c));denied.headers.set('Cache-Control','private, no-store');return denied}
  // The personal dashboard redirects pending signups to email verification.
  const protectedPath=/^\/(workspace|setup|staff|teacher|director)(\/|$)/.test(request.nextUrl.pathname);
- if((protectedPath&&!authenticated)||(inactive&&request.nextUrl.pathname==='/dashboard')){
+ if((protectedPath&&!authenticated)||(inactive&&(clerk||request.nextUrl.pathname==='/dashboard'))){
   const target=new URL('/login',request.url);target.searchParams.set('next',request.nextUrl.pathname);if(inactive)target.searchParams.set('reason','inactive');
   const redirect=NextResponse.redirect(target);
   response.cookies.getAll().forEach(c=>redirect.cookies.set(c));
@@ -61,4 +113,4 @@ export async function proxy(request:NextRequest){
  }
  response.headers.set('Cache-Control','private, no-store');return response;
 }
-export const config={matcher:[{source:'/',has:[{type:'query',key:'code'}]},'/director/:path*','/teacher/:path*','/staff/:path*','/invite/:path*','/api/invitations/:path*','/api/account/:path*','/workspace/:path*','/setup/:path*','/dashboard/:path*','/login','/signup/:path*','/register-school','/reset-password','/auth/:path*','/api/workspace/:path*']};
+export const config={matcher:[{source:'/',has:[{type:'query',key:'code'}]},'/director/:path*','/teacher/:path*','/staff/:path*','/invite/:path*','/api/invitations/:path*','/api/account/:path*','/workspace/:path*','/setup/:path*','/dashboard/:path*','/login/:path*','/signup/:path*','/register-school','/reset-password','/auth/:path*','/api/workspace/:path*','/clerk-preview/:path*']};
