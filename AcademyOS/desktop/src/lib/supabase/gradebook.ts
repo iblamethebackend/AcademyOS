@@ -1,7 +1,6 @@
 import 'server-only';
-import {academicToday,periodLabels} from '@/lib/academic-timetable';
+import {academicToday,academicTimezone,periodLabels} from '@/lib/academic-timetable';
 import {gradebookPageSize,type MarkEntry,type MarksWindow} from '@/lib/gradebook';
-import {validSchoolTimezone} from '@/lib/school-timezones';
 import {academicReply,type AcademicScope} from './academic-timetable';
 
 const fields = 'id,class_id,teacher_member_id,subject,title,opens_on,closes_on,max_score,revision,closed_at,submitted_at';
@@ -20,8 +19,7 @@ export function marksDatabaseError(error: unknown) {
 }
 
 export function marksTimezone(scope: AcademicScope) {
-  const timezone = scope.state.school.timezone;
-  return validSchoolTimezone(timezone) ? timezone : 'UTC';
+  return academicTimezone(scope.state);
 }
 
 export function marksPage(params: URLSearchParams) {

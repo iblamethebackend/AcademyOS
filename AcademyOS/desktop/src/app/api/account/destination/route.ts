@@ -4,6 +4,7 @@ import {accountAccess,selectAccountWorkspace} from '@/lib/supabase/account-acces
 import {currentUser} from '@clerk/nextjs/server';
 import {clerkAccountMode} from '@/lib/clerk-account';
 import {checkSessionActivity} from '@/lib/supabase/session-activity';
+import {hasFamilyAccess} from '@/lib/supabase/family-access';
 
 export async function GET(request:NextRequest){
  const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
@@ -27,6 +28,6 @@ export async function GET(request:NextRequest){
     if(clerkUser.hasImage&&clerkUser.imageUrl.startsWith('https://'))profile.imageUrl=clerkUser.imageUrl;
    }
   }
-  return reply({destination:access?.destination??'/dashboard',profile});
+  return reply({destination:access?.destination??(await hasFamilyAccess(user)?'/family':'/dashboard'),profile});
  }catch{return reply({error:'Unable to check your school access. Please try again.'},503)}
 }

@@ -5,6 +5,7 @@ import {serverSupabase} from '@/lib/supabase/server';
 import {accountAccess} from '@/lib/supabase/account-access';
 import {readPendingSignup} from '@/lib/supabase/pending-signup';
 import {accountOnboardingDestination} from '@/lib/supabase/account-onboarding';
+import {hasFamilyAccess} from '@/lib/supabase/family-access';
 import '@/components/account-home.css';
 
 export const metadata={title:'Your workspace · AcademyOS'};
@@ -18,7 +19,8 @@ export default async function Page(){
   const {data:{user},error}=await client.auth.getUser();
   if(error&&(error.name==='AuthRetryableFetchError'||(error.status??0)>=500))throw error;
   if(user?.email_confirmed_at){
-   destination=(await accountAccess(client,user.id,undefined,user.email))?.destination??accountOnboardingDestination(user);
+   destination=(await accountAccess(client,user.id,undefined,user.email))?.destination;
+   if(!destination)destination=await hasFamilyAccess(user)?'/family':accountOnboardingDestination(user);
   }
  }catch{
   return <div className="account-home app-entry">
