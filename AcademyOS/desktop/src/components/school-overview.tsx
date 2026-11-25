@@ -7,6 +7,7 @@ import { dashboardStagger, dashboardTransition } from '@/lib/motion';
 import { setupSteps } from '@/lib/model';
 import { schoolTasks } from '@/lib/staff-tasks';
 import { workspaceHref } from '@/lib/workspace';
+import { memberHasRole } from '@/lib/workspace-roles';
 import { DashIcon as Icon } from './dashboard-icons';
 import { useSetup } from './setup-context';
 import { ContextPanel, WorkspaceTabs } from './ui/application-shell';
@@ -90,7 +91,7 @@ export function SchoolOverview({ administration = false }: { administration?: bo
   const maxGroup = Math.max(1, ...groups.values());
   const closedShare = tasks.length ? status[2].value / tasks.length : 0;
   const submittedShare = tasks.length ? status[1].value / tasks.length : 0;
-  const activeTeacherIds = new Set(state.members.filter(member => member.role === 'Teacher' && member.status === 'Active').map(member => member.id));
+  const activeTeacherIds = new Set(state.members.filter(member => member.status === 'Active' && memberHasRole(member, 'Teacher')).map(member => member.id));
   const classes = state.classes ?? [];
   const assignedTeacherIds = new Set(classes.flatMap(schoolClass => [schoolClass.classTeacherId, ...(schoolClass.subjectTeachers ?? []).map(teacher => teacher.memberId)]));
   const gaps = [

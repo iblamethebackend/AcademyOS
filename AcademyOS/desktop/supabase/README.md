@@ -94,6 +94,12 @@ The private `staff-task-submissions` bucket also stores school setup files. Run 
 
 The setup API preserves staff tasks and department records on save. Existing operational activity stays in storage. The setup console shows changes recorded through the setup flow after this update.
 
+### Multiple workspace roles
+
+In **People & invitations**, open **Manage roles** for a school owner or a teammate who has accepted an invitation. School Admin can add or remove Teacher and Director roles. Class and subject assignments are still managed in **Classes & rosters**. Accounts with more than one dashboard can switch from the account menu within that school.
+
+Role assignments use the existing workspace JSONB field and require the setup-only database protections above. The server ties each assignment to the workspace roster entry and verified account. It checks the assignment on each protected route so changing or clearing the selected role cookie cannot grant access.
+
 ## Teaching assignments on invitations
 
 After applying `invitations.sql`, apply `migrations/20261125154758_scoped_teacher_invitations.sql` before deploying the teacher invite form. It adds a service-role-only function that saves the teacher's assignments with the pending invitation in a single transaction. Existing invitations keep using the current function when no assignments are selected. After the invitation is accepted, the teacher's existing **My classes** page reads their class and subject assignments.

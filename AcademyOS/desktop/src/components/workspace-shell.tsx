@@ -38,7 +38,7 @@ const overviewHeaders = [
 ];
 
 export function WorkspaceShell({ children, ownerAccount }: { children: ReactNode; ownerAccount?: { email: string; emailConfirmed: boolean; photoUrl?: string } }) {
-  const { state, ready, toast, storageError, cloud, saving } = useSetup();
+  const { state, ready, toast, storageError, cloud, saving, workspaceId } = useSetup();
   const path = usePathname();
   const [panel, setPanel] = useState('');
   const [query, setQuery] = useState('');
@@ -162,7 +162,7 @@ export function WorkspaceShell({ children, ownerAccount }: { children: ReactNode
         anchor={inviteTrigger.current === topInviteButton.current ? topInviteButton : undefined}/>}
       {panel === 'profile' && <Modal className="workspace-profile-dialog workspace-floating-panel" title="Your account" eyebrow="" mobileSheet returnFocus={profileButton}
         dialogId="workspace-profile-panel" anchor={profileButton} workspaceMotion onClose={close}>
-        <WorkspaceProfile name={name} email={email || owner?.email} school={state.school.name} photoUrl={ownerAccount?.photoUrl} onClose={close}/>
+        <WorkspaceProfile name={name} email={email || owner?.email} school={state.school.name} photoUrl={ownerAccount?.photoUrl} workspaceId={workspaceId} saving={saving} onClose={close}/>
       </Modal>}
       {panel === 'search' && <Modal className="app-search-dialog workspace-search-panel workspace-floating-panel" title="Search school workspace" eyebrow="" dialogId="workspace-search-panel" returnFocus={searchButton} workspaceMotion onClose={close}>
         <div className="modal-body">

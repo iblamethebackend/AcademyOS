@@ -14,7 +14,7 @@ export default async function Layout({children}:{children:React.ReactNode}){
   const client=await serverSupabase();
   const {data:{user},error}=await client.auth.getUser();
   if(error||!user)redirect('/login?next=/workspace');
-  const access=await accountAccess(client,user.id);
+  const access=await accountAccess(client,user.id,undefined,user.email);
   if(!access)redirect('/dashboard');
   if(access.kind!=='owner')redirect(access.destination);
   const photo=user.user_metadata.avatar_url??user.user_metadata.picture;

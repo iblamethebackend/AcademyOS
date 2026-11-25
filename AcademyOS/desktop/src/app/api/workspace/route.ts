@@ -14,6 +14,7 @@ import {initialState,slugValid,type State} from '@/lib/model';
 import {makeRegisteredState,schoolRegistrationErrors,type Registration} from '@/lib/school-registration';
 import {hasOperationalChanges,preservesDepartmentRecords,schoolAdminConfiguration,schoolAdminWorkspace,validSetupFileChanges,type StoredWorkspaceConfiguration} from '@/lib/school-admin';
 import {isSameOrigin} from '@/lib/request-origin';
+import {selectAccountWorkspace} from '@/lib/supabase/account-access';
 const selectedCookie='academyos-workspace';
 function databaseFailure(code?:string){const {status,...body}=workspaceDatabaseError(code);return reply(body,status)}
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
@@ -30,7 +31,7 @@ async function identity(){
  if(error||!data.user)return null;
  return {client,user:data.user};
 }
-async function selectWorkspace(id:string){const store=await cookies();store.delete('academyos-staff-workspace');store.delete('academyos-staff-view');store.set(selectedCookie,id,{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',path:'/',maxAge:60*60*24*7})}
+function selectWorkspace(id:string){return selectAccountWorkspace({workspaceId:id,kind:'owner',destination:'/workspace'})}
 export async function GET(){
  try{
   const value=await identity();

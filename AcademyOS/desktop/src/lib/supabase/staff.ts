@@ -1,44 +1,108 @@
 import 'server-only';
-import {adminSupabase} from './admin';
-import type {State} from '@/lib/model';
-import {classesForMember,schoolClassName} from '@/lib/classes';
-async function activeMembership(userId:string,slug?:string,workspaceId?:string){
- const admin=adminSupabase();
- const {data:invitations,error}=await admin.from('academyos_invitations').select('workspace_id,member_id,email').eq('user_id',userId).eq('status','accepted').order('accepted_at',{ascending:false});
- if(error)throw new Error('Unable to load school membership.');
- if(!invitations?.length)return null;
- const ids=invitations.map(i=>i.workspace_id);
- let query=admin.from('academyos_workspaces').select('id,slug,school_name,configuration').in('id',ids);
- if(slug)query=query.eq('slug',slug);if(workspaceId)query=query.eq('id',workspaceId);
- const {data:workspaces,error:workspaceError}=await query;
- if(workspaceError)throw new Error('Unable to load your school.');
- for(const invite of invitations){
-  const w=workspaces?.find(item=>item.id===invite.workspace_id);if(!w)continue;
-  const state=w.configuration as State,member=state.members.find(m=>m.id===invite.member_id&&m.status==='Active'&&m.email.toLowerCase()===invite.email);if(!member)continue;
-  return {workspace:w,state,member};
- }
- return null;
+import { adminSupabase } from './admin';
+import { classesForMember, schoolClassName } from '@/lib/classes';
+import type { Member } from '@/lib/model';
+import { assignedWorkspaceRoles, operationalRoles, type WorkspaceRoleConfiguration } from '@/lib/workspace-roles';
+
+const workspaceFields = 'id,owner_id,slug,school_name,configuration';
+
+export function ownedRosterMember(state: WorkspaceRoleConfiguration, email: string | undefined) {
+  return email ? state.members.find(member => member.email.toLowerCase() === email.toLowerCase()) : undefined;
 }
 
-export async function staffAccount(userId:string,slug?:string,workspaceId?:string){
- const membership=await activeMembership(userId,slug,workspaceId);
- if(!membership)return null;
- const {workspace:w,state,member}=membership;
-  return {workspaceId:w.id,school:w.school_name,schoolLogo:state.brand?.logo,schoolInitials:state.brand?.initials,slug:w.slug,member:{name:member.name,email:member.email,role:member.role},department:state.departments?.find(d=>d.id===member.departmentId)?.name||'Not assigned',academicYear:state.academic.name,campuses:state.campuses.filter(c=>c.staffIds?.includes(member.id)||c.inChargeId===member.id).map(c=>({name:c.name,city:c.city})),classes:classesForMember(state,member.id).map(({schoolClass,role,subjects,students})=>({id:schoolClass.id,name:schoolClassName(schoolClass),grade:schoolClass.grade,section:schoolClass.section,room:schoolClass.room||'',campus:state.campuses.find(c=>c.id===schoolClass.campusId)?.name||'',role,subjects,students:students.map(s=>({id:s.id,name:s.name,admissionNo:s.admissionNo,grade:s.grade}))})),tasks:(state.staffTasks||[]).filter(t=>t.memberId===member.id).map(t=>({id:t.id,title:t.title,description:t.description,dueDate:t.dueDate,status:t.status}))};
+export async function linkedStaffUserId(workspaceId: string, member: Member) {
+  const { data, error } = await adminSupabase().from('academyos_invitations').select('user_id')
+    .eq('workspace_id', workspaceId).eq('member_id', member.id).eq('email', member.email.toLowerCase())
+    .eq('status', 'accepted').maybeSingle();
+  if (error) throw new Error('Unable to verify the linked staff account.');
+  return data?.user_id as string | undefined;
 }
 
-export async function directorOverview(userId:string,workspaceId?:string){
- const membership=await activeMembership(userId,undefined,workspaceId);
- if(!membership || membership.member.role!=='Director')return null;
- const {workspace,state,member}=membership;
- const teachers=state.members.filter(person=>person.role==='Teacher' && person.status==='Active').map(person=>({
-  id:person.id,
-  name:person.name,
-  department:state.departments?.find(department=>department.id===person.departmentId)?.name,
-  campuses:state.campuses.filter(campus=>campus.inChargeId===person.id || campus.staffIds?.includes(person.id)).map(campus=>campus.name),
-  tasks:(state.staffTasks??[]).filter(task=>task.memberId===person.id).map(({id,title,description,dueDate,status})=>({id,title,description,dueDate,status})),
- }));
- return {school:workspace.school_name as string,name:member.name,year:state.academic.name,teachers};
+type StaffSelection = { email?: string; requiredRole?: string; preferredRole?: string };
+
+export async function staffMembership(userId: string, slug?: string, workspaceId?: string, selection: StaffSelection = {}) {
+  const admin = adminSupabase();
+  let invitationsQuery = admin.from('academyos_invitations').select('workspace_id,member_id,email')
+    .eq('user_id', userId).eq('status', 'accepted').order('accepted_at', { ascending: false });
+  if (workspaceId) invitationsQuery = invitationsQuery.eq('workspace_id', workspaceId);
+  const { data: invitations, error } = await invitationsQuery;
+  if (error) throw new Error('Unable to load school membership.');
+
+  function membership(workspace: { id: string; owner_id: string; slug: string; school_name: string; configuration: unknown }, member: Member, linked: boolean) {
+    const state = workspace.configuration as WorkspaceRoleConfiguration;
+    const roles = operationalRoles(state, member, userId, linked);
+    if (!roles.length || (selection.requiredRole && !roles.includes(selection.requiredRole))) return null;
+    const role = selection.requiredRole ?? (roles.includes(selection.preferredRole ?? '') ? selection.preferredRole! : roles[0]);
+    return { workspace, state, member, roles, role };
+  }
+
+  if (invitations?.length) {
+    const ids = [...new Set(invitations.map(invite => invite.workspace_id))];
+    let query = admin.from('academyos_workspaces').select(workspaceFields).in('id', ids);
+    if (slug) query = query.eq('slug', slug);
+    const { data: workspaces, error: workspaceError } = await query;
+    if (workspaceError) throw new Error('Unable to load your school.');
+    for (const invite of invitations) {
+      const workspace = workspaces?.find(item => item.id === invite.workspace_id);
+      if (!workspace) continue;
+      const state = workspace.configuration as WorkspaceRoleConfiguration;
+      const member = state.members.find(person => person.id === invite.member_id && person.email.toLowerCase() === invite.email);
+      if (!member) continue;
+      const access = membership(workspace, member, true);
+      if (access) return access;
+    }
+  }
+
+  // Ownership only adds setup access. A signed-in owner needs an explicit operational assignment.
+  if (!selection.email || !workspaceId) return null;
+  let owned = admin.from('academyos_workspaces').select(workspaceFields).eq('owner_id', userId).eq('id', workspaceId);
+  if (slug) owned = owned.eq('slug', slug);
+  const { data: workspace, error: ownerError } = await owned.maybeSingle();
+  if (ownerError) throw new Error('Unable to load your school assignment.');
+  if (!workspace) return null;
+  const member = ownedRosterMember(workspace.configuration as WorkspaceRoleConfiguration, selection.email);
+  return member ? membership(workspace, member, false) : null;
 }
 
-export type StaffAccount=NonNullable<Awaited<ReturnType<typeof staffAccount>>>;
+export async function staffAccount(userId: string, slug?: string, workspaceId?: string, selection?: StaffSelection) {
+  const membership = await staffMembership(userId, slug, workspaceId, selection);
+  if (!membership) return null;
+  const { workspace, state, member, role } = membership;
+  const classes = classesForMember(state, member.id);
+  return {
+    workspaceId: workspace.id,
+    school: workspace.school_name,
+    schoolLogo: state.brand?.logo,
+    schoolInitials: state.brand?.initials,
+    slug: workspace.slug,
+    member: { name: member.name, email: member.email, role },
+    department: state.departments?.find(department => department.id === member.departmentId)?.name || 'Not assigned',
+    academicYear: state.academic.name,
+    campuses: state.campuses.filter(campus => campus.staffIds?.includes(member.id) || campus.inChargeId === member.id)
+      .map(campus => ({ name: campus.name, city: campus.city })),
+    classes: classes.map(({ schoolClass, role: teachingRole, subjects, students }) => ({
+      id: schoolClass.id, name: schoolClassName(schoolClass), grade: schoolClass.grade, section: schoolClass.section,
+      room: schoolClass.room || '', campus: state.campuses.find(campus => campus.id === schoolClass.campusId)?.name || '',
+      role: teachingRole, subjects,
+      students: role === 'Teacher' ? students.map(student => ({ id: student.id, name: student.name, admissionNo: student.admissionNo, grade: student.grade })) : [],
+    })),
+    tasks: (state.staffTasks ?? []).filter(task => task.memberId === member.id).map(({id,title,description,dueDate,status}) => ({id,title,description,dueDate,status})),
+  };
+}
+
+export async function directorOverview(userId: string, workspaceId?: string, email?: string) {
+  const membership = await staffMembership(userId, undefined, workspaceId, { email, requiredRole: 'Director' });
+  if (!membership) return null;
+  const { workspace, state, member } = membership;
+  const teachers = state.members.filter(person => person.status === 'Active' &&
+    (person.role === 'Teacher' || assignedWorkspaceRoles(state, person.id).includes('Teacher'))).map(person => ({
+    id: person.id,
+    name: person.name,
+    department: state.departments?.find(department => department.id === person.departmentId)?.name,
+    campuses: state.campuses.filter(campus => campus.inChargeId === person.id || campus.staffIds?.includes(person.id)).map(campus => campus.name),
+    tasks: (state.staffTasks ?? []).filter(task => task.memberId === person.id).map(({ id, title, description, dueDate, status }) => ({ id, title, description, dueDate, status })),
+  }));
+  return { workspaceId: workspace.id, school: workspace.school_name, name: member.name, year: state.academic.name, teachers };
+}
+
+export type StaffAccount = NonNullable<Awaited<ReturnType<typeof staffAccount>>>;

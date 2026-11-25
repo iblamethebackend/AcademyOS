@@ -1,8 +1,8 @@
-import {cookies} from 'next/headers';
 import {NextResponse,type NextRequest} from 'next/server';
 import {adminSupabase} from '@/lib/supabase/admin';
 import {serverSupabase} from '@/lib/supabase/server';
-import {staffAccount} from '@/lib/supabase/staff';
+import {staffMembership} from '@/lib/supabase/staff';
+import {selectedStaffWorkspace} from '@/lib/supabase/account-access';
 import {teacherPhotoBucket,teacherPhotoExtensions,teacherPhotoPath} from '@/lib/teacher/profile-photo';
 
 function reply(body:unknown,status=200){
@@ -27,9 +27,9 @@ async function changePhoto(request:NextRequest){
 
   const type=body?.type;
   if(typeof type!=='string'||!Object.hasOwn(teacherPhotoExtensions,type))return reply({error:'Choose a JPG, PNG or WebP photo.'},400);
-  const selected=(await cookies()).get('academyos-staff-workspace')?.value;
-  const account=await staffAccount(user.id,undefined,selected)||(selected?await staffAccount(user.id):null);
-  if(account?.member.role!=='Teacher')return reply({error:'An active teacher account is required.'},403);
+  const {workspaceId}=await selectedStaffWorkspace();
+  const account=await staffMembership(user.id,undefined,workspaceId,{email:user.email,requiredRole:'Teacher'});
+  if(!account)return reply({error:'An active teacher account is required.'},403);
   const path=user.id+'/'+crypto.randomUUID()+'.'+teacherPhotoExtensions[type];
   const {data,error:signingError}=await storage.createSignedUploadUrl(path);
   if(signingError||!data)return reply({error:'Profile photo storage is unavailable. Contact your administrator if this continues.'},503);

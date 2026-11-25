@@ -1,4 +1,5 @@
 'use client';
+import {WorkspaceRoleSwitcher} from '../workspace-role-switcher';
 import {useEffect,useId,useRef,useState,type FormEvent} from 'react';
 import {useRouter} from 'next/navigation';
 import {browserSupabase} from '@/lib/supabase/browser';
@@ -91,7 +92,9 @@ export function TeacherProfile({account,onClose}:{account:TeacherAccount;onClose
  const displayedPhoto=preview||(!removePhoto?account.profile?.photoUrl:undefined);
 
  return <Modal title="My profile" eyebrow="Your account" className="teacher-dialog tr-profile-editor" onClose={()=>{if(!busy)onClose()}} closeOnBackdrop={false}>
-  <form id={formId} className="tr-profile-body" onSubmit={save} aria-busy={busy}>
+  <div className="tr-profile-body">
+  <WorkspaceRoleSwitcher workspaceId={account.workspaceId} currentRole={account.member.role} disabled={busy}/>
+  <form id={formId} onSubmit={save} aria-busy={busy}>
    <div className="tr-profile-identity">
     <span className="ws-sidebar-avatar" aria-hidden="true">{initials(account.member.name)}{displayedPhoto&&<ProfilePhoto url={displayedPhoto}/>}</span>
     <div><strong>{account.member.name}</strong><small>{account.member.role} · {account.school}</small></div>
@@ -127,6 +130,7 @@ export function TeacherProfile({account,onClose}:{account:TeacherAccount;onClose
    </details>
    {error&&<p role="alert">{error}</p>}
   </form>
+  </div>
   <div className="tr-profile-actions">
    <DemoSignOut className="button tr-profile-signout"/>
    <div>
