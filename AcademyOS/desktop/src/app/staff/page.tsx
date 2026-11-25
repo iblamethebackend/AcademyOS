@@ -7,6 +7,7 @@ import {WorkspaceSummary} from '@/components/role-dashboard/workspace-summary';
 import {Brand} from '@/components/brand';
 import {DemoSignOut} from '@/components/demo-session-gate';
 import {StaffWorkspaceFrame} from '@/components/staff-workspace-frame';
+import {PeriodSubstitutions} from '@/components/period-substitutions';
 import './staff.css';
 export const metadata={title:'Your school dashboard · AcademyOS'};
 export default async function Page(){
@@ -20,7 +21,9 @@ export default async function Page(){
  }
  if(account.member.role==='Director')redirect('/director');
  if(account.member.role==='Teacher')redirect('/teacher');
+ const office=account.member.role==='Front office';
  return <StaffWorkspaceFrame workspaceId={account.workspaceId} school={account.school} session={account.academicYear} name={account.member.name} role={account.member.role} anchors={[
+  ...(office?[{id:'substitutions',label:'Substitutions',href:'#period-substitutions',icon:'calendar'}]:[]),
   {id:'work',label:'Assigned work',href:'#assigned-work',icon:'file'},
   {id:'directory',label:'School directory',href:'#school-directory',icon:'people'},
  ]}><WorkspaceSummary context={account.school+' · '+account.academicYear} title="Staff overview" description={account.member.role+' · '+account.department} action={<a className="button" href="#assigned-work">View assigned work</a>} stats={[
@@ -28,6 +31,7 @@ export default async function Page(){
  {label:'Assigned classes',value:account.classes.length,note:account.department},
  {label:'Open tasks',value:account.tasks.filter(t=>t.status!=='Completed').length,note:'Work awaiting completion'},
  ]}/>
+  {office&&<PeriodSubstitutions workspaceId={account.workspaceId}/>}
   <div className="staff-overview-columns">
    <section className="staff-card staff-tasks" id="assigned-work">
     <h2>Your assigned work</h2>

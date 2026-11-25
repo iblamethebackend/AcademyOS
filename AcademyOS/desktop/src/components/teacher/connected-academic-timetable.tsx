@@ -42,6 +42,7 @@ export function ConnectedAcademicTimetable({workspaceId,attendance=false,todayOn
       <ul className="academic-period-list">{periods.map(period=><li key={period.id}>
         <span className="academic-period-time">{period.startsAt}–{period.endsAt}</span>
         <div className="academic-period-info"><strong>{period.className} · {period.subject}</strong>
+          {period.cover&&<small>Covering for {period.teacherName}</small>}
           {period.room&&<small>{period.room}</small>}
         </div>
         <Link className="button" href={'/teacher/attendance?'+new URLSearchParams({period:period.id})}>
