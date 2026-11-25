@@ -22,7 +22,7 @@ export function academicDatabaseError(error: unknown) {
   return academicReply({error:'School timetable and attendance could not be reached. Try again shortly.'},503);
 }
 
-export async function academicScope(workspaceId: string, role: 'owner' | 'teacher' | 'office' | 'coverage') {
+export async function academicScope(workspaceId: string, role: 'owner' | 'teacher' | 'office' | 'coverage' | 'director') {
   const client = await serverSupabase();
   const {data:{user},error:authError} = await client.auth.getUser();
   if (authError || !user?.email_confirmed_at)
@@ -35,10 +35,12 @@ export async function academicScope(workspaceId: string, role: 'owner' | 'teache
     if (!data) return {failure:academicReply({error:'School Admin access is required.'},403)};
     return {admin,userId:user.id,ownerId:user.id,revision:data.revision as number,state:data.configuration as WorkspaceRoleConfiguration,teacherId:undefined};
   }
-  const allowedRoles = role === 'teacher' ? ['Teacher'] : role === 'office' ? ['Front office'] : ['Front office','Director'];
+  const allowedRoles = role === 'teacher' ? ['Teacher'] : role === 'office' ? ['Front office']
+    : role === 'director' ? ['Director'] : ['Front office','Director'];
   const access = await staffMembership(user.id,undefined,workspaceId,{email:user.email,allowedRoles});
   if (!access) return {failure:academicReply({error:role==='teacher'
     ? 'An active Teacher assignment in this school is required.'
+    : role === 'director' ? 'An active Director assignment in this school is required.'
     : 'An active Front office or Director assignment in this school is required.'},403)};
   return {
     admin,userId:user.id,ownerId:access.workspace.owner_id,revision:access.workspace.revision,state:access.state,

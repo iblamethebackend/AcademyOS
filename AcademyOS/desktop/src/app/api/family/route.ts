@@ -1,0 +1,77 @@
+import type {NextRequest} from 'next/server';
+import {academicToday,academicTimezone,shiftSchoolDate} from '@/lib/academic-timetable';
+import {familyEmail,type FamilyDay,type FamilyPeriod} from '@/lib/family-portals';
+import {isSameOrigin} from '@/lib/request-origin';
+import {validTaskDate} from '@/lib/staff-tasks';
+import {academicReply} from '@/lib/supabase/academic-timetable';
+import {adminSupabase} from '@/lib/supabase/admin';
+import {familyStorageMissing,readFamilyLinks} from '@/lib/supabase/family-access';
+import {serverSupabase} from '@/lib/supabase/server';
+import {workspaceIdPattern} from '@/lib/workspace-roles';
+
+function familyError(error:unknown) {
+  const {code,message} = (error ?? {}) as {code?:string;message?:string};
+  if (code==='40001' && message) return academicReply({error:message},409);
+  if (familyStorageMissing(error)) return academicReply({error:'The family portal is waiting for the school database update.'},503);
+  return academicReply({error:'The family portal could not be reached. Try again shortly.'},503);
+}
+
+async function verifiedIdentity() {
+  const {data:{user},error} = await (await serverSupabase()).auth.getUser();
+  return !error && user?.email_confirmed_at && familyEmail(user.email) ? user : null;
+}
+
+export async function GET(request:NextRequest) {
+  const id = request.nextUrl.searchParams.get('link');
+  if (id!==null && !workspaceIdPattern.test(id)) return academicReply({error:'Choose a valid student link.'},400);
+  try {
+    const user = await verifiedIdentity();
+    if (!user) return academicReply({error:'Sign in with a verified email to open the family portal.'},401);
+    const links = await readFamilyLinks(user,id ?? undefined);
+    if (!id) return academicReply({choices:links.map(item=>item.choice)});
+    const access = links[0];
+    if (!access?.choice.student) return academicReply({error:'This student link is unavailable. Contact your school office.'},404);
+
+    const {state,revision,classId} = access;
+    const date = academicToday(state);
+    const start = state.academic.start;
+    const startDate = validTaskDate(start) && start<=date && start>=shiftSchoolDate(date,-370) ? start : date;
+    const {data,error} = await adminSupabase().rpc('academyos_family_day',{
+      p_link:id,p_user:user.id,p_email:familyEmail(user.email),p_revision:revision,
+      p_class:classId,p_date:date,p_start:startDate,p_timezone:academicTimezone(state),
+    });
+    if (error) throw error;
+    if (!data) return academicReply({error:'This student link changed. Reload the family portal.'},409);
+    const periodData = data as Omit<FamilyDay,'date'|'yearLabel'|'periods'> & {
+      periods:(Omit<FamilyPeriod,'teacher'> & {teacherId:string})[];
+    };
+    const members = new Map(state.members.map(({id,name})=>[id,name]));
+    const day:FamilyDay = {...periodData,date,yearLabel:startDate===start ? state.academic.name : '',
+      periods:periodData.periods.map(({teacherId,...period})=>({...period,teacher:members.get(teacherId) ?? ''})),
+    };
+    return academicReply(day);
+  } catch (error) {
+    return familyError(error);
+  }
+}
+
+export async function POST(request:NextRequest) {
+  if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
+  const body = await request.json().catch(()=>null);
+  const id = body?.link;
+  if (typeof id!=='string' || !workspaceIdPattern.test(id) || body?.accepted!==true)
+    return academicReply({error:'Confirm your use of the school portal.'},400);
+  try {
+    const user = await verifiedIdentity();
+    if (!user) return academicReply({error:'Sign in with a verified email to continue.'},401);
+    const [access] = await readFamilyLinks(user,id);
+    if (!access) return academicReply({error:'This invitation is unavailable. Contact your school office.'},404);
+    const {data,error} = await adminSupabase().rpc('academyos_accept_family_link',{
+      p_id:id,p_workspace:access.link.workspace_id,p_revision:access.revision,p_user:user.id,p_email:familyEmail(user.email),
+    });
+    if (error) throw error;
+    return data===true ? academicReply({accepted:true}) : academicReply({error:'This invitation could not be accepted.'},409);
+  } catch (error) {
+    return familyError(error);
+  }
+}

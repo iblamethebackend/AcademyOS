@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, CalendarCheck, Check, CircleAlert, CreditCard, Eye, EyeOff, Info, Landmark, LockKeyhole, Mail, Users } from 'lucide-react';
+import { ArrowRight, CalendarCheck, Check, CircleAlert, CreditCard, Eye, EyeOff, House, Info, Landmark, LockKeyhole, Mail, Users } from 'lucide-react';
 import { MotionConfig } from 'motion/react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import type { SignupRole } from '@/lib/account-routing';
@@ -107,11 +107,15 @@ export function AccountSignupForm({ blocked, pending, error, message, onSubmit, 
                 <input className="signup-sr-only" type="radio" name="accountType" value="employee" checked={accountType === 'employee'} onChange={() => setAccountType('employee')}/>
                 <span className="signup-segment-label"><Users size={14} strokeWidth={1.5} aria-hidden="true"/>Employee</span>
               </label>
+              <label data-id="family">
+                <input className="signup-sr-only" type="radio" name="accountType" value="family" checked={accountType === 'family'} onChange={() => setAccountType('family')}/>
+                <span className="signup-segment-label"><House size={14} strokeWidth={1.5} aria-hidden="true"/>Family</span>
+              </label>
             </AnimatedBackground>
           </MotionConfig>
         </div>
       </fieldset>
-      {accountType === 'employee' && <p className="account-signup-role-hint">Use the email address your school invited.</p>}
+      {accountType !== 'school' && <p className="account-signup-role-hint">Use the email address your school approved.</p>}
 
       <form ref={formRef} method="post" onSubmit={submit} aria-busy={!!pending}>
         <div className="account-signup-field signup-enter">

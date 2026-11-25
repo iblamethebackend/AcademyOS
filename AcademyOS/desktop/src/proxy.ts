@@ -99,7 +99,7 @@ async function supabaseProxy(request:NextRequest,clerk?:{userId:string|null;sess
  }
  if(inactive&&request.nextUrl.pathname.startsWith('/api/')){const denied=NextResponse.json({code:'SESSION_INACTIVE',error:'You have been signed out after three days of inactivity.'},{status:401});response.cookies.getAll().forEach(c=>denied.cookies.set(c));denied.headers.set('Cache-Control','private, no-store');return denied}
  // The personal dashboard redirects pending signups to email verification.
- const protectedPath=/^\/(workspace|setup|staff|teacher|director)(\/|$)/.test(request.nextUrl.pathname);
+ const protectedPath=/^\/(workspace|setup|staff|teacher|director|family)(\/|$)/.test(request.nextUrl.pathname);
  if((protectedPath&&!authenticated)||(inactive&&(clerk||request.nextUrl.pathname==='/dashboard'))){
   const target=new URL('/login',request.url);target.searchParams.set('next',request.nextUrl.pathname);if(inactive)target.searchParams.set('reason','inactive');
   const redirect=NextResponse.redirect(target);
@@ -113,4 +113,4 @@ async function supabaseProxy(request:NextRequest,clerk?:{userId:string|null;sess
  }
  response.headers.set('Cache-Control','private, no-store');return response;
 }
-export const config={matcher:[{source:'/',has:[{type:'query',key:'code'}]},'/director/:path*','/teacher/:path*','/staff/:path*','/invite/:path*','/api/invitations/:path*','/api/account/:path*','/api/teacher/:path*','/api/staff/:path*','/workspace/:path*','/setup/:path*','/dashboard/:path*','/login/:path*','/signup/:path*','/register-school','/reset-password','/auth/:path*','/api/workspace/:path*','/clerk-preview/:path*']};
+export const config={matcher:[{source:'/',has:[{type:'query',key:'code'}]},'/director/:path*','/teacher/:path*','/staff/:path*','/family/:path*','/invite/:path*','/api/invitations/:path*','/api/account/:path*','/api/teacher/:path*','/api/staff/:path*','/api/family/:path*','/workspace/:path*','/setup/:path*','/dashboard/:path*','/login/:path*','/signup/:path*','/register-school','/reset-password','/auth/:path*','/api/workspace/:path*','/clerk-preview/:path*']};
