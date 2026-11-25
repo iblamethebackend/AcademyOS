@@ -3,6 +3,7 @@ import {validSchoolTimezone} from '@/lib/school-timezones';
 import {NextResponse,type NextRequest} from 'next/server';
 import {cookies} from 'next/headers';
 import {workspaceDatabaseError} from '@/lib/workspace-database-error';
+import {adminSupabase} from '@/lib/supabase/admin';
 import {serverSupabase} from '@/lib/supabase/server';
 import {liveSupabase} from '@/lib/supabase/config';
 import {validDepartmentConfiguration} from '@/lib/departments';
@@ -43,7 +44,7 @@ export async function POST(request:NextRequest){if(!sameOrigin(request))return r
  if (input.timezone && !validSchoolTimezone(input.timezone)) return reply({error:'Choose a valid school timezone.'},400);
  const school = {...input, ownerName:input.ownerName.trim(), address:input.address.trim(), email:user.email!};
  const configuration = makeRegisteredState(school);
- const {data,error} = await client.from('academyos_workspaces')
+ const {data,error} = await adminSupabase().from('academyos_workspaces')
   .insert({owner_id:user.id,slug:school.slug,school_name:school.name,configuration}).select('id').single();
  if (error) return databaseFailure(error.code);
  await selectWorkspace(data.id);
@@ -57,4 +58,11 @@ export async function PATCH(request:NextRequest){if(!sameOrigin(request))return 
   const existingIds=new Set((current.configuration as State).campuses.map(campus=>campus.id));
   if(state.campuses.some(campus=>!existingIds.has(campus.id)))return reply({error:'Adding another campus is currently unavailable.'},400);
  }
- const {data,error}=await value.client.from('academyos_workspaces').update({configuration:state,school_name:state.school.name,revision:body.revision+1,updated_at:new Date().toISOString()}).eq('id',selected).eq('owner_id',value.user.id).eq('revision',body.revision).select('revision').maybeSingle();if(error)return databaseFailure(error.code);if(!data)return reply({error:'This workspace changed in another tab. Reload before saving further changes.'},409);return reply({revision:data.revision})}catch(error){return failure(error,'Unable to save school changes.')}}
+ // Service-role writes bypass RLS. Keep the verified owner and expected revision in this single update.
+ const {data,error}=await adminSupabase().from('academyos_workspaces')
+  .update({configuration:state,school_name:state.school.name,revision:body.revision+1,updated_at:new Date().toISOString()})
+  .eq('id',selected).eq('owner_id',value.user.id).eq('revision',body.revision).select('revision').maybeSingle();
+ if(error)return databaseFailure(error.code);
+ if(!data)return reply({error:'This workspace changed in another tab. Reload before saving further changes.'},409);
+ return reply({revision:data.revision});
+ }catch(error){return failure(error,'Unable to save school changes.')}}

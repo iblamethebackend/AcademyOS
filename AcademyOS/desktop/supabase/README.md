@@ -1,5 +1,9 @@
 # Supabase connection
 
+## Workspace write permissions
+
+New installs use `schema.sql`. On an existing database, deploy the workspace API that uses server-only writes, then apply `migrations/20261125154031_restrict_workspace_writes.sql` and run `verify.sql`. Confirm that `SUPABASE_SERVICE_ROLE_KEY` is available to the Next.js server before deploying. Authenticated owners keep row-scoped reads. Browser roles must have no INSERT, UPDATE, or DELETE access, including column grants. The server validates registration and updates and keeps owner and revision filters on saves. Invitation writes continue through the existing server-only functions.
+
 Intended project: `gbmnaunmwczatheeqjil`.
 
 The project URL and supplied public anon key are configured in ignored `.env.local`. The provided service-role key was not saved or used by application code. It is not needed for the owner-scoped integration.

@@ -14,16 +14,16 @@ create table if not exists public.academyos_workspaces (
 );
 create index if not exists academyos_workspaces_owner_idx on public.academyos_workspaces(owner_id);
 alter table public.academyos_workspaces enable row level security;
-revoke all on public.academyos_workspaces from anon;
-revoke all on public.academyos_workspaces from authenticated;
-grant select,insert on public.academyos_workspaces to authenticated;
-grant update (school_name,configuration,revision,updated_at) on public.academyos_workspaces to authenticated;
--- Owners can create and edit their own school only. No role comes from user_metadata.
+revoke all on public.academyos_workspaces from public, anon, authenticated;
+revoke insert (id, owner_id, slug, school_name, configuration, revision, created_at, updated_at),
+       update (id, owner_id, slug, school_name, configuration, revision, created_at, updated_at)
+ on public.academyos_workspaces from public, anon, authenticated;
+grant select on public.academyos_workspaces to authenticated;
+grant select, insert, update on public.academyos_workspaces to service_role;
+-- Only the server can write. Owners retain scoped reads, including Storage policy lookups.
 drop policy if exists "owner_read" on public.academyos_workspaces;
 create policy "owner_read" on public.academyos_workspaces for select to authenticated using ((select auth.uid())=owner_id);
 drop policy if exists "owner_create" on public.academyos_workspaces;
-create policy "owner_create" on public.academyos_workspaces for insert to authenticated with check ((select auth.uid())=owner_id);
 drop policy if exists "owner_update" on public.academyos_workspaces;
-create policy "owner_update" on public.academyos_workspaces for update to authenticated using ((select auth.uid())=owner_id) with check ((select auth.uid())=owner_id);
 -- Actual deletion is deliberately unavailable. Lifecycle screens change settings only.
 commit;

@@ -8,3 +8,9 @@ select grantee,privilege_type from information_schema.role_table_grants
 where table_schema='public' and table_name='academyos_workspaces';
 select grantee,column_name,privilege_type from information_schema.role_column_grants
 where table_schema='public' and table_name='academyos_workspaces' and privilege_type='UPDATE';
+select role_name,
+ has_table_privilege(role_name, 'public.academyos_workspaces', 'SELECT') as can_read,
+ has_any_column_privilege(role_name, 'public.academyos_workspaces', 'INSERT') as can_insert,
+ has_any_column_privilege(role_name, 'public.academyos_workspaces', 'UPDATE') as can_update,
+ has_table_privilege(role_name, 'public.academyos_workspaces', 'DELETE') as can_delete
+from (values ('anon'), ('authenticated'), ('service_role')) as roles(role_name);
