@@ -1,0 +1,49 @@
+import type { Member, State } from './model';
+
+export const schoolAdminRole = 'School Admin';
+export const workspaceIdPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+export const additionalWorkspaceRoles = ['Teacher', 'Director'] as const;
+export type AdditionalWorkspaceRole = (typeof additionalWorkspaceRoles)[number];
+
+type RoleAssignment = {
+  memberId: string;
+  userId: string;
+  roles: AdditionalWorkspaceRole[];
+  updatedAt: string;
+};
+
+export type WorkspaceRoleConfiguration = State & { roleAssignments?: RoleAssignment[] };
+
+export function isAdditionalWorkspaceRole(role: unknown): role is AdditionalWorkspaceRole {
+  return role === 'Teacher' || role === 'Director';
+}
+
+export function readAdditionalWorkspaceRoles(value: unknown) {
+  if (!Array.isArray(value) || value.length > additionalWorkspaceRoles.length ||
+    !value.every(isAdditionalWorkspaceRole) || new Set(value).size !== value.length) return null;
+  return value;
+}
+
+function roleAssignments(state: WorkspaceRoleConfiguration) {
+  return Array.isArray(state.roleAssignments) ? state.roleAssignments : [];
+}
+
+export function assignedWorkspaceRoles(state: WorkspaceRoleConfiguration, memberId: string, userId?: string) {
+  const assignment = roleAssignments(state).find(row => row?.memberId === memberId && (!userId || row.userId === userId));
+  return Array.isArray(assignment?.roles) ? [...new Set(assignment.roles.filter(isAdditionalWorkspaceRole))] : [];
+}
+
+export function setWorkspaceRoles(state: WorkspaceRoleConfiguration, memberId: string, userId: string, roles: AdditionalWorkspaceRole[], updatedAt: string) {
+  const otherAssignments = roleAssignments(state).filter(row => row && row.memberId !== memberId);
+  return roles.length ? [...otherAssignments, { memberId, userId, roles, updatedAt }] : otherAssignments;
+}
+
+export function operationalRoles(state: WorkspaceRoleConfiguration, member: Member, userId: string, linkedByInvitation: boolean) {
+  if (member.status !== 'Active') return [];
+  const primary = linkedByInvitation && member.role !== schoolAdminRole ? [member.role] : [];
+  return [...new Set([...primary, ...assignedWorkspaceRoles(state, member.id, userId)])];
+}
+
+export function memberHasRole(member: Member, role: AdditionalWorkspaceRole) {
+  return member.role === role || member.additionalRoles?.includes(role) === true;
+}

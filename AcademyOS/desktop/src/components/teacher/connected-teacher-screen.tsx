@@ -1,4 +1,5 @@
 'use client';
+import {Suspense} from 'react';
 import {WorkspaceSummary} from '../role-dashboard/workspace-summary';
 import {SchoolDirectory} from '../school-directory';
 import {TeacherTabLink as Link} from './teacher-tab-link';
@@ -6,9 +7,9 @@ import type {TeacherAccount} from './teacher-context';
 import {connectedTeacherPages,type TeacherPageId} from '@/lib/teacher/model';
 import {DashIcon as Icon} from '../dashboard-icons';
 import {TeacherHeading,TeacherPanel,TeacherEmpty,TeacherBadge} from './teacher-ui';
-const connectionStatus: Record<Exclude<TeacherPageId, 'today' | 'work' | 'classes'>, string> = {
- timetable: 'Teaching periods and room schedules are not yet connected.',
- attendance: 'Attendance registers are not yet connected. Attendance cannot be recorded here yet.',
+import {ConnectedAcademicTimetable} from './connected-academic-timetable';
+import {ConnectedAttendance} from './connected-attendance';
+const connectionStatus: Record<Exclude<TeacherPageId, 'today' | 'work' | 'classes' | 'timetable' | 'attendance'>, string> = {
  lessons: 'Lesson plan drafting and publishing are not yet available for school accounts.',
  assignments: 'Creating classroom assignments and reviewing student submissions are not yet connected.',
  assessments: 'Assessment sheets and grade entry are not yet connected.',
@@ -29,8 +30,12 @@ export function ConnectedTeacherScreen({account,screen}:{account:TeacherAccount;
    {label:'Assigned campuses',value:account.campuses.length,note:account.member.role},
    {label:'Work to review',value:open.length,note:'Open tasks assigned to you'},
   ]}/>
+  <ConnectedAcademicTimetable workspaceId={account.workspaceId} todayOnly/>
   <div className="tr-grid-two">{tasks}<TeacherPanel title="Your school" description={account.academicYear}><div className="tr-panel-body"><div className="tr-profile-details"><span>Department<strong>{account.department}</strong></span><span>Campuses<strong>{account.campuses.map(c=>c.name).join(', ')||'Not assigned yet'}</strong></span><span>Account<strong>{account.member.email}</strong></span></div></div></TeacherPanel></div>
   <SchoolDirectory school={account.slug}/>
- </>:screen==='work'?tasks:screen==='classes'?classesView:<TeacherPanel title={current.label}><TeacherEmpty icon={current.icon} title="School connection pending" description={connectionStatus[screen]}/><Link className="button" href="/teacher/work">View assigned work</Link></TeacherPanel>}
+ </>:screen==='work'?tasks:screen==='classes'?classesView
+  :screen==='timetable'?<ConnectedAcademicTimetable workspaceId={account.workspaceId}/>
+  :screen==='attendance'?<Suspense fallback={<p role="status">Loading attendance…</p>}><ConnectedAttendance workspaceId={account.workspaceId}/></Suspense>
+  :<TeacherPanel title={current.label}><TeacherEmpty icon={current.icon} title="School connection pending" description={connectionStatus[screen]}/><Link className="button" href="/teacher/work">View assigned work</Link></TeacherPanel>}
  </>;
 }

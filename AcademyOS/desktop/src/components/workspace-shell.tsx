@@ -25,7 +25,7 @@ const WorkspaceProfile = dynamic(() => import('./workspace-profile').then(module
 
 const groups = [
   { id: 'home', label: 'School overview', icon: 'home', pages: ['overview', 'operations'] },
-  { id: 'academics', label: 'Academics', icon: 'book', pages: ['academics'] },
+  { id: 'academics', label: 'Academics', icon: 'book', pages: ['academics', 'timetable'] },
   { id: 'people', label: 'People', icon: 'people', pages: ['people', 'staff-activity'] },
   { id: 'departments', label: 'Departments', icon: 'grid', pages: ['departments'] },
   { id: 'institution', label: 'Institution', icon: 'building', pages: ['school', 'campuses'] },
@@ -38,7 +38,7 @@ const overviewHeaders = [
 ];
 
 export function WorkspaceShell({ children, ownerAccount }: { children: ReactNode; ownerAccount?: { email: string; emailConfirmed: boolean; photoUrl?: string } }) {
-  const { state, ready, toast, storageError, cloud, saving } = useSetup();
+  const { state, ready, toast, storageError, cloud, saving, workspaceId } = useSetup();
   const path = usePathname();
   const [panel, setPanel] = useState('');
   const [query, setQuery] = useState('');
@@ -68,7 +68,7 @@ export function WorkspaceShell({ children, ownerAccount }: { children: ReactNode
   const sections: NavigationSection[] = groups.map(group => ({
     id: group.id, label: group.label, icon: group.icon,
     links: [
-      ...group.pages.filter(id => !cloud || id !== 'staff-activity').map(id => {
+      ...group.pages.filter(id => cloud ? id !== 'staff-activity' : id !== 'timetable').map(id => {
         const page = workspacePages.find(item => item.id === id)!;
         return { ...page, href: workspaceHref(id) };
       }),
@@ -119,7 +119,7 @@ export function WorkspaceShell({ children, ownerAccount }: { children: ReactNode
 
   const term = panel === 'search' ? query.trim().toLowerCase() : '';
   const searchEntries = [
-    ...workspacePages.filter(page => !cloud || page.id !== 'staff-activity')
+    ...workspacePages.filter(page => cloud ? page.id !== 'staff-activity' : page.id !== 'timetable')
       .map(page => ({ label: page.label, detail: page.description, icon: page.icon, href: workspaceHref(page.id) })),
     ...(!cloud ? departments.map(department => ({ label: department.name, detail: department.description, icon: departmentTemplate(department).icon, href: departmentHref(department.id) })) : []),
     ...(ready && term ? [
@@ -162,7 +162,7 @@ export function WorkspaceShell({ children, ownerAccount }: { children: ReactNode
         anchor={inviteTrigger.current === topInviteButton.current ? topInviteButton : undefined}/>}
       {panel === 'profile' && <Modal className="workspace-profile-dialog workspace-floating-panel" title="Your account" eyebrow="" mobileSheet returnFocus={profileButton}
         dialogId="workspace-profile-panel" anchor={profileButton} workspaceMotion onClose={close}>
-        <WorkspaceProfile name={name} email={email || owner?.email} school={state.school.name} photoUrl={ownerAccount?.photoUrl} onClose={close}/>
+        <WorkspaceProfile name={name} email={email || owner?.email} school={state.school.name} photoUrl={ownerAccount?.photoUrl} workspaceId={workspaceId} saving={saving} onClose={close}/>
       </Modal>}
       {panel === 'search' && <Modal className="app-search-dialog workspace-search-panel workspace-floating-panel" title="Search school workspace" eyebrow="" dialogId="workspace-search-panel" returnFocus={searchButton} workspaceMotion onClose={close}>
         <div className="modal-body">

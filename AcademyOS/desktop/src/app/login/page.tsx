@@ -16,7 +16,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{next?:s
   let destination='';
   try{
    const client=await serverSupabase(),{data:{user}}=await client.auth.getUser();
-   if(user?.email_confirmed_at)destination=(await accountAccess(client,user.id))?.destination||'/dashboard';
+   if(user?.email_confirmed_at)destination=(await accountAccess(client,user.id,undefined,user.email))?.destination||'/dashboard';
   }catch{/* Keep sign-in available during a service interruption. */}
   if(destination)redirect(destination);
  }

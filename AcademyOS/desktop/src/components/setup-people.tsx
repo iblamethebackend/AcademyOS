@@ -3,7 +3,7 @@ import {GooeySearch} from './ui/gooey-search';
 import {useState} from 'react';
 import './people-directory.css';
 import {DirectoryProfile,useSchoolDirectory} from './school-directory';
-import {id,download} from '@/lib/model';
+import {id,download,type Member} from '@/lib/model';
 import {reviewCSV,type ImportRow} from '@/lib/imports';
 import {departmentInfo} from '@/lib/workspace';
 import {invitationDepartment,normalizeDepartmentName} from '@/lib/invitation-department';
@@ -12,12 +12,14 @@ import {WorkspaceClasses} from './workspace-classes';
 import {useSetup} from './setup-context';
 import {Icon} from './icons';
 import {PeopleRosterTable} from './people-roster-table';
+import {WorkspaceRoleAssignment} from './workspace-role-assignment';
 import {Badge,Field,Modal} from './ui';
 export function PeopleScreen({initialView,initialRecord,initialClass}:{initialView?:string;initialRecord?:string;initialClass?:string}={}){
  const {state,update,saving,storageError,cloud,workspaceId,revision,syncCloud,notify}=useSetup();const departments=state.departments||[];const suggestions=Object.keys(departmentInfo).filter(name=>!departments.some(department=>normalizeDepartmentName(department.name)===normalizeDepartmentName(name)));const [departmentError,setDepartmentError]=useState('');const [tab,setTab]=useState<'staff'|'students'>(initialView==='students'?'students':'staff'),[query,setQuery]=useState(()=>(initialView==='students'?state.students:state.members).find(person=>person.id===initialRecord)?.name||''),[modal,setModal]=useState<'invite'|'import'|null>(null),[error,setError]=useState(''),[csv,setCSV]=useState(''),[rows,setRows]=useState<ImportRow[]|null>(null),[filter,setFilter]=useState('All');
  const [sending,setSending]=useState(false);
  const [renewedInvite,setRenewedInvite]=useState<{code:string;email:string;error?:string}|null>(null);
  const [selectedProfile,setSelectedProfile]=useState('');
+ const [roleMember,setRoleMember]=useState<Member|null>(null);
  const directory=useSchoolDirectory(cloud&&tab==='staff'?state.school.slug:'');
  const activeIds=new Set(state.members.filter(member=>member.status==='Active').map(member=>member.id));
  const profiles=new Map(directory.profiles.filter(profile=>activeIds.has(profile.memberId)).map(profile=>[profile.memberId,profile]));
@@ -102,7 +104,7 @@ export function PeopleScreen({initialView,initialRecord,initialClass}:{initialVi
    {tab==='staff'&&directory.error&&<p className="people-message" role="status">{directory.error} <button type="button" className="text-button" onClick={directory.refresh}>Retry</button></p>}
    {resultCount>0?<PeopleRosterTable key={JSON.stringify([view,query,filter])} tab={tab} members={members} students={students} profiles={profiles}
     departments={departments} suggestions={suggestions} disabled={!!saving||storageError} sending={sending}
-    onProfile={setSelectedProfile} onAssign={assignDepartment} onResend={resend}
+    onProfile={setSelectedProfile} onAssign={assignDepartment} onResend={resend} onManageRoles={cloud?setRoleMember:undefined}
     onRevoke={member=>update(s=>({...s,members:s.members.map(m=>m.id===member.id?{...m,status:'Revoked'}:m)}),'Invitation revoked for '+member.name+'.')}/>
     :<div className="people-empty">
       <span className="people-empty-icon"><Icon name={filtered?'search':view==='students'?'book':view==='pending'?'mail':'people'}/></span>
@@ -120,6 +122,8 @@ export function PeopleScreen({initialView,initialRecord,initialClass}:{initialVi
   </section>
  </section>
  {tab==='staff'&&selected&&<DirectoryProfile profile={selected} onClose={()=>setSelectedProfile('')}/>}
+ {roleMember&&workspaceId&&revision!==undefined&&<WorkspaceRoleAssignment key={roleMember.id} member={roleMember} workspaceId={workspaceId} revision={revision}
+  onClose={()=>setRoleMember(null)} onSaved={workspace=>{syncCloud?.(workspace);notify('Role assignments saved.');setRoleMember(null);}}/>}
  {modal==='invite'&&<WorkspaceInvite onClose={()=>setModal(null)}/> }
  {renewedInvite&&<Modal title="School invitation code" onClose={()=>setRenewedInvite(null)} className="workspace-invite-modal">
   <div className="invite-body">

@@ -3,14 +3,16 @@ import {Copy} from 'lucide-react';
 import {useEffect,useState} from 'react';
 import {DemoSignOut} from './demo-session-gate';
 import {DashIcon as Icon} from './dashboard-icons';
+import {WorkspaceRoleSwitcher} from './workspace-role-switcher';
+import {schoolAdminRole} from '@/lib/workspace-roles';
 import './workspace-profile.css';
 
 function initials(value:string){
  return value.trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase();
 }
 
-export function WorkspaceProfile({name,email,school,photoUrl,onClose}:{
- name:string;email?:string;school:string;photoUrl?:string;onClose:()=>void;
+export function WorkspaceProfile({name,email,school,photoUrl,workspaceId,saving,onClose}:{
+ name:string;email?:string;school:string;photoUrl?:string;workspaceId?:string;saving?:boolean;onClose:()=>void;
 }){
  const [feedback,setFeedback]=useState<{status:'copied'|'error'}|null>(null);
  const copyStatus=feedback?.status??'idle';
@@ -36,7 +38,7 @@ export function WorkspaceProfile({name,email,school,photoUrl,onClose}:{
     {initials(name)}
     {photoUrl&&<img key={photoUrl} src={photoUrl} alt="" referrerPolicy="no-referrer" onError={event=>{event.currentTarget.hidden=true}}/>}
    </span>
-   <div><h3>{name}</h3><span className="workspace-profile-role"><Icon name="shield" size={14}/>School owner</span></div>
+   <div><h3>{name}</h3><span className="workspace-profile-role"><Icon name="shield" size={14}/>{schoolAdminRole}</span></div>
   </div>
   <dl className="workspace-profile-details" aria-label="Account details">
    <div className="workspace-profile-email-row">
@@ -56,6 +58,7 @@ export function WorkspaceProfile({name,email,school,photoUrl,onClose}:{
     <div className="workspace-profile-field"><dt>School workspace</dt><dd>{school}</dd></div>
    </div>
   </dl>
+  {workspaceId&&<WorkspaceRoleSwitcher workspaceId={workspaceId} currentRole={schoolAdminRole} disabled={saving}/>}
   <span className="summary-sr-only" role="status">{copyStatus==='copied'?'Email address copied':copyStatus==='error'?'Couldn’t copy the email address':''}</span>
   <div className="workspace-profile-actions">
    <Link href="/workspace/school" className="workspace-profile-manage" onClick={onClose}>

@@ -1,22 +1,29 @@
-import {cookies} from 'next/headers';
 import {redirect} from 'next/navigation';
 import {serverSupabase} from '@/lib/supabase/server';
 import {staffAccount} from '@/lib/supabase/staff';
+import {accountAccess,selectedStaffWorkspace} from '@/lib/supabase/account-access';
 import {SchoolDirectory} from '@/components/school-directory';
 import {WorkspaceSummary} from '@/components/role-dashboard/workspace-summary';
 import {Brand} from '@/components/brand';
 import {DemoSignOut} from '@/components/demo-session-gate';
 import {StaffWorkspaceFrame} from '@/components/staff-workspace-frame';
+import {PeriodSubstitutions} from '@/components/period-substitutions';
 import './staff.css';
 export const metadata={title:'Your school dashboard · AcademyOS'};
 export default async function Page(){
  const client=await serverSupabase(),{data:{user}}=await client.auth.getUser();if(!user)redirect('/login?next=/staff');
- const selected=(await cookies()).get('academyos-staff-workspace')?.value;
- const account=await staffAccount(user.id,undefined,selected);
- if(!account)return <main className="staff-dashboard app-entry"><Brand href="/"/><section className="staff-card"><h1>Your school access is not active.</h1><p>Open your invitation email to finish joining, or contact your school administrator.</p><DemoSignOut/></section></main>;
+ const {workspaceId,role}=await selectedStaffWorkspace();
+ const account=await staffAccount(user.id,undefined,workspaceId,{email:user.email,preferredRole:role});
+ if(!account){
+  const access=await accountAccess(client,user.id,undefined,user.email);
+  if(access?.kind==='owner')redirect(access.destination);
+  return <main className="staff-dashboard app-entry"><Brand href="/"/><section className="staff-card"><h1>Your school access is not active.</h1><p>Open your invitation email to finish joining, or contact your school administrator.</p><DemoSignOut/></section></main>;
+ }
  if(account.member.role==='Director')redirect('/director');
  if(account.member.role==='Teacher')redirect('/teacher');
- return <StaffWorkspaceFrame school={account.school} session={account.academicYear} name={account.member.name} role={account.member.role} anchors={[
+ const office=account.member.role==='Front office';
+ return <StaffWorkspaceFrame workspaceId={account.workspaceId} school={account.school} session={account.academicYear} name={account.member.name} role={account.member.role} anchors={[
+  ...(office?[{id:'substitutions',label:'Substitutions',href:'#period-substitutions',icon:'calendar'}]:[]),
   {id:'work',label:'Assigned work',href:'#assigned-work',icon:'file'},
   {id:'directory',label:'School directory',href:'#school-directory',icon:'people'},
  ]}><WorkspaceSummary context={account.school+' · '+account.academicYear} title="Staff overview" description={account.member.role+' · '+account.department} action={<a className="button" href="#assigned-work">View assigned work</a>} stats={[
@@ -24,6 +31,7 @@ export default async function Page(){
  {label:'Assigned classes',value:account.classes.length,note:account.department},
  {label:'Open tasks',value:account.tasks.filter(t=>t.status!=='Completed').length,note:'Work awaiting completion'},
  ]}/>
+  {office&&<PeriodSubstitutions workspaceId={account.workspaceId}/>}
   <div className="staff-overview-columns">
    <section className="staff-card staff-tasks" id="assigned-work">
     <h2>Your assigned work</h2>

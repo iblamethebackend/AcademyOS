@@ -13,7 +13,7 @@ export async function GET(request:NextRequest){
   const activity=await checkSessionActivity(client,user);
   if(!activity.active){await client.auth.signOut({scope:'local'});return reply({code:'SESSION_INACTIVE',error:'Your session expired. Sign in again.'},401)}
   const slug=request.nextUrl.searchParams.get('school')?.trim().toLowerCase();
-  const access=await accountAccess(client,user.id,slug);
+  const access=await accountAccess(client,user.id,slug,user.email);
   if(access)await selectAccountWorkspace(access);
   if(slug)return access?reply({destination:access.destination}):reply({error:'This account does not have active access to that school. Open your invitation email to finish joining.'},403);
 

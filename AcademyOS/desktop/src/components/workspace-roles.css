@@ -1,0 +1,44 @@
+.workspace-role-switcher {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+  padding-block: 10px;
+}
+.workspace-role-switcher label { display: grid; gap: 5px; min-width: 0; font-size: .875rem; }
+.workspace-role-switcher select {
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 10px;
+  border: 1px solid var(--app-control-line, var(--line));
+  border-radius: var(--app-control-radius, 8px);
+  background: var(--surface);
+  color: var(--ink);
+}
+.workspace-role-switcher button { min-height: 44px; white-space: nowrap; }
+.workspace-role-switcher p { grid-column: 1 / -1; }
+.workspace-role-form { display: grid; gap: 16px; }
+.workspace-role-form p { margin: 0; }
+.workspace-role-primary { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); }
+.workspace-role-primary strong { color: var(--ink); }
+.workspace-role-form fieldset { display: grid; gap: 8px; min-width: 0; padding: 0; border: 0; }
+.workspace-role-form legend { margin-bottom: 8px; padding: 0; font-weight: 600; }
+.workspace-role-choice {
+  display: flex;
+  align-items: center;
+  min-height: 54px;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.workspace-role-choice input[type=checkbox] { flex: none; width: 17px; height: 17px; margin: 0; accent-color: var(--app-accent, var(--action)); }
+.workspace-role-choice span { display: grid; gap: 2px; }
+.workspace-role-choice small { color: var(--muted); }
+.roster-role-stack { display: grid; justify-items: start; gap: 3px; }
+.roster-role-stack small { color: var(--muted); }
+@media(max-width:360px) {
+  .workspace-role-switcher { grid-template-columns: minmax(0, 1fr); }
+  .workspace-role-switcher button { justify-self: end; }
+}

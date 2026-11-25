@@ -2,9 +2,10 @@ import { validCampusPhoto } from './campuses';
 import { departmentTemplate } from './department-workspaces';
 import type { State } from './model';
 import { validCertificateFile } from './school-achievements';
+import { assignedWorkspaceRoles, schoolAdminRole, type WorkspaceRoleConfiguration } from './workspace-roles';
 
-export const schoolAdminRole = 'School Admin';
-export type StoredWorkspaceConfiguration = State & { setupActivity?: State['activity'] };
+export { schoolAdminRole } from './workspace-roles';
+export type StoredWorkspaceConfiguration = WorkspaceRoleConfiguration & { setupActivity?: State['activity'] };
 
 const setupFields = [
   'version', 'school', 'campuses', 'academic', 'members', 'students', 'brand',
@@ -16,17 +17,16 @@ function setupFieldsFrom(state: State) {
   return Object.fromEntries(setupFields.filter(key => Object.hasOwn(state, key)).map(key => [key, state[key]])) as Pick<State, (typeof setupFields)[number]>;
 }
 
-function setupMembers(state: State, ownerEmail: string | undefined) {
-  return state.members.map(member => ownerEmail && member.email.toLowerCase() === ownerEmail.toLowerCase()
-    ? { ...member, role: schoolAdminRole }
-    : member);
-}
-
 export function schoolAdminWorkspace<T extends { configuration: StoredWorkspaceConfiguration }>(row: T, ownerEmail: string | undefined) {
   const state = row.configuration;
+  const members = state.members.map(member => ({
+    ...member,
+    role: ownerEmail && member.email.toLowerCase() === ownerEmail.toLowerCase() ? schoolAdminRole : member.role,
+    additionalRoles: assignedWorkspaceRoles(state, member.id),
+  }));
   return {
     ...row,
-    configuration: { ...setupFieldsFrom(state), members: setupMembers(state, ownerEmail), activity: state.setupActivity ?? [] },
+    configuration: { ...setupFieldsFrom(state), members, activity: state.setupActivity ?? [] },
     lockedDepartmentIds: [...new Set(state.departmentRecords?.map(record => record.departmentId))],
   };
 }
@@ -40,10 +40,11 @@ export function schoolAdminConfiguration(current: StoredWorkspaceConfiguration, 
   return {
     ...current,
     ...setupFieldsFrom(draft),
-    // The setup label is a view of ownership. Preserve any separate roster role.
-    members: draft.members.map(member => ownerEmail && member.email.toLowerCase() === ownerEmail.toLowerCase()
-      ? { ...member, role: assignedRoles.get(member.id) ?? schoolAdminRole }
-      : member),
+    // Role assignments are stored separately from the editable roster.
+    members: draft.members.map(({additionalRoles: _display, ...member}) => ({
+      ...member,
+      role: assignedRoles.get(member.id) ?? (ownerEmail && member.email.toLowerCase() === ownerEmail.toLowerCase() ? schoolAdminRole : member.role),
+    })),
     setupActivity: draft.activity,
   };
 }

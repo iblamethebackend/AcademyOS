@@ -185,7 +185,7 @@ export async function POST(request:NextRequest){
   if(error)return reply({error:error.status===429?'Too many attempts. Try again in a moment.':'Unable to sign in. Check your email and password.'},error.status===429?429:401);
   await clearPendingSignup();
   if(data.user){
-   const access=await accountAccess(client,data.user.id);
+   const access=await accountAccess(client,data.user.id,undefined,data.user.email);
    if(access)await selectAccountWorkspace(access);
   }
   return reply({destination:'/dashboard'});
