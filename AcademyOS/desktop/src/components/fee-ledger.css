@@ -1,0 +1,22 @@
+.fee-panel, .fee-row > div { min-width: 0; }
+.fee-panel .field { max-width: 28rem; }
+.fee-totals {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px;
+  margin:12px 0; padding:12px 0; border-block:1px solid var(--line);
+}
+.fee-totals dt { color:var(--muted); font-size:.8125rem; }
+.fee-totals dd { margin:4px 0 0; font-weight:650; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.fee-charges, .fee-receipts ul { padding:0; margin:12px 0; list-style:none; }
+.fee-charges > li, .fee-receipts li { border-top:1px solid var(--line); padding:12px 0; overflow-wrap:anywhere; }
+.fee-row { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:8px 14px; }
+.fee-row small { display:block; margin-top:4px; }
+.fee-charges .button, .fee-receipts { margin-top:8px; }
+.fee-receipts summary { width:fit-content; cursor:pointer; color:var(--action); }
+.fee-form fieldset { border:0; margin:0; padding:0; min-width:0; }
+.fee-navigation { justify-content:flex-start; align-items:center; }
+.fee-panel :is(a,button,select,summary):focus-visible { outline:2px solid var(--app-accent,var(--action)); outline-offset:3px; }
+@media (max-width:600px) {
+  .fee-totals { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .fee-panel select { font-size:16px; }
+  .fee-panel :is(button,select) { min-height:44px; }
+}
