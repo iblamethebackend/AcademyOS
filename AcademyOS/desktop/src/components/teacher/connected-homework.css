@@ -1,0 +1,159 @@
+.homework-panel {
+  --homework-gutter: clamp(16px, 3vw, 24px);
+}
+
+.homework-panel > .tr-panel-heading {
+  padding: var(--homework-gutter);
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+
+.homework-content {
+  padding: 0 var(--homework-gutter) var(--homework-gutter);
+  display: grid;
+  gap: 16px;
+}
+
+.homework-content > [role="status"]:empty {
+  display: none;
+}
+
+.homework-content :is(h3, p) {
+  margin: 0;
+}
+
+.homework-filter {
+  max-width: 26rem;
+}
+
+.homework-panel .homework-content .tr-field {
+  margin: 0;
+  min-width: 0;
+}
+
+.homework-content :is(button, select, input, textarea):focus-visible {
+  outline: 2px solid var(--app-accent, var(--action));
+  outline-offset: 2px;
+}
+
+.homework-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-block-end: 1px solid var(--line);
+}
+
+.homework-list li {
+  border-block-start: 1px solid var(--line);
+}
+
+.homework-item {
+  width: 100%;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 14px 4px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.homework-item:hover {
+  background: var(--app-control-surface, var(--surface-soft));
+}
+
+.homework-item-title {
+  display: grid;
+  gap: 3px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.homework-item-title small,
+.homework-detail-meta,
+.homework-review-heading p {
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 400;
+}
+
+.homework-actions, .homework-pagination, .homework-error, .homework-detail-meta, .homework-review-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.homework-pagination {
+  justify-content: flex-end;
+}
+
+.homework-back {
+  justify-self: start;
+}
+
+.homework-instructions {
+  max-width: 72ch;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.homework-review {
+  display: grid;
+  gap: 12px;
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 16px;
+}
+
+.homework-review-heading {
+  justify-content: space-between;
+}
+
+.homework-review-heading h3 {
+  margin-block-end: 3px;
+}
+
+.homework-form {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 42rem);
+}
+
+.homework-form fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.homework-full {
+  grid-column: 1 / -1;
+}
+
+.homework-feedback {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (max-width: 580px) {
+  .homework-form fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .homework-content :is(.button, .text-button) {
+    min-height: 44px;
+  }
+
+  .homework-item {
+    gap: 8px;
+  }
+}

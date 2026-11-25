@@ -36,9 +36,13 @@ export type AttendanceRegister = {
 const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const hhmm = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 
-export function academicToday(state: WorkspaceRoleConfiguration) {
+export function academicTimezone(state: WorkspaceRoleConfiguration) {
   const timezone = state.school.timezone;
-  return schoolDate(validSchoolTimezone(timezone) ? timezone : 'UTC');
+  return validSchoolTimezone(timezone) ? timezone : 'UTC';
+}
+
+export function academicToday(state: WorkspaceRoleConfiguration, now?: Date) {
+  return schoolDate(academicTimezone(state), now);
 }
 
 export function shiftSchoolDate(date: string, days: number) {

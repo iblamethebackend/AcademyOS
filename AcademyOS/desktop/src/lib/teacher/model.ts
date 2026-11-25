@@ -20,7 +20,9 @@ export const teacherPages=[
  {id:'work',path:'/teacher/work',label:'Tasks & leave',icon:'leaf',group:'YOUR WORKSPACE'},
 ] as const;
 export const connectedTeacherPages = teacherPages
- .map(page => page.id === 'work' ? {...page, label: 'Assigned work'} : page);
+ .map(page => page.id === 'work' ? {...page, label: 'Assigned work'}
+  : page.id === 'assignments' ? {...page, label: 'Homework'}
+  : page.id === 'assessments' ? {...page, label: 'Gradebook'} : page);
 export type TeacherPageId=typeof teacherPages[number]['id'];
 export type Student={id:string;classId:ClassId;name:string;roll:string;admission:string;guardian:string;careAlert?:string};
 const names=[['Aarav Mehta','Anika Patel','Diya Rao','Ishaan Roy','Meera Shah','Kabir Sethi','Sara Khan','Vihaan Nair','Aanya Kapoor','Arjun Das','Tara Iyer','Rohan Joshi'],['Advait Rao','Siya Menon','Reyansh Jain','Myra Sen','Vivaan Gupta','Ira Thomas','Krish Bhat','Avni Reddy','Dev Sharma','Zoya Ali'],['Nisha Pillai','Aryan Verma','Rhea Bose','Neil Dutta','Kiara Singh','Dhruv Shah','Anvi Rao','Ved Sinha']];
@@ -30,6 +32,10 @@ export function today(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'A
 export function addDays(date:string,count:number){const next=new Date(date+'T12:00:00Z');next.setUTCDate(next.getUTCDate()+count);return next.toISOString().slice(0,10)}
 export function monday(date:string){const day=new Date(date+'T12:00:00Z').getUTCDay();return addDays(date,-((day+6)%7))}
 export function dateLabel(date:string,options:Intl.DateTimeFormatOptions={day:'numeric',month:'short'}){return new Intl.DateTimeFormat('en-IN',{...options,timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'))}
+export function marksDateRange(opensOn:string, closesOn:string) {
+ const format = (date:string) => dateLabel(date,{day:'numeric',month:'short',year:'numeric'});
+ return opensOn===closesOn ? format(opensOn) : format(opensOn)+' – '+format(closesOn);
+}
 export type AttendanceStatus='Unmarked'|'Present'|'Absent'|'Late'|'Excused'|'Not scheduled';
 export const attendanceStatuses:AttendanceStatus[]=['Unmarked','Present','Absent','Late','Excused','Not scheduled'];
 export type AttendanceEntry={status:AttendanceStatus;note:string};

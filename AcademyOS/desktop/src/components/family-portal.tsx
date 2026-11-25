@@ -1,0 +1,129 @@
+'use client';
+
+import {useState,type FormEvent} from 'react';
+import {familyRoleLabels,type FamilyChoice,type FamilyDay} from '@/lib/family-portals';
+import {dateLabel} from '@/lib/teacher/model';
+import {DashIcon as Icon} from './dashboard-icons';
+import {Badge} from './ui';
+import {academicRequest,useAcademicResource} from './use-academic-resource';
+
+const endpoint = '/api/family';
+const homeworkStatus = {not_received:'Not received',received:'Received',graded:'Graded'};
+
+export function FamilyPortal() {
+  const access = useAcademicResource<{choices:FamilyChoice[]}>(endpoint);
+  const [selected,setSelected] = useState('');
+  const active = access.data?.choices.filter(choice=>choice.student) ?? [];
+  const pending = access.data?.choices.filter(choice=>!choice.student) ?? [];
+  const current = active.find(choice=>choice.id===selected) ?? active[0];
+  return <>
+    <div className="family-heading">
+      <div>
+        <h1>{current?.role==='student' ? 'Student Today' : current ? 'Parent Home' : 'Family portal'}</h1>
+        {current?.student && <p>{[current.student.name,current.student.className || current.student.grade,current.student.campus,current.school].filter(Boolean).join(' · ')}</p>}
+      </div>
+      {active.length>1 && <label className="family-switch">Switch student
+        <select value={current?.id ?? ''} onChange={event=>setSelected(event.target.value)}>
+          {active.map(choice=><option key={choice.id} value={choice.id}>{choice.student!.name} · {choice.school}{choice.student!.campus?' · '+choice.student!.campus:''}</option>)}
+        </select>
+      </label>}
+    </div>
+    {access.loading && <p role="status">Checking your school access…</p>}
+    {access.error && <p role="alert" className="error">{access.error} <button className="text-button" type="button" onClick={access.reload}>Retry</button></p>}
+    {access.data && !current && !pending.length && <section className="family-panel">
+      <h2>No school access yet</h2><p>Ask your school office to link your verified email to the student record.</p>
+    </section>}
+    {pending.length>0 && <section className="family-panel" aria-labelledby="family-invitations">
+      <h2 id="family-invitations">School access to accept</h2>
+      {pending.map(choice=><AcceptAccess key={choice.id} choice={choice} onAccepted={()=>{
+        setSelected(choice.id);
+        access.reload();
+      }}/>)}
+    </section>}
+    {current && <StudentDay key={current.id} link={current.id}/>}
+  </>;
+}
+
+function AcceptAccess({choice,onAccepted}:{choice:FamilyChoice;onAccepted:()=>void}) {
+  const [accepted,setAccepted] = useState(false);
+  const [busy,setBusy] = useState(false);
+  const [error,setError] = useState('');
+  async function submit(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!accepted || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({link:choice.id,accepted})});
+      onAccepted();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Access could not be accepted.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  return <form className="family-consent" onSubmit={submit}>
+    <h3>{choice.school} · {familyRoleLabels[choice.role]}</h3>
+    <label className="family-check">
+      <input type="checkbox" checked={accepted} onChange={event=>setAccepted(event.target.checked)} disabled={busy}/>
+      <span>I agree to use this portal for the student records my school has assigned to my account.</span>
+    </label>
+    {error && <p role="alert" className="error">{error}</p>}
+    <button className="button primary" type="submit" disabled={!accepted || busy}>{busy?'Accepting…':'Accept access'}</button>
+  </form>;
+}
+
+function ratio(present:number,total:number) {
+  return total ? Math.round(100*present/total)+'%' : '—';
+}
+
+function StudentDay({link}:{link:string}) {
+  const resource = useAcademicResource<FamilyDay>(endpoint+'?'+new URLSearchParams({link}));
+  const day = resource.data;
+  if (resource.loading) return <p role="status">Loading this school day…</p>;
+  if (resource.error) return <p role="alert" className="error">{resource.error} <button className="text-button" type="button" onClick={resource.reload}>Retry</button></p>;
+  if (!day) return null;
+  const attendance = day.attendance;
+  return <>
+    <p className="family-date"><Icon name="calendar" size={16}/>{dateLabel(day.date,{weekday:'long',day:'numeric',month:'long'})}</p>
+    <nav className="family-jump" aria-label="School day sections">
+      <a href="#family-attendance">Attendance</a><a href="#family-timetable">Timetable</a>
+      <a href="#family-homework">Homework</a><a href="#family-notices">Notices</a>
+    </nav>
+    <div className="family-day-grid">
+      <section className="family-panel" id="family-attendance" aria-labelledby="family-attendance-title">
+        <h2 id="family-attendance-title">Attendance</h2>
+        <dl className="family-stats">
+          <div><dt>Today</dt><dd>{attendance.today ?? 'Awaiting register'}</dd></div>
+          <div><dt>This month</dt><dd>{ratio(attendance.monthOnSite,attendance.monthRecorded)}</dd></div>
+          {day.yearLabel && <div><dt>Academic year</dt><dd>{ratio(attendance.yearOnSite,attendance.yearRecorded)}</dd></div>}
+        </dl>
+        <p>Based on the latest finalized mark each day. Late counts as present and excused days are excluded from percentages.</p>
+      </section>
+      <section className="family-panel" id="family-timetable" aria-labelledby="family-timetable-title">
+        <h2 id="family-timetable-title">Today’s timetable</h2>
+        {day.periods.length ? <ul className="family-list">{day.periods.map(period=><li className="family-period" key={period.id}>
+          <time>{period.startsAt}–{period.endsAt}</time>
+          <div><strong>{period.subject}</strong><small>{[period.teacher,period.room].filter(Boolean).join(' · ')}</small></div>
+          {period.covered && <Badge tone="neutral">Cover</Badge>}
+        </li>)}</ul> : <p>No periods scheduled today.</p>}
+      </section>
+      <section className="family-panel" id="family-homework" aria-labelledby="family-homework-title">
+        <h2 id="family-homework-title">Homework</h2>
+        {day.homework.length ? <ul className="family-list">{day.homework.map(item=><li key={item.id}>
+          <details><summary><span><strong>{item.title}</strong><small>{item.subject} · Due {dateLabel(item.dueDate)}</small></span>
+            <Badge tone="neutral">{item.status==='closed'?'Closed':homeworkStatus[item.progress]}</Badge></summary>
+            <p className="family-long">{item.instructions}</p>
+          </details>
+        </li>)}</ul> : <p>No current homework from your class.</p>}
+      </section>
+      <section className="family-panel" id="family-notices" aria-labelledby="family-notices-title">
+        <h2 id="family-notices-title">School notices</h2>
+        {day.notices.length ? <ul className="family-list">{day.notices.map(notice=><li key={notice.id}>
+          <h3>{notice.title}</h3><small><time dateTime={notice.date}>{dateLabel(notice.date)}</time></small>
+          <p className="family-long">{notice.body}</p>
+        </li>)}</ul> : <p>Your school hasn’t shared any notices yet.</p>}
+      </section>
+    </div>
+  </>;
+}

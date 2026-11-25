@@ -1,7 +1,9 @@
 import {redirect} from 'next/navigation';
-import {WorkspaceSummary} from '@/components/role-dashboard/workspace-summary';
 import {StaffWorkspaceFrame} from '@/components/staff-workspace-frame';
 import {PeriodSubstitutions} from '@/components/period-substitutions';
+import {DirectorMarks} from '@/components/director-marks';
+import {DirectorToday} from '@/components/director-today';
+import {DirectorFamilyNotices} from '@/components/director-family-notices';
 import {DashIcon as Icon} from '@/components/dashboard-icons';
 import {serverSupabase} from '@/lib/supabase/server';
 import {directorOverview} from '@/lib/supabase/staff';
@@ -21,16 +23,16 @@ export default async function DirectorPage(){
  const overview=await directorOverview(user.id,workspaceId,user.email);
  if(!overview)redirect('/staff');
  const {school,year,name,teachers}=overview;
- const tasks=teachers.flatMap(teacher=>teacher.tasks);
- return <StaffWorkspaceFrame workspaceId={overview.workspaceId} school={school} session={year} name={name} role="Director" anchors={[
+ return <StaffWorkspaceFrame workspaceId={overview.workspaceId} school={school} session={year} name={name} role="Director" overviewLabel="Today" anchors={[
+  {id:'classes-today',label:'Classes today',href:'#director-live',icon:'calendar'},
+  {id:'attendance-today',label:'Attendance by campus',href:'#director-attendance',icon:'check'},
+  {id:'teacher-activity',label:'Teacher activity',href:'#director-teacher-activity',icon:'chart'},
   {id:'work',label:'Teachers & assigned work',href:'#director-work',icon:'people'},
   {id:'substitutions',label:'Substitutions',href:'#period-substitutions',icon:'calendar'},
+  {id:'marks',label:'Marks windows',href:'#marks-windows',icon:'chart'},
+  {id:'family-notices',label:'Family notices',href:'#director-family-notices',icon:'mail'},
  ]}>
-   <WorkspaceSummary context={school+' · '+year} title="Director overview" description="Your school's teachers and their assigned work." action={<a className="button" href="#director-work">Review assigned work</a>} stats={[
-    {label:'Active teachers',value:teachers.length,note:'School-wide teaching team'},
-    {label:'Open teacher tasks',value:tasks.filter(t=>t.status!=='Completed').length,note:'Awaiting completion'},
-    {label:'Completed tasks',value:tasks.filter(t=>t.status==='Completed').length,note:'Across assigned teachers'},
-   ]}/>
+   <DirectorToday workspaceId={overview.workspaceId}/>
    <section className="staff-card" id="director-work"><h2>Teachers and assigned work</h2>
     {!teachers.length&&<p>Teachers appear here once they accept their school invitation.</p>}
     {teachers.map(teacher=><details key={teacher.id} className="director-teacher">
@@ -43,5 +45,7 @@ export default async function DirectorPage(){
     </details>)}
    </section>
    <PeriodSubstitutions workspaceId={overview.workspaceId} readonly/>
+   <DirectorMarks workspaceId={overview.workspaceId}/>
+   <DirectorFamilyNotices workspaceId={overview.workspaceId}/>
  </StaffWorkspaceFrame>;
 }
