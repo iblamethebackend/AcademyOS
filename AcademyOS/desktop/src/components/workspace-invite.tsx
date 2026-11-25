@@ -1,13 +1,20 @@
 'use client';
 import {useState,type FormEvent,type RefObject} from 'react';
 import {InvitePicker} from './invite-picker';
-import {id,roles} from '@/lib/model';
+import {id,roles,type Member} from '@/lib/model';
+import {schoolClassName} from '@/lib/classes';
+import {assignInvitedTeacher,maxTeachingAssignments,type TeachingInvitation} from '@/lib/teaching-invitation';
 import {departmentInfo} from '@/lib/workspace';
 import {invitationDepartment,normalizeDepartmentName,suggestedDepartmentPrefix} from '@/lib/invitation-department';
 import {useSetup} from './setup-context';
 import {Modal} from './ui';
 import {DashIcon as Icon} from './dashboard-icons';
 import './workspace-invite.css';
+
+type TeachingDraft=Omit<TeachingInvitation,'subjects'>&{
+ subjects:(TeachingInvitation['subjects'][number]&{key:string})[];
+};
+const emptyTeaching:TeachingDraft={campusId:'',classTeacherOf:'',subjects:[]};
 
 export function InvitationCode({code,email}:{code:string;email:string}){
  const [copied,setCopied]=useState(false);
@@ -32,24 +39,39 @@ export function WorkspaceInvite({role='Teacher',departmentId='',onClose,anchor,r
  const departments=state.departments||[];
  const suggestions=Object.keys(departmentInfo).filter(name=>!departments.some(department=>normalizeDepartmentName(department.name)===normalizeDepartmentName(name)));
  const [draft,setDraft]=useState({name:'',email:'',role,departmentId});
+ const [teaching,setTeaching]=useState<TeachingDraft>(emptyTeaching);
  const [error,setError]=useState('');
  const [busy,setBusy]=useState(false);
  const [code,setCode]=useState('');
+ const email=draft.email.trim().toLowerCase();
+ const existing=state.members.find(member=>member.email.toLowerCase()===email);
+ const classes=state.classes??[];
+ const classTeacherOptions=classes.filter(schoolClass=>!schoolClass.classTeacherId||schoolClass.classTeacherId===existing?.id);
+ const subjects=state.academic.subjects;
+ function changeTeaching(next:TeachingDraft){
+  setTeaching(next);
+  setError('');
+ }
  async function submit(event:FormEvent){
   event.preventDefault();
   if(saving||storageError||busy||code)return;
   if(!draft.name.trim()){setError('Enter your teammate’s name.');return;}
-  if(state.members.some(member=>member.email.toLowerCase()===draft.email.trim().toLowerCase()&&member.status==='Active')){
+  if(existing?.status==='Active'){
    setError('This email is already in the school roster. Review its existing invitation in People & invitations.');
    return;
   }
+  const scope=draft.role==='Teacher'?{
+   campusId:teaching.campusId,
+   classTeacherOf:teaching.classTeacherOf,
+   subjects:teaching.subjects.map(({classId,subject})=>({classId,subject})),
+  }:undefined;
   if(cloud){
    setBusy(true);
    setError('');
    try{
     const response=await fetch('/api/invitations',{
      method:'POST',headers:{'Content-Type':'application/json'},
-     body:JSON.stringify({...draft,workspaceId,revision}),
+     body:JSON.stringify({...draft,teaching:scope,workspaceId,revision}),
     });
     const result=await response.json();
     if(result.workspace)syncCloud?.(result.workspace);
@@ -61,12 +83,18 @@ export function WorkspaceInvite({role='Teacher',departmentId='',onClose,anchor,r
    finally{setBusy(false);}
    return;
   }
-  let assignment:ReturnType<typeof invitationDepartment>;
-  try{assignment=invitationDepartment(departments,draft.departmentId);}
-  catch(error){setError((error as Error).message);return;}
-  update(current=>({...current,departments:assignment.departments,members:[...current.members,{
-   ...draft,departmentId:assignment.departmentId,id:id(),name:draft.name.trim(),email:draft.email.trim().toLowerCase(),status:'Invited',
-  }]}),'Invitation prepared for '+draft.name.trim()+'. No email sent.');
+  try{
+   const assignment=invitationDepartment(departments,draft.departmentId);
+   const member:Member={
+    id:existing?.id??id(),name:draft.name.trim(),email,role:draft.role,
+    departmentId:assignment.departmentId,status:'Invited',
+   };
+   const assignments=assignInvitedTeacher(state,member,scope);
+   update(current=>({
+    ...current,...assignments,departments:assignment.departments,
+    members:existing?current.members.map(person=>person.id===member.id?member:person):[...current.members,member],
+   }),'Invitation prepared for '+member.name+'. No email sent.');
+  }catch(error){setError((error as Error).message);return;}
   onClose();
  }
  const departmentOptions=[
@@ -85,13 +113,64 @@ export function WorkspaceInvite({role='Teacher',departmentId='',onClose,anchor,r
    <label className="invite-field"><span>Work email</span><div className="invite-control" data-input-frame><Icon name="mail" size={17}/><input disabled={busy} aria-label="Teammate email" required type="email" autoComplete="email" maxLength={254} placeholder="name@school.com" value={draft.email} onChange={e=>{setDraft({...draft,email:e.target.value});setError('')}}/></div></label>
    </div></fieldset>
    <fieldset><legend>School access</legend><div className="invite-field-grid">
-   <InvitePicker label="Workspace role" listLabel="Workspace roles" options={roles.map(role=>({value:role,label:role}))} value={draft.role} disabled={busy} onChange={role=>setDraft({...draft,role})}/>
+   <InvitePicker label="Workspace role" listLabel="Workspace roles" options={roles.map(role=>({value:role,label:role}))} value={draft.role} disabled={busy} onChange={role=>{
+    setDraft({...draft,role});
+    if(role!=='Teacher')setTeaching(emptyTeaching);
+    setError('');
+   }}/>
    <InvitePicker label="Department" listLabel="Departments" optional options={departmentOptions}
     value={draft.departmentId} disabled={busy||!!saving||storageError} onChange={departmentId=>{setDraft({...draft,departmentId});setError('')}}/>
    </div>
    {draft.role==='Director'&&<p className="invite-department-note">Directors can view teachers and their assigned work across the school.</p>}
    {draft.departmentId.startsWith(suggestedDepartmentPrefix)&&<p className="invite-department-note">This department will be added to your school with the invitation.</p>}
    </fieldset>
+   {draft.role==='Teacher'&&<details className="invite-teaching">
+    <summary>Teaching assignments <span>Optional</span></summary>
+    <div className="invite-teaching-fields">
+     <div className="invite-field-grid">
+      <label className="invite-field">
+       <span>Campus</span>
+       <select disabled={busy} value={teaching.campusId} onChange={event=>changeTeaching({...teaching,campusId:event.target.value})}>
+        <option value="">No campus selected</option>
+        {state.campuses.map(campus=><option key={campus.id} value={campus.id}>{campus.name}</option>)}
+       </select>
+      </label>
+      <label className="invite-field">
+       <span>Class teacher of</span>
+       <select disabled={busy||!classTeacherOptions.length} value={teaching.classTeacherOf} onChange={event=>changeTeaching({...teaching,classTeacherOf:event.target.value})}>
+        <option value="">{classTeacherOptions.length?'No class selected':'No available classes'}</option>
+        {classTeacherOptions.map(schoolClass=><option key={schoolClass.id} value={schoolClass.id}>{schoolClassName(schoolClass)}</option>)}
+       </select>
+      </label>
+     </div>
+     {teaching.subjects.map((assignment,index)=><div key={assignment.key} className="invite-teaching-row">
+      <label className="invite-field">
+       <span>Class</span>
+       <select aria-label={`Class for assignment ${index+1}`} disabled={busy} value={assignment.classId} onChange={event=>{
+        const classId=event.target.value;
+        changeTeaching({...teaching,subjects:teaching.subjects.map(item=>item.key===assignment.key?{...item,classId}:item)});
+       }}>
+        <option value="">Choose a class</option>
+        {classes.map(schoolClass=><option key={schoolClass.id} value={schoolClass.id}>{schoolClassName(schoolClass)}</option>)}
+       </select>
+      </label>
+      <label className="invite-field">
+       <span>Subject</span>
+       <select aria-label={`Subject for assignment ${index+1}`} disabled={busy} value={assignment.subject} onChange={event=>{
+        const subject=event.target.value;
+        changeTeaching({...teaching,subjects:teaching.subjects.map(item=>item.key===assignment.key?{...item,subject}:item)});
+       }}>
+        <option value="">Choose a subject</option>
+        {subjects.map(subject=><option key={subject} value={subject}>{subject}</option>)}
+       </select>
+      </label>
+      <button className="invite-cancel invite-remove-assignment" type="button" aria-label={`Remove assignment ${index+1}`} disabled={busy} onClick={()=>changeTeaching({...teaching,subjects:teaching.subjects.filter(item=>item.key!==assignment.key)})}><Icon name="close" size={16}/></button>
+     </div>)}
+     {classes.length>0&&subjects.length>0
+      ?<button className="invite-cancel invite-add-assignment" type="button" disabled={busy||teaching.subjects.length>=maxTeachingAssignments} onClick={()=>changeTeaching({...teaching,subjects:[...teaching.subjects,{key:id(),classId:'',subject:''}]})}><Icon name="plus" size={16}/>Add class and subject</button>
+      :<p className="invite-department-note">Set up classes and subjects to assign subject teaching.</p>}
+    </div>
+   </details>}
    {error&&<p className="invite-error" role="alert"><Icon name="warning" size={17}/>{error}</p>}
    <p className="invite-preview-note"><Icon name="mail" size={16}/>{cloud?'Your teammate will receive an email to verify their address and set a password.':'Preview mode saves the invitation in this browser. No email is sent.'}</p>
    </div>

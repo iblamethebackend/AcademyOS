@@ -7,6 +7,7 @@ import { dashboardStagger, dashboardTransition } from '@/lib/motion';
 import { setupSteps } from '@/lib/model';
 import { schoolTasks } from '@/lib/staff-tasks';
 import { workspaceHref } from '@/lib/workspace';
+import { memberHasRole } from '@/lib/workspace-roles';
 import { DashIcon as Icon } from './dashboard-icons';
 import { useSetup } from './setup-context';
 import { ContextPanel, WorkspaceTabs } from './ui/application-shell';
@@ -42,7 +43,9 @@ const quickActions = [
 ];
 
 export function SchoolOverviewTabs({ current }: { current: 0 | 1 | 2 }) {
-  return <WorkspaceTabs label="School overview views" panelId={overviewPanel} items={tabs.map((tab, index) => ({ ...tab, current: index === current }))}/>;
+  const { cloud } = useSetup();
+  const available = cloud ? tabs.slice(0, 2) : tabs;
+  return <WorkspaceTabs label={cloud ? 'School setup views' : 'School overview views'} panelId={overviewPanel} items={available.map((tab, index) => ({ ...tab, current: index === current }))}/>;
 }
 
 export function SchoolOverviewPanel({ current, className, children }: { current: 0 | 1 | 2; className?: string; children: ReactNode }) {
@@ -88,6 +91,14 @@ export function SchoolOverview({ administration = false }: { administration?: bo
   const maxGroup = Math.max(1, ...groups.values());
   const closedShare = tasks.length ? status[2].value / tasks.length : 0;
   const submittedShare = tasks.length ? status[1].value / tasks.length : 0;
+  const activeTeacherIds = new Set(state.members.filter(member => member.status === 'Active' && memberHasRole(member, 'Teacher')).map(member => member.id));
+  const classes = state.classes ?? [];
+  const assignedTeacherIds = new Set(classes.flatMap(schoolClass => [schoolClass.classTeacherId, ...(schoolClass.subjectTeachers ?? []).map(teacher => teacher.memberId)]));
+  const gaps = [
+    { label: 'Teachers without a class', value: [...activeTeacherIds].filter(id => !assignedTeacherIds.has(id)).length },
+    { label: 'Classes without a class teacher', value: classes.filter(schoolClass => !schoolClass.classTeacherId || !activeTeacherIds.has(schoolClass.classTeacherId)).length },
+    { label: 'Classes without students', value: classes.filter(schoolClass => !schoolClass.studentIds?.length).length },
+  ];
 
   return <SchoolOverviewPanel current={administration ? 1 : 0} className={administration ? 'app-page-columns' : 'app-page-columns summary-layout'}>
       <div className="app-data-stack">
@@ -117,12 +128,16 @@ export function SchoolOverview({ administration = false }: { administration?: bo
               { label: 'Classes', value: <AnimatedCount value={(state.classes || []).filter(group => !campus || group.campusId === campus.id).length} fromZero={firstSummary}/>, icon: 'book' },
             ]}/>
           </section>
-          <DataPanel title="Staff workload" action={<Link className="summary-ghost-link" href="/workspace/staff-activity">View tasks <Icon name="arrow" size={14}/></Link>}>
+          {cloud ? <DataPanel title="People and assignments" action={<Link className="summary-ghost-link" href="/workspace/people#school-classes">Review assignments <Icon name="arrow" size={14}/></Link>}>
+            <dl className="app-workload">
+              {gaps.map(gap => <div key={gap.label}><dt>{gap.label}</dt><dd>{number.format(gap.value)}</dd></div>)}
+            </dl>
+          </DataPanel> : <DataPanel title="Staff workload" action={<Link className="summary-ghost-link" href="/workspace/staff-activity">View tasks <Icon name="arrow" size={14}/></Link>}>
             <dl className="app-workload">{status.map(item => <div key={item.id}><dt><i data-state={item.id}/>{item.label}</dt><dd><AnimatedCount value={item.value} fromZero={firstSummary}/></dd></div>)}</dl>
             <div className="summary-workload-track" data-enter={firstSummary} aria-hidden="true">
               {status.filter(item => item.value > 0).map(item => <span key={item.id} data-state={item.id} style={{ flexGrow: item.value }}/>)}
             </div>
-          </DataPanel>
+          </DataPanel>}
           </AnimatedGroup>
           <InView className="summary-in-view" enabled={firstSummary} once variants={sectionMotion} transition={dashboardTransition.base}>
           <div className="app-chart-grid">
@@ -130,23 +145,28 @@ export function SchoolOverview({ administration = false }: { administration?: bo
               {grades.length ? <ul className="app-bar-chart" aria-label="Students by grade">{grades.map(([grade, count]) => <li key={grade}><span>{grade}</span><span className="app-bar-track" aria-hidden="true"><i style={{ width: (count / maxGroup * 100) + '%' }}/></span><strong>{number.format(count)}</strong></li>)}</ul>
                 : <ChartEmpty icon="cap" message={campus ? 'No enrollment at this campus yet' : 'No enrollment yet'} href="/workspace/people?view=students" action="Add students"/>}
             </DataPanel>
-            <DataPanel title="Staff tasks by status">
+            {cloud ? <DataPanel title="Staff invitations" action={<Link className="summary-ghost-link" href="/workspace/people">Manage invitations <Icon name="arrow" size={14}/></Link>}>
+              <dl className="app-workload summary-invitation-counts">
+                <div><dt>Invited</dt><dd>{number.format(state.members.filter(member => member.status === 'Invited').length)}</dd></div>
+                <div><dt>Revoked</dt><dd>{number.format(state.members.filter(member => member.status === 'Revoked').length)}</dd></div>
+              </dl>
+            </DataPanel> : <DataPanel title="Staff tasks by status">
               {tasks.length ? <div className="app-donut-layout">
                 <div className="app-donut" aria-hidden="true" style={{ '--closed': closedShare + 'turn', '--submitted': closedShare + submittedShare + 'turn' } as CSSProperties}><strong>{number.format(tasks.length)}</strong><small>Total tasks</small></div>
                 <dl className="app-chart-legend">{status.map(item => <div key={item.id}><dt><i data-state={item.id}/>{item.label}</dt><dd>{number.format(item.value)}</dd></div>)}</dl>
               </div> : <ChartEmpty icon="check" message="No tasks yet" href="/workspace/staff-activity" action="Assign work"/>}
-            </DataPanel>
+            </DataPanel>}
           </div>
           </InView>
         </>}
         <InView className="summary-in-view" enabled={firstSummary} once variants={sectionMotion} transition={dashboardTransition.base}>
-        <DataPanel title="Recent activity">
+        <DataPanel title={cloud ? 'Recent setup changes' : 'Recent activity'}>
           {state.activity.length ? <ul className="app-activity-feed"><AnimatePresence initial={false}>
             {state.activity.slice(0, 6).map(item => (
               <ActivityRow key={item.id} text={item.text} reduced={Boolean(reduced)}/>
             ))}
           </AnimatePresence></ul>
-            : <p className="app-empty-copy">{administration ? 'Updates will appear here as people make changes to the workspace.' : 'No activity yet'}</p>}
+            : <p className="app-empty-copy">{cloud ? 'New setup changes will appear here.' : administration ? 'Updates will appear here as people make changes to the workspace.' : 'No activity yet'}</p>}
         </DataPanel>
         </InView>
       </div>
@@ -165,8 +185,8 @@ export function SchoolOverview({ administration = false }: { administration?: bo
           </div>}
         </ContextPanel>
         {!administration && <DataPanel title="Quick actions">
-          {next && <div className="summary-setup">
-            <Link href={workspaceHref(next.id)}>Continue school setup <Icon name="arrow" size={16}/></Link>
+          {(next||cloud) && <div className="summary-setup">
+            {next ? <Link href={workspaceHref(next.id)}>Continue school setup <Icon name="arrow" size={16}/></Link> : <strong>School setup complete</strong>}
             <progress value={setupProgress} max={setupSteps.length} aria-label="School setup progress"/>
             <small>{setupProgress} of {setupSteps.length} steps complete</small>
           </div>}

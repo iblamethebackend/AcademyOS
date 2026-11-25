@@ -17,6 +17,7 @@ import { AnimatedBackground } from './motion-primitives/animated-background';
 import { departmentHref, departmentTemplate } from '@/lib/department-workspaces';
 import { schoolClassName } from '@/lib/classes';
 import { workspacePages, workspaceHref } from '@/lib/workspace';
+import { schoolAdminRole } from '@/lib/school-admin';
 
 const WorkspaceInvite = dynamic(() => import('./workspace-invite').then(module => module.WorkspaceInvite));
 const WorkspaceActivityPopup = dynamic(() => import('./workspace-activity-popup').then(module => module.WorkspaceActivityPopup));
@@ -24,7 +25,7 @@ const WorkspaceProfile = dynamic(() => import('./workspace-profile').then(module
 
 const groups = [
   { id: 'home', label: 'School overview', icon: 'home', pages: ['overview', 'operations'] },
-  { id: 'academics', label: 'Academics', icon: 'book', pages: ['academics'] },
+  { id: 'academics', label: 'Academics', icon: 'book', pages: ['academics', 'timetable'] },
   { id: 'people', label: 'People', icon: 'people', pages: ['people', 'staff-activity'] },
   { id: 'departments', label: 'Departments', icon: 'grid', pages: ['departments'] },
   { id: 'institution', label: 'Institution', icon: 'building', pages: ['school', 'campuses'] },
@@ -37,7 +38,7 @@ const overviewHeaders = [
 ];
 
 export function WorkspaceShell({ children, ownerAccount }: { children: ReactNode; ownerAccount?: { email: string; emailConfirmed: boolean; photoUrl?: string } }) {
-  const { state, ready, toast, storageError, cloud, saving } = useSetup();
+  const { state, ready, toast, storageError, cloud, saving, workspaceId } = useSetup();
   const path = usePathname();
   const [panel, setPanel] = useState('');
   const [query, setQuery] = useState('');
@@ -67,17 +68,17 @@ export function WorkspaceShell({ children, ownerAccount }: { children: ReactNode
   const sections: NavigationSection[] = groups.map(group => ({
     id: group.id, label: group.label, icon: group.icon,
     links: [
-      ...group.pages.map(id => {
+      ...group.pages.filter(id => cloud ? id !== 'staff-activity' : id !== 'timetable').map(id => {
         const page = workspacePages.find(item => item.id === id)!;
         return { ...page, href: workspaceHref(id) };
       }),
-      ...(group.id === 'departments' ? departments.map(department => ({
+      ...(!cloud && group.id === 'departments' ? departments.map(department => ({
         id: 'department:' + department.id, label: department.name, icon: departmentTemplate(department).icon, href: departmentHref(department.id),
       })) : []),
     ],
   }));
   const email = ownerAccount?.email;
-  const owner = state.members.find(member => email ? member.email.toLowerCase() === email.toLowerCase() : member.role === 'School leader');
+  const owner = state.members.find(member => email ? member.email.toLowerCase() === email.toLowerCase() : member.role === schoolAdminRole || member.role === 'School leader');
   const name = owner?.name || email || 'School owner';
   const initials = name.split(/\s+/).filter(Boolean).map(word => word[0]).slice(0, 2).join('').toUpperCase();
   const unreadActivity = useActivityUnread(state.school.slug + ':' + (email || ''), state.activity, panel === 'activity');
@@ -118,8 +119,9 @@ export function WorkspaceShell({ children, ownerAccount }: { children: ReactNode
 
   const term = panel === 'search' ? query.trim().toLowerCase() : '';
   const searchEntries = [
-    ...workspacePages.map(page => ({ label: page.label, detail: page.description, icon: page.icon, href: workspaceHref(page.id) })),
-    ...departments.map(department => ({ label: department.name, detail: department.description, icon: departmentTemplate(department).icon, href: departmentHref(department.id) })),
+    ...workspacePages.filter(page => cloud ? page.id !== 'staff-activity' : page.id !== 'timetable')
+      .map(page => ({ label: page.label, detail: page.description, icon: page.icon, href: workspaceHref(page.id) })),
+    ...(!cloud ? departments.map(department => ({ label: department.name, detail: department.description, icon: departmentTemplate(department).icon, href: departmentHref(department.id) })) : []),
     ...(ready && term ? [
       ...state.students.map(student => ({ label: student.name, detail: student.grade + ' · ' + student.admissionNo, icon: 'cap', href: '/workspace/people?view=students&record=' + encodeURIComponent(student.id) })),
       ...state.members.map(member => ({ label: member.name, detail: member.role + ' · ' + member.email, icon: 'people', href: '/workspace/people?record=' + encodeURIComponent(member.id) })),
@@ -131,7 +133,7 @@ export function WorkspaceShell({ children, ownerAccount }: { children: ReactNode
   return <ApplicationShell
     className={summary ? 'owner-workspace summary-workspace' : academics ? 'owner-workspace academic-workspace' : 'owner-workspace'}
     hideBreadcrumb={summary || academics}
-    label={cloud ? 'School owner workspace' : 'Local preview · Fictional data'}
+    label={cloud ? 'School Admin workspace' : 'Local preview · Fictional data'}
     institution={ready ? state.school.name : 'School workspace'}
     session={ready ? state.academic.name : undefined}
     sessionHref="/workspace/academics"
@@ -160,7 +162,7 @@ export function WorkspaceShell({ children, ownerAccount }: { children: ReactNode
         anchor={inviteTrigger.current === topInviteButton.current ? topInviteButton : undefined}/>}
       {panel === 'profile' && <Modal className="workspace-profile-dialog workspace-floating-panel" title="Your account" eyebrow="" mobileSheet returnFocus={profileButton}
         dialogId="workspace-profile-panel" anchor={profileButton} workspaceMotion onClose={close}>
-        <WorkspaceProfile name={name} email={email || owner?.email} school={state.school.name} photoUrl={ownerAccount?.photoUrl} onClose={close}/>
+        <WorkspaceProfile name={name} email={email || owner?.email} school={state.school.name} photoUrl={ownerAccount?.photoUrl} workspaceId={workspaceId} saving={saving} onClose={close}/>
       </Modal>}
       {panel === 'search' && <Modal className="app-search-dialog workspace-search-panel workspace-floating-panel" title="Search school workspace" eyebrow="" dialogId="workspace-search-panel" returnFocus={searchButton} workspaceMotion onClose={close}>
         <div className="modal-body">
@@ -175,7 +177,8 @@ export function WorkspaceShell({ children, ownerAccount }: { children: ReactNode
           <nav className="app-switcher-links" aria-label="Current school workspaces">
             <Link href="/workspace/operations" onClick={close}>School administration<Icon name="arrow" size={15}/></Link>
             <Link href="/workspace/campuses" onClick={close}>Campus directory<Icon name="arrow" size={15}/></Link>
-            {departments.map(department => <Link key={department.id} href={departmentHref(department.id)} onClick={close}>{department.name}<Icon name="arrow" size={15}/></Link>)}
+            {cloud ? <Link href="/workspace/departments" onClick={close}>Manage departments<Icon name="arrow" size={15}/></Link>
+              : departments.map(department => <Link key={department.id} href={departmentHref(department.id)} onClick={close}>{department.name}<Icon name="arrow" size={15}/></Link>)}
           </nav>
           {cloud && <form className="app-school-switch-form" onSubmit={switchSchool}>
             <Field label="Switch to another school"><input required value={schoolCode} onChange={event => setSchoolCode(event.target.value)} placeholder="School workspace code" autoCapitalize="none" maxLength={64}/></Field>
@@ -195,7 +198,7 @@ export function WorkspaceShell({ children, ownerAccount }: { children: ReactNode
     {storageError && <p className="ws-storage-warning" role="alert">Some changes could not be saved. Keep this page open and check the connection.</p>}
     {summary && saving && !storageError && <span className="summary-sr-only" role="status">Saving…</span>}
     {ready && overviewTab !== undefined && <>
-      <WorkspaceHeader {...overviewHeaders[overviewTab]} actions={overviewTab !== 2 &&
+      <WorkspaceHeader {...(cloud && summary ? {title:'Setup and access',description:'Manage school structure, accounts and assignments.'} : overviewHeaders[overviewTab])} actions={overviewTab !== 2 &&
         <button type="button" className={summary ? 'summary-invite' : 'button primary'} aria-haspopup="dialog" aria-controls={panel === 'invite' ? 'workspace-invite-panel' : undefined} onClick={openInvite}>
           <Icon name="plus" size={summary ? 17 : 15}/>Invite staff
         </button>}/>

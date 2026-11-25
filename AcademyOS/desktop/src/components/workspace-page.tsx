@@ -21,11 +21,13 @@ const LifecycleScreen = dynamic(() => import('./setup-launch').then(module => mo
 const WorkspaceDepartments = dynamic(() => import('./workspace-departments').then(module => module.WorkspaceDepartments), { loading });
 const WorkspaceCampuses = dynamic(() => import('./workspace-campuses').then(module => module.WorkspaceCampuses), { loading });
 const WorkspaceStaffActivity = dynamic(() => import('./workspace-staff-activity').then(module => module.WorkspaceStaffActivity), { loading });
+const WorkspaceTimetable = dynamic(() => import('./workspace-timetable').then(module => module.WorkspaceTimetable), { loading });
 
 const screens = {
   school: SchoolScreen,
   campuses: WorkspaceCampuses,
   academics: AcademicsScreen,
+  timetable: WorkspaceTimetable,
   'staff-activity': WorkspaceStaffActivity,
   departments: WorkspaceDepartments,
   branding: BrandingScreen,

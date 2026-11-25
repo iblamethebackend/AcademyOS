@@ -11,7 +11,7 @@ import {validCampusConfiguration} from '@/lib/campuses';
 import {validClassConfiguration} from '@/lib/classes';
 import {initialState,type State,id} from '@/lib/model';
 const key='academyos.desktop.setup.v1';
-export type SetupStore={state:State;ready:boolean;storageError:boolean;toast:string;notify:(message:string)=>void;update:(change:(s:State)=>State,message:string,invalidate?:boolean)=>void;reset:()=>void;cloud?:boolean;saving?:boolean;workspaceId?:string;revision?:number;syncCloud?:(workspace:import('@/lib/supabase/workspace').CloudWorkspace)=>void};
+export type SetupStore={state:State;ready:boolean;storageError:boolean;toast:string;notify:(message:string)=>void;update:(change:(s:State)=>State,message:string,invalidate?:boolean)=>void;reset:()=>void;cloud?:boolean;saving?:boolean;workspaceId?:string;revision?:number;lockedDepartmentIds?:string[];syncCloud?:(workspace:import('@/lib/supabase/workspace').CloudWorkspace)=>void};
 export const SetupContext=createContext<SetupStore|null>(null);
 const Context=SetupContext;
 function compatible(sample:unknown,value:unknown):boolean{

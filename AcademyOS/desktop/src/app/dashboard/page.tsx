@@ -18,7 +18,7 @@ export default async function Page(){
   const {data:{user},error}=await client.auth.getUser();
   if(error&&(error.name==='AuthRetryableFetchError'||(error.status??0)>=500))throw error;
   if(user?.email_confirmed_at){
-   destination=(await accountAccess(client,user.id))?.destination??accountOnboardingDestination(user);
+   destination=(await accountAccess(client,user.id,undefined,user.email))?.destination??accountOnboardingDestination(user);
   }
  }catch{
   return <div className="account-home app-entry">

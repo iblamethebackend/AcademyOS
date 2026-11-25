@@ -1,8 +1,9 @@
 dialog.modal.workspace-invite-modal {
   width: 590px; max-width: calc(100% - 24px); max-height: calc(100dvh - 24px);
   padding: 0; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink);
+  scroll-padding-block: 80px;
 }
-.workspace-invite-modal .modal-head { padding: 23px 25px 19px; margin: 0; border-bottom: 1px solid var(--line); align-items: center; }
+.workspace-invite-modal .modal-head { position: sticky; top: 0; z-index: 4; background: var(--surface); padding: 23px 25px 19px; margin: 0; border-bottom: 1px solid var(--line); align-items: center; }
 .workspace-invite-modal .modal-head .eyebrow { font-size: 11px; letter-spacing: .04em; color: var(--muted); overflow-wrap: anywhere; }
 .workspace-invite-modal .modal-head h2 { font-size: 27px; letter-spacing: -.03em; line-height: 1.12; margin: 6px 0 0; color: var(--ink); }
 .workspace-ui dialog.workspace-invite-modal > .modal-head h2 { color: var(--app-text); }
@@ -49,10 +50,36 @@ dialog.modal.workspace-invite-modal {
 .invite-group-title { list-style: none; padding: 10px 8px 3px; font-size: 11px; font-weight: 600; color: var(--muted); }
 .invite-role-box p,.invite-department-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
 .invite-role-box p { margin: 0; padding: 12px; }
+.invite-teaching {
+  min-width: 0; border: 1px solid var(--line); border-radius: 10px;
+}
+.invite-teaching summary {
+  min-height: 44px; padding: 11px 13px; cursor: pointer; border-radius: inherit;
+  color: var(--ink); font-size: 13px; font-weight: 600;
+}
+.invite-teaching summary span { margin-inline-start: 6px; color: var(--muted); font-size: 12px; font-weight: 400; }
+.invite-teaching-fields { display: grid; gap: 12px; padding: 0 13px 13px; }
+.invite-teaching-fields select {
+  width: 100%; min-width: 0; min-height: 44px; padding-inline: 9px;
+  border: 1px solid var(--app-control-line, var(--line)); border-radius: var(--app-control-radius, 10px);
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 13px;
+}
+.invite-teaching :is(summary,select,button):focus-visible {
+  outline: 2px solid var(--app-accent, var(--action)); outline-offset: 2px;
+}
+.invite-teaching-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) auto; gap: 8px; align-items: end; }
+.invite-teaching-fields button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px;
+  border-radius: 8px; font-size: 13px; font-weight: 500;
+}
+.invite-teaching-fields button:disabled { opacity: .6; }
+.invite-remove-assignment { width: 44px; padding: 0; }
+.invite-add-assignment { justify-self: start; padding-inline: 10px; }
+.invite-teaching-fields .invite-department-note { margin: 0; }
 .invite-preview-note,.invite-error { display: flex; align-items: flex-start; gap: 9px; padding: 11px 13px; margin: 0; border-radius: 8px; background: var(--app-subtle, var(--canvas)); color: var(--muted); font-size: 12px; line-height: 1.55; }
 .invite-preview-note svg,.invite-error svg { flex: none; margin-top: 1px; }
 .invite-error { background: color-mix(in srgb, var(--app-danger) 8%, var(--surface)); color: var(--app-danger); }
-.invite-actions { position: sticky; bottom: 0; background: white; display: flex; justify-content: flex-end; gap: 8px; padding: 15px 25px; border-top: 1px solid var(--line); }
+.invite-actions { position: sticky; bottom: 0; background: var(--surface); display: flex; justify-content: flex-end; gap: 8px; padding: 15px 25px; border-top: 1px solid var(--line); }
 .invite-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 9px 15px; border-radius: 8px; font-size: 13px; font-weight: 550; }
 .invite-cancel { border: 1px solid var(--app-control-line, var(--line)); background: var(--surface); color: var(--ink); }
 .invite-cancel:hover { background: var(--app-subtle, var(--canvas)); }

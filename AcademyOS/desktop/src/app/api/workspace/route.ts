@@ -3,19 +3,21 @@ import {validSchoolTimezone} from '@/lib/school-timezones';
 import {NextResponse,type NextRequest} from 'next/server';
 import {cookies} from 'next/headers';
 import {workspaceDatabaseError} from '@/lib/workspace-database-error';
+import {adminSupabase} from '@/lib/supabase/admin';
 import {serverSupabase} from '@/lib/supabase/server';
 import {liveSupabase} from '@/lib/supabase/config';
 import {validDepartmentConfiguration} from '@/lib/departments';
-import {validStaffTaskConfiguration} from '@/lib/staff-tasks';
 import {validAchievementConfiguration} from '@/lib/school-achievements';
 import {validCampusConfiguration,validSchoolImage} from '@/lib/campuses';
 import {validClassConfiguration} from '@/lib/classes';
 import {initialState,slugValid,type State} from '@/lib/model';
 import {makeRegisteredState,schoolRegistrationErrors,type Registration} from '@/lib/school-registration';
+import {hasOperationalChanges,preservesDepartmentRecords,schoolAdminConfiguration,schoolAdminWorkspace,validSetupFileChanges,type StoredWorkspaceConfiguration} from '@/lib/school-admin';
+import {isSameOrigin} from '@/lib/request-origin';
+import {selectAccountWorkspace} from '@/lib/supabase/account-access';
 const selectedCookie='academyos-workspace';
 function databaseFailure(code?:string){const {status,...body}=workspaceDatabaseError(code);return reply(body,status)}
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
-function sameOrigin(request:NextRequest){return request.headers.get('origin')===new URL(request.url).origin}
 function compatible(sample:unknown,value:unknown):boolean{if(Array.isArray(sample))return Array.isArray(value)&&value.length<=2000&&(sample.length?value.every(v=>compatible(sample[0],v)):value.every(v=>typeof v==='string'));if(sample&&typeof sample==='object')return !!value&&typeof value==='object'&&Object.entries(sample).every(([k,v])=>compatible(v,(value as Record<string,unknown>)[k]));return typeof sample===typeof value}
 class AuthUnavailable extends Error {}
 function failure(error:unknown,message:string){return error instanceof AuthUnavailable?reply({error:'The server cannot reach Supabase to verify your session. Your school details are still on this page. Start the dev server from your local terminal, then retry.',code:'AUTH_UNAVAILABLE'},503):reply({error:message},503)}
@@ -29,9 +31,24 @@ async function identity(){
  if(error||!data.user)return null;
  return {client,user:data.user};
 }
-async function selectWorkspace(id:string){const store=await cookies();store.delete('academyos-staff-workspace');store.delete('academyos-staff-view');store.set(selectedCookie,id,{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',path:'/',maxAge:60*60*24*7})}
-export async function GET(){try{const identityValue=await identity();if(!identityValue)return reply({error:'Sign in to continue.'},401);const {client,user}=identityValue;const selected=(await cookies()).get(selectedCookie)?.value;let query=client.from('academyos_workspaces').select('id,slug,school_name,configuration,revision').eq('owner_id',user.id).order('created_at',{ascending:true}).limit(1);if(selected)query=query.eq('id',selected);let {data,error}=await query.maybeSingle();if(!error&&!data&&selected){const fallback=await client.from('academyos_workspaces').select('id,slug,school_name,configuration,revision').eq('owner_id',user.id).order('created_at',{ascending:true}).limit(1).maybeSingle();data=fallback.data;error=fallback.error}if(error)return databaseFailure(error.code);if(!data)return reply({error:'No school workspace is linked to this account.',code:'NO_WORKSPACE'},404);return reply({workspace:data})}catch(error){return failure(error,'Unable to connect to school storage.')}}
-export async function POST(request:NextRequest){if(!sameOrigin(request))return reply({error:'Invalid request origin.'},403);try{const value=await identity();if(!value)return reply({error:'Sign in to continue.'},401);const {client,user}=value;const body=await request.json();if(body.action==='select'){if(!slugValid(body.slug||''))return reply({error:'Enter your school workspace code.'},400);const {data,error}=await client.from('academyos_workspaces').select('id').eq('owner_id',user.id).eq('slug',body.slug).maybeSingle();if(error)return databaseFailure(error.code);if(!data)return reply({error:'This account does not have access to that school.'},403);await selectWorkspace(data.id);return reply({ok:true})}
+function selectWorkspace(id:string){return selectAccountWorkspace({workspaceId:id,kind:'owner',destination:'/workspace'})}
+export async function GET(){
+ try{
+  const value=await identity();
+  if(!value)return reply({error:'Sign in to continue.'},401);
+  const {user}=value;
+  const selected=(await cookies()).get(selectedCookie)?.value;
+  const admin=adminSupabase();
+  const owned=()=>admin.from('academyos_workspaces').select('id,slug,school_name,configuration,revision')
+   .eq('owner_id',user.id).order('created_at',{ascending:true}).limit(1);
+  let result=await (selected?owned().eq('id',selected):owned()).maybeSingle();
+  if(!result.error&&!result.data&&selected)result=await owned().maybeSingle();
+  if(result.error)return databaseFailure(result.error.code);
+  if(!result.data)return reply({error:'No school workspace is linked to this account.',code:'NO_WORKSPACE'},404);
+  return reply({workspace:schoolAdminWorkspace(result.data,user.email)});
+ }catch(error){return failure(error,'Unable to connect to school storage.')}
+}
+export async function POST(request:NextRequest){if(!isSameOrigin(request))return reply({error:'Invalid request origin.'},403);try{const value=await identity();if(!value)return reply({error:'Sign in to continue.'},401);const {client,user}=value;const body=await request.json();if(body.action==='select'){if(!slugValid(body.slug||''))return reply({error:'Enter your school workspace code.'},400);const {data,error}=await client.from('academyos_workspaces').select('id').eq('owner_id',user.id).eq('slug',body.slug).maybeSingle();if(error)return databaseFailure(error.code);if(!data)return reply({error:'This account does not have access to that school.'},403);await selectWorkspace(data.id);return reply({ok:true})}
  if(signupsPaused)return reply({error:signupPauseMessage},403);
  if (!user.email_confirmed_at) return reply({error:'Verify your owner email before creating a school.'},403);
  const input = body.school as Registration;
@@ -43,18 +60,52 @@ export async function POST(request:NextRequest){if(!sameOrigin(request))return r
  if (input.timezone && !validSchoolTimezone(input.timezone)) return reply({error:'Choose a valid school timezone.'},400);
  const school = {...input, ownerName:input.ownerName.trim(), address:input.address.trim(), email:user.email!};
  const configuration = makeRegisteredState(school);
- const {data,error} = await client.from('academyos_workspaces')
-  .insert({owner_id:user.id,slug:school.slug,school_name:school.name,configuration}).select('id').single();
+ const {data,error} = await adminSupabase().from('academyos_workspaces')
+  .insert({owner_id:user.id,slug:school.slug,school_name:school.name,configuration:{...configuration,setupActivity:configuration.activity}}).select('id').single();
  if (error) return databaseFailure(error.code);
  await selectWorkspace(data.id);
  return reply({ok:true,id:data.id},201);
  }catch(error){return failure(error,'School creation could not be completed. Please try again.')}}
-export async function PATCH(request:NextRequest){if(!sameOrigin(request))return reply({error:'Invalid request origin.'},403);try{const value=await identity();if(!value)return reply({error:'Sign in to continue.'},401);if(!value.user.email_confirmed_at)return reply({error:'Verify your email before saving school changes.'},403);const body=await request.json(),state=body.state as State;if(!compatible(initialState,state)||!validDepartmentConfiguration(state)||!validStaffTaskConfiguration(state)||!validAchievementConfiguration(state)||!validCampusConfiguration(state)||!validClassConfiguration(state)||!validSchoolImage(state.brand.logo)||!state.campuses.length||!state.members.length||!state.academic.grades.length||JSON.stringify(state).length>1500000||!Number.isInteger(body.revision))return reply({error:'The school update is incomplete or too large.'},400);const selected=(await cookies()).get(selectedCookie)?.value;if(!selected)return reply({error:'Select your school workspace first.'},400);if(body.workspaceId!==selected)return reply({error:'Your selected school changed. Reload this workspace before saving.'},409);// Older schools can edit their existing locations while new schools use one campus.
- if(state.campuses.length>1){
-  const {data:current,error}=await value.client.from('academyos_workspaces').select('configuration').eq('id',selected).eq('owner_id',value.user.id).eq('revision',body.revision).maybeSingle();
+export async function PATCH(request:NextRequest){
+ if(!isSameOrigin(request))return reply({error:'Invalid request origin.'},403);
+ try{
+  const value=await identity();
+  if(!value)return reply({error:'Sign in to continue.'},401);
+  const {user}=value;
+  if(!user.email_confirmed_at)return reply({error:'Verify your email before saving school changes.'},403);
+  const body=await request.json().catch(()=>null);
+  const state=body?.state as State | undefined;
+  if(!state||!compatible(initialState,state)||!Number.isInteger(body?.revision)||JSON.stringify(state).length>1500000)
+   return reply({error:'The school update is incomplete or too large.'},400);
+  if(hasOperationalChanges(state))return reply({error:'School Admin can save school setup only.'},403);
+  if(!validDepartmentConfiguration(state)||!validAchievementConfiguration(state)||!validCampusConfiguration(state)||
+    !validClassConfiguration(state)||!validSchoolImage(state.brand.logo)||!state.members.length||!state.academic.grades.length)
+   return reply({error:'Check your school setup and try again.'},400);
+
+  const selected=(await cookies()).get(selectedCookie)?.value;
+  if(!selected)return reply({error:'Select your school workspace first.'},400);
+  if(body.workspaceId!==selected)return reply({error:'Your selected school changed. Reload this workspace before saving.'},409);
+  const admin=adminSupabase();
+  const {data:row,error:readError}=await admin.from('academyos_workspaces').select('configuration')
+   .eq('id',selected).eq('owner_id',user.id).eq('revision',body.revision).maybeSingle();
+  if(readError)return databaseFailure(readError.code);
+  const stale=()=>reply({error:'This workspace changed in another tab. Reload before saving further changes.'},409);
+  if(!row)return stale();
+  const current=row.configuration as StoredWorkspaceConfiguration;
+  const existingIds=new Set(current.campuses.map(campus=>campus.id));
+  if(state.campuses.length>1&&state.campuses.some(campus=>!existingIds.has(campus.id)))
+   return reply({error:'Adding another campus is currently unavailable.'},400);
+  if(!preservesDepartmentRecords(current,state))
+   return reply({error:'A department with existing records must keep its workspace type and cannot be removed from setup.'},409);
+  if(!validSetupFileChanges(current,state,selected))
+   return reply({error:'Check that the attached files were uploaded in this school workspace.'},400);
+
+  // The revision check protects operational records from stale setup saves.
+  const {data,error}=await admin.from('academyos_workspaces')
+   .update({configuration:schoolAdminConfiguration(current,state,user.email),school_name:state.school.name,revision:body.revision+1,updated_at:new Date().toISOString()})
+   .eq('id',selected).eq('owner_id',user.id).eq('revision',body.revision).select('revision').maybeSingle();
   if(error)return databaseFailure(error.code);
-  if(!current)return reply({error:'Reload your workspace before saving.'},409);
-  const existingIds=new Set((current.configuration as State).campuses.map(campus=>campus.id));
-  if(state.campuses.some(campus=>!existingIds.has(campus.id)))return reply({error:'Adding another campus is currently unavailable.'},400);
- }
- const {data,error}=await value.client.from('academyos_workspaces').update({configuration:state,school_name:state.school.name,revision:body.revision+1,updated_at:new Date().toISOString()}).eq('id',selected).eq('owner_id',value.user.id).eq('revision',body.revision).select('revision').maybeSingle();if(error)return databaseFailure(error.code);if(!data)return reply({error:'This workspace changed in another tab. Reload before saving further changes.'},409);return reply({revision:data.revision})}catch(error){return failure(error,'Unable to save school changes.')}}
+  if(!data)return stale();
+  return reply({revision:data.revision});
+ }catch(error){return failure(error,'Unable to save school changes.')}
+}

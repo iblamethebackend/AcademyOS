@@ -34,7 +34,7 @@ async function finishGoogleSignIn(request:NextRequest) {
    return googleRedirect(request,'/login','failed');
   }
   await clearPendingSignup();
-  const access=await accountAccess(client,data.user.id);
+  const access=await accountAccess(client,data.user.id,undefined,data.user.email);
   if(access){
    await selectAccountWorkspace(access);
    return googleRedirect(request,access.destination);

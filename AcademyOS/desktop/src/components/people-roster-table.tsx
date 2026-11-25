@@ -19,6 +19,7 @@ type RosterProps = {
   onAssign: (memberId: string, selection: string, name: string) => void;
   onResend: (member: Member) => void;
   onRevoke: (member: Member) => void;
+  onManageRoles?: (member: Member) => void;
 };
 
 function PersonIdentity({ name, photoUrl, email, onOpen }: {
@@ -35,7 +36,7 @@ function PersonIdentity({ name, photoUrl, email, onOpen }: {
 
 export function PeopleRosterTable({
   tab, members, students, profiles, departments, suggestions, disabled, sending,
-  onProfile, onAssign, onResend, onRevoke,
+  onProfile, onAssign, onResend, onRevoke, onManageRoles,
 }: RosterProps) {
   const [page, setPage] = useState(0);
   const staff = tab === 'staff';
@@ -56,7 +57,12 @@ export function PeopleRosterTable({
           return <tr key={member.id}>
             <td><PersonIdentity name={profile?.name || member.name} photoUrl={profile?.photoUrl} email={member.email}
               onOpen={profile ? () => onProfile(member.id) : undefined} /></td>
-            <td data-label="Role">{member.role}</td>
+            <td data-label="Role"><div className="roster-role-stack">
+              <span>{member.role}</span>
+              {!!member.additionalRoles?.length&&<small>{member.additionalRoles.join(', ')}</small>}
+              {onManageRoles&&member.status==='Active'&&<button type="button" className="text-button"
+                aria-label={'Manage roles for '+member.name} disabled={disabled} onClick={()=>onManageRoles(member)}>Manage roles</button>}
+            </div></td>
             <td data-label="Department">
               <div className="roster-select">
                 <select aria-label={'Department for ' + member.name} value={member.departmentId || ''} disabled={disabled}

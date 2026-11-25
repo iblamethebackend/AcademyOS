@@ -2,6 +2,7 @@
 import {browserSupabase} from './supabase/browser';
 import {loadCloudWorkspace} from './supabase/workspace';
 import {schoolFilesBucket,validSubmissionFile,type TaskAttachment} from './staff-tasks';
+import type {SetupFileTarget} from './school-admin';
 
 
 function uploadError(error:unknown):Error{
@@ -20,13 +21,22 @@ function localFiles():Promise<IDBDatabase>{return new Promise((resolve,reject)=>
  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(new Error('File storage is unavailable in this browser.'));
 })}
 async function saveLocal(path:string,file:File){const db=await localFiles();try{await new Promise<void>((resolve,reject)=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').put(file,path);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(new Error('The file could not be saved. Check available browser storage.'));tx.onabort=()=>reject(new Error('The file could not be saved.'))})}finally{db.close()}}
-export async function uploadTaskFile(file:File,taskId:string,schoolSlug:string,cloud:boolean):Promise<TaskAttachment>{
+export async function uploadTaskFile(file:File,taskId:string,schoolSlug:string,cloud:boolean,setupTarget?:SetupFileTarget):Promise<TaskAttachment>{
  if(!validSubmissionFile(file))throw new Error('Choose a PDF, CSV, TXT, DOCX, XLSX or image file, up to 10 MB.');
- const fileId=crypto.randomUUID(),extension=file.name.split('.').pop()!.toLowerCase();
- let path=schoolSlug+'/'+taskId+'/'+fileId+'.'+extension;
+ let fileId=crypto.randomUUID();
+ let path=schoolSlug+'/'+taskId+'/'+fileId+'.'+file.name.split('.').pop()!.toLowerCase();
  if(cloud){
-  const workspace=await loadCloudWorkspace();path=workspace.id+'/'+taskId+'/'+fileId+'.'+extension;
-  try{const {error}=await browserSupabase().storage.from(schoolFilesBucket).upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});if(error)throw error;}
+  if(!setupTarget)throw new Error('This upload requires access to a school operations workspace.');
+  const workspace=await loadCloudWorkspace();
+  const response=await fetch('/api/workspace/files',{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({...setupTarget,workspaceId:workspace.id,name:file.name,size:file.size}),
+  });
+  const target=await response.json();
+  if(!response.ok)throw new Error(target.error||'The school file upload could not be prepared.');
+  fileId=target.id;
+  path=target.path;
+  try{const {error}=await browserSupabase().storage.from(schoolFilesBucket).uploadToSignedUrl(path,target.token,file,{contentType:file.type||'application/octet-stream'});if(error)throw error;}
   catch(error){throw uploadError(error)}
  }
  else await saveLocal(path,file);
@@ -34,7 +44,14 @@ export async function uploadTaskFile(file:File,taskId:string,schoolSlug:string,c
 }
 export async function readSchoolFile(attachment:TaskAttachment){
  let blob:Blob;
- if(attachment.storage==='cloud'){const {data,error}=await browserSupabase().storage.from(schoolFilesBucket).download(attachment.path);if(error||!data)throw new Error('The file could not be downloaded. Check your school access and connection.');blob=data;}
+ if(attachment.storage==='cloud'){
+  const response=await fetch('/api/workspace/files?'+new URLSearchParams({path:attachment.path}),{cache:'no-store'});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||'The school file could not be opened.');
+  const file=await fetch(result.url,{cache:'no-store'});
+  if(!file.ok)throw new Error('The file could not be downloaded. Check your school access and connection.');
+  blob=await file.blob();
+ }
  else {const db=await localFiles();try{blob=await new Promise<Blob>((resolve,reject)=>{const request=db.transaction('files').objectStore('files').get(attachment.path);request.onsuccess=()=>request.result?resolve(request.result):reject(new Error('This file is not available in this browser. Ask for a new upload.'));request.onerror=()=>reject(new Error('The file could not be read.'))})}finally{db.close()}}
  return blob;
 }
