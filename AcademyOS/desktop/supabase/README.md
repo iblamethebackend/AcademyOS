@@ -91,3 +91,7 @@ Test file upload/download as the owner and verify another school owner and an un
 School achievement certificates reuse the same private bucket and owner policies. Their paths use the achievement UUID in the middle segment. No additional table or public bucket is required. Certificate metadata is validated with workspace updates.
 
 Campus photos reuse the private file bucket and owner policies, with the campus UUID as the middle path segment. Campus address, in-charge and roster mappings are validated metadata in the existing workspace configuration; no new database table is required. Apply the existing file-storage migration if the shared bucket is not configured.
+
+## Teaching assignments on invitations
+
+After applying `invitations.sql`, apply `migrations/20261125154758_scoped_teacher_invitations.sql` before deploying the teacher invite form. It adds a service-role-only function that saves the teacher's assignments with the pending invitation in a single transaction. Existing invitations keep using the current function when no assignments are selected. After the invitation is accepted, the teacher's existing **My classes** page reads their class and subject assignments.
