@@ -1,0 +1,79 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const ts = require('typescript');
+
+require.extensions['.ts'] = (module, filename) => {
+  module._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
+    compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020},
+  }).outputText, filename);
+};
+
+const {initialState} = require('../src/lib/model.ts');
+const {isSameOrigin} = require('../src/lib/request-origin.ts');
+const {
+  schoolAdminWorkspace, schoolAdminConfiguration, hasOperationalChanges, preservesDepartmentRecords,
+  setupFileFolder, hasSetupFile, validSetupFileChanges, validSetupUpload,
+} = require('../src/lib/school-admin.ts');
+
+const workspaceId = '01234567-1000-4000-8000-000000000001';
+const filename = '01234567-1000-4000-8000-000000000002.png';
+const legacyCampusFile = workspaceId + '/c1/' + filename;
+const taskFile = workspaceId + '/old-task/' + filename;
+const certificate = workspaceId + '/school-certificates/' + filename;
+const attachment = path => ({id: filename, name: 'sample.png', type: 'image/png', size: 1000, storage: 'cloud', path});
+const state = structuredClone(initialState);
+state.members.unshift({id:'owner', name:'Example Owner', email:'owner@example.com', role:'Director', status:'Active'});
+state.departments = [{id:'finance', name:'Finance', description:'', templateId:'finance'}];
+state.departmentRecords = [{departmentId:'finance', title:'Private finance record'}];
+state.staffTasks = [{title:'Private staff task', submissions:[{attachment:attachment(taskFile)}]}];
+state.campuses[0].photo = attachment(legacyCampusFile);
+state.activity = [{id:'old-activity', text:'A private operational change'}];
+state.setupActivity = [{id:'setup', text:'Campus saved'}];
+state.legacyOpsData = {private:'Only the server sees this'};
+
+const {configuration, lockedDepartmentIds} = schoolAdminWorkspace({id:workspaceId, configuration:state}, 'owner@example.com');
+assert.equal(configuration.members[0].role,'School Admin');
+assert.equal(configuration.members[1].role,state.members[1].role);
+assert.deepEqual(lockedDepartmentIds,['finance']);
+assert.deepEqual(configuration.activity,state.setupActivity);
+assert.equal(Object.hasOwn(configuration,'legacyOpsData'),false);
+assert.equal(Object.hasOwn(configuration,'departmentRecords'),false);
+assert.equal(Object.hasOwn(configuration,'staffTasks'),false);
+assert.equal(hasOperationalChanges(configuration),false);
+assert.equal(hasOperationalChanges({...configuration,departmentRecords:[]}),true);
+assert.equal(hasOperationalChanges({...configuration,staffTasks:[]}),true);
+
+const draft = structuredClone(configuration);
+draft.school.name = 'Updated School';
+draft.activity = [{id:'new-setup',text:'School profile saved'}];
+draft.departments[0].name = 'School Finance';
+const saved = schoolAdminConfiguration(state,draft,'owner@example.com');
+assert.deepEqual(saved.departmentRecords,state.departmentRecords);
+assert.deepEqual(saved.staffTasks,state.staffTasks);
+assert.deepEqual(saved.activity,state.activity);
+assert.deepEqual(saved.setupActivity,draft.activity);
+assert.deepEqual(saved.legacyOpsData,state.legacyOpsData);
+assert.equal(saved.school.name,'Updated School');
+assert.equal(saved.members[0].role,'Director');
+assert.equal(preservesDepartmentRecords(state,draft),true);
+assert.equal(preservesDepartmentRecords(state,{...draft,departments:[]}),false);
+assert.equal(preservesDepartmentRecords(state,{...draft,departments:[{...draft.departments[0],templateId:'library'}]}),false);
+
+assert.equal(setupFileFolder(state,{kind:'campus',campusId:'c1'}),'campus-c1');
+assert.equal(setupFileFolder(state,{kind:'campus',campusId:'another-school'}),undefined);
+assert.equal(hasSetupFile(state,legacyCampusFile,workspaceId),true);
+assert.equal(hasSetupFile(state,taskFile,workspaceId),false);
+assert.equal(hasSetupFile(state,legacyCampusFile,'another-school'),false);
+assert.equal(validSetupFileChanges(state,draft,workspaceId),true);
+assert.equal(validSetupFileChanges(state,{...draft,brand:{...draft.brand,logo:attachment(taskFile)}},workspaceId),false);
+assert.equal(validSetupFileChanges(state,{...draft,achievements:[{certificate:attachment(certificate)}]},workspaceId),true);
+assert.equal(validSetupUpload({kind:'logo'}, {name:'sample.pdf',size:5000}),false);
+assert.equal(validSetupUpload({kind:'certificate'}, {name:'sample.pdf',size:5000}),true);
+const localRequest = origin => ({
+  headers:new Headers({host:'127.0.0.1:3000',origin}),
+  nextUrl:new URL('http://localhost:3000/api/workspace'),
+});
+assert.equal(isSameOrigin(localRequest('http://127.0.0.1:3000')),true);
+assert.equal(isSameOrigin(localRequest('http://localhost:3000')),false);
+assert.equal(isSameOrigin(localRequest('http://127.0.0.1:3001')),false);
+console.log('PASS: structural data projection, distinct roster roles, operational data preservation, and private setup files.');

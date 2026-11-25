@@ -18,7 +18,9 @@ revoke all on public.academyos_workspaces from public, anon, authenticated;
 revoke insert (id, owner_id, slug, school_name, configuration, revision, created_at, updated_at),
        update (id, owner_id, slug, school_name, configuration, revision, created_at, updated_at)
  on public.academyos_workspaces from public, anon, authenticated;
-grant select on public.academyos_workspaces to authenticated;
+revoke select (configuration) on public.academyos_workspaces from public, anon, authenticated;
+grant select (id, owner_id, slug, school_name, revision, created_at, updated_at)
+ on public.academyos_workspaces to authenticated;
 grant select, insert, update on public.academyos_workspaces to service_role;
 -- Only the server can write. Owners retain scoped reads, including Storage policy lookups.
 drop policy if exists "owner_read" on public.academyos_workspaces;

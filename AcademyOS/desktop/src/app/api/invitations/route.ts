@@ -7,6 +7,8 @@ import {invitationDepartment} from '@/lib/invitation-department';
 import {invitationSite,InvitationConfigurationError} from '@/lib/invitations';
 import {roles,type Member,type State} from '@/lib/model';
 import {assignInvitedTeacher} from '@/lib/teaching-invitation';
+import {schoolAdminWorkspace} from '@/lib/school-admin';
+import {isSameOrigin} from '@/lib/request-origin';
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 // Read-only diagnostics for verified owners. Never return credentials or roster data.
 export async function GET(){
@@ -30,7 +32,7 @@ export async function GET(){
  }
 }
 export async function POST(request:NextRequest){
- if(request.headers.get('origin')!==request.nextUrl.origin)return reply({error:'Invalid request origin.'},403);
+ if(!isSameOrigin(request))return reply({error:'Invalid request origin.'},403);
  if(signupsPaused)return reply({error:signupPauseMessage},403);
  let stage='authentication';
  try{
@@ -38,7 +40,8 @@ export async function POST(request:NextRequest){
   if(authError||!user?.email_confirmed_at)return reply({error:'Sign in with a verified school-owner account.'},401);
   const selected=(await cookies()).get('academyos-workspace')?.value;
   if(!selected)return reply({error:'Select your school workspace first.'},400);
-  const {data:w,error}=await client.from('academyos_workspaces').select('id,owner_id,configuration,revision').eq('id',selected).eq('owner_id',user.id).single();
+  const admin=adminSupabase();
+  const {data:w,error}=await admin.from('academyos_workspaces').select('id,owner_id,configuration,revision').eq('id',selected).eq('owner_id',user.id).single();
   if(error||!w)return reply({error:'Only the school owner can invite teammates.'},403);
   const body=await request.json().catch(()=>null),state=w.configuration as State;
   if(!body||typeof body!=='object'||Array.isArray(body))return reply({error:'Check the invitation details and try again.'},400);
@@ -56,7 +59,7 @@ export async function POST(request:NextRequest){
   try{teaching=assignInvitedTeacher(state,member,body.teaching)}
   catch(error){return reply({error:error instanceof Error?error.message:'Check the teaching assignments and try again.'},400)}
   stage='configuration';
-  const admin=adminSupabase(),site=invitationSite();
+  const site=invitationSite();
   stage='prepare';
   const parameters={p_owner:user.id,p_workspace:w.id,p_revision:w.revision,p_member:member,p_departments:assignment.departments};
   const {data:invite,error:prepareError}=teaching
@@ -72,7 +75,9 @@ export async function POST(request:NextRequest){
    const result=await client.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:redirectTo}});sendError=result.error;
   }
   await admin.from('academyos_invitations').update({delivery_status:sendError?'failed':'sent'}).eq('id',invite.id);
-  const {data:workspace}=await client.from('academyos_workspaces').select('id,slug,school_name,configuration,revision').eq('id',w.id).single();
+  const {data:updated}=await admin.from('academyos_workspaces').select('id,slug,school_name,configuration,revision')
+   .eq('id',w.id).eq('owner_id',user.id).single();
+  const workspace=updated?schoolAdminWorkspace(updated,user.email):undefined;
   if(sendError)return reply({error:'The invitation email could not be sent. You can share the invitation code directly.',workspace,inviteCode:invite.id},502);
   return reply({ok:true,message:'Invitation email sent to '+email+'.',workspace,inviteCode:invite.id});
  }catch(error){

@@ -65,8 +65,9 @@ export function CampusEditor({campus,onClose,focusInCharge=false}:{campus:Campus
     catch{throw new Error('The campus '+label+' could not be read. Choose a valid JPG or PNG image.')}
     finally{URL.revokeObjectURL(url)}
    }
-   const photo=file?await uploadTaskFile(file,draft.id,state.school.slug,!!cloud):draft.photo;
-   const logo=logoFile?await uploadTaskFile(logoFile,draft.id,state.school.slug,!!cloud):draft.logo;
+   const setupTarget={kind:'campus',campusId:draft.id} as const;
+   const photo=file?await uploadTaskFile(file,draft.id,state.school.slug,!!cloud,setupTarget):draft.photo;
+   const logo=logoFile?await uploadTaskFile(logoFile,draft.id,state.school.slug,!!cloud,setupTarget):draft.logo;
    const value={...draft,photo,logo};
    update(current=>saveCampusWithInCharge(current,value,addingInCharge?newInCharge:undefined),'Campus saved: '+draft.name.trim()+'.');onClose();
   }catch(error){setError((error as Error).message)}finally{setBusy(false)}

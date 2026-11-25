@@ -6,7 +6,7 @@ New installs use `schema.sql`. On an existing database, deploy the workspace API
 
 Intended project: `gbmnaunmwczatheeqjil`.
 
-The project URL and supplied public anon key are configured in ignored `.env.local`. The provided service-role key was not saved or used by application code. It is not needed for the owner-scoped integration.
+The project uses `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in browser code. The server needs `SUPABASE_SERVICE_ROLE_KEY` for workspace mutations, invitations and signing setup files.
 
 ## Current verification status
 
@@ -25,11 +25,11 @@ The project URL and supplied public anon key are configured in ignored `.env.loc
 - Live owner signup, confirmation code / confirmation-link callback, password sign-in, recovery and reset screen.
 - Server-side workspace routes with authenticated identity, same-origin mutation checks and an HttpOnly workspace selector cookie.
 - Owner-scoped workspace configuration persistence with revision checks to detect concurrent updates. Failed saves remain visible and stop further writes until reload.
-- Public keys only in browser code; no service-role client.
+- Browser clients use the publishable key. Server routes verify the signed-in account before using the service role.
 
-`schema.sql` creates one additive foundation table, `public.academyos_workspaces`. Configuration contains the existing typed school state as JSONB. Rosters currently remain configuration records; these are not separate authenticated student/staff memberships. Normalized operational tables and live invitation delivery are later modules. Live access is school-owner-only at this stage.
+`schema.sql` creates `public.academyos_workspaces`, which stores school state in JSONB. `invitations.sql` links accepted staff invitations to workspace roster records. The owner manages school setup, and each accepted staff account gets the dashboard for its assigned role.
 
-RLS allows a signed-in user to create/read/update only workspaces whose `owner_id` is their verified Auth user ID. No permissions are derived from editable user metadata. The application also requires confirmed email before school creation. Owner identity and workspace address cannot be changed through UPDATE grants. Actual deletion is not exposed.
+RLS lets signed-in owners read metadata for their own workspace. The workspace API handles creation and setup updates after verifying the signed-in account and confirmed email. It returns only setup data.
 
 ## Complete the live connection
 
@@ -42,7 +42,6 @@ RLS allows a signed-in user to create/read/update only workspaces whose `owner_i
 
 Do not upload the Greenfield demo dataset automatically. A new live owner begins with a new, empty school configuration. Existing browser-local preview records remain local when switching modes.
 
-The service-role key shared in chat should be rotated in Supabase before production use. Updating it is unnecessary for this integration because the app does not use it.
 
 Implementation references: [Supabase SSR clients](https://supabase.com/docs/guides/auth/server-side/creating-a-client), [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security).
 
@@ -84,13 +83,16 @@ See [SMTP configuration](https://supabase.com/docs/guides/auth/auth-smtp) and [e
 
 ## Staff task attachments
 
-Run `staff-task-storage.sql` in this project's SQL editor to create the private `staff-task-submissions` bucket and owner-scoped INSERT/SELECT policies. This is a separate additive migration; the base workspace schema does not create Storage. Objects use `<workspace UUID>/<task UUID>/<file UUID>.<extension>`. Task/submission metadata remains inside owner-scoped workspace configuration. Staff membership and self-service logins are not enabled by this migration.
+The private `staff-task-submissions` bucket also stores school setup files. Run `staff-task-storage.sql` when provisioning a new project. Existing staff task objects retain their paths and data. The setup file endpoint issues individual signed upload tokens and download URLs for school logos, campus images, and school certificates. Saved setup files in the older path format remain accessible through that endpoint.
 
-Test file upload/download as the owner and verify another school owner and an unauthenticated client cannot read or insert under that workspace's prefix. Public URLs are not used. The migration was applied to the target project on 2026-11-16 after confirming the bucket and policies were absent. The private bucket and owner-scoped policy definitions were verified remotely; real owner upload/download remains to be verified.
+## Setup-only School Admin
 
-School achievement certificates reuse the same private bucket and owner policies. Their paths use the achievement UUID in the middle segment. No additional table or public bucket is required. Certificate metadata is validated with workspace updates.
+1. Apply `invitations.sql` and the scoped teaching invitation migration before deploying their application changes.
+2. Deploy the application with the setup-only workspace API and signed setup file endpoint.
+3. Apply `migrations/20261125154031_restrict_workspace_writes.sql` if it has not already run. Then apply `migrations/20261125160536_school_admin_setup_only.sql` to restrict direct database reads to owner-scoped workspace metadata and remove the old Storage policies.
+4. Run `verify.sql`. The authenticated role should be able to read workspace metadata only. Check that a School Admin can edit setup and see a saved logo or certificate, and that an invited Director or Teacher can still open their assigned dashboard.
 
-Campus photos reuse the private file bucket and owner policies, with the campus UUID as the middle path segment. Campus address, in-charge and roster mappings are validated metadata in the existing workspace configuration; no new database table is required. Apply the existing file-storage migration if the shared bucket is not configured.
+The setup API preserves staff tasks and department records on save. Existing operational activity stays in storage. The setup console shows changes recorded through the setup flow after this update.
 
 ## Teaching assignments on invitations
 

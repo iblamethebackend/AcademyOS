@@ -1,6 +1,7 @@
 import {validSchoolTimezone,validSchoolAddress} from './school-timezones';
 import {initialState,type State,slugValid,id} from './model';
 import {validContactNumber} from './phone-input';
+import {schoolAdminRole} from './school-admin';
 export const REGISTERED_SCHOOLS_KEY='academyos.registered-schools.v1';
 export const SETUP_KEY='academyos.desktop.setup.v1';
 export type RegisteredSchool=Registration & {createdAt:number};
@@ -24,7 +25,7 @@ export function registeredSetupKey(slug:string){return SETUP_KEY+':'+slug}
 export function makeRegisteredState(data:Registration){
  const state:State=structuredClone(initialState);
  state.school={...state.school,name:data.name,legalName:data.name,slug:data.slug,email:data.email.toLowerCase(),phone:data.phone,address:(data.address||'').trim(),timezone:data.timezone||'',board:data.board};
- state.departments=[];state.campuses=[{id:id(),name:data.name,city:data.city,code:'MAIN',address:(data.address||'').trim(),staffIds:[],studentIds:[]}];state.members=[{id:id(),name:data.ownerName,email:data.email.toLowerCase(),role:'School leader',status:'Active'}];state.students=[];state.completed=[];state.checks=[];state.activated=false;state.domain='';state.domainVerified=false;state.pause=false;state.deletionScheduled=false;state.retentionHold=false;state.academic={...state.academic,holidays:[]};state.brand={...state.brand,color:'#2e5d4e',initials:data.name.split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase()};state.activity=[{id:id(),text:data.ownerName+' created the '+data.name+' preview workspace.'}];
+ state.departments=[];state.campuses=[{id:id(),name:data.name,city:data.city,code:'MAIN',address:(data.address||'').trim(),staffIds:[],studentIds:[]}];state.members=[{id:id(),name:data.ownerName,email:data.email.toLowerCase(),role:schoolAdminRole,status:'Active'}];state.students=[];state.completed=[];state.checks=[];state.activated=false;state.domain='';state.domainVerified=false;state.pause=false;state.deletionScheduled=false;state.retentionHold=false;state.academic={...state.academic,holidays:[]};state.brand={...state.brand,color:'#2e5d4e',initials:data.name.split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase()};state.activity=[{id:id(),text:data.ownerName+' created the '+data.name+' workspace.'}];
  return state;
 }
 export function createSchoolPreview(data:Registration){

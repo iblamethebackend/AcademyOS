@@ -5,6 +5,7 @@ import {type School,type Campus,type Brand,slugValid} from '@/lib/model';
 import {validCampusPhoto} from '@/lib/campuses';
 import {uploadTaskFile} from '@/lib/staff-task-files';
 import {validSchoolAddress} from '@/lib/school-timezones';
+import {schoolAdminRole} from '@/lib/school-admin';
 import {SchoolAchievements} from './school-achievements';
 import {CampusCard,CampusEditor} from './workspace-campuses';
 import {PhoneNumberField} from './phone-number-field';
@@ -25,6 +26,7 @@ function SavedActions({completed,dirty,onCancel}:{completed:boolean;dirty:boolea
 export function SchoolScreen(){
  const {state,update,saving,storageError}=useSetup();const [languageOpen,setLanguageOpen]=useState(false),[languageDraft,setLanguageDraft]=useState(state.school.language),[languageError,setLanguageError]=useState('');const [editing,setEditing]=useState(false),[draft,setDraft]=useState<School>(state.school),[campus,setCampus]=useState<Campus|null>(null),[focusCampusInCharge,setFocusCampusInCharge]=useState(false),[error,setError]=useState('');
  const dirty=JSON.stringify(draft)!==JSON.stringify(state.school);
+ const owner=state.members.find(member=>member.role===schoolAdminRole)??state.members.find(member=>member.role==='School leader');
  const shown=editing?draft:state.school;
  function finishEditing(){setDraft(state.school);setError('');setEditing(false)}
  const field=(key:keyof School)=>({disabled:!editing||!!saving,value:shown[key],onChange:(e:React.ChangeEvent<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>)=>setDraft({...draft,[key]:key==='phone'?sanitizePhoneInput(e.target.value):e.target.value})});
@@ -34,7 +36,7 @@ export function SchoolScreen(){
  {languageOpen&&<Modal title="Choose your school language" onClose={()=>setLanguageOpen(false)}><form className="modal-body" onSubmit={event=>{event.preventDefault();if(saving||storageError)return;if(!schoolLanguages.includes(languageDraft)){setLanguageError('Choose a language from the list.');return}update(current=>({...current,school:{...current.school,language:languageDraft}}),'Default language updated to '+languageDraft+'.',false);setDraft(current=>({...current,language:languageDraft}));setLanguageOpen(false)}}><Field label="Default language"><select required value={languageDraft} disabled={!!saving||storageError} onChange={event=>{setLanguageDraft(event.target.value);setLanguageError('')}}>{schoolLanguages.map(language=><option key={language}>{language}</option>)}</select></Field>{languageError&&<p className="error" role="alert">{languageError}</p>}<div className="form-actions"><button type="button" className="button" onClick={()=>setLanguageOpen(false)}>Cancel</button><button type="submit" className="button primary" disabled={!!saving||storageError||languageDraft===state.school.language}>Save language<Icon name="check" size={16}/></button></div></form></Modal>}
  <SchoolAchievements/>
  <section className="card form-card"><SectionTitle title="School location" description="Manage your school address and campus details."/><div className="ws-campus-grid school-campus-list">{state.campuses.map(item=><CampusCard key={item.id} campus={item} onManage={focus=>{setError('');setFocusCampusInCharge(!!focus);setCampus(item)}}/>)}</div></section></div>
- <aside className="right-rail"><div className="card school-preview"><div className="school-preview-top"><SchoolLogo className="preview-monogram" logo={state.brand.logo} fallback={state.brand.initials} color={state.brand.color}/><span className="eyebrow">WORKSPACE PREVIEW</span></div><h2>{draft.name||'Your school name'}</h2><p>{draft.board} · {state.campuses.length} {state.campuses.length===1?'campus':'campuses'}</p><div className="preview-url"><Icon name="globe" size={17}/>{draft.slug||'your-school'}.academyos.app</div><hr/><span className="eyebrow">YOUR SCHOOL OWNER</span><div className="owner"><span className="avatar">{state.members.find(m=>m.role==='School leader')?.name.split(/\s+/).map(n=>n[0]).join('').slice(0,2)||'SO'}</span><div><strong>{state.members.find(m=>m.role==='School leader')?.name||'School owner'}</strong><small>Verified identity · Demo</small></div></div></div><div className="tip"><Icon name="leaf"/><h3>A familiar first impression.</h3><p>Your display name appears in the family portal. Your legal name appears on school documents.</p></div></aside>
+ <aside className="right-rail"><div className="card school-preview"><div className="school-preview-top"><SchoolLogo className="preview-monogram" logo={state.brand.logo} fallback={state.brand.initials} color={state.brand.color}/><span className="eyebrow">WORKSPACE PREVIEW</span></div><h2>{draft.name||'Your school name'}</h2><p>{draft.board} · {state.campuses.length} {state.campuses.length===1?'campus':'campuses'}</p><div className="preview-url"><Icon name="globe" size={17}/>{draft.slug||'your-school'}.academyos.app</div><hr/><span className="eyebrow">YOUR SCHOOL ADMIN</span><div className="owner"><span className="avatar">{owner?.name.split(/\s+/).map(word=>word[0]).join('').slice(0,2)||'SA'}</span><div><strong>{owner?.name||schoolAdminRole}</strong><small>Setup and access</small></div></div></div><div className="tip"><Icon name="leaf"/><h3>A familiar first impression.</h3><p>Your display name appears in the family portal. Your legal name appears on school documents.</p></div></aside>
  {campus&&<CampusEditor campus={campus} focusInCharge={focusCampusInCharge} onClose={()=>{setCampus(null);setError('')}}/>}</div>
 }
 export function BrandingScreen(){
@@ -54,7 +56,7 @@ export function BrandingScreen(){
     try{const image=new window.Image();image.src=url;await image.decode()}
     catch{throw new Error('Choose a valid JPG or PNG logo.')}
     finally{URL.revokeObjectURL(url)}
-    logo=await uploadTaskFile(logoFile,'school-logo',state.school.slug,!!cloud);
+    logo=await uploadTaskFile(logoFile,'school-logo',state.school.slug,!!cloud,{kind:'logo'});
    }
    const brand={...draft,logo};
    update(s=>({...s,brand,completed:Array.from(new Set([...s.completed,'branding']))}),'Brand and preferences saved.');
