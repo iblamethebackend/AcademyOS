@@ -93,7 +93,7 @@
 .account-signup-form form[hidden] { display: none; }
 .account-signup-type { min-width: 0; padding: 0; margin: 0 0 18px; border: 0; }
 .account-signup-type legend { padding: 0; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
-.account-signup-type-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.account-signup-type-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .account-signup-type-options label { position: relative; }
 .account-signup-type-options .signup-segment-label {
   display: flex;

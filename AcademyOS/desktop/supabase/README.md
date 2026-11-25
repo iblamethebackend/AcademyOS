@@ -134,6 +134,14 @@ Apply `migrations/20261125235318_director_today.sql` after the timetable, attend
 
 The Director workspace updates during the school day and can be filtered by campus. Its student totals use each student's latest finalized period mark and count late students as on site. Periods that have ended without a finalized register appear in **Needs attention**. A Director can open recorded absences for a finalized period and view the matching students on the current class roster. Each opening is logged with the Director account, period and time.
 
+## Connected family portals
+
+Apply `migrations/20261126001046_connected_family_portals.sql` after the timetable, attendance, substitutions and homework migrations. It creates private portal links, records school approval and account acceptance, and stores school notices.
+
+School Admin opens **People & invitations → Students → Family access**, selects the student record, approves the parent, guardian or student email, and shares the **Family portal** link. Families sign in with the approved verified email or choose **Family** when signing up. The signed-in person accepts each link separately. Guardians with several approved children can switch between them. School Admin can revoke a link and enable each portal in **School appearance & settings**. Direct student access defaults to Class 6 and supports a school-set minimum from Class 1 to Class 12.
+
+Directors can publish or withdraw school-wide notices under **Family notices**. The portal shows only the selected student's finalized attendance, their current class timetable, published homework and school notices. Homework uploads, marks publication and email delivery for family invitations are still pending.
+
 ## Teaching assignments on invitations
 
 After applying `invitations.sql`, apply `migrations/20261125154758_scoped_teacher_invitations.sql` before deploying the teacher invite form. It adds a service-role-only function that saves the teacher's assignments with the pending invitation in a single transaction. Existing invitations keep using the current function when no assignments are selected. After the invitation is accepted, the teacher's existing **My classes** page reads their class and subject assignments.

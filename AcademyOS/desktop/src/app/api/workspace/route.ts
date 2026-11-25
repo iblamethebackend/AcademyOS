@@ -10,6 +10,7 @@ import {validDepartmentConfiguration} from '@/lib/departments';
 import {validAchievementConfiguration} from '@/lib/school-achievements';
 import {validCampusConfiguration,validSchoolImage} from '@/lib/campuses';
 import {validClassConfiguration} from '@/lib/classes';
+import {validStudentPortalGrade} from '@/lib/family-portals';
 import {initialState,slugValid,type State} from '@/lib/model';
 import {makeRegisteredState,schoolRegistrationErrors,type Registration} from '@/lib/school-registration';
 import {hasOperationalChanges,preservesDepartmentRecords,schoolAdminConfiguration,schoolAdminWorkspace,validSetupFileChanges,type StoredWorkspaceConfiguration} from '@/lib/school-admin';
@@ -79,7 +80,8 @@ export async function PATCH(request:NextRequest){
    return reply({error:'The school update is incomplete or too large.'},400);
   if(hasOperationalChanges(state))return reply({error:'School Admin can save school setup only.'},403);
   if(!validDepartmentConfiguration(state)||!validAchievementConfiguration(state)||!validCampusConfiguration(state)||
-    !validClassConfiguration(state)||!validSchoolImage(state.brand.logo)||!state.members.length||!state.academic.grades.length)
+    !validClassConfiguration(state)||!validSchoolImage(state.brand.logo)||!state.members.length||!state.academic.grades.length||
+    (state.brand.studentPortalMinGrade!==undefined&&!validStudentPortalGrade(state.brand.studentPortalMinGrade)))
    return reply({error:'Check your school setup and try again.'},400);
 
   const selected=(await cookies()).get(selectedCookie)?.value;

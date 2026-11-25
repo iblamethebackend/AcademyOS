@@ -1,0 +1,90 @@
+.family-shell { min-height: 100dvh; color: var(--ink); background: var(--bg, var(--surface)); }
+.family-top {
+  padding: 12px max(16px, calc((100% - 1120px) / 2));
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.family-top, .family-heading, .family-admin-actions, .family-switch, .family-jump {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.family-top, .family-heading { justify-content: space-between; }
+.family-main {
+  width: min(100%, 1120px);
+  box-sizing: border-box;
+  padding: 24px 16px 40px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 16px;
+}
+.family-heading > div, .family-day-grid > section { min-width: 0; }
+.family-heading h1 { font-size: 2rem; line-height: 1.15; }
+.family-main h1, .family-main h2, .family-main h3, .family-main p { margin: 0; overflow-wrap: anywhere; }
+.family-main p, .family-main small, .family-list small, .family-date, .family-admin .people-tools p { color: var(--muted); }
+.family-heading p { margin-top: 5px; }
+.family-switch { font-size: .875rem; min-width: 0; max-width: 100%; }
+.family-switch select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.family-date { display: flex; align-items: center; gap: 7px; }
+.family-jump { border-bottom: 1px solid var(--line); gap: 5px 13px; }
+.family-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  color: var(--action);
+  font-size: .875rem;
+  font-weight: 600;
+}
+.family-day-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 16px; }
+.family-panel { border: 1px solid var(--line); border-radius: 14px; padding: clamp(16px,3vw,22px); background: var(--surface); }
+.family-panel h2 { margin-bottom: 11px; font-size: 1.125rem; }
+.family-panel h3 { font-size: .95rem; }
+.family-panel p { font-size: .875rem; line-height: 1.55; }
+.family-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 0 0 12px; }
+.family-stats dt { color: var(--muted); font-size: .8125rem; }
+.family-stats dd { margin: 4px 0 0; overflow-wrap: anywhere; font-weight: 650; font-variant-numeric: tabular-nums; }
+.family-list { list-style: none; margin: 0; padding: 0; }
+.family-list li { padding: 12px 0; border-top: 1px solid var(--line); min-width: 0; overflow-wrap: anywhere; }
+.family-list small { display: block; margin-top: 3px; }
+.family-period, .family-link-row, .family-notice-row { align-items: center; display: grid; gap: 10px; }
+.family-period { grid-template-columns: auto minmax(0,1fr) auto; }
+.family-period time { font-variant-numeric: tabular-nums; font-size: .875rem; }
+.family-list summary { cursor: pointer; list-style-position: inside; }
+.family-list summary > span:first-child { display: inline-block; vertical-align: top; margin-inline: 4px 8px; }
+.family-list .family-long { white-space: pre-wrap; margin-top: 7px; }
+.family-consent, .family-admin-form { display: grid; align-items: start; gap: 12px; margin-top: 12px; max-width: 42rem; }
+.family-consent button { justify-self: start; }
+.family-check { display: flex; align-items: flex-start; gap: 8px; font-size: .875rem; }
+.family-check input { margin-top: 3px; accent-color: var(--action); }
+.family-admin.people-results { padding: 16px; margin-top: 16px; }
+.family-admin .people-tools { padding: 0; }
+.family-admin .field { margin: 0; min-width: 0; }
+.family-admin .field > :is(select,input,textarea) { max-width: 100%; }
+.family-admin > :is(label,.family-list,.family-admin-actions) { margin-block: 12px; }
+.family-admin-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 12px; }
+.family-link-row { grid-template-columns: minmax(0,1fr) auto auto; }
+.family-notice-row { grid-template-columns: minmax(0,1fr) auto; }
+.family-shell :is(a,button,input,select,summary):focus-visible, .family-admin :is(a,button,input,select,textarea):focus-visible {
+  outline: 2px solid var(--app-accent, var(--action));
+  outline-offset: 3px;
+}
+@media (max-width: 660px) {
+  .family-day-grid { grid-template-columns: minmax(0,1fr); }
+  .family-heading h1 { font-size: 1.625rem; }
+  .family-switch { display: grid; grid-template-columns: minmax(0,1fr); width: 100%; }
+  .family-switch select { width: 100%; }
+  .family-link-row, .family-notice-row { grid-template-columns: minmax(0,1fr); justify-items: start; }
+  .family-switch select, .family-admin :is(select,input,textarea) { font-size: 16px; }
+}
