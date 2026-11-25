@@ -4,9 +4,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Brand } from '../brand';
+import { DemoSignOut } from '../demo-session-gate';
 import { DashIcon as Icon } from '../dashboard-icons';
 import { ThemeToggle } from '../theme-toggle';
 import { resources } from './marketing-catalog';
+import { useLandingAccount, type LandingAccount } from './use-landing-account';
 import './public-navbar.css';
 
 const announcementText = process.env.NEXT_PUBLIC_ACADEMYOS_ANNOUNCEMENT?.trim();
@@ -28,14 +30,18 @@ const resourceGroups = [
   { label: 'Company & support', pages: resourceLinks.filter(page => supportPaths.has(page.path)) },
 ];
 
-export function PublicNavbar({ theme, toggleTheme, accountHref = '/signup', accountLabel = 'Get Started', signedIn = false }: {
+export function PublicNavbar({ theme, toggleTheme, account, initialAccount }: {
   theme: 'light' | 'dark';
   toggleTheme: () => void;
-  accountHref?: string;
-  accountLabel?: string;
-  signedIn?: boolean;
+  account?: LandingAccount;
+  initialAccount?: LandingAccount;
 }) {
   const path = usePathname();
+  const detectedAccount = useLandingAccount(!account, initialAccount);
+  const { loading, destination, profile } = account ?? detectedAccount;
+  const signedIn = Boolean(destination && destination !== '/login');
+  const initials = profile?.name?.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toLocaleUpperCase() ||
+    profile?.email?.charAt(0).toLocaleUpperCase() || 'A';
   const id = useId();
   const header = useRef<HTMLElement>(null);
   const announcementElement = useRef<HTMLDivElement>(null);
@@ -43,13 +49,18 @@ export function PublicNavbar({ theme, toggleTheme, accountHref = '/signup', acco
   const menuButton = useRef<HTMLButtonElement>(null);
   const resourcesButton = useRef<HTMLButtonElement>(null);
   const resourcesList = useRef<HTMLDivElement>(null);
+  const accountMenu = useRef<HTMLDivElement>(null);
+  const accountButton = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [resourcesOpen, setResourcesOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [failedImage, setFailedImage] = useState('');
   const [resourceFocus, setResourceFocus] = useState<'first' | 'last' | null>(null);
 
   function dismiss() {
     setMenuOpen(false);
     setResourcesOpen(false);
+    setAccountOpen(false);
     setResourceFocus(null);
   }
 
@@ -121,7 +132,7 @@ export function PublicNavbar({ theme, toggleTheme, accountHref = '/signup', acco
   }, [menuOpen]);
 
   useEffect(() => {
-    if (!menuOpen && !resourcesOpen) return;
+    if (!menuOpen && !resourcesOpen && !accountOpen) return;
     function outside(event: PointerEvent) {
       const target = event.target as Node;
       if (!header.current?.contains(target)) {
@@ -130,6 +141,7 @@ export function PublicNavbar({ theme, toggleTheme, accountHref = '/signup', acco
         setResourcesOpen(false);
         setResourceFocus(null);
       }
+      if (accountOpen && !accountMenu.current?.contains(target)) setAccountOpen(false);
     }
     document.addEventListener('pointerdown', outside);
     const desktop = matchMedia('(width > 1080px)');
@@ -138,7 +150,7 @@ export function PublicNavbar({ theme, toggleTheme, accountHref = '/signup', acco
       document.removeEventListener('pointerdown', outside);
       desktop.removeEventListener('change', dismiss);
     };
-  }, [menuOpen, resourcesOpen]);
+  }, [menuOpen, resourcesOpen, accountOpen]);
 
   useEffect(() => {
     if (menuOpen) nav.current?.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true });
@@ -153,17 +165,21 @@ export function PublicNavbar({ theme, toggleTheme, accountHref = '/signup', acco
     if (resourcesOpen && resourceFocus) focusResource(resourceFocus);
   }, [resourcesOpen, resourceFocus]);
 
-  const cta = <Link href={accountHref} className="public-navbar-cta" aria-current={accountHref === path ? 'page' : undefined}>
-    <span>{accountLabel}</span><Icon name="arrow" size={15}/>
+  const cta = !signedIn && !loading && <Link href="/signup" className="public-navbar-cta" aria-current={path === '/signup' ? 'page' : undefined}>
+    <span>Get Started</span><Icon name="arrow" size={15}/>
   </Link>;
   const bookDemo = <Link className="public-navbar-link public-navbar-demo" href="/book-a-demo" aria-current={path === '/book-a-demo' ? 'page' : undefined}><Icon name="calendar" size={16}/>Book a Demo</Link>;
-  const login = !signedIn && <Link className="public-navbar-link" href="/login" aria-current={path === '/login' ? 'page' : undefined}>Log in</Link>;
+  const login = !signedIn && !loading && <Link className="public-navbar-link" href="/login" aria-current={path === '/login' ? 'page' : undefined}>Log in</Link>;
 
-  return <header className="public-navbar" data-theme={theme} ref={header} data-menu-open={menuOpen} data-resources-open={resourcesOpen} onBlur={event => {
+  return <header className="public-navbar" data-theme={theme} ref={header} data-menu-open={menuOpen} data-resources-open={resourcesOpen} data-account-open={accountOpen} onBlur={event => {
     if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) dismiss();
   }} onKeyDown={event => {
     if (event.key !== 'Escape') return;
-    if (resourcesOpen) {
+    if (accountOpen) {
+      event.preventDefault();
+      setAccountOpen(false);
+      accountButton.current?.focus();
+    } else if (resourcesOpen) {
       event.preventDefault();
       setResourcesOpen(false);
       setResourceFocus(null);
@@ -231,9 +247,36 @@ export function PublicNavbar({ theme, toggleTheme, accountHref = '/signup', acco
       <div className="public-navbar-brand"><Brand compact href="/"/></div>
       <div className="public-navbar-actions">
         <div className="public-navbar-desktop-actions">{bookDemo}{login && <><span className="public-navbar-divider" aria-hidden="true"/>{login}</>}</div>
-        {cta}
+        {loading && <span className="public-navbar-account-placeholder" aria-hidden="true"/>}
+        {signedIn && destination ? <div className="public-navbar-account" ref={accountMenu} onBlur={event => {
+          if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setAccountOpen(false);
+        }}>
+          <button type="button" ref={accountButton} className="public-navbar-avatar"
+            aria-label="Your account" aria-expanded={accountOpen} aria-controls={`${id}-account`} onClick={() => {
+              const opening = !accountOpen;
+              dismiss();
+              setAccountOpen(opening);
+            }}>
+            <span className="public-navbar-avatar-inner" aria-hidden="true">
+              {profile?.imageUrl && failedImage !== profile.imageUrl
+                ? <img src={profile.imageUrl} alt="" referrerPolicy="no-referrer" onError={() => setFailedImage(profile.imageUrl)}/>
+                : initials}
+            </span>
+          </button>
+          <div id={`${id}-account`} className="public-navbar-account-panel" hidden={!accountOpen}>
+            <div className="public-navbar-account-identity">
+              <strong>{profile?.name || 'Your account'}</strong>
+              {profile?.email && <span>{profile.email}</span>}
+            </div>
+            <Link className="public-navbar-link" href={path === '/register-school' && destination === '/dashboard' ? path : destination}>
+              {path === '/register-school' || destination === '/register-school' ? 'School setup' : 'Go to dashboard'}
+              <Icon name="arrow" size={15}/>
+            </Link>
+            <DemoSignOut className="public-navbar-link" showProgress/>
+          </div>
+        </div> : cta}
         <button type="button" ref={menuButton} className="public-navbar-toggle" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
-          aria-controls={`${id}-navigation`} aria-expanded={menuOpen} onClick={() => { if (menuOpen) dismiss(); else setMenuOpen(true); }}><Icon name={menuOpen ? 'close' : 'menu'} size={21}/></button>
+          aria-controls={`${id}-navigation`} aria-expanded={menuOpen} onClick={() => { const opening = !menuOpen; dismiss(); setMenuOpen(opening); }}><Icon name={menuOpen ? 'close' : 'menu'} size={21}/></button>
       </div>
     </div>
     </div>

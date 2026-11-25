@@ -7,9 +7,6 @@ import {AnimatePresence,motion,usePresence,usePresenceData,useReducedMotion} fro
 import {ArrowLeft,ArrowRight,Check,CheckCircle2,CircleAlert,Eye,EyeOff,Globe,LoaderCircle,MapPin,School,UserRound} from 'lucide-react';
 import {SchoolBoardField} from './school-board-field';
 import {PhoneNumberField} from './phone-number-field';
-import {RainbowLoader} from './ui/rainbow-loader';
-import {liveSupabase} from '@/lib/supabase/config';
-import {browserSupabase} from '@/lib/supabase/browser';
 import {createCloudWorkspace} from '@/lib/supabase/workspace';
 import {createSchoolPreview,schoolRegistrationErrors,schoolSlugTaken,type Registration} from '@/lib/school-registration';
 import {startDemoSession} from '@/lib/demo-auth';
@@ -91,15 +88,13 @@ function RegistrationStage({children,animate}: {children:ReactNode;animate:boole
   data-back={direction===-1} inert={!isPresent}>{children}</div>;
 }
 
-export function SchoolRegistrationForm(){
+export function SchoolRegistrationForm({account}:{account?:Pick<Registration,'email'|'ownerName'>}){
  const router=useRouter();
  const reduced=useReducedMotion();
- const [accountCheck,setAccountCheck]=useState<'checking'|'ready'|'error'>(liveSupabase?'checking':'ready');
- const [checkError,setCheckError]=useState('');
- const [checkAttempt,setCheckAttempt]=useState(0);
- const [step,setStep]=useState(liveSupabase?2:0);
+ const connected=!!account;
+ const [step,setStep]=useState(connected?2:0);
  const [direction,setDirection]=useState(0);
- const [data,setData]=useState<Registration>(empty);
+ const [data,setData]=useState<Registration>(()=>({...empty,...account}));
  const [password,setPassword]=useState('');
  const [confirm,setConfirm]=useState('');
  const [code,setCode]=useState('');
@@ -113,45 +108,6 @@ export function SchoolRegistrationForm(){
  const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
 
  useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current);},[]);
- useEffect(()=>{
-  if(!liveSupabase)return;
-  let active=true;
-  const controller=new AbortController();
-  setAccountCheck('checking');
-  setCheckError('');
-  const timeout=setTimeout(()=>{
-   controller.abort();
-   if(active){
-    setCheckError('We could not check your school connection. Please try again.');
-    setAccountCheck('error');
-   }
-  },15000);
-  async function check(){
-   try{
-    const {data:identity,error}=await browserSupabase().auth.getUser();
-    if(!active||controller.signal.aborted)return;
-    if(error&&error.name!=='AuthSessionMissingError')throw error;
-    if(!identity.user?.email_confirmed_at){router.replace('/signup');return;}
-    const user=identity.user;
-    const {full_name:fullName,name}=user.user_metadata;
-    const ownerName=typeof fullName==='string'&&fullName.trim()?fullName:typeof name==='string'?name:'';
-    setData(previous=>({...previous,email:user.email||'',ownerName}));
-    const response=await fetch('/api/workspace',{cache:'no-store',signal:controller.signal});
-    const result=await response.json();
-    if(!active||controller.signal.aborted)return;
-    if(response.ok&&result.workspace?.id){router.replace('/workspace');return;}
-    if(response.status===404&&result.code==='NO_WORKSPACE'){setAccountCheck('ready');return;}
-    throw new Error(result.error||'Unable to check your existing school workspace.');
-   }catch(error){
-    if(active&&!controller.signal.aborted){
-     setCheckError((error as Error).message);
-     setAccountCheck('error');
-    }
-   }finally{clearTimeout(timeout);}
-  }
-  void check();
-  return()=>{active=false;clearTimeout(timeout);controller.abort();};
- },[router,checkAttempt]);
 
  useLayoutEffect(()=>{growAddress(address.current);},[data.address]);
 
@@ -211,7 +167,7 @@ export function SchoolRegistrationForm(){
   }
   if(step===2){
    const fieldErrors=schoolRegistrationErrors(data);
-   if(!fieldErrors.slug&&!liveSupabase&&schoolSlugTaken(data.slug))fieldErrors.slug='This workspace address is already used. Choose another.';
+   if(!fieldErrors.slug&&!connected&&schoolSlugTaken(data.slug))fieldErrors.slug='This workspace address is already used. Choose another.';
    if(!invalid(fieldErrors))move(3);
    return;
   }
@@ -223,7 +179,7 @@ export function SchoolRegistrationForm(){
    submitting.current=false;
    setBusy(false);
   }
-  if(liveSupabase){
+  if(connected){
    try{
     await createCloudWorkspace(data);
     router.replace('/workspace');
@@ -259,23 +215,17 @@ export function SchoolRegistrationForm(){
    <FieldError id={'error-'+key} message={errors[key]}/>
    {slug&&<>
     <span className="sr-only" id={addressHint}>Your address will be {data.slug||'your workspace name'}.academyos.app</span>
-    <p className="registration-help" id="registration-slug-help">{liveSupabase?'Your unique school workspace address. Share its code with your school community.':'Your school’s local preview address. No domain is registered.'}</p>
+    <p className="registration-help" id="registration-slug-help">{connected?'Your unique school workspace address. Share its code with your school community.':'Your school’s local preview address. No domain is registered.'}</p>
    </>}
   </div>;
  }
 
  const headingNote=step===0?<>Already have an account? <Link href="/login">Sign in</Link></>
   :step===1?'Confirm your owner email before creating a workspace.'
-  :step===2?(liveSupabase?'Your email is already verified. Continue setting up your school below.':'The essentials today. We’ll guide you through the rest.')
+  :step===2?(connected?'Your email is already verified. Continue setting up your school below.':'The essentials today. We’ll guide you through the rest.')
   :'Review your details, then make the workspace your own.';
 
  return <section className="account-signup-form registration-mac" data-ui="mac" data-registration-step={step+1} aria-labelledby="registration-heading">
-  {accountCheck!=='ready'?<div className="registration-check">
-   <h1 id="registration-heading">{accountCheck==='checking'?'Finding your school.':'Reconnect to your school.'}</h1>
-   <p className="registration-help" role={accountCheck==='error'?'alert':'status'}>{accountCheck==='checking'?'Checking your account and existing school workspace…':checkError}</p>
-   {accountCheck==='checking'?<RainbowLoader size="section"/>:<button className="account-signup-submit" onClick={()=>setCheckAttempt(attempt=>attempt+1)}>Try again<ArrowRight size={16}/></button>}
-   <Link className="registration-back" href="/login"><ArrowLeft size={14}/>Back to sign in</Link>
-  </div>:<>
    <RegistrationProgress step={step} onSchool={()=>move(2)}/>
    <motion.div layout={reduced?false:'size'} transition={dashboardTransition.base}>
     <AnimatePresence initial={false} mode="wait" custom={direction}>
@@ -312,7 +262,7 @@ export function SchoolRegistrationForm(){
         </div>
        </>}
        {step===2&&<div className="registration-fields">
-        {liveSupabase&&input('ownerName','Your full name','e.g. Ananya Sharma','name')}
+        {connected&&input('ownerName','Your full name','e.g. Ananya Sharma','name')}
         {input('name','School name','e.g. Riverdale Public School','organization')}
         <PhoneNumberField variant="mac" value={data.phone} onChange={value=>change('phone',value)} error={errors.phone} disabled={busy}/>
         <SchoolBoardField variant="mac" value={data.board} onChange={value=>change('board',value)} error={errors.board} disabled={busy}/>
@@ -332,7 +282,7 @@ export function SchoolRegistrationForm(){
         <div className="registration-review">
          <ReviewGroup title="Owner" icon={<UserRound size={15} strokeWidth={1.5} aria-hidden="true"/>}>
           <ReviewRow label="Email"><span className="registration-owner-email">{data.email}</span>
-           {liveSupabase&&<span className="registration-verified"><CheckCircle2 size={14} aria-hidden="true"/>Verified</span>}
+           {connected&&<span className="registration-verified"><CheckCircle2 size={14} aria-hidden="true"/>Verified</span>}
           </ReviewRow>
          </ReviewGroup>
          <ReviewGroup title="School" icon={<School size={15} strokeWidth={1.5} aria-hidden="true"/>}
@@ -348,7 +298,7 @@ export function SchoolRegistrationForm(){
           <ReviewRow label="Workspace address">{data.slug}<span className="registration-review-suffix">.academyos.app</span></ReviewRow>
          </ReviewGroup>
         </div>
-        <p className="registration-help">{liveSupabase?'Your workspace will be linked to your verified owner account. Next: campuses, academic year, your team and branding.':'Browser-local preview. No real school accounts are created. Next: campuses, academic year, your team and branding.'}</p>
+        <p className="registration-help">{connected?'Your workspace will be linked to your verified owner account. Next: campuses, academic year, your team and branding.':'Browser-local preview. No real school accounts are created. Next: campuses, academic year, your team and branding.'}</p>
        </>}
        {errors.form&&<div className="registration-alert" role="alert" tabIndex={-1} ref={node=>node?.focus()}>
         <CircleAlert size={16} aria-hidden="true"/><p>{errors.form}</p>
@@ -357,7 +307,7 @@ export function SchoolRegistrationForm(){
         {busy?<><LoaderCircle className="registration-spinner" size={16} aria-hidden="true"/>Creating workspace…</>
          :<>{actions[step]}<ArrowRight size={16} aria-hidden="true"/></>}
        </button>
-       {step>0&&(!liveSupabase||step===3)&&
+       {step>0&&(!connected||step===3)&&
         <button type="button" className="registration-back" disabled={busy} onClick={()=>move(step-1)}>
          <ArrowLeft size={14} aria-hidden="true"/>Back to {backLabels[step]}
         </button>}
@@ -367,7 +317,6 @@ export function SchoolRegistrationForm(){
      </RegistrationStage>
     </AnimatePresence>
    </motion.div>
-  </>}
  </section>;
 }
 

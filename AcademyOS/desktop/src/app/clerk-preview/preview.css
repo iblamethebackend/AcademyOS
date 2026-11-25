@@ -64,3 +64,51 @@
 .clerk-signup-intent legend {
  padding-inline: .25rem;
 }
+
+.clerk-handoff {
+ display: grid;
+ justify-items: start;
+ gap: .85rem;
+ width: min(100%, 25rem);
+ text-align: start;
+}
+
+.clerk-handoff-mark {
+ display: grid;
+ place-items: center;
+ inline-size: 3.75rem;
+ block-size: 3.75rem;
+ margin-block-end: .5rem;
+ color: var(--brand-primary);
+}
+
+.clerk-handoff h1 {
+ margin: 0;
+ color: var(--foreground);
+ font-size: clamp(1.75rem, 3vw, 2.375rem);
+ line-height: 1.12;
+ letter-spacing: -.035em;
+ text-wrap: balance;
+}
+
+.clerk-handoff p {
+ margin: 0;
+ color: var(--muted-foreground);
+ line-height: 1.55;
+}
+
+.clerk-handoff-actions {
+ display: flex;
+ flex-wrap: wrap;
+ gap: .75rem;
+}
+
+.clerk-handoff-retry {
+ display: grid;
+ justify-items: start;
+ gap: .75rem;
+}
+
+.clerk-handoff-retry:empty {
+ display: none;
+}

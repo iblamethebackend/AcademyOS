@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import {usePathname} from 'next/navigation';
 import {signupsPaused} from '@/lib/signup-availability';
-import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 'react';
+import {trackPublicEvent} from '@/lib/public-analytics';
+import {createContext,useContext,useEffect,useRef,useState,type MouseEvent,type ReactNode} from 'react';
 import {Brand} from '../brand';
 import {useTheme} from '../theme-toggle';
 import {PublicNavbar} from './public-navbar';
@@ -39,6 +41,8 @@ export function MarketingShell({children,layout='marketing'}:{children:ReactNode
   ? account.destination&&!signupsPaused?'Continue setup':'Register your school'
   : accountHref==='/login'?'Open your account':'Go to dashboard';
  const root=useRef<HTMLDivElement>(null);
+ const pathname=usePathname();
+ const trackedPath=useRef<string|null>(null);
  const {theme,toggleTheme}=useTheme();
  const [motionOff,setMotionOff]=useState(false),[reduced,setReduced]=useState(false);
  const paused=motionOff||reduced;
@@ -50,10 +54,21 @@ export function MarketingShell({children,layout='marketing'}:{children:ReactNode
  },[]);
  function toggleMotion(){setMotionOff(!motionOff);try{localStorage.setItem('academyos.public-motion',motionOff?'on':'off')}catch{}}
  const guest=!account.loading&&!account.destination;
- const hasAccount=!!account.destination&&account.destination!=='/login';
- const header=<PublicNavbar theme={theme} toggleTheme={toggleTheme} accountHref={hasAccount?accountHref:undefined} signedIn={hasAccount} accountLabel={hasAccount?accountLabel:undefined}/>;
+ useEffect(()=>{
+  if(layout==='demo'||trackedPath.current===pathname)return;
+  trackedPath.current=pathname;
+  trackPublicEvent('$pageview');
+ },[layout,pathname]);
+ function trackSignup(event:MouseEvent<HTMLDivElement>){
+  if(layout==='demo'||!(event.target instanceof Element))return;
+  const link=event.target.closest('a');
+  if(link?.origin===location.origin&&(link.pathname==='/signup'||(guest&&!signupsPaused&&link.pathname==='/register-school'))){
+   trackPublicEvent('signup_clicked');
+  }
+ }
+ const header=<PublicNavbar theme={theme} toggleTheme={toggleTheme} account={account}/>;
  return <Settings.Provider value={{accountHref,accountLabel,accountLoading:account.loading,signedIn:!!account.destination,guest,theme,toggleTheme,paused,reduced,toggleMotion}}>
-  {home?<div ref={root} className="academy-home" data-theme={theme} data-motion={paused?'off':'on'}>{header}{children}</div>:<div ref={root} className={'lp-root os-public'+(layout==='demo'?' ac-home-shell':'')} data-theme={theme} data-motion={paused?'off':'on'}>
+  {home?<div ref={root} className="academy-home" data-theme={theme} data-motion={paused?'off':'on'} onClickCapture={trackSignup}>{header}{children}</div>:<div ref={root} className={'lp-root os-public'+(layout==='demo'?' ac-home-shell':'')} data-theme={theme} data-motion={paused?'off':'on'} onClickCapture={trackSignup}>
    <a href="#landing-main" className="lp-skip">Skip to content</a><div className="lp-reading-progress" aria-hidden="true"/>
    {header}
    {children}
