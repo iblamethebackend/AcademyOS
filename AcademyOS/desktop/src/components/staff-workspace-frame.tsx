@@ -8,7 +8,7 @@ import { GooeySearch, SearchTrigger } from './ui/gooey-search';
 import { Modal } from './ui';
 import { WorkspaceRoleSwitcher } from './workspace-role-switcher';
 
-export function StaffWorkspaceFrame({ workspaceId, school, session, name, role, children, anchors }: {
+export function StaffWorkspaceFrame({ workspaceId, school, session, name, role, children, anchors, overviewLabel = 'Overview' }: {
   workspaceId: string;
   school: string;
   session: string;
@@ -16,6 +16,7 @@ export function StaffWorkspaceFrame({ workspaceId, school, session, name, role, 
   role: string;
   children: ReactNode;
   anchors: WorkspaceLink[];
+  overviewLabel?: string;
 }) {
   const [active, setActive] = useState('overview');
   const [dialog, setDialog] = useState<'search' | 'account' | null>(null);
@@ -26,7 +27,7 @@ export function StaffWorkspaceFrame({ workspaceId, school, session, name, role, 
     setDialog(null);
     document.getElementById(anchor.href.slice(1))?.scrollIntoView({ block: 'start' });
   }
-  const links = [{ id: 'overview', label: 'Overview', icon: 'home', href: '#staff-overview' }, ...anchors];
+  const links = [{ id: 'overview', label: overviewLabel, icon: 'home', href: '#staff-overview' }, ...anchors];
   const results = links.filter(link => link.label.toLowerCase().includes(query.trim().toLowerCase()));
   return <ApplicationShell className="staff-workspace" label={role + ' workspace'} institution={school} session={session} activeId={active}
     sections={[

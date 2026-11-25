@@ -128,6 +128,12 @@ Apply `migrations/20261125233746_connected_gradebook.sql` before deploying the g
 
 In the Director workspace, open **School work → Marks windows** to schedule entry dates for a verified teacher's current class and subject assignment. Both dates are inclusive in the school's time zone. The Director can see completion totals and close entry early. The teacher opens **Teaching & learning → Gradebook** to save a draft or submit the complete roster. Missing entries stay separate from zero scores, absences and exemptions. Submission locks the sheet and preserves the submitted count. Corrections, approval, and result publication are separate workflows that are still pending.
 
+## Director Today
+
+Apply `migrations/20261125235318_director_today.sql` after the timetable, attendance, substitutions, homework and gradebook migrations. It adds service-role-only reporting functions and a private log for viewing named absences.
+
+The Director workspace updates during the school day and can be filtered by campus. Its student totals use each student's latest finalized period mark and count late students as on site. Periods that have ended without a finalized register appear in **Needs attention**. A Director can open recorded absences for a finalized period and view the matching students on the current class roster. Each opening is logged with the Director account, period and time.
+
 ## Teaching assignments on invitations
 
 After applying `invitations.sql`, apply `migrations/20261125154758_scoped_teacher_invitations.sql` before deploying the teacher invite form. It adds a service-role-only function that saves the teacher's assignments with the pending invitation in a single transaction. Existing invitations keep using the current function when no assignments are selected. After the invitation is accepted, the teacher's existing **My classes** page reads their class and subject assignments.
