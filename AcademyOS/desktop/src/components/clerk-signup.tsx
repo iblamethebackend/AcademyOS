@@ -14,6 +14,7 @@ export function ClerkSignup() {
    <legend>Sign up as</legend>
    <label><input type="radio" name="clerk-signup-intent" checked={intent==='school'} onChange={()=>setIntent('school')}/> School</label>
    <label><input type="radio" name="clerk-signup-intent" checked={intent==='employee'} onChange={()=>setIntent('employee')}/> Employee</label>
+   <label><input type="radio" name="clerk-signup-intent" checked={intent==='family'} onChange={()=>setIntent('family')}/> Family</label>
   </fieldset>}
   <SignUp routing="path" path={clerkAccount.signUp} unsafeMetadata={{academyosSignupIntent:intent}}/>
  </>;

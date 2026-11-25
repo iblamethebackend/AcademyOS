@@ -3,6 +3,7 @@ import {StaffWorkspaceFrame} from '@/components/staff-workspace-frame';
 import {PeriodSubstitutions} from '@/components/period-substitutions';
 import {DirectorMarks} from '@/components/director-marks';
 import {DirectorToday} from '@/components/director-today';
+import {DirectorFamilyNotices} from '@/components/director-family-notices';
 import {DashIcon as Icon} from '@/components/dashboard-icons';
 import {serverSupabase} from '@/lib/supabase/server';
 import {directorOverview} from '@/lib/supabase/staff';
@@ -29,6 +30,7 @@ export default async function DirectorPage(){
   {id:'work',label:'Teachers & assigned work',href:'#director-work',icon:'people'},
   {id:'substitutions',label:'Substitutions',href:'#period-substitutions',icon:'calendar'},
   {id:'marks',label:'Marks windows',href:'#marks-windows',icon:'chart'},
+  {id:'family-notices',label:'Family notices',href:'#director-family-notices',icon:'mail'},
  ]}>
    <DirectorToday workspaceId={overview.workspaceId}/>
    <section className="staff-card" id="director-work"><h2>Teachers and assigned work</h2>
@@ -44,5 +46,6 @@ export default async function DirectorPage(){
    </section>
    <PeriodSubstitutions workspaceId={overview.workspaceId} readonly/>
    <DirectorMarks workspaceId={overview.workspaceId}/>
+   <DirectorFamilyNotices workspaceId={overview.workspaceId}/>
  </StaffWorkspaceFrame>;
 }

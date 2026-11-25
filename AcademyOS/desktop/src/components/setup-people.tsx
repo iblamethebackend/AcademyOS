@@ -9,6 +9,7 @@ import {departmentInfo} from '@/lib/workspace';
 import {invitationDepartment,normalizeDepartmentName} from '@/lib/invitation-department';
 import {InvitationCode,WorkspaceInvite} from './workspace-invite';
 import {WorkspaceClasses} from './workspace-classes';
+import {WorkspaceFamilyAccess} from './workspace-family-access';
 import {useSetup} from './setup-context';
 import {Icon} from './icons';
 import {PeopleRosterTable} from './people-roster-table';
@@ -121,6 +122,7 @@ export function PeopleScreen({initialView,initialRecord,initialClass}:{initialVi
    <button type="button" className="button" disabled={!canComplete||!!saving||storageError} onClick={()=>update(s=>({...s,completed:Array.from(new Set([...s.completed,'people']))}),'People and imports step completed.')}><Icon name="check" size={16}/>{state.completed.includes('people')?'Confirm people reviewed':'Complete people setup'}</button>
   </section>
  </section>
+ {tab==='students'&&cloud&&workspaceId&&<WorkspaceFamilyAccess key={workspaceId} workspaceId={workspaceId} students={state.students}/>}
  {tab==='staff'&&selected&&<DirectoryProfile profile={selected} onClose={()=>setSelectedProfile('')}/>}
  {roleMember&&workspaceId&&revision!==undefined&&<WorkspaceRoleAssignment key={roleMember.id} member={roleMember} workspaceId={workspaceId} revision={revision}
   onClose={()=>setRoleMember(null)} onSaved={workspace=>{syncCloud?.(workspace);notify('Role assignments saved.');setRoleMember(null);}}/>}

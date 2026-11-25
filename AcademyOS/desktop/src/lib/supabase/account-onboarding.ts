@@ -17,6 +17,7 @@ export function shouldMatchInvitation(user: User) {
 export function accountOnboardingDestination(user: User) {
  const role = signupRole(user.app_metadata.academyos_signup_role);
  if (role === 'school') return '/register-school';
+ if (role === 'family') return '/family';
  return shouldMatchInvitation(user) || hasGoogleIdentity(user) ? '/signup/join' : '/register-school';
 }
 
