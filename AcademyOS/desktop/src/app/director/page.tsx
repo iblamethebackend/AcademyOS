@@ -6,6 +6,7 @@ import {DirectorToday} from '@/components/director-today';
 import {DirectorFamilyNotices} from '@/components/director-family-notices';
 import {AdmissionsOverview} from '@/components/admissions-board';
 import {DirectorFeeOverview} from '@/components/fee-ledger';
+import {CertificateOverview} from '@/components/certificate-requests';
 import {DashIcon as Icon} from '@/components/dashboard-icons';
 import {serverSupabase} from '@/lib/supabase/server';
 import {directorOverview} from '@/lib/supabase/staff';
@@ -35,10 +36,12 @@ export default async function DirectorPage(){
   {id:'family-notices',label:'Family notices',href:'#director-family-notices',icon:'mail'},
   {id:'admissions',label:'Admissions pipeline',href:'#director-admissions',icon:'addperson'},
   {id:'fee-collection',label:'Fee collection',href:'#director-fees',icon:'coins'},
+  {id:'certificates',label:'Certificates',href:'#director-certificates',icon:'file'},
  ]}>
    <DirectorToday workspaceId={overview.workspaceId}/>
    <AdmissionsOverview workspaceId={overview.workspaceId}/>
    <DirectorFeeOverview workspaceId={overview.workspaceId}/>
+   <CertificateOverview workspaceId={overview.workspaceId}/>
    <section className="staff-card" id="director-work"><h2>Teachers and assigned work</h2>
     {!teachers.length&&<p>Teachers appear here once they accept their school invitation.</p>}
     {teachers.map(teacher=><details key={teacher.id} className="director-teacher">

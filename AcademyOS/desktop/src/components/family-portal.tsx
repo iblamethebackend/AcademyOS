@@ -7,6 +7,7 @@ import {DashIcon as Icon} from './dashboard-icons';
 import {Badge} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import {GuardianFeeStatement} from './fee-ledger';
+import {GuardianCertificates} from './certificate-requests';
 
 const endpoint = '/api/family';
 const homeworkStatus = {not_received:'Not received',received:'Received',graded:'Graded'};
@@ -90,7 +91,7 @@ function StudentDay({link,guardian}:{link:string;guardian:boolean}) {
     <nav className="family-jump" aria-label="School day sections">
       <a href="#family-attendance">Attendance</a><a href="#family-timetable">Timetable</a>
       <a href="#family-homework">Homework</a><a href="#family-notices">Notices</a>
-      {guardian && <a href="#family-fees">Fees</a>}
+      {guardian && <><a href="#family-fees">Fees</a><a href="#family-certificates">Certificates</a></>}
     </nav>
     <div className="family-day-grid">
       <section className="family-panel" id="family-attendance" aria-labelledby="family-attendance-title">
@@ -127,6 +128,6 @@ function StudentDay({link,guardian}:{link:string;guardian:boolean}) {
         </li>)}</ul> : <p>Your school hasn’t shared any notices yet.</p>}
       </section>
     </div>
-    {guardian && <GuardianFeeStatement link={link}/>}
+    {guardian && <><GuardianFeeStatement link={link}/><GuardianCertificates link={link}/></>}
   </>;
 }

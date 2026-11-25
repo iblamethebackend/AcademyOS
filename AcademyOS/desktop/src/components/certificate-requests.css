@@ -1,0 +1,18 @@
+.certificate-panel { min-width: 0; }
+.certificate-heading,.certificate-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+.certificate-heading { justify-content: space-between; }
+.certificate-heading > div { min-width: 0; }
+.certificate-list { list-style: none; margin: 12px 0; padding: 0; }
+.certificate-list li { padding: 14px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.certificate-list h3 { margin: 0; font-size: 1rem; }
+.certificate-list p { margin: 5px 0; }
+.certificate-list small,.certificate-clearance { color: var(--muted); }
+.certificate-note { white-space: pre-wrap; }
+.certificate-actions:not(:empty) { margin-top: 10px; }
+.certificate-form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.certificate-form textarea { width: 100%; }
+.certificate-panel :is(a,button):focus-visible { outline: 2px solid var(--app-accent,var(--action)); outline-offset: 3px; }
+@media (max-width: 600px) {
+  .certificate-panel :is(a.button,button) { min-height: 44px; }
+  .certificate-form :is(select,textarea,input) { font-size: 16px; }
+}

@@ -10,6 +10,7 @@ import {StaffWorkspaceFrame} from '@/components/staff-workspace-frame';
 import {PeriodSubstitutions} from '@/components/period-substitutions';
 import {AdmissionsBoard} from '@/components/admissions-board';
 import {FinanceLedger} from '@/components/fee-ledger';
+import {StaffCertificates} from '@/components/certificate-requests';
 import './staff.css';
 export const metadata={title:'Your school dashboard · AcademyOS'};
 export default async function Page(){
@@ -26,8 +27,10 @@ export default async function Page(){
  const office=account.member.role==='Front office';
  const admissions=office||account.member.role==='Admissions';
  const finance=account.member.role==='Finance';
+ const certificates=office?'office':finance?'finance':account.member.role==='Library'?'library':account.member.role==='Principal'?'principal':null;
  return <StaffWorkspaceFrame workspaceId={account.workspaceId} school={account.school} session={account.academicYear} name={account.member.name} role={account.member.role} anchors={[
   ...(finance?[{id:'fees',label:'Fee ledger',href:'#staff-fees',icon:'coins'}]:[]),
+  ...(certificates?[{id:'certificates',label:'Certificates',href:'#staff-certificates',icon:'file'}]:[]),
   ...(admissions?[{id:'admissions',label:'Admissions',href:'#staff-admissions',icon:'addperson'}]:[]),
   ...(office?[{id:'substitutions',label:'Substitutions',href:'#period-substitutions',icon:'calendar'}]:[]),
   {id:'work',label:'Assigned work',href:'#assigned-work',icon:'file'},
@@ -39,6 +42,7 @@ export default async function Page(){
  ]}/>
   {admissions&&<AdmissionsBoard workspaceId={account.workspaceId}/>}
   {finance&&<FinanceLedger workspaceId={account.workspaceId}/>}
+  {certificates&&<StaffCertificates workspaceId={account.workspaceId} view={certificates}/>}
   {office&&<PeriodSubstitutions workspaceId={account.workspaceId}/>}
   <div className="staff-overview-columns">
    <section className="staff-card staff-tasks" id="assigned-work">
