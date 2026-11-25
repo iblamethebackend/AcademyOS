@@ -2,6 +2,7 @@ import {redirect} from 'next/navigation';
 import {WorkspaceSummary} from '@/components/role-dashboard/workspace-summary';
 import {StaffWorkspaceFrame} from '@/components/staff-workspace-frame';
 import {PeriodSubstitutions} from '@/components/period-substitutions';
+import {DirectorMarks} from '@/components/director-marks';
 import {DashIcon as Icon} from '@/components/dashboard-icons';
 import {serverSupabase} from '@/lib/supabase/server';
 import {directorOverview} from '@/lib/supabase/staff';
@@ -25,6 +26,7 @@ export default async function DirectorPage(){
  return <StaffWorkspaceFrame workspaceId={overview.workspaceId} school={school} session={year} name={name} role="Director" anchors={[
   {id:'work',label:'Teachers & assigned work',href:'#director-work',icon:'people'},
   {id:'substitutions',label:'Substitutions',href:'#period-substitutions',icon:'calendar'},
+  {id:'marks',label:'Marks windows',href:'#marks-windows',icon:'chart'},
  ]}>
    <WorkspaceSummary context={school+' · '+year} title="Director overview" description="Your school's teachers and their assigned work." action={<a className="button" href="#director-work">Review assigned work</a>} stats={[
     {label:'Active teachers',value:teachers.length,note:'School-wide teaching team'},
@@ -43,5 +45,6 @@ export default async function DirectorPage(){
     </details>)}
    </section>
    <PeriodSubstitutions workspaceId={overview.workspaceId} readonly/>
+   <DirectorMarks workspaceId={overview.workspaceId}/>
  </StaffWorkspaceFrame>;
 }
