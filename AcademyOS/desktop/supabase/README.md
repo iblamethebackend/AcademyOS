@@ -116,6 +116,12 @@ Cover assigns one dated period. The substitute can record attendance for that pe
 
 This release assigns cover directly through the front office. Teacher acceptance, notifications, and Vice Principal overrides are still pending.
 
+## Connected homework
+
+Apply `migrations/20261125232022_connected_homework.sql` before deploying the homework routes. It creates service-role-only tables for homework and per-student reviews. The server checks the verified teacher's school membership, authorship, and the current class and subject assignment on each request.
+
+Under **Teacher → Homework**, select a class and subject, save a draft, then publish it. Publishing fixes the assignment details and opens the student work register. Teachers can record handed-in work, whole-point scores, and private feedback for students on the current roster. Closing homework still allows grading work already collected. Student uploads and access through parent or student accounts are pending.
+
 ## Teaching assignments on invitations
 
 After applying `invitations.sql`, apply `migrations/20261125154758_scoped_teacher_invitations.sql` before deploying the teacher invite form. It adds a service-role-only function that saves the teacher's assignments with the pending invitation in a single transaction. Existing invitations keep using the current function when no assignments are selected. After the invitation is accepted, the teacher's existing **My classes** page reads their class and subject assignments.

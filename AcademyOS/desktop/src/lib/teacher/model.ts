@@ -20,7 +20,8 @@ export const teacherPages=[
  {id:'work',path:'/teacher/work',label:'Tasks & leave',icon:'leaf',group:'YOUR WORKSPACE'},
 ] as const;
 export const connectedTeacherPages = teacherPages
- .map(page => page.id === 'work' ? {...page, label: 'Assigned work'} : page);
+ .map(page => page.id === 'work' ? {...page, label: 'Assigned work'}
+  : page.id === 'assignments' ? {...page, label: 'Homework'} : page);
 export type TeacherPageId=typeof teacherPages[number]['id'];
 export type Student={id:string;classId:ClassId;name:string;roll:string;admission:string;guardian:string;careAlert?:string};
 const names=[['Aarav Mehta','Anika Patel','Diya Rao','Ishaan Roy','Meera Shah','Kabir Sethi','Sara Khan','Vihaan Nair','Aanya Kapoor','Arjun Das','Tara Iyer','Rohan Joshi'],['Advait Rao','Siya Menon','Reyansh Jain','Myra Sen','Vivaan Gupta','Ira Thomas','Krish Bhat','Avni Reddy','Dev Sharma','Zoya Ali'],['Nisha Pillai','Aryan Verma','Rhea Bose','Neil Dutta','Kiara Singh','Dhruv Shah','Anvi Rao','Ved Sinha']];

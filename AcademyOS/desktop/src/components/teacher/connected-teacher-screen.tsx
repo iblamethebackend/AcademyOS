@@ -9,9 +9,9 @@ import {DashIcon as Icon} from '../dashboard-icons';
 import {TeacherHeading,TeacherPanel,TeacherEmpty,TeacherBadge} from './teacher-ui';
 import {ConnectedAcademicTimetable} from './connected-academic-timetable';
 import {ConnectedAttendance} from './connected-attendance';
-const connectionStatus: Record<Exclude<TeacherPageId, 'today' | 'work' | 'classes' | 'timetable' | 'attendance'>, string> = {
+import {ConnectedHomework} from './connected-homework';
+const connectionStatus: Record<Exclude<TeacherPageId, 'today' | 'work' | 'classes' | 'timetable' | 'attendance' | 'assignments'>, string> = {
  lessons: 'Lesson plan drafting and publishing are not yet available for school accounts.',
- assignments: 'Creating classroom assignments and reviewing student submissions are not yet connected.',
  assessments: 'Assessment sheets and grade entry are not yet connected.',
  inbox: 'School messaging is not yet connected.',
 };
@@ -36,6 +36,7 @@ export function ConnectedTeacherScreen({account,screen}:{account:TeacherAccount;
  </>:screen==='work'?tasks:screen==='classes'?classesView
   :screen==='timetable'?<ConnectedAcademicTimetable workspaceId={account.workspaceId}/>
   :screen==='attendance'?<Suspense fallback={<p role="status">Loading attendance…</p>}><ConnectedAttendance workspaceId={account.workspaceId}/></Suspense>
+  :screen==='assignments'?<ConnectedHomework key={account.workspaceId} workspaceId={account.workspaceId}/>
   :<TeacherPanel title={current.label}><TeacherEmpty icon={current.icon} title="School connection pending" description={connectionStatus[screen]}/><Link className="button" href="/teacher/work">View assigned work</Link></TeacherPanel>}
  </>;
 }
