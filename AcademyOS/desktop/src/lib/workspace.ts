@@ -4,6 +4,7 @@ export const workspacePages=[
  {id:'school',label:'School profile',icon:'school',title:'A place to call your own.',description:'Your school identity, contact details and workspace address.'},
  {id:'campuses',label:'School location',icon:'building',title:'School location',description:'Manage your school address and campus details.'},
  {id:'academics',label:'Academic year',icon:'book',title:'A thoughtful start to the year.',description:'Grades, subjects, working days and your academic calendar.'},
+ {id:'timetable',label:'Timetable',icon:'calendar',title:'School timetable',description:'Schedule periods for classes and their assigned teachers.'},
  {id:'people',label:'People & invitations',icon:'people',title:'The people who make it possible.',description:'Your team, student records and invitations, together.'},
  {id:'staff-activity',label:'Staff activity',icon:'check',title:'Every task. Every contribution.',description:'Assigned work, recorded submissions and your team’s progress.'},
  {id:'departments',label:'Departments',icon:'grid',title:'Your teams. Your way.',description:'Create the departments that make sense for your school.'},

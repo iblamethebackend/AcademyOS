@@ -100,6 +100,22 @@ In **People & invitations**, open **Manage roles** for a school owner or a teamm
 
 Role assignments use the existing workspace JSONB field and require the setup-only database protections above. The server ties each assignment to the workspace roster entry and verified account. It checks the assignment on each protected route so changing or clearing the selected role cookie cannot grant access.
 
+## Connected timetable and attendance
+
+Apply `migrations/20261125164059_connected_timetable_attendance.sql` before deploying the timetable and attendance routes. It creates private timetable periods, attendance registers, and per-student attendance entries. Only the service role can access those tables and their write functions directly. The routes verify the school owner or the teacher's current membership and matching class and subject assignment.
+
+School Admin creates dated periods under **Academics → Timetable**. The teacher opens a period from **My day**, **Timetable**, or **Attendance**. A saved draft locks changes to the period. The teacher can update the draft and then finalize the register. Finalized registers cannot be changed through these routes. Offline edits are kept in the open tab until the teacher reconnects and saves.
+
+Recurring schedules, attendance corrections, and offline synchronization are outside this release.
+
+### Period substitutions
+
+Apply `migrations/20261125173104_period_substitutions.sql` after the connected timetable migration and before deploying the substitution routes. An accepted **Front office** account can assign or remove cover under **Staff → Substitutions**. A substitute must have active Teacher access in the same school. Directors can review the day's coverage from their own dashboard.
+
+Cover assigns one dated period. The substitute can record attendance for that period. Class and subject assignments stay as configured, and the original teacher's timetable slot stays reserved. The database blocks conflicting periods and prevents changing the cover once attendance has been saved.
+
+This release assigns cover directly through the front office. Teacher acceptance, notifications, and Vice Principal overrides are still pending.
+
 ## Teaching assignments on invitations
 
 After applying `invitations.sql`, apply `migrations/20261125154758_scoped_teacher_invitations.sql` before deploying the teacher invite form. It adds a service-role-only function that saves the teacher's assignments with the pending invitation in a single transaction. Existing invitations keep using the current function when no assignments are selected. After the invitation is accepted, the teacher's existing **My classes** page reads their class and subject assignments.
