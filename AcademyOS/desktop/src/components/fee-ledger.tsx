@@ -4,6 +4,7 @@ import {useState,type FormEvent} from 'react';
 import {feeAmount,feeMethods,type FeeCharge,type FeeMethod,type FeeOverview,type FeeReceipt,type FeeStatement,type FeeTotals} from '@/lib/fees';
 import {dateLabel} from '@/lib/teacher/model';
 import type {Student} from '@/lib/model';
+import {RazorpayTestButton} from './razorpay-test-button';
 import {Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './fee-ledger.css';
@@ -50,17 +51,19 @@ export function FinanceLedger({workspaceId}:{workspaceId:string}) {
 export function GuardianFeeStatement({link}:{link:string}) {
   return <section className="family-panel fee-panel" id="family-fees" aria-labelledby="family-fees-title">
     <h2 id="family-fees-title">Fees and receipts</h2>
-    <StudentStatement url={'/api/family/fees?'+new URLSearchParams({link})}/>
+    <StudentStatement key={link} url={'/api/family/fees?'+new URLSearchParams({link})} guardianLink={link}/>
   </section>;
 }
 
-function StudentStatement({url,finance}:{url:string;finance?:{workspaceId:string;student:string;today:string}}) {
+function StudentStatement({url,finance,guardianLink}:{
+  url:string;finance?:{workspaceId:string;student:string;today:string};guardianLink?:string;
+}) {
   const [page,setPage] = useState(0);
   const [edit,setEdit] = useState<Edit>();
   const [error,setError] = useState('');
   const [message,setMessage] = useState('');
   const [busy,setBusy] = useState(false);
-  const resource = useAcademicResource<FeeStatement>(url+'&page='+page);
+  const resource = useAcademicResource<FeeStatement>(url+'&page='+page,Boolean(guardianLink));
   const statement = resource.data;
   function open(next?:Edit) {setError('');setEdit(next)}
   async function save(event:FormEvent<HTMLFormElement>) {
@@ -89,16 +92,28 @@ function StudentStatement({url,finance}:{url:string;finance?:{workspaceId:string
     {resource.error && <p role="alert">{resource.error} <button className="text-button" type="button" onClick={resource.reload}>Retry</button></p>}
     {statement && <>
       <Totals totals={statement.totals}/>
+      {statement.testCheckout && <p className="fee-test-note">Test mode. UPI payments here are simulated.</p>}
       {finance && <button type="button" className="button primary" onClick={()=>open({action:'charge',id:crypto.randomUUID()})}>Issue charge</button>}
       {statement.charges.length>0 ? <ul className="fee-charges">{statement.charges.map(charge=><li key={charge.id}>
         <div className="fee-row"><div><strong>{charge.title}</strong><small>Due {dateLabel(charge.dueOn,{day:'numeric',month:'short',year:'numeric'})} · {feeAmount(charge.amount)} charged</small></div>
           <strong>{charge.paid===charge.amount?'Paid':feeAmount(charge.amount-charge.paid)+' due'}</strong>
         </div>
         {finance && charge.paid<charge.amount && <button type="button" className="button" onClick={()=>open({action:'receipt',id:crypto.randomUUID(),charge})}>Record payment</button>}
+        {guardianLink && statement.testCheckout && !charge.testPaymentReview && charge.amount-charge.paid>=100 &&
+          <RazorpayTestButton link={guardianLink} chargeId={charge.id} refresh={resource.reload}/>}
+        {charge.testPaymentReview && <div className="fee-test-note">
+          <strong>Test payment under review</strong>
+          {typeof charge.testPaymentReview==='object' && <>
+            <small>Razorpay reference {charge.testPaymentReview.payment}</small>
+            <small>{charge.testPaymentReview.currency==='INR'
+              ? feeAmount(charge.testPaymentReview.amount)+' captured'
+              : 'Captured in '+charge.testPaymentReview.currency}. Check this payment in the Razorpay test dashboard.</small>
+          </>}
+        </div>}
         {charge.receipts.length>0 && <details className="fee-receipts"><summary>Receipts ({charge.receiptCount})</summary>
           {charge.receiptCount>charge.receipts.length && <p>Showing the latest {charge.receipts.length} receipts for this charge.</p>}
           <ul>{charge.receipts.map(receipt=><li key={receipt.id} className="fee-row">
-            <div><strong>{feeAmount(receipt.amount)} · {feeMethods[receipt.method]}{receipt.reversed?' · Reversed':''}</strong>
+            <div><strong>{feeAmount(receipt.amount)} · {receipt.method==='upi_test'?'UPI test payment':feeMethods[receipt.method]}{receipt.reversed?' · Reversed':''}</strong>
               <small>{dateLabel(receipt.date,{day:'numeric',month:'short',year:'numeric'})} · Receipt {receipt.id}</small>
               {receipt.reference && <small>Payment reference {receipt.reference}</small>}
               {receipt.reason && <small>{receipt.reason}</small>}

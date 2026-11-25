@@ -20,3 +20,7 @@
   .fee-panel select { font-size:16px; }
   .fee-panel :is(button,select) { min-height:44px; }
 }
+
+.fee-test-note, .fee-test-payment p { margin:8px 0; color:var(--muted); font-size:.875rem; }
+.fee-test-note strong { color:var(--ink); }
+.fee-test-note small { display:block; margin-top:4px; }

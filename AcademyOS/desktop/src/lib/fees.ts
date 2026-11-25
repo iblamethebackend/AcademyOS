@@ -1,10 +1,12 @@
 export const feeMethods = {cash:'Cash',bank_transfer:'Bank transfer',upi:'UPI'};
 export type FeeMethod = keyof typeof feeMethods;
-export type FeeReceipt = {id:string;amount:number;method:FeeMethod;date:string;reversed:boolean;reference?:string;reason?:string|null};
-export type FeeCharge = {id:string;title:string;amount:number;paid:number;dueOn:string;receiptCount:number;receipts:FeeReceipt[]};
+export type FeeReceiptMethod = FeeMethod | 'upi_test';
+export type FeePaymentReview = {payment:string;amount:number;currency:string};
+export type FeeReceipt = {id:string;amount:number;method:FeeReceiptMethod;date:string;reversed:boolean;reference?:string;reason?:string|null};
+export type FeeCharge = {id:string;title:string;amount:number;paid:number;dueOn:string;receiptCount:number;receipts:FeeReceipt[];testPaymentReview?:true|FeePaymentReview};
 export type FeeTotals = {charged:number;paid:number;outstanding:number;overdue:number};
 export type FeeOverview = FeeTotals & {collected_today:number;collected_month:number};
-export type FeeStatement = {totals:FeeTotals;charges:FeeCharge[];hasMore:boolean};
+export type FeeStatement = {totals:FeeTotals;charges:FeeCharge[];hasMore:boolean;testCheckout?:boolean};
 export function feePage(params:URLSearchParams) {
   const page = Number(params.get('page') ?? '0');
   return Number.isInteger(page) && page>=0 && page<=10000 ? page : null;
