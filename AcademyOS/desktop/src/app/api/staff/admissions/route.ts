@@ -1,0 +1,109 @@
+import type {NextRequest} from 'next/server';
+import {academicToday} from '@/lib/academic-timetable';
+import {admissionStages,type AdmissionBoard,type AdmissionStage,type AdmissionSummary} from '@/lib/admissions';
+import {schoolClassName} from '@/lib/classes';
+import {familyEmail} from '@/lib/family-portals';
+import {isSameOrigin} from '@/lib/request-origin';
+import {validTaskDate} from '@/lib/staff-tasks';
+import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
+import {workspaceIdPattern} from '@/lib/workspace-roles';
+
+const pageSize = 20;
+
+function failure(error:unknown) {
+  const {code,message} = (error ?? {}) as {code?:string;message?:string};
+  if (code==='40001' && message) return academicReply({error:message},409);
+  if (code==='23505') return academicReply({error:'This admission number is already in use.'},409);
+  if (code==='22023' && message) return academicReply({error:message},400);
+  if (code==='23514') return academicReply({error:'Check the admissions details.'},400);
+  if (code==='PGRST202' || code==='PGRST205' || code==='42P01')
+    return academicReply({error:'Admissions is waiting for the school database update.'},503);
+  return academicReply({error:'Admissions could not be reached. Try again shortly.'},503);
+}
+
+export async function GET(request:NextRequest) {
+  const params = request.nextUrl.searchParams;
+  const workspaceId = params.get('workspaceId') ?? '';
+  const stage = params.get('stage');
+  const page = Number(params.get('page') ?? '0');
+  const director = params.get('view')==='director';
+  if (!workspaceIdPattern.test(workspaceId) || !Number.isInteger(page) || page<0 || page>10000 ||
+      (stage!==null && !admissionStages.includes(stage as AdmissionStage)))
+    return academicReply({error:'Choose a valid admissions view.'},400);
+  try {
+    const scope = await academicScope(workspaceId,director?'director':'admissions');
+    if (scope.failure) return scope.failure;
+    const today = academicToday(scope.state);
+    const summary = scope.admin.rpc('academyos_admissions_summary',{p_workspace:workspaceId,p_today:today});
+    if (director) {
+      const {data,error} = await summary;
+      if (error) throw error;
+      return academicReply({summary:data ?? []});
+    }
+
+    let records = scope.admin.from('academyos_admissions')
+      .select('id,student_name,guardian_name,guardian_email,grade,source,stage,follow_up_on,receipt_reference,admission_number,revision')
+      .eq('workspace_id',workspaceId);
+    if (stage) records = records.eq('stage',stage);
+    const [rollup,list] = await Promise.all([summary,records.order('created_at',{ascending:false}).order('id',{ascending:false})
+      .range(page*pageSize,page*pageSize+pageSize)]);
+    if (rollup.error) throw rollup.error;
+    if (list.error) throw list.error;
+    const result: AdmissionBoard = {
+      summary:(rollup.data ?? []) as AdmissionSummary,today,
+      records:(list.data ?? []).slice(0,pageSize),hasMore:(list.data?.length ?? 0)>pageSize && page<10000,
+      grades:scope.state.academic.grades,classes:(scope.state.classes ?? []).map(cls=>({id:cls.id,name:schoolClassName(cls),grade:cls.grade})),
+    };
+    return academicReply(result);
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+const text = (value:unknown,max:number,min=0) => {
+  if (typeof value!=='string') return undefined;
+  const trimmed = value.trim();
+  return trimmed.length>=min && trimmed.length<=max && !trimmed.includes('\0') ? trimmed : undefined;
+};
+
+export async function POST(request:NextRequest) {
+  if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
+  const body = await request.json().catch(()=>null);
+  const {workspaceId,id,revision,action} = body ?? {};
+  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) || typeof id!=='string' || !workspaceIdPattern.test(id) ||
+      !['create','advance','follow_up','withdraw'].includes(action) || !Number.isInteger(revision) || revision>2147483646 ||
+      (action==='create' ? revision!==0 : revision<1)) return academicReply({error:'Choose a valid admissions action.'},400);
+  const form = body.values ?? {};
+  const followUpOn = form.followUpOn || null;
+  if ((action==='create' || action==='follow_up') && followUpOn!==null && (!validTaskDate(followUpOn) || followUpOn<'0001-01-01'))
+    return academicReply({error:'Enter a valid follow-up date.'},400);
+
+  try {
+    const scope = await academicScope(workspaceId,'admissions');
+    if (scope.failure) return scope.failure;
+    let values: Record<string,unknown> = {followUpOn};
+    if (action==='create') {
+      const studentName = text(form.studentName,120,2);
+      const guardianName = text(form.guardianName,120,2);
+      const email = familyEmail(form.email);
+      const grade = text(form.grade,40,1);
+      const source = text(form.source ?? '',80);
+      if (!studentName || !guardianName || !email || !grade || source===undefined || !scope.state.academic.grades.includes(grade))
+        return academicReply({error:'Enter the student’s name, guardian’s name, a valid contact email and the requested grade.'},400);
+      values = {studentName,guardianName,email,grade,source,followUpOn};
+    } else if (action==='advance') {
+      const receiptReference = text(form.receiptReference ?? '',100,3);
+      const classId = text(form.classId ?? '',64,1);
+      const admissionNumber = text(form.admissionNumber ?? '',64,1);
+      if (form.receiptReference!==undefined && !receiptReference)
+        return academicReply({error:'Enter a valid receipt reference from Finance.'},400);
+      values = {receiptReference,classId,admissionNumber};
+    }
+    const {error} = await scope.admin.rpc('academyos_update_admission',{
+      p_workspace:workspaceId,p_setup_revision:scope.revision,p_id:id,p_revision:revision,p_actor:scope.userId,p_action:action,p_values:values,
+    });
+    return error ? failure(error) : academicReply({saved:true});
+  } catch (error) {
+    return failure(error);
+  }
+}

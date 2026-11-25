@@ -1,0 +1,24 @@
+.admissions-panel { min-width: 0; }
+.admissions-panel .field { max-width: 22rem; }
+.admissions-heading, .admissions-actions {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+}
+.admissions-heading { justify-content: space-between; }
+.admissions-counts {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(106px,1fr)); gap: 14px;
+  margin: 14px 0; padding: 12px 0; border-block: 1px solid var(--line);
+}
+.admissions-counts dt { color: var(--muted); font-size: .875rem; }
+.admissions-counts dd { margin: 3px 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.admissions-list { margin: 14px 0; padding: 0; list-style: none; }
+.admissions-list li { border-top: 1px solid var(--line); padding: 12px 0; overflow-wrap: anywhere; }
+.admissions-list summary { cursor: pointer; }
+.admissions-list summary span { margin-inline-start: 6px; color: var(--muted); }
+.admissions-list summary small { display: block; margin-block-start: 4px; }
+.admissions-list details p { margin: 9px 0; }
+.admissions-form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.admissions-panel :is(a,button,select,summary):focus-visible { outline: 2px solid var(--app-accent); outline-offset: 3px; }
+@media (max-width: 580px) {
+  .admissions-panel :is(select,button) { min-height: 44px; }
+  .admissions-panel select { font-size: 16px; }
+}
