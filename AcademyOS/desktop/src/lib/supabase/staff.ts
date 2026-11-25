@@ -4,7 +4,7 @@ import { classesForMember, schoolClassName } from '@/lib/classes';
 import type { Member } from '@/lib/model';
 import { assignedWorkspaceRoles, operationalRoles, type WorkspaceRoleConfiguration } from '@/lib/workspace-roles';
 
-const workspaceFields = 'id,owner_id,slug,school_name,configuration';
+const workspaceFields = 'id,owner_id,slug,school_name,configuration,revision';
 
 export function ownedRosterMember(state: WorkspaceRoleConfiguration, email: string | undefined) {
   return email ? state.members.find(member => member.email.toLowerCase() === email.toLowerCase()) : undefined;
@@ -28,7 +28,7 @@ export async function staffMembership(userId: string, slug?: string, workspaceId
   const { data: invitations, error } = await invitationsQuery;
   if (error) throw new Error('Unable to load school membership.');
 
-  function membership(workspace: { id: string; owner_id: string; slug: string; school_name: string; configuration: unknown }, member: Member, linked: boolean) {
+  function membership(workspace: { id: string; owner_id: string; slug: string; school_name: string; configuration: unknown; revision: number }, member: Member, linked: boolean) {
     const state = workspace.configuration as WorkspaceRoleConfiguration;
     const roles = operationalRoles(state, member, userId, linked);
     if (!roles.length || (selection.requiredRole && !roles.includes(selection.requiredRole))) return null;

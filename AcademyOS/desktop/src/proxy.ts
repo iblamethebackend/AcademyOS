@@ -113,4 +113,4 @@ async function supabaseProxy(request:NextRequest,clerk?:{userId:string|null;sess
  }
  response.headers.set('Cache-Control','private, no-store');return response;
 }
-export const config={matcher:[{source:'/',has:[{type:'query',key:'code'}]},'/director/:path*','/teacher/:path*','/staff/:path*','/invite/:path*','/api/invitations/:path*','/api/account/:path*','/workspace/:path*','/setup/:path*','/dashboard/:path*','/login/:path*','/signup/:path*','/register-school','/reset-password','/auth/:path*','/api/workspace/:path*','/clerk-preview/:path*']};
+export const config={matcher:[{source:'/',has:[{type:'query',key:'code'}]},'/director/:path*','/teacher/:path*','/staff/:path*','/invite/:path*','/api/invitations/:path*','/api/account/:path*','/api/teacher/:path*','/workspace/:path*','/setup/:path*','/dashboard/:path*','/login/:path*','/signup/:path*','/register-school','/reset-password','/auth/:path*','/api/workspace/:path*','/clerk-preview/:path*']};

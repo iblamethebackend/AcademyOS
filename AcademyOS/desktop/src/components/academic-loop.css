@@ -1,0 +1,60 @@
+.academic-loop-panel {
+  --academic-gutter: clamp(14px, 3vw, 24px);
+  padding: var(--academic-gutter);
+}
+.academic-loop-panel.tr-panel > .tr-panel-heading { padding: 0 0 16px; }
+.academic-loop-toolbar, .academic-register-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-end: 14px;
+}
+.academic-loop-toolbar label { display: grid; gap: 5px; font-size: .875rem; }
+.academic-loop-toolbar input, .academic-register-list select {
+  min-height: 42px;
+  padding: 6px 10px;
+  border: 1px solid var(--app-control-line, var(--line));
+  border-radius: var(--app-control-radius, 8px);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.academic-loop-panel :is(button, a, select, input):focus-visible {
+  outline: 2px solid var(--app-accent, var(--action));
+  outline-offset: 2px;
+}
+.academic-period-list, .academic-register-list { list-style: none; padding: 0; margin: 0; }
+.academic-period-list li, .academic-register-list li {
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+}
+.academic-period-list li { grid-template-columns: minmax(104px, auto) minmax(0, 1fr) auto; }
+.academic-register-list li { grid-template-columns: minmax(0, 1fr) minmax(110px, 155px); }
+.academic-period-time { font-weight: 600; font-variant-numeric: tabular-nums; }
+.academic-period-info, .academic-register-list li > div { display: grid; gap: 3px; overflow-wrap: anywhere; }
+.academic-loop-panel small, .academic-week-range, .academic-register-totals dt { color: var(--muted); }
+.academic-period-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.academic-period-day h3 { margin: 14px 0 6px; }
+.academic-week-range { margin: 0 0 8px; }
+.academic-register-back { display: inline-block; margin-bottom: 12px; }
+.academic-register-totals { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
+.academic-register-totals > div { padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+.academic-register-totals dt { line-height: 1.2; font-size: .8rem; }
+.academic-register-totals dd { font-weight: 650; margin: 4px 0 0; }
+.academic-register-actions { align-items: center; margin: 12px 0 0; }
+@media (max-width: 580px) {
+  .academic-period-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .academic-period-time { grid-column: 1 / -1; }
+  .academic-register-totals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .academic-period-actions > :is(button, a), .academic-register-back { min-height: 44px; }
+  .academic-loop-toolbar input, .academic-register-list select { font-size: 16px; }
+}
+@media (max-width: 400px) {
+  .academic-period-list li > .academic-period-actions { grid-column: 1 / -1; }
+}
