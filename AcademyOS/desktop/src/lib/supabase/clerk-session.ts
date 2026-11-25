@@ -16,6 +16,10 @@ export class ClerkWorkspaceAccessError extends Error {
  constructor(public readonly reason:'verify-email'|'migration'|'paused'|'identity-changed') {super(reason)}
 }
 
+export class ClerkWorkspaceSessionError extends Error {
+ constructor(public readonly stage:'link-workspace-identity'|'issue-workspace-token'|'exchange-workspace-token'|'persist-workspace-session') {super(stage)}
+}
+
 function signature(clerkSessionId:string,userId:string,workspaceSessionId:string) {
  const key=process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
  if(!key)throw new Error('Missing workspace session configuration.');
@@ -100,19 +104,22 @@ export async function openClerkWorkspaceSession(client:SupabaseClient,identity:C
  if(existing&&existing.email?.toLowerCase()===identity.email&&
   await validClerkWorkspaceSession(client,existing,identity.id,clerkSessionId,store.get(clerkWorkspaceCookie)?.value))return;
 
- const user=await findOrCreateUser(identity);
+ const user=await findOrCreateUser(identity).catch(error=>{
+  if(error instanceof ClerkWorkspaceAccessError)throw error;
+  throw new ClerkWorkspaceSessionError('link-workspace-identity');
+ });
  const {data,error}=await adminSupabase().auth.admin.generateLink({type:'magiclink',email:identity.email});
- if(error||data.user?.id!==user.id||!data.properties?.hashed_token)throw new Error('Cannot issue workspace session.');
+ if(error||data.user?.id!==user.id||!data.properties?.hashed_token)throw new ClerkWorkspaceSessionError('issue-workspace-token');
 
  // Exchange off-cookie first; only persist the resulting session for the expected UUID.
  const {url,key}=supabaseConfig();
  const exchange=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  const verified=await exchange.auth.verifyOtp({type:'email',token_hash:data.properties.hashed_token});
  const session=verified.data.session;
- if(verified.error||!session||verified.data.user?.id!==user.id)throw new Error('Cannot verify workspace session.');
+ if(verified.error||!session||verified.data.user?.id!==user.id)throw new ClerkWorkspaceSessionError('exchange-workspace-token');
  const set=await client.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});
  const id=await sessionId(client,user.id);
- if(set.error||set.data.user?.id!==user.id||!id)throw new Error('Cannot persist workspace session.');
+ if(set.error||set.data.user?.id!==user.id||!id)throw new ClerkWorkspaceSessionError('persist-workspace-session');
  store.set(clerkWorkspaceCookie,signature(clerkSessionId,user.id,id),{
   httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:60*60*24*7,
  });

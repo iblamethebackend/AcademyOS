@@ -5,6 +5,7 @@ import { ArrowRight, Check, Info, School, UserRound } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AnimatedEmailInput } from '../ui/animated-email-input';
 import { RainbowLoader } from '../ui/rainbow-loader';
+import { trackPublicEvent } from '@/lib/public-analytics';
 
 const unavailable = 'Demo requests are temporarily unavailable. Please try again later.';
 const contactFields = [
@@ -65,6 +66,7 @@ export function DemoRequestForm() {
         return;
       }
       setSent(true);
+      trackPublicEvent('demo_request_submitted');
     } catch {
       setError(unavailable);
     } finally {

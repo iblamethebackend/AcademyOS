@@ -32,6 +32,10 @@ Before enabling connected mode for existing accounts, migrate them to the target
 
 Verify a migrated owner, a new school signup, an employee invitation, and sign-out on staging before using connected mode on the live site. [Clerk's Supabase migration guide](https://clerk.com/docs/guides/development/migrating/supabase)
 
+### Public website analytics
+
+Public website analytics are enabled when `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` and `NEXT_PUBLIC_POSTHOG_HOST` are set at build time. Add both as Vercel Production config and redeploy. PostHog receives public page views, signup clicks and successful demo requests. Event properties omit URL query strings, account data and form contents. Session replay, autocapture and persistent visitor storage are disabled.
+
 ## Validation
 
 ```powershell

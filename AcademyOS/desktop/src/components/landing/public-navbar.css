@@ -8,6 +8,7 @@
   --nav-glass: rgb(255 255 255 / .72);
   --nav-glass-scrolled: rgb(255 255 255 / .88);
   --nav-panel: rgb(255 255 255 / .94);
+  --nav-account-surface: #fff;
   --nav-text: #17171d;
   --nav-quiet: #3f3f46;
   --nav-subtle: #656570;
@@ -42,6 +43,7 @@
   --nav-glass: rgb(18 18 20 / .7);
   --nav-glass-scrolled: rgb(18 18 20 / .9);
   --nav-panel: rgb(27 25 32 / .94);
+  --nav-account-surface: #1b1920;
   --nav-text: #f4f4f5;
   --nav-quiet: #e4e4e7;
   --nav-subtle: #b6b3be;
@@ -64,11 +66,11 @@
   transition: transform 350ms var(--nav-ease), opacity 350ms var(--nav-ease);
 }
 
-.public-navbar[data-scroll-hidden="true"]:not([data-menu-open="true"], [data-resources-open="true"], :has(:focus-visible)) .public-navbar-float {
+.public-navbar[data-scroll-hidden="true"]:not([data-menu-open="true"], [data-resources-open="true"], [data-account-open="true"], :has(:focus-visible)) .public-navbar-float {
   opacity: 0;
   transform: translateY(var(--nav-travel));
 }
-.public-navbar[data-scroll-hidden="true"]:not([data-menu-open="true"], [data-resources-open="true"], :has(:focus-visible)) .public-navbar-float > * {
+.public-navbar[data-scroll-hidden="true"]:not([data-menu-open="true"], [data-resources-open="true"], [data-account-open="true"], :has(:focus-visible)) .public-navbar-float > * {
   pointer-events: none;
 }
 
@@ -131,6 +133,68 @@
 .public-navbar-destinations { gap: clamp(1px, .45vw, 7px); }
 .public-navbar-actions { grid-column: 3; grid-row: 1; justify-self: end; gap: 8px; }
 .public-navbar-desktop-actions { gap: 5px; }
+
+.public-navbar-account { position: relative; }
+.public-navbar-account-placeholder { width: 44px; height: 44px; flex: none; }
+.public-navbar-avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--nav-text);
+  cursor: pointer;
+}
+.public-navbar-avatar:is(:hover, [aria-expanded="true"]) { background: var(--nav-hover); }
+.public-navbar-avatar-inner {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border: 1px solid var(--nav-border);
+  border-radius: 50%;
+  color: var(--nav-focus);
+  background: color-mix(in srgb, var(--nav-focus) 11%, var(--nav-panel));
+  font-size: 13px;
+  font-weight: 650;
+}
+.public-navbar-avatar-inner img { width: 100%; height: 100%; object-fit: cover; }
+.public-navbar-account-panel {
+  position: absolute;
+  z-index: 1;
+  inset: calc(50% + var(--public-nav-height) / 2 + var(--nav-gap)) 0 auto auto;
+  display: grid;
+  gap: 2px;
+  width: min(17rem, calc(100vw - 80px));
+  padding: 6px;
+  border: 1px solid var(--nav-border);
+  border-radius: 16px;
+  background: var(--nav-account-surface);
+  box-shadow: var(--nav-shadow);
+  transform-origin: top right;
+  animation: public-navbar-panel-in 180ms var(--nav-ease) both;
+}
+.public-navbar-account-panel[hidden] { display: none; }
+.public-navbar-account-identity {
+  display: grid;
+  gap: 3px;
+  margin-bottom: 3px;
+  padding: 10px 11px 11px;
+  border-bottom: 1px solid var(--nav-divider);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.public-navbar-account-identity span { color: var(--nav-subtle); font-size: 13px; }
+.public-navbar-account-panel .public-navbar-link {
+  justify-content: space-between;
+  min-height: 44px;
+  border-radius: 9px;
+}
+.public-navbar-account-panel button svg { order: 1; }
 
 .public-navbar-link {
   display: inline-flex;
@@ -328,6 +392,7 @@
   .public-navbar-navigation { inset-inline: -1px; width: calc(100% + 2px); }
   .public-navbar-brand { grid-column: 1; }
   .public-navbar-actions { grid-column: 2; gap: 4px; }
+  .public-navbar-account-panel { inset-inline-end: -44px; }
   .public-navbar .public-navbar-brand .academy-wordmark { font-size: 20px; }
   .public-navbar .public-navbar-brand .academy-brand > svg { width: 25px; height: 25px; }
   .public-navbar-cta { min-height: 38px; padding-inline: 11px; font-size: 13px; }
@@ -351,6 +416,6 @@
   .public-navbar[data-theme] > .public-navbar-float { transition: opacity 200ms ease !important; }
   .public-navbar-row, .public-navbar-link, .public-navbar-cta, .public-navbar-cta svg { transition: none; }
   .public-navbar-cta:is(:hover, :active), .public-navbar-cta:hover svg { transform: none; }
-  .public-navbar-resources, .public-navbar[data-menu-open="true"] .public-navbar-navigation,
+  .public-navbar-resources, .public-navbar-account-panel, .public-navbar[data-menu-open="true"] .public-navbar-navigation,
   .public-navbar-destinations > *, .public-navbar-mobile-actions { animation: public-navbar-item-in 150ms ease both; }
 }

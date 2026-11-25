@@ -93,7 +93,7 @@
   from { opacity: 1; translate: none; }
   to { opacity: 0; translate: calc(-1 * var(--registration-slide)) 0; }
 }
-.registration-form, .registration-check {
+.registration-form {
   display: grid;
   min-width: 0;
   gap: 16px;

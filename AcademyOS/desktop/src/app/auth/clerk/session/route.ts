@@ -4,7 +4,7 @@ import {NextRequest,NextResponse} from 'next/server';
 import {clerkAccount,clerkAccountConfigured,clerkAccountMode} from '@/lib/clerk-account';
 import {invitationIdValid} from '@/lib/invitations';
 import {liveSupabase} from '@/lib/supabase/config';
-import {ClerkWorkspaceAccessError,openClerkWorkspaceSession} from '@/lib/supabase/clerk-session';
+import {ClerkWorkspaceAccessError,ClerkWorkspaceSessionError,openClerkWorkspaceSession} from '@/lib/supabase/clerk-session';
 import {serverSupabase} from '@/lib/supabase/server';
 
 function go(path:string) {
@@ -17,10 +17,12 @@ export async function POST(request:NextRequest) {
  if(!host||request.headers.get('origin')!==request.nextUrl.protocol+'//'+host)return new Response(null,{status:403});
  const {userId,sessionId}=await auth();
  if(!userId||!sessionId)return go(clerkAccount.signIn);
+ let stage='load-clerk-account';
  try {
   const account=await (await clerkClient()).users.getUser(userId);
   const primary=account.emailAddresses.find(address=>address.id===account.primaryEmailAddressId);
   if(account.banned||account.locked||primary?.verification?.status!=='verified')throw new ClerkWorkspaceAccessError('verify-email');
+  stage='open-workspace-session';
   await openClerkWorkspaceSession(await serverSupabase(),{
    id:userId,externalId:account.externalId,email:primary.emailAddress.toLowerCase(),
    name:[account.firstName,account.lastName].filter(Boolean).join(' '),intent:account.unsafeMetadata.academyosSignupIntent,
@@ -34,6 +36,9 @@ export async function POST(request:NextRequest) {
   return go('/dashboard');
  }catch(error) {
   const reason=error instanceof ClerkWorkspaceAccessError?error.reason:'unavailable';
+  if(reason==='unavailable'){
+   console.error('Clerk workspace handoff failed',{stage:error instanceof ClerkWorkspaceSessionError?error.stage:stage});
+  }
   return go(clerkAccount.complete+'?status='+reason);
  }
 }

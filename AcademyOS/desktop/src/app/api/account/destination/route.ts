@@ -1,7 +1,8 @@
 import {NextResponse,type NextRequest} from 'next/server';
 import {serverSupabase} from '@/lib/supabase/server';
 import {accountAccess,selectAccountWorkspace} from '@/lib/supabase/account-access';
-
+import {currentUser} from '@clerk/nextjs/server';
+import {clerkAccountMode} from '@/lib/clerk-account';
 import {checkSessionActivity} from '@/lib/supabase/session-activity';
 
 export async function GET(request:NextRequest){
@@ -13,7 +14,19 @@ export async function GET(request:NextRequest){
   if(!activity.active){await client.auth.signOut({scope:'local'});return reply({code:'SESSION_INACTIVE',error:'Your session expired. Sign in again.'},401)}
   const slug=request.nextUrl.searchParams.get('school')?.trim().toLowerCase();
   const access=await accountAccess(client,user.id,slug);
-  if(access){await selectAccountWorkspace(access);return reply({destination:access.destination})}
-  return slug?reply({error:'This account does not have active access to that school. Open your invitation email to finish joining.'},403):reply({destination:'/dashboard'});
+  if(access)await selectAccountWorkspace(access);
+  if(slug)return access?reply({destination:access.destination}):reply({error:'This account does not have active access to that school. Open your invitation email to finish joining.'},403);
+
+  const {full_name,name}=user.user_metadata??{};
+  const fallbackName=typeof full_name==='string'&&full_name.trim()?full_name.trim():typeof name==='string'?name.trim():'';
+  const profile={name:fallbackName,email:user.email??'',imageUrl:''};
+  if(clerkAccountMode()==='connected'){
+   const clerkUser=await currentUser().catch(()=>null);
+   if(clerkUser&&clerkUser.id===user.app_metadata.academyos_clerk_user_id){
+    profile.name=[clerkUser.firstName,clerkUser.lastName].filter(Boolean).join(' ')||profile.name;
+    if(clerkUser.hasImage&&clerkUser.imageUrl.startsWith('https://'))profile.imageUrl=clerkUser.imageUrl;
+   }
+  }
+  return reply({destination:access?.destination??'/dashboard',profile});
  }catch{return reply({error:'Unable to check your school access. Please try again.'},503)}
 }
