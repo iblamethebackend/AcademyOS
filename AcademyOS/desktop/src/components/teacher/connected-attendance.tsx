@@ -66,7 +66,8 @@ function RegisterEditor({register,workspaceId,onSaved}:{register:AttendanceRegis
   }
 
   return <TeacherPanel title={period.className+' · '+period.subject} className="academic-loop-panel"
-    description={dateLabel(period.date,{weekday:'long',day:'numeric',month:'long'})+' · '+period.startsAt+'–'+period.endsAt}
+    description={dateLabel(period.date,{weekday:'long',day:'numeric',month:'long'})+' · '+period.startsAt+'–'+period.endsAt+
+      (period.cover?' · Covering for '+period.teacherName:'')}
     action={<TeacherBadge tone={finalized?'sage':'neutral'}>{finalized?'Finalized':future?'Upcoming':register.revision?'Saved draft':'New register'}</TeacherBadge>}>
     {future&&<p>Attendance opens on the day of the period.</p>}
     {!online&&!locked&&<p role="status">Reconnect to save attendance. Your current edits are in this tab.</p>}

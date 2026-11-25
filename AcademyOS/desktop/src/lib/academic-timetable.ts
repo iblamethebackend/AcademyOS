@@ -18,7 +18,10 @@ export type PeriodDetails = {
   room: string;
 };
 
-export type TimetablePeriod = PeriodDetails & {id: string; revision: number; className: string; teacherName: string};
+export type TimetablePeriod = PeriodDetails & {
+  id: string; revision: number; className: string; teacherName: string;
+  cover?: { teacherId: string; teacherName: string };
+};
 export type Timetable = { periods: TimetablePeriod[]; today: string; from: string; through: string };
 export type AttendanceRegister = {
   period: TimetablePeriod;

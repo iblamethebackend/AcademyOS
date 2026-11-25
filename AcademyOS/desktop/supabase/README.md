@@ -106,7 +106,15 @@ Apply `migrations/20261125164059_connected_timetable_attendance.sql` before depl
 
 School Admin creates dated periods under **Academics → Timetable**. The teacher opens a period from **My day**, **Timetable**, or **Attendance**. A saved draft locks changes to the period. The teacher can update the draft and then finalize the register. Finalized registers cannot be changed through these routes. Offline edits are kept in the open tab until the teacher reconnects and saves.
 
-Recurring schedules, substitutions, corrections and offline synchronization are outside this release.
+Recurring schedules, attendance corrections, and offline synchronization are outside this release.
+
+### Period substitutions
+
+Apply `migrations/20261125173104_period_substitutions.sql` after the connected timetable migration and before deploying the substitution routes. An accepted **Front office** account can assign or remove cover under **Staff → Substitutions**. A substitute must have active Teacher access in the same school. Directors can review the day's coverage from their own dashboard.
+
+Cover assigns one dated period. The substitute can record attendance for that period. Class and subject assignments stay as configured, and the original teacher's timetable slot stays reserved. The database blocks conflicting periods and prevents changing the cover once attendance has been saved.
+
+This release assigns cover directly through the front office. Teacher acceptance, notifications, and Vice Principal overrides are still pending.
 
 ## Teaching assignments on invitations
 

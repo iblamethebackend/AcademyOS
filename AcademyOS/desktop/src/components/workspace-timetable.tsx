@@ -65,7 +65,8 @@ export function WorkspaceTimetable(){
       :<ul className="academic-period-list">{resource.data.periods.map(period=><li key={period.id}>
         <span className="academic-period-time">{period.startsAt}–{period.endsAt}</span>
         <div className="academic-period-info"><strong>{period.className} · {period.subject}</strong>
-          <small>{period.teacherName}{period.room?' · '+period.room:''}</small></div>
+          <small>{period.teacherName}{period.room?' · '+period.room:''}</small>
+          {period.cover&&<small>Cover assigned by the front office</small>}</div>
         <div className="academic-period-actions">
           <button type="button" className="button" disabled={blocked} onClick={()=>setEditor({period,date:period.date})}>Edit period</button>
           <button type="button" className="text-button danger-text" disabled={blocked} onClick={()=>{setRemove(period);setRemoveError('')}}>Remove period</button>
