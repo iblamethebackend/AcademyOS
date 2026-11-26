@@ -1,0 +1,22 @@
+export const performingArtsRole = 'Performing Arts';
+export const assetCategories = ['Instrument','Costume','Prop','Stage equipment'] as const;
+export const assetConditions = {good:'Good',worn:'Worn',needs_repair:'Needs repair'} as const;
+export const assetViews = {assets:'Asset register',loans:'On loan',overdue:'Overdue',repairs:'Needs repair',returns:'Returns'} as const;
+export const assetActions = ['add','edit','checkout','return','condition'] as const;
+export const borrowerKinds = ['student','staff'] as const;
+export type AssetAction = typeof assetActions[number];
+export type AssetView = keyof typeof assetViews;
+export type AssetCondition = keyof typeof assetConditions;
+export type AssetCampus = {id:string;name:string};
+export type AssetBorrower = {id:string;name:string;reference:string};
+export type BorrowerKind = typeof borrowerKinds[number];
+export type DepartmentAsset = {
+  id:string;campusId:string;name:string;code:string;category:string;location:string;
+  condition:AssetCondition;conditionNote:string|null;onLoan:boolean;revision:number;
+};
+export type DepartmentAssetLoan = {
+  id:string;campusId:string;name:string;code:string;borrowerName:string;borrowerKind:BorrowerKind;
+  issuedOn:string;dueOn:string;conditionOut:AssetCondition;returnedOn:string|null;conditionIn:AssetCondition|null;
+  returnNote:string|null;overdue:boolean;
+};
+export type AssetPage<T> = {records:T[];campuses:AssetCampus[];hasMore:boolean;today:string};
