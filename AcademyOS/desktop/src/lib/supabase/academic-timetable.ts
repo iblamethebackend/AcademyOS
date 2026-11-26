@@ -22,7 +22,7 @@ export function academicDatabaseError(error: unknown) {
   return academicReply({error:'School timetable and attendance could not be reached. Try again shortly.'},503);
 }
 
-export async function academicScope(workspaceId: string, role: 'owner' | 'teacher' | 'office' | 'coverage' | 'director' | 'admissions' | 'finance' | 'library' | 'labs') {
+export async function academicScope(workspaceId: string, role: 'owner' | 'teacher' | 'office' | 'coverage' | 'director' | 'admissions' | 'finance' | 'library' | 'labs' | 'performing_arts') {
   const client = await serverSupabase();
   const {data:{user},error:authError} = await client.auth.getUser();
   if (authError || !user?.email_confirmed_at)
@@ -37,7 +37,8 @@ export async function academicScope(workspaceId: string, role: 'owner' | 'teache
   }
   const allowedRoles = role === 'teacher' ? ['Teacher'] : role === 'office' ? ['Front office']
     : role === 'director' ? ['Director'] : role === 'admissions' ? ['Admissions','Front office']
-    : role === 'finance' ? ['Finance'] : role === 'library' ? ['Library'] : role === 'labs' ? ['Science Labs'] : ['Front office','Director'];
+    : role === 'finance' ? ['Finance'] : role === 'library' ? ['Library'] : role === 'labs' ? ['Science Labs']
+    : role === 'performing_arts' ? ['Performing Arts'] : ['Front office','Director'];
   const access = await staffMembership(user.id,undefined,workspaceId,{email:user.email,allowedRoles});
   if (!access) return {failure:academicReply({error:role==='teacher'
     ? 'An active Teacher assignment in this school is required.'
@@ -46,6 +47,7 @@ export async function academicScope(workspaceId: string, role: 'owner' | 'teache
     : role === 'finance' ? 'An active Finance assignment in this school is required.'
     : role === 'library' ? 'An active Library assignment in this school is required.'
     : role === 'labs' ? 'An active Science Labs assignment in this school is required.'
+    : role === 'performing_arts' ? 'An active Performing Arts assignment in this school is required.'
     : 'An active Front office or Director assignment in this school is required.'},403)};
   return {
     admin,userId:user.id,ownerId:access.workspace.owner_id,revision:access.workspace.revision,state:access.state,
