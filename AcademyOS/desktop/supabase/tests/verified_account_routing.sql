@@ -89,4 +89,20 @@ begin
  end if;
 end;
 $test$;
+
+-- Exercise the production role, which has column-level access to auth.users.
+set local role service_role;
+do $as_service$
+declare
+ confirmed_user uuid;
+ result jsonb;
+begin
+ select id into strict confirmed_user from auth.users where email='verified-routing-teacher@example.test';
+ result := public.academyos_redeem_invite(confirmed_user,repeat('c',64),null,false);
+ if result->>'status'<>'invalid' then
+  raise exception 'Server role could not execute invitation redemption';
+ end if;
+end;
+$as_service$;
+reset role;
 rollback;

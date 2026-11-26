@@ -134,6 +134,8 @@ $$;
 revoke execute on function public.academyos_invite_gate(text) from public,anon,authenticated;
 grant execute on function public.academyos_invite_gate(text) to service_role;
 
+grant select (banned_until) on auth.users to service_role;
+
 -- Five incorrect codes lock this verified account for fifteen minutes.
 create function public.academyos_redeem_invite(p_user uuid,p_hash text,p_invite uuid,p_legacy boolean default false,p_family_consent boolean default false)
 returns jsonb language plpgsql security invoker set search_path='' as $$
