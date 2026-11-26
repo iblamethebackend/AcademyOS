@@ -2,10 +2,11 @@
 
 import {useState,type FormEvent} from 'react';
 import {shiftSchoolDate} from '@/lib/academic-timetable';
-import {staffLabViews,type LabAction,type LabBooking,type LabEquipment,type LabIssue,type LabPage,type LabView} from '@/lib/science-labs';
+import {staffLabViews,type LabAction,type LabBooking,type LabEquipment,type LabIssue,type LabPage,type LabPractical,type LabView} from '@/lib/science-labs';
 import {dateLabel} from '@/lib/teacher/model';
 import {DashIcon as Icon} from './dashboard-icons';
 import {Badge,Field,Modal} from './ui';
+import {LabEquipmentPlan,LabPracticalChoice,LabPracticalFields,SessionTitle} from './lab-practicals';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './science-labs.css';
 
@@ -16,6 +17,7 @@ const actionCopy:Record<LabAction,[title:string,button:string,success:string]> =
   decline_booking:['Decline lab booking','Decline booking','Lab booking declined.'],
   add_room:['Add a lab','Add lab','Lab added.'],
   add_equipment:['Register equipment','Add equipment','Equipment added.'],
+  save_practical:['New practical','Save practical','Practical saved.'],
   restock:['Add stock','Add stock','Stock updated.'],
   issue:['Issue equipment','Issue equipment','Equipment issued.'],
   record_return:['Record a return','Record return','Return recorded and stock updated.'],
@@ -24,7 +26,7 @@ const statusLabels:Record<LabBooking['status'],string> = {
   pending:'Pending',approved:'Approved',declined:'Declined',cancelled:'Cancelled',
 };
 
-type Editor = {id:string;action:LabAction;booking?:LabBooking;equipment?:LabEquipment;issue?:LabIssue};
+type Editor = {id:string;action:LabAction;booking?:LabBooking;equipment?:LabEquipment;issue?:LabIssue;practical?:LabPractical};
 
 export function ScienceLabs({workspaceId,teacher=false}:{workspaceId:string;teacher?:boolean}) {
   const endpoint=teacher?'/api/teacher/labs':'/api/staff/labs';
@@ -38,7 +40,7 @@ export function ScienceLabs({workspaceId,teacher=false}:{workspaceId:string;teac
   const [error,setError]=useState('');
   const params=new URLSearchParams({workspaceId,view:tab,page:String(page)});
   if (selectedDate && tab==='bookings') params.set('date',selectedDate);
-  if (query && tab==='equipment') params.set('q',query);
+  if (query && (tab==='equipment'||tab==='practicals')) params.set('q',query);
   const resource=useAcademicResource<LabPage>(endpoint+'?'+params,true);
   const data=resource.data;
   const date=selectedDate || data?.today || '';
@@ -50,7 +52,7 @@ export function ScienceLabs({workspaceId,teacher=false}:{workspaceId:string;teac
   };
 
   function open(action:LabAction,details:Omit<Editor,'id'|'action'>={}) {
-    const id=(action==='approve_booking'||action==='decline_booking'||action==='cancel_booking'?details.booking?.id:details.issue?.id)
+    const id=(action==='approve_booking'||action==='decline_booking'||action==='cancel_booking'?details.booking?.id:details.issue?.id ?? details.practical?.id)
       ?? crypto.randomUUID();
     setError('');setEditor({id,action,...details});
   }
@@ -63,10 +65,15 @@ export function ScienceLabs({workspaceId,teacher=false}:{workspaceId:string;teac
     event.preventDefault();
     if (!editor || busy) return;
     setBusy(true);setError('');setMessage('');
-    const fields=Object.fromEntries(new FormData(event.currentTarget));
+    const form=new FormData(event.currentTarget);
+    const fields=Object.fromEntries(form);
+    const quantities=form.getAll('kitQuantity');
+    const practicalFields=editor.action==='save_practical'?{
+      active:fields.availability!=='archived',equipment:form.getAll('kitId').map((id,index)=>({id,quantity:quantities[index]})),
+    }:{};
     try {
       await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-        ...fields,workspaceId,id:editor.id,action:editor.action,bookingId:editor.action==='issue'?editor.booking?.id:undefined,
+        ...fields,...practicalFields,workspaceId,id:editor.id,action:editor.action,bookingId:editor.action==='issue'?editor.booking?.id:undefined,
         equipmentId:editor.equipment?.id ?? fields.equipmentId,
       })});
       if (editor.action==='request_booking') goToDate(String(fields.date));
@@ -78,6 +85,7 @@ export function ScienceLabs({workspaceId,teacher=false}:{workspaceId:string;teac
 
   const haveRoomForClass=data?.classes.some(schoolClass=>data.rooms.some(room=>room.campusId===schoolClass.campusId));
   const emptyMessage=tab==='equipment'?(query?'No equipment matches that search.':'Register equipment to start tracking stock.')
+    :tab==='practicals'?(query?'No practicals match that search.':'Create a practical to reuse its equipment list in bookings.')
     :tab==='issues'?'Issued equipment and returns will appear here.'
     :teacher?'You have no lab bookings for this date.':'No lab bookings for this date.';
 
@@ -91,7 +99,9 @@ export function ScienceLabs({workspaceId,teacher=false}:{workspaceId:string;teac
         ? haveRoomForClass && <button className="button primary" type="button" onClick={()=>open('request_booking')}>Request lab slot</button>
         : tab==='bookings' && data.campuses.length>0
           ? <button className="button" type="button" onClick={()=>open('add_room')}>Add lab</button>
-          : tab==='equipment' && data.rooms.length>0 && <button className="button primary" type="button" onClick={()=>open('add_equipment')}>Add equipment</button>)}
+          : data.rooms.length>0 && (tab==='equipment'
+            ? <button className="button primary" type="button" onClick={()=>open('add_equipment')}>Add equipment</button>
+            : tab==='practicals' && <button className="button primary" type="button" onClick={()=>open('save_practical')}>New practical</button>))}
     </header>
     {!teacher && <nav className="science-lab-tabs" aria-label="Science labs views">
       {(Object.keys(staffLabViews) as LabView[]).map(view=><button key={view} type="button" className="button" aria-pressed={tab===view}
@@ -116,7 +126,8 @@ export function ScienceLabs({workspaceId,teacher=false}:{workspaceId:string;teac
         <button type="button" className="button" aria-label="Next day" onClick={()=>goToDate(shiftSchoolDate(date,1))}><Icon name="chevron" size={16}/></button>
         {date!==data.today && <button type="button" className="text-button" onClick={()=>goToDate(data.today)}>Today</button>}
       </div>}
-      {tab==='equipment' && data.rooms.length>0 && <EquipmentSearch search={query} onSearch={value=>{setPage(0);setQuery(value)}}/>}
+      {(tab==='equipment'||tab==='practicals') && data.rooms.length>0 && <LabSearch key={tab} practicals={tab==='practicals'}
+        search={query} onSearch={value=>{setPage(0);setQuery(value)}}/>}
       <ul className="science-lab-records" aria-label={tab==='bookings'?'Lab bookings':staffLabViews[tab]}>
         {tab==='bookings' && data.bookings.map(booking=><li className="science-lab-row" key={booking.id}>
           <div className="science-lab-time"><strong>{booking.startsAt}</strong><span>{booking.endsAt}</span></div>
@@ -124,6 +135,11 @@ export function ScienceLabs({workspaceId,teacher=false}:{workspaceId:string;teac
             <h3>{booking.title}</h3>
             <p>{booking.className} · {roomById.has(booking.roomId)?roomLabel(booking.roomId):booking.roomName}{!teacher && ' · '+booking.teacherName}</p>
             {booking.declineReason && <p>{booking.declineReason}</p>}
+            {booking.practical && <details className="science-lab-booking-plan">
+              <summary>Equipment plan</summary>
+              {booking.practical.syllabus && <p>{booking.practical.syllabus}</p>}
+              <LabEquipmentPlan equipment={booking.practical.equipment} stock={!teacher}/>
+            </details>}
           </div>
           <div className="science-lab-controls">
             <Badge tone={booking.status==='approved'?'sage':'neutral'}>{statusLabels[booking.status]}</Badge>
@@ -142,6 +158,19 @@ export function ScienceLabs({workspaceId,teacher=false}:{workspaceId:string;teac
             <span className="science-lab-count">{equipment.available} of {equipment.quantity} available</span>
             {equipment.quantity<=equipment.minimum && <Badge tone="sand">Low stock</Badge>}
             <button className="button" type="button" onClick={()=>open('restock',{equipment})}>Add stock</button>
+          </div>
+        </li>)}
+        {tab==='practicals' && data.practicals.map(practical=><li className="science-lab-row" key={practical.id}>
+          <div className="science-lab-record">
+            <h3>{practical.title}</h3>
+            <p>{[roomLabel(practical.roomId),practical.grade || 'All grades',practical.syllabus].filter(Boolean).join(' · ')}</p>
+            <details className="science-lab-booking-plan">
+              <summary>Equipment plan</summary><LabEquipmentPlan equipment={practical.equipment}/>
+            </details>
+          </div>
+          <div className="science-lab-controls">
+            {!practical.active && <Badge tone="neutral">Archived</Badge>}
+            <button className="button" type="button" onClick={()=>open('save_practical',{practical})}>Edit practical</button>
           </div>
         </li>)}
         {tab==='issues' && data.issues.map(issue=><li className="science-lab-row" key={issue.id}>
@@ -167,12 +196,12 @@ export function ScienceLabs({workspaceId,teacher=false}:{workspaceId:string;teac
   </section>;
 }
 
-function EquipmentSearch({search,onSearch}:{search:string;onSearch:(value:string)=>void}) {
+function LabSearch({search,onSearch,practicals=false}:{search:string;onSearch:(value:string)=>void;practicals?:boolean}) {
   return <form className="science-lab-toolbar science-lab-search" onSubmit={event=>{
     event.preventDefault();
     onSearch(String(new FormData(event.currentTarget).get('q') ?? '').trim());
   }}>
-    <input type="search" name="q" defaultValue={search} aria-label="Search equipment" placeholder="Equipment name or code" maxLength={100}/>
+    <input type="search" name="q" defaultValue={search} aria-label={practicals?'Search practicals':'Search equipment'} placeholder={practicals?'Title or syllabus reference':'Equipment name or code'} maxLength={100}/>
     <button type="submit" className="button">Search</button>
   </form>;
 }
@@ -181,9 +210,11 @@ function LabEditor({editor,data,date,endpoint,workspaceId,busy,error,onSave,onCl
   editor:Editor;data:LabPage;date:string;endpoint:string;workspaceId:string;busy:boolean;error:string;
   onSave:(event:FormEvent<HTMLFormElement>)=>void;onClose:()=>void;
 }) {
-  const {action,booking,equipment,issue}=editor;
+  const {action,booking,equipment,issue,practical}=editor;
   const classes=data.classes.filter(schoolClass=>data.rooms.some(room=>room.campusId===schoolClass.campusId));
   const [classId,setClassId]=useState(classes.length===1?classes[0].id:'');
+  const [roomId,setRoomId]=useState('');
+  const [title,setTitle]=useState('');
   const [damaged,setDamaged]=useState('0');
   const [equipmentSearch,setEquipmentSearch]=useState('');
   const [equipmentPage,setEquipmentPage]=useState(0);
@@ -192,33 +223,39 @@ function LabEditor({editor,data,date,endpoint,workspaceId,busy,error,onSave,onCl
   }):undefined,true);
   const [equipmentId,setEquipmentId]=useState('');
   const selectedEquipment=stock.data?.equipment.find(item=>item.id===equipmentId);
+  const requirement=booking?.practical?.equipment.find(item=>item.id===equipmentId);
+  const suggestedAmount=requirement && selectedEquipment?
+    Math.min(selectedEquipment.available,requirement.quantity-(requirement.issued ?? 0)):0;
   const maxDate=shiftSchoolDate(data.today,90);
   const bookingDate=date>=data.today && date<=maxDate?date:data.today;
-  return <Modal title={actionCopy[action][0]} eyebrow="" onClose={onClose} closeOnBackdrop={!busy} className="science-lab-dialog">
+  return <Modal title={practical?'Edit practical':actionCopy[action][0]} eyebrow="" onClose={onClose} closeOnBackdrop={!busy} className="science-lab-dialog">
     <div className="modal-body">
       {booking && <p className="science-lab-context"><strong>{booking.title}</strong> · {booking.className} · {booking.roomName} · {dateLabel(booking.date)} · {booking.startsAt}–{booking.endsAt}</p>}
       {equipment && <p className="science-lab-context"><strong>{equipment.name}</strong> · {equipment.quantity} in stock</p>}
       {issue && <p className="science-lab-context"><strong>{issue.equipmentName}</strong> · {issue.quantity} issued</p>}
-      {action==='issue' && <EquipmentSearch search={equipmentSearch} onSearch={value=>{setEquipmentId('');setEquipmentPage(0);setEquipmentSearch(value)}}/>}
+      {action==='issue' && booking?.practical && <LabEquipmentPlan equipment={booking.practical.equipment} stock/>}
+      {action==='issue' && <LabSearch search={equipmentSearch} onSearch={value=>{setEquipmentId('');setEquipmentPage(0);setEquipmentSearch(value)}}/>}
       <form onSubmit={onSave}>
         <fieldset className="science-lab-fields" disabled={busy}>
           {action==='request_booking' && <>
-            <Field label="Session title"><input name="title" maxLength={120} required placeholder="e.g. Light and lenses"/></Field>
-            <Field label="Class"><select name="classId" value={classId} onChange={event=>setClassId(event.target.value)} required>
+            <Field label="Class"><select name="classId" value={classId} onChange={event=>{setClassId(event.target.value);setRoomId('')}} required>
               <option value="">Select a class</option>
               {classes.map(schoolClass=><option key={schoolClass.id} value={schoolClass.id}>{schoolClass.name}</option>)}
             </select></Field>
-            <Field label="Lab"><select key={classId} name="roomId" defaultValue="" required disabled={!classId}>
+            <Field label="Lab"><select name="roomId" value={roomId} onChange={event=>setRoomId(event.target.value)} required disabled={!classId}>
               <option value="">Select a lab</option>
               {data.rooms.filter(room=>room.campusId===classes.find(schoolClass=>schoolClass.id===classId)?.campusId)
                 .map(room=><option key={room.id} value={room.id}>{room.name}</option>)}
             </select></Field>
+            {roomId ? <LabPracticalChoice key={classId+':'+roomId} endpoint={endpoint} workspaceId={workspaceId} roomId={roomId} classId={classId}
+              title={title} setTitle={setTitle}/> : <SessionTitle title={title} setTitle={setTitle}/>}
             <Field label="Date"><input type="date" name="date" defaultValue={bookingDate} min={data.today} max={maxDate} required/></Field>
             <div className="science-lab-field-row">
               <Field label="Start time"><input type="time" name="startsAt" required/></Field>
               <Field label="End time"><input type="time" name="endsAt" required/></Field>
             </div>
           </>}
+          {action==='save_practical' && <LabPracticalFields data={data} practical={practical} endpoint={endpoint} workspaceId={workspaceId}/>}
           {action==='add_room' && <>
             <Field label="Lab name"><input name="name" maxLength={80} required placeholder="e.g. Physics lab"/></Field>
             <Field label="Campus"><select name="campusId" required defaultValue={data.campuses.length===1?data.campuses[0].id:''}>
@@ -255,7 +292,7 @@ function LabEditor({editor,data,date,endpoint,workspaceId,busy,error,onSave,onCl
                 <button type="button" className="button" disabled={!stock.data.hasMore||stock.loading} onClick={()=>{setEquipmentId('');setEquipmentPage(equipmentPage+1)}}>Next</button>
               </div>}
             </>}
-            {selectedEquipment && <Field label="Quantity to issue"><input key={selectedEquipment.id} name="quantity" type="number" min="1" max={selectedEquipment.available} step="1" required/></Field>}
+            {selectedEquipment && <Field label="Quantity to issue"><input key={selectedEquipment.id} name="quantity" type="number" min="1" max={selectedEquipment.available} step="1" defaultValue={suggestedAmount>0?suggestedAmount:undefined} required/></Field>}
           </>}
           {action==='record_return' && <>
             <p>Close this issue when all equipment is accounted for. Damaged units are removed from stock.</p>

@@ -26,7 +26,7 @@ function teacherClasses(scope:AcademicScope) {
   return (scope.state.classes ?? []).flatMap(schoolClass => {
     if (!schoolClass.campusId || (schoolClass.classTeacherId!==scope.teacherId &&
       !schoolClass.subjectTeachers?.some(teacher=>teacher.memberId===scope.teacherId))) return [];
-    return [{id:schoolClass.id,name:schoolClassName(schoolClass),campusId:schoolClass.campusId}];
+    return [{id:schoolClass.id,name:schoolClassName(schoolClass),campusId:schoolClass.campusId,grade:schoolClass.grade}];
   });
 }
 
@@ -38,9 +38,13 @@ export async function readLabs(request:NextRequest,access:LabAccess) {
   const page=Number(params.get('page') ?? '0');
   const room=params.get('room');
   const query=(params.get('q') ?? '').trim();
-  if (!workspaceIdPattern.test(workspaceId) || !Object.hasOwn(staffLabViews,view) ||
-      (access==='teacher' && view!=='bookings') || (date!==null && !validTaskDate(date)) ||
-      (room!==null && (view!=='equipment' || !uuid(room))) || (query && view!=='equipment') ||
+  const classId=params.get('class');
+  const teacherPractical=access==='teacher' && view==='practicals';
+  const roomView=['equipment','practical_equipment','practicals'].includes(view);
+  if (!workspaceIdPattern.test(workspaceId) || (!Object.hasOwn(staffLabViews,view) && view!=='practical_equipment') ||
+      (access==='teacher' && view!=='bookings' && !teacherPractical) || (date!==null && !validTaskDate(date)) ||
+      (room!==null && (!roomView || !uuid(room))) || (query && !roomView) ||
+      (teacherPractical && (!room || !cleanText(classId,64))) || (view==='practical_equipment' && !room) ||
       query.length>100 || query.includes('\0') || !Number.isInteger(page) || page<0 || page>10000)
     return academicReply({error:'Choose a valid lab view and date.'},400);
   try {
@@ -48,14 +52,16 @@ export async function readLabs(request:NextRequest,access:LabAccess) {
     if (scope.failure) return scope.failure;
     const today=academicToday(scope.state);
     const classes=access==='teacher'?teacherClasses(scope):[];
+    const chosenClass=teacherPractical?classes.find(schoolClass=>schoolClass.id===classId):undefined;
+    if (teacherPractical && !chosenClass) return academicReply({error:'Choose one of your assigned classes.'},403);
     const campuses=(access==='teacher'
-      ? scope.state.campuses.filter(campus=>classes.some(schoolClass=>schoolClass.campusId===campus.id))
+      ? scope.state.campuses.filter(campus=>chosenClass?chosenClass.campusId===campus.id:classes.some(schoolClass=>schoolClass.campusId===campus.id))
       : staffCampuses(scope.state,scope.memberId!)).map(({id,name})=>({id,name}));
-    const {data,error}=await scope.admin.rpc('academyos_read_labs',{
+    const {data,error}=await scope.admin.rpc('academyos_read_labs_with_practicals',{
       p_workspace:workspaceId,p_campuses:campuses.map(campus=>campus.id),p_view:view,
-      p_date:date ?? today,p_page:page,p_requester:access==='teacher'?scope.userId:null,p_room:room,p_query:query,
+      p_date:date ?? today,p_page:page,p_requester:access==='teacher'?scope.userId:null,p_room:room,p_query:query,p_grade:chosenClass?.grade ?? null,
     });
-    return error?labError(error):academicReply({...data,campuses,classes,today});
+    return error?labError(error):academicReply({practicals:[],...data,campuses,classes,grades:access==='labs'?scope.state.academic.grades:[],today});
   } catch (error) {
     return labError(error);
   }
@@ -79,18 +85,47 @@ function count(value:unknown,min:number) {
   return number>=min && number<=100000 ? number : undefined;
 }
 
+function revision(value:unknown,min:number) {
+  if ((typeof value!=='string' && typeof value!=='number') || !/^\d{1,10}$/.test(String(value))) return undefined;
+  const number=Number(value);
+  return number>=min && number<2147483647 ? number : undefined;
+}
+
 const clockTime=/^(?:[01]\d|2[0-3]):[0-5]\d$/;
 
 function actionValues(action:LabAction,body:Record<string,unknown>,today:string) {
   switch (action) {
     case 'request_booking': {
       const title=cleanText(body.title,120);
+      const practicalId=body.practicalId || null;
+      const practicalRevision=practicalId?revision(body.practicalRevision,1):null;
+      const practicalValid=practicalId===null?!!title:uuid(practicalId)&&practicalRevision!==undefined;
       const classId=cleanText(body.classId,64);
       const {roomId,date,startsAt,endsAt}=body;
-      if (!title || !classId || !uuid(roomId) || !validTaskDate(date) || date<today || date>shiftSchoolDate(today,90) ||
+      if (!practicalValid || !classId || !uuid(roomId) || !validTaskDate(date) || date<today || date>shiftSchoolDate(today,90) ||
           typeof startsAt!=='string' || !clockTime.test(startsAt) || typeof endsAt!=='string' || !clockTime.test(endsAt) || startsAt>=endsAt)
         throw new Error('Choose a class and lab, give the session a title, and enter a valid time within the next 90 days.');
-      return {title,classId,roomId,date,startsAt,endsAt};
+      return {title,classId,roomId,date,startsAt,endsAt,practicalId,practicalRevision};
+    }
+    case 'save_practical': {
+      const title=cleanText(body.title,120);
+      const syllabus=body.syllabus===''?'':cleanText(body.syllabus,100);
+      const grade=body.grade===''?'':cleanText(body.grade,40);
+      const practicalRevision=revision(body.practicalRevision,0);
+      const {roomId,active,equipment}=body;
+      if (!title || syllabus===undefined || grade===undefined || !uuid(roomId) || practicalRevision===undefined ||
+          typeof active!=='boolean' || !Array.isArray(equipment) || equipment.length>20)
+        throw new Error('Enter a practical title, choose a lab, and check the practical details.');
+      const used=new Set<string>();
+      const kit=equipment.map(item=>{
+        const equipmentId=item?.id;
+        const quantity=count(item?.quantity,1);
+        if (!uuid(equipmentId) || quantity===undefined || used.has(equipmentId.toLowerCase()))
+          throw new Error('Choose unique equipment items and enter whole-number quantities.');
+        used.add(equipmentId.toLowerCase());
+        return {id:equipmentId.toLowerCase(),quantity};
+      });
+      return {title,syllabus,grade,roomId,active,practicalRevision,equipment:kit};
     }
     case 'add_room': {
       const name=cleanText(body.name,80),campusId=cleanText(body.campusId,64);
@@ -149,7 +184,7 @@ export async function writeLabs(request:NextRequest,access:LabAccess) {
     catch (error) {
       return academicReply({error:error instanceof Error?error.message:'Check the lab details.'},400);
     }
-    const {error}=await scope.admin.rpc('academyos_write_labs',{
+    const {error}=await scope.admin.rpc('academyos_write_labs_with_practicals',{
       p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
       p_action:action,p_id:id,p_today:today,p_values:values,
     });
