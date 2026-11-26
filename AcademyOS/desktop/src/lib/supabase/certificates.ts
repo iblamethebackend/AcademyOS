@@ -24,10 +24,10 @@ type CertificateScope = {
 type CertificateRow = {
   id:string; campus_id:string; student_label:string; admission_number:string; kind:CertificateKind; note:string;
   status:'requested'|'approved'|'declined'|'issued'|'cancelled'; revision:number; requested_at:string;
-  finance_at:string|null; library_at:string|null; approver:string|null; decision_note:string|null;
+  finance_at:string|null; library_at:string|null; approver:string|null; approver_role:'Principal'|'Director'; decision_note:string|null;
   issued_on:string|null; serial:number|null;
 };
-type IssuedCertificate = {kind:CertificateKind; serial:number; issued_on:string; departure_on:string|null; approver:string;
+type IssuedCertificate = {kind:CertificateKind; serial:number; issued_on:string; departure_on:string|null; approver:string; approver_role:'Principal'|'Director';
   document:{school:string;campus:string;name:string;grade:string;admissionNo:string;schoolYear:string}};
 
 export async function certificateScope(workspaceOrLink:string,view:CertificateScope['view']):Promise<
@@ -57,7 +57,7 @@ export function certificateError(error:unknown) {
   const {code,message} = (error ?? {}) as {code?:string;message?:string};
   if (code==='40001' && message) return academicReply({error:message},409);
   if (code==='23505') return academicReply({error:'An open request for this certificate already exists. Reload the register.'},409);
-  if (code==='42501') return academicReply({error:'This request is outside your campus access.'},403);
+  if (code==='42501') return academicReply({error:'This request is outside your approval assignment.'},403);
   if (code==='22023' && message) return academicReply({error:message},400);
   if (familyStorageMissing(error)) return academicReply({error:'Certificates are waiting for the school database update.'},503);
   return academicReply({error:'Certificates could not be reached. Try again shortly.'},503);
@@ -74,7 +74,7 @@ export async function readCertificateQueue(request:NextRequest,scope:Certificate
   if (id!==null) {
     if (!workspaceIdPattern.test(id) || !['office','principal','guardian'].includes(scope.view) || scope.campusIds?.length===0)
       return academicReply({error:'This certificate is unavailable.'},404);
-    let query = table().select('kind,serial,issued_on,departure_on,approver,document')
+    let query = table().select('kind,serial,issued_on,departure_on,approver,approver_role,document')
       .eq('workspace_id',scope.workspace).eq('id',id).eq('status','issued');
     if (scope.guardian) query = query.eq('student_id',scope.guardian.student);
     if (scope.campusIds) query = query.in('campus_id',scope.campusIds);
@@ -95,7 +95,7 @@ export async function readCertificateQueue(request:NextRequest,scope:Certificate
     ...(scope.view==='office' ? {students:scope.state.students.map(({id,name,admissionNo})=>({id,name,admissionNo}))} : {}),
   };
   if (scope.campusIds?.length===0) return academicReply({...result,campusMissing:true});
-  let query = table().select(fieldList+(scope.view==='office'||scope.view==='principal'?',note,approver,decision_note':scope.guardian?',decision_note':''))
+  let query = table().select(fieldList+(scope.view==='office'||scope.view==='principal'?',note,approver,approver_role,decision_note':scope.guardian?',decision_note':''))
     .eq('workspace_id',scope.workspace);
   if (scope.guardian) query = query.eq('student_id',scope.guardian.student);
   if (scope.campusIds) query = query.in('campus_id',scope.campusIds);
@@ -115,7 +115,7 @@ export async function readCertificateQueue(request:NextRequest,scope:Certificate
     requestedOn:schoolDate(zone,new Date(row.requested_at)),issuedOn:row.issued_on,
     serial:row.serial===null ? null : certificateSerial(row.kind,row.serial),
     finance:!!row.finance_at,library:!!row.library_at,note:row.note,
-    approver:row.approver,decisionNote:row.decision_note,
+    approver:row.approver,approverRole:row.approver_role,decisionNote:row.decision_note,
   }));
   return academicReply(result);
 }
@@ -162,5 +162,5 @@ function printCertificate(record:IssuedCertificate) {
   <h1>${title}</h1><p><small>${serial} · Issued ${escapeHtml(record.issued_on)}</small></p><p>${description}</p>
   <dl><dt>Student</dt><dd>${escapeHtml(name)}</dd><dt>Admission number</dt><dd>${escapeHtml(admissionNo)}</dd>
   <dt>Grade</dt><dd>${escapeHtml(grade)}</dd><dt>Academic year</dt><dd>${escapeHtml(schoolYear)}</dd>${leaving}</dl>
-  <footer>Approved by ${escapeHtml(record.approver)}, Principal</footer></main></body></html>`);
+  <footer>Approved by ${escapeHtml(record.approver)}, ${escapeHtml(record.approver_role ?? 'Principal')}</footer></main></body></html>`);
 }

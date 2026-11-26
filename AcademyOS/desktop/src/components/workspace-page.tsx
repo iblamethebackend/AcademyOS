@@ -5,6 +5,7 @@ import { WorkspaceHeader } from './ui/application-shell';
 import { SchoolOverview, SchoolOverviewPanel } from './school-overview';
 import { AcademicYearSkeleton } from './academic-year-skeleton';
 import { workspacePages } from '@/lib/workspace';
+import {WorkspaceApprovalRouting} from './workspace-approval-routing';
 
 function SectionLoading() {
   return <div className="workspace-inline-skeleton" role="status">
@@ -45,5 +46,5 @@ export function WorkspacePage({ section, view, record, initialClass }: {
   const meta = workspacePages.find(page => page.id === section)!;
   const Screen = screens[section as keyof typeof screens];
   if (section === 'staff-activity') return <SchoolOverviewPanel current={2}><Screen/></SchoolOverviewPanel>;
-  return <><WorkspaceHeader title={meta.label} description={meta.description}/><Screen/></>;
+  return <><WorkspaceHeader title={meta.label} description={meta.description}/>{section==='settings'&&<WorkspaceApprovalRouting/>}<Screen/></>;
 }

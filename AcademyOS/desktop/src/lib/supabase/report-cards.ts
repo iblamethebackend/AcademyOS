@@ -13,7 +13,7 @@ import {serverSupabase} from './server';
 import {staffCampuses,staffMembership} from './staff';
 
 const actions:Record<ReportView,readonly ReportAction[]> = {exams:['draft','discard'],principal:['publish','withdraw'],director:[]};
-const runFields = 'id,title,class_name,campus_name,school_name,academic_year,published_on,publisher_name,status,revision,student_count,withdrawal_reason';
+const runFields = 'id,title,class_name,campus_name,school_name,academic_year,published_on,publisher_name,publisher_role,status,revision,student_count,withdrawal_reason,return_reason';
 
 type StaffReports = {view:ReportView;workspaceId:string;userId:string;memberId:string;
   revision:number;state:WorkspaceRoleConfiguration;campusIds?:string[]};
@@ -35,7 +35,7 @@ export function reportError(error:unknown) {
   const {code,message} = (error ?? {}) as {code?:string;message?:string};
   if (code==='40001' && message) return academicReply({error:message},409);
   if (code==='23505') return academicReply({error:'This class already has a draft or published report with that title for the year.'},409);
-  if (code==='42501') return academicReply({error:'This report is outside your campus access.'},403);
+  if (code==='42501') return academicReply({error:'This report is outside your approval assignment.'},403);
   if (code==='22023' && message) return academicReply({error:message},400);
   if (familyStorageMissing(error)) return academicReply({error:'Report cards are waiting for the school database update.'},503);
   return academicReply({error:'Report cards could not be reached. Try again shortly.'},503);
@@ -57,7 +57,7 @@ export async function readStaffReports(request:NextRequest,scope:StaffReports) {
     return academicReply({error:'Choose a valid report, student or page.'},400);
   const admin = adminSupabase();
   const runs=()=>admin.from('academyos_report_runs');
-  if (scope.view==='director') {
+  if (scope.view==='director' && !id) {
     const counts = await Promise.all(['draft','published'].map(status=>runs().select('id',{head:true,count:'exact'})
       .eq('workspace_id',scope.workspaceId).eq('status',status)));
     for (const count of counts) if (count.error) throw count.error;
@@ -80,6 +80,17 @@ export async function readStaffReports(request:NextRequest,scope:StaffReports) {
   let query = runs().select(runFields).eq('workspace_id',scope.workspaceId);
   if (scope.campusIds) query = query.in('campus_id',scope.campusIds);
   if (id) {
+    if (scope.view==='director') {
+      const {data:run,error:runError} = await runs().select('campus_id').eq('workspace_id',scope.workspaceId).eq('id',id).maybeSingle();
+      if (runError) throw runError;
+      if (!run || !scope.state.campuses.some(campus=>campus.id===run.campus_id))
+        return academicReply({error:'This report is unavailable.'},404);
+      const {data:route,error:routeError} = await admin.from('academyos_approval_routes').select('campus_id')
+        .eq('workspace_id',scope.workspaceId).eq('campus_id',run.campus_id).eq('workflow','report').eq('reviewer','Director').maybeSingle();
+      if (routeError) throw routeError;
+      if (!route) return academicReply({error:'This report is unavailable.'},404);
+      query = query.eq('campus_id',run.campus_id);
+    }
     const {data,error} = await query.eq('id',id).maybeSingle();
     if (error) throw error;
     if (!data) return academicReply({error:'This report is unavailable.'},404);
@@ -146,6 +157,6 @@ export function printReport(report:ReportSummary,card:StudentReport) {
   <h1>${escape(report.title)}</h1><p>${escape(report.class_name)} · ${escape(report.academic_year)}</p>
   <h2>${escape(card.studentName)}</h2><p>Admission number ${escape(card.admissionNumber)}</p>
   <table><thead><tr><th scope="col">Subject</th><th scope="col">Assessment</th><th scope="col">Result</th><th scope="col">Max marks</th></tr></thead>
-  <tbody>${markRows}</tbody></table><footer>Published ${escape(report.published_on)} · Approved by ${escape(report.publisher_name)}, Principal</footer>
+  <tbody>${markRows}</tbody></table><footer>Published ${escape(report.published_on)} · Approved by ${escape(report.publisher_name)}, ${escape(report.publisher_role ?? 'Principal')}</footer>
   </main></body></html>`);
 }

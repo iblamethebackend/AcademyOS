@@ -13,18 +13,17 @@ import './certificate-requests.css';
 const staffEndpoint = '/api/staff/certificates';
 const guardianEndpoint = '/api/family/certificates';
 const queueTitles = {office:'Certificate register',finance:'Finance clearance',library:'Library clearance',
-  principal:'Certificate approvals',guardian:'Certificate requests'};
+  principal:'Campus certificates',guardian:'Certificate requests'};
 const actions = {
   request:{label:'Request certificate',success:'Certificate request saved.'},
   clear_finance:{label:'Confirm fee clearance',success:'Finance clearance recorded.'},
   clear_library:{label:'Confirm library clearance',success:'Library clearance recorded.'},
-  approve:{label:'Approve request',success:'Certificate approved.'},
-  decline:{label:'Decline request',success:'Certificate declined.'},
   issue:{label:'Issue certificate',success:'Certificate issued.'},
   cancel:{label:'Cancel request',success:'Certificate request cancelled.'},
 };
 type QueueView = Exclude<CertificateStaffView,'director'>|'guardian';
-type Editor = {id:string;action:CertificateAction;record?:CertificateRecord};
+type EditAction = Exclude<CertificateAction,'approve'|'decline'>;
+type Editor = {id:string;action:EditAction;record?:CertificateRecord};
 
 export function CertificateOverview({workspaceId}:{workspaceId:string}) {
   const resource = useAcademicResource<{pending:number}>(staffEndpoint+'?'+new URLSearchParams({workspaceId,view:'director'}));
@@ -56,7 +55,7 @@ function CertificateRequests({endpoint,filters,view}:{endpoint:string;filters:Re
   const id = view==='guardian'?'family-certificates':'staff-certificates';
   const canRequest = view==='office'||view==='guardian';
 
-  function open(action:CertificateAction,record?:CertificateRecord) {
+  function open(action:EditAction,record?:CertificateRecord) {
     setError('');
     setEditor({id:record?.id ?? crypto.randomUUID(),action,record});
   }
@@ -104,15 +103,11 @@ function CertificateRequests({endpoint,filters,view}:{endpoint:string;filters:Re
           {record.finance?'Finance cleared':'Finance pending'} · {record.library?'Library cleared':'Library pending'}
         </p>}
         {record.note && <p className="certificate-note">{record.note}</p>}
-        {record.approver && <p>{record.stage==='declined'?'Reviewed by':'Approved by'} {record.approver}</p>}
+        {record.approver && <p>{record.stage==='declined'?'Reviewed by':'Approved by'} {record.approver}{record.approverRole?', '+record.approverRole:''}</p>}
         {record.decisionNote && <p className="certificate-note">{record.decisionNote}</p>}
         <div className="certificate-actions">
           {view==='finance' && !record.finance && <button className="button" type="button" onClick={()=>open('clear_finance',record)}>Confirm fee clearance</button>}
           {view==='library' && !record.library && <button className="button" type="button" onClick={()=>open('clear_library',record)}>Confirm library clearance</button>}
-          {view==='principal' && record.stage==='approval' && <>
-            <button className="button primary" type="button" onClick={()=>open('approve',record)}>Approve request</button>
-            <button className="button" type="button" onClick={()=>open('decline',record)}>Decline request</button>
-          </>}
           {view==='office' && record.stage==='approved' && <button className="button primary" type="button" onClick={()=>open('issue',record)}>Issue certificate</button>}
           {view==='office' && ['clearance','approval','approved'].includes(record.stage) &&
             <button className="text-button" type="button" onClick={()=>open('cancel',record)}>Cancel request</button>}
@@ -154,8 +149,6 @@ function CertificateEditor({editor,data,busy,error,onSave,onClose}:{
         </>}
         {action==='clear_finance' && <p>The ledger will check this student’s outstanding fee balance.</p>}
         {action==='clear_library' && <p>Confirm that the student has returned library items and cleared any library dues.</p>}
-        {action==='approve' && <p>Front Office can issue the numbered certificate after approval.</p>}
-        {action==='decline' && <Field label="Reason for the family"><textarea name="note" required minLength={5} maxLength={300} rows={3}/></Field>}
         {action==='issue' && <>
           <p>The register will assign a certificate number and save the student details as of today.</p>
           {record?.kind==='transfer' && <Field label="Leaving date"><input name="departureOn" type="date" max={data.today} required/></Field>}
