@@ -96,3 +96,16 @@
 .account-join-code-copy, .account-join-matching { color: var(--label-2); overflow-wrap: anywhere; }
 .account-join-matching { display: flex; align-items: center; gap: 10px; }
 .account-join form + .account-join-code-copy { margin-top: 12px; }
+
+.account-choice-list{list-style:none;padding:0;margin:1rem 0;display:grid;gap:.5rem}
+.account-choice-list button,.account-choice-list a{display:flex;align-items:center;gap:.75rem;width:100%;min-height:3rem;padding:.65rem .75rem;border:1px solid var(--signup-border,#dedce3);border-radius:.7rem;background:transparent;color:inherit;text-align:left;text-decoration:none;font:inherit;cursor:pointer}
+.account-choice-list :is(button,a):hover{background:color-mix(in srgb,currentColor 5%,transparent)}
+.account-choice-list :is(button,a):focus-visible{outline:2px solid var(--signup-accent,#7737ef);outline-offset:2px}
+.account-choice-list :is(button,a):disabled{opacity:.65;cursor:wait}
+.account-choice-list span{flex:1;min-width:0;overflow-wrap:anywhere}
+.account-choice-list small{display:block;margin-top:.15rem}
+.account-choice-list svg{flex:none}
+.account-join-help{margin-block:1rem}
+.account-join-help summary{cursor:pointer}
+.account-join .family-check{display:flex;align-items:flex-start;gap:.6rem;margin-block:1rem}
+.account-join .family-check input{margin-top:.2rem;accent-color:var(--signup-accent,#7737ef)}

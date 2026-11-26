@@ -7,6 +7,8 @@ import {Brand} from './brand';
 import {clerkAccount,clerkAccountConfigured,clerkAccountMode} from '@/lib/clerk-account';
 import {accountSignupsEnabled} from '@/lib/signup-availability';
 import {ClerkSignup} from './clerk-signup';
+import {SignupInviteCode} from './signup-invite-code';
+import {pendingInviteCode,permitsInvitedSignup} from '@/lib/supabase/invite-codes';
 import {LoginScreen} from './login-screen';
 import {DemoSignOut} from './demo-session-gate';
 import '@/app/clerk-preview/preview.css';
@@ -18,7 +20,7 @@ export function ClerkAccountScreen({children,variant}: {children: React.ReactNod
  const contents=<div className="clerk-account-ui">
   {clerkAccountMode() === 'preview' && <p className="clerk-preview-label">Authentication preview · Use a test account</p>}
   {clerkAccountConfigured() ? <ClerkProvider dynamic appearance={{theme: shadcn}}
-    signInUrl={clerkAccount.signIn} signUpUrl={signupsAvailable() ? clerkAccount.signUp : undefined}
+    signInUrl={clerkAccount.signIn} signUpUrl={clerkAccount.signUp}
     signInForceRedirectUrl={clerkAccount.complete} signUpForceRedirectUrl={clerkAccount.complete}
     afterSignOutUrl={clerkAccount.signIn}>
     {children}
@@ -37,16 +39,20 @@ export function ClerkAccountScreen({children,variant}: {children: React.ReactNod
 export async function ClerkLoginScreen({entry=false}:{entry?:boolean}) {
  if(entry&&clerkAccountConfigured()&&(await auth()).userId)redirect(clerkAccount.complete);
  return <ClerkAccountScreen variant="login">
-  <SignIn routing="path" path={clerkAccount.signIn} appearance={signupsAvailable() ? undefined : {elements: {footerAction: {display: 'none'}}}}/>
+  <SignIn routing="path" path={clerkAccount.signIn} />
  </ClerkAccountScreen>;
 }
 
-export async function ClerkSignupScreen({entry=false}:{entry?:boolean}) {
+export async function ClerkSignupScreen({entry=false,inviteUnavailable=false}:{entry?:boolean;inviteUnavailable?:boolean}) {
  if(entry&&clerkAccountConfigured()&&(await auth()).userId)redirect(clerkAccount.complete);
+ const code=clerkAccountMode()==='connected'?await pendingInviteCode():undefined;
+ const allowed=signupsAvailable()||!!code&&await permitsInvitedSignup(code).catch(()=>false);
  return <ClerkAccountScreen variant="account-signup">
-  {signupsAvailable() ? <ClerkSignup/> : <section className="clerk-preview-session">
+  {inviteUnavailable&&<p className="account-signup-error" role="alert">This invitation is unavailable. Ask your school for a new code.</p>}
+  {allowed ? <ClerkSignup inviteCode={code}/> : <section className="clerk-preview-session">
    <h1>New account signups are paused</h1>
    <p>Already have an account? You can still sign in.</p>
+   <SignupInviteCode/>
    <Link className="button primary" href={clerkAccount.signIn}>Sign in</Link>
   </section>}
  </ClerkAccountScreen>;

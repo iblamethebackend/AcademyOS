@@ -3,7 +3,7 @@ import {createHash,createHmac,timingSafeEqual} from 'node:crypto';
 import {clerkClient} from '@clerk/nextjs/server';
 import {createClient,type SupabaseClient,type User} from '@supabase/supabase-js';
 import {cookies} from 'next/headers';
-import {signupRole} from '@/lib/account-routing';
+import {publicOrInvitedSignup} from './invite-codes';
 import {invitationIdValid} from '@/lib/invitations';
 import {accountSignupsEnabled} from '@/lib/signup-availability';
 import {adminSupabase} from './admin';
@@ -47,7 +47,7 @@ export async function revokeClerkWorkspaceSession(clerkSessionId?:string|null) {
  if(clerkSessionId)await (await clerkClient()).sessions.revokeSession(clerkSessionId);
 }
 
-type ClerkIdentity={id:string;externalId:string|null;email:string;name:string;intent:unknown};
+type ClerkIdentity={id:string;externalId:string|null;email:string;name:string};
 
 async function findOrCreateUser(identity:ClerkIdentity) {
  const admin=adminSupabase();
@@ -57,7 +57,6 @@ async function findOrCreateUser(identity:ClerkIdentity) {
  const {data,error}=await admin.auth.admin.getUserById(id);
  if(error&&error.status!==404)throw error;
  let user=data?.user;
- const role=signupRole(identity.intent);
  if(!user&&!imported){
   const {data:invitedId,error:inviteError}=await admin.rpc('academyos_clerk_invited_identity',{p_email:identity.email,p_clerk_id:identity.id});
   if(inviteError)throw inviteError;
@@ -66,9 +65,13 @@ async function findOrCreateUser(identity:ClerkIdentity) {
    if(invited.error)throw invited.error;
    user=invited.data.user;
   }else{
-   if(!accountSignupsEnabled)throw new ClerkWorkspaceAccessError('paused');
+   if(!await publicOrInvitedSignup(accountSignupsEnabled)){
+    const {data:matches,error:matchError}=await admin.rpc('academyos_open_invites',{p_email:identity.email,p_id:null});
+    if(matchError)throw matchError;
+    if(!matches?.length)throw new ClerkWorkspaceAccessError('paused');
+   }
    const created=await admin.auth.admin.createUser({id,email:identity.email,email_confirm:true,
-    app_metadata:{[linkField]:identity.id,academyos_signup_role:role??'employee'},
+    app_metadata:{[linkField]:identity.id},
     user_metadata:{full_name:identity.name},
    });
    if(created.error){
@@ -90,7 +93,6 @@ async function findOrCreateUser(identity:ClerkIdentity) {
  if(!bound&&!imported&&user.id===id)throw new ClerkWorkspaceAccessError('migration');
  if(!bound||!user.email_confirmed_at){
   const update=await admin.auth.admin.updateUserById(user.id,{email_confirm:true,app_metadata:{[linkField]:identity.id,
-   ...(!signupRole(user.app_metadata.academyos_signup_role)&&user.invited_at?{academyos_signup_role:'employee'}:{}),
   }});
   if(update.error||!update.data.user)throw update.error??new Error('Cannot save the workspace identity.');
   user=update.data.user;

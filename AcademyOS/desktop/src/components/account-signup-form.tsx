@@ -1,12 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, CalendarCheck, Check, CircleAlert, CreditCard, Eye, EyeOff, House, Info, Landmark, LockKeyhole, Mail, Users } from 'lucide-react';
-import { MotionConfig } from 'motion/react';
+import { ArrowRight, CalendarCheck, Check, CircleAlert, CreditCard, Eye, EyeOff, Info, LockKeyhole, Mail, Users } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import type { SignupRole } from '@/lib/account-routing';
 import { BrandMark } from './brand';
-import { AnimatedBackground } from './motion-primitives/animated-background';
+import { SignupInviteCode } from './signup-invite-code';
 import { RainbowLoader } from './ui/rainbow-loader';
 import './account-signup.css';
 import './account-signup-mac.css';
@@ -16,19 +14,17 @@ type SignupFormProps = {
   pending: 'form' | 'google' | null;
   error: string;
   message: string;
-  onSubmit: (event: FormEvent<HTMLFormElement>, role: SignupRole) => void;
-  onGoogleSignUp: (role: SignupRole) => void;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onGoogleSignUp: (code?: string) => void;
   googleIcon: ReactNode;
   initialEmail?: string;
-  initialRole?: SignupRole;
+  inviteCode?: string;
 };
 
 const pauseTooltip = 'Signups are temporarily paused.';
 const strengthLabels = ['Enter a password', 'Weak', 'Fair', 'Good', 'Strong'];
-const segmentTransition = { layout: { type: 'spring', stiffness: 500, damping: 40, mass: .75 }, opacity: { duration: .12 } } as const;
 
-export function AccountSignupForm({ blocked, pending, error, message, onSubmit, onGoogleSignUp, googleIcon, initialEmail = '', initialRole = 'school' }: SignupFormProps) {
-  const [accountType, setAccountType] = useState<SignupRole>(initialRole);
+export function AccountSignupForm({ blocked, pending, error, message, onSubmit, onGoogleSignUp, googleIcon, initialEmail = '', inviteCode }: SignupFormProps) {
   const [email, setEmail] = useState({ entered: false, valid: false });
   const [emailTouched, setEmailTouched] = useState(false);
   const [password, setPassword] = useState('');
@@ -83,7 +79,7 @@ export function AccountSignupForm({ blocked, pending, error, message, onSubmit, 
       return;
     }
     submitted.current = true;
-    onSubmit(event, accountType);
+    onSubmit(event);
   }
 
   return (
@@ -93,29 +89,6 @@ export function AccountSignupForm({ blocked, pending, error, message, onSubmit, 
         <Link href="/login">Sign in</Link>
       </div>
       {blocked && <p className="account-signup-notice signup-enter" role="status"><Info size={17} aria-hidden="true"/>New account signups are temporarily paused.</p>}
-
-      <fieldset className="account-signup-type signup-enter" disabled={!!pending}>
-        <legend className="signup-sr-only" id="account-signup-type-label">Account type</legend>
-        <div className="account-signup-type-options" role="radiogroup" aria-labelledby="account-signup-type-label">
-          <MotionConfig reducedMotion="user">
-            <AnimatedBackground value={accountType} transition={segmentTransition}>
-              <label data-id="school">
-                <input className="signup-sr-only" type="radio" name="accountType" value="school" checked={accountType === 'school'} onChange={() => setAccountType('school')}/>
-                <span className="signup-segment-label"><Landmark size={14} strokeWidth={1.5} aria-hidden="true"/>School</span>
-              </label>
-              <label data-id="employee">
-                <input className="signup-sr-only" type="radio" name="accountType" value="employee" checked={accountType === 'employee'} onChange={() => setAccountType('employee')}/>
-                <span className="signup-segment-label"><Users size={14} strokeWidth={1.5} aria-hidden="true"/>Employee</span>
-              </label>
-              <label data-id="family">
-                <input className="signup-sr-only" type="radio" name="accountType" value="family" checked={accountType === 'family'} onChange={() => setAccountType('family')}/>
-                <span className="signup-segment-label"><House size={14} strokeWidth={1.5} aria-hidden="true"/>Family</span>
-              </label>
-            </AnimatedBackground>
-          </MotionConfig>
-        </div>
-      </fieldset>
-      {accountType !== 'school' && <p className="account-signup-role-hint">Use the email address your school approved.</p>}
 
       <form ref={formRef} method="post" onSubmit={submit} aria-busy={!!pending}>
         <div className="account-signup-field signup-enter">
@@ -182,12 +155,13 @@ export function AccountSignupForm({ blocked, pending, error, message, onSubmit, 
         {message && <p className="account-signup-notice" role="status">{message}</p>}
         <div className="account-signup-submit-wrap signup-enter" tabIndex={blocked ? 0 : undefined} aria-describedby={blocked ? 'signup-paused-hint' : undefined}>
           <button type="submit" className="account-signup-submit" disabled={blocked || !!pending}>
-            {pending === 'form' ? <><RainbowLoader size="inline"/>Creating account…</> : <>Sign up <ArrowRight size={15} strokeWidth={1.5} aria-hidden="true"/></>}
+            {pending === 'form' ? <><RainbowLoader size="inline"/>Creating account…</> : <>Continue <ArrowRight size={15} strokeWidth={1.5} aria-hidden="true"/></>}
           </button>
           {blocked && <span className="account-signup-tooltip" role="tooltip" id="signup-paused-hint">{pauseTooltip}</span>}
         </div>
+        <SignupInviteCode initialCode={inviteCode}/>
         <div className="account-signup-divider signup-enter">OR</div>
-        <button className="account-signup-google signup-enter" type="button" onClick={() => onGoogleSignUp(accountType)} disabled={blocked || !!pending}>
+        <button className="account-signup-google signup-enter" type="button" onClick={()=>onGoogleSignUp(String(formRef.current ? new FormData(formRef.current).get('signupInviteCode')??'' : ''))} disabled={blocked || !!pending}>
           {pending === 'google' ? <><RainbowLoader size="inline"/>Opening Google…</> : <>{googleIcon}Continue with Google</>}
         </button>
         <p className="account-signup-legal signup-enter">By signing up, you accept our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>

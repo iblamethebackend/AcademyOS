@@ -13,7 +13,7 @@ const clerkEntryPath=(path:string)=>path==='/login'||path.startsWith('/login/')|
  (path==='/signup'||path.startsWith('/signup/'))&&!['/signup/join','/signup/verified'].includes(path)||path.startsWith('/auth/clerk/');
 const clerkAccountMiddleware=clerkMiddleware(async (auth,request)=>{
  const path=request.nextUrl.pathname;
- if(clerkEntryPath(path)||path==='/api/account/entry'||path==='/invite/accept'||path==='/register-school'&&signupsPaused)return;
+ if(clerkEntryPath(path)||path==='/api/account/entry'||path==='/api/account/invite'||path==='/auth/invite'||path==='/invite/accept'||path==='/register-school'&&signupsPaused)return;
  if(path==='/auth/callback'||path==='/signup/verified'||path==='/reset-password')return NextResponse.redirect(new URL('/login',request.url));
  const {userId,sessionId}=await auth();
  return supabaseProxy(request,{userId,sessionId});

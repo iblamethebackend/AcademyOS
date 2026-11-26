@@ -33,19 +33,21 @@ function StudentLinks({workspaceId,studentId}:{workspaceId:string;studentId:stri
   const [approved,setApproved] = useState(false);
   const [error,setError] = useState('');
   const [message,setMessage] = useState('');
+  const [issuedCode,setIssuedCode]=useState('');
   const [busy,setBusy] = useState(false);
   const access = resource.data;
-  async function write(action:'add'|'revoke',id:string) {
+  async function write(action:'add'|'revoke'|'resend',id:string,link?:FamilyAdminLink) {
     if (busy) return;
     setBusy(true);
     setError('');
     setMessage('');
     try {
-      await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({workspaceId,studentId,action,id,email,role,approved})});
+      const result=await academicRequest<{inviteCode?:string}>(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({workspaceId,studentId,action,id,email:link?.email??email,role:link?.role??role,approved})});
+      setIssuedCode(result.inviteCode??'');
       setAdding('');
       setRevoking(undefined);
-      setMessage(action==='add'?'Access approved. Share the family portal link with this person.':'Access revoked.');
+      setMessage(action==='revoke'?'Access revoked.':'Share the invitation code with the approved person.');
       resource.reload();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Access could not be saved.');
@@ -79,6 +81,13 @@ function StudentLinks({workspaceId,studentId}:{workspaceId:string;studentId:stri
       <a className="text-button" href="/family" target="_blank" rel="noreferrer">Open family portal</a>
     </div>
     {message && <p role="status">{message}</p>}
+    {issuedCode&&<div className="family-admin-actions">
+      <code>{issuedCode}</code>
+      <button type="button" className="text-button" onClick={async()=>{
+       try{await navigator.clipboard.writeText(issuedCode);setMessage('Invitation code copied.')}
+       catch{setMessage('Select the invitation code and copy it.')}
+      }}>Copy invite code</button>
+    </div>}
     {resource.loading && <p role="status">Loading access links…</p>}
     {resource.error && <p className="error" role="alert">{resource.error} <button className="text-button" type="button" onClick={resource.reload}>Retry</button></p>}
     {access && !access.guardian && !access.student && <p>Family access is disabled for this student under School appearance &amp; settings.</p>}
@@ -102,6 +111,8 @@ function StudentLinks({workspaceId,studentId}:{workspaceId:string;studentId:stri
     {error && <p role="alert" className="error">{error}</p>}
     {access && (access.links.length ? <ul className="family-list">{access.links.map(link=><li key={link.id} className="family-link-row">
       <div><strong>{link.email}</strong><small>{familyRoleLabels[link.role]}</small></div><Badge tone={link.status==='Active'?'sage':'neutral'}>{link.status}</Badge>
+      {link.status==='Awaiting acceptance'&&!revoking&&<button type="button" className="button" disabled={busy||!!adding}
+       onClick={()=>void write('resend',link.id,link)}>New invite code</button>}
       {revoking?.id===link.id ? <div className="family-admin-actions">
         <button className="button" type="button" onClick={()=>{setRevoking(undefined);setError('')}} disabled={busy}>Keep access</button>
         <button className="button primary" type="button" onClick={()=>void write('revoke',link.id)} disabled={busy}>Confirm revoke</button>

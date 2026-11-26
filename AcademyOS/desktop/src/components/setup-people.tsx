@@ -10,6 +10,7 @@ import {invitationDepartment,normalizeDepartmentName} from '@/lib/invitation-dep
 import {InvitationCode,WorkspaceInvite} from './workspace-invite';
 import {WorkspaceClasses} from './workspace-classes';
 import {WorkspaceFamilyAccess} from './workspace-family-access';
+import {InvitationReviews} from './invitation-reviews';
 import {useSetup} from './setup-context';
 import {Icon} from './icons';
 import {PeopleRosterTable} from './people-roster-table';
@@ -115,6 +116,7 @@ export function PeopleScreen({initialView,initialRecord,initialClass}:{initialVi
     </div>}
    <footer className="people-list-footer" role="status">{resultCount.toLocaleString()} of {totalCount.toLocaleString()} {view==='students'?(totalCount===1?'student':'students'):view==='pending'?(totalCount===1?'invitation':'invitations'):(totalCount===1?'team member':'team members')}</footer>
   </section>
+  {view==='pending'&&cloud&&workspaceId&&<InvitationReviews workspaceId={workspaceId}/>}
   {view==='pending'&&<p className="people-invite-note"><Icon name="clock" size={16}/>{cloud?'Invitations expire after 24 hours. Resend an invitation if its verification link expires sooner.':'Invitations in this preview are saved in this browser. No email is sent.'}</p>}
   <section className="people-review" aria-labelledby="people-review-title">
    <span className="people-review-icon"><Icon name="shield" size={20}/></span>

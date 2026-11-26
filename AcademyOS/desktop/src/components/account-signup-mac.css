@@ -289,3 +289,9 @@
     outline-offset: 2px;
   }
 }
+.signup-invite-disclosure{max-width:100%;margin-block:.7rem;font-size:.85rem}
+.signup-invite-disclosure > button{cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
+.signup-invite-controls{display:grid;gap:.5rem;margin-top:.65rem}
+.signup-invite-controls[hidden]{display:none}
+.signup-invite-controls input{min-height:2.5rem;padding:.5rem .65rem;border:1px solid var(--signup-border,#dedce3);border-radius:.5rem;background:transparent;color:inherit;font:inherit}
+.signup-invite-disclosure :is(input,button):focus-visible{outline:2px solid var(--signup-accent,#7737ef);outline-offset:2px}

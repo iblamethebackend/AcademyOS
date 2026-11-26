@@ -1,4 +1,3 @@
-import {signupsPaused,signupPauseMessage} from '@/lib/signup-availability';
 import {NextResponse,type NextRequest} from 'next/server';
 import {cookies} from 'next/headers';
 import {serverSupabase} from '@/lib/supabase/server';
@@ -9,6 +8,8 @@ import {roles,type Member,type State} from '@/lib/model';
 import {assignInvitedTeacher} from '@/lib/teaching-invitation';
 import {schoolAdminWorkspace} from '@/lib/school-admin';
 import {isSameOrigin} from '@/lib/request-origin';
+import {hashInviteCode,newInviteCode} from '@/lib/supabase/invite-codes';
+import {clerkAccountMode} from '@/lib/clerk-account';
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 // Read-only diagnostics for verified owners. Never return credentials or roster data.
 export async function GET(){
@@ -33,7 +34,6 @@ export async function GET(){
 }
 export async function POST(request:NextRequest){
  if(!isSameOrigin(request))return reply({error:'Invalid request origin.'},403);
- if(signupsPaused)return reply({error:signupPauseMessage},403);
  let stage='authentication';
  try{
   const client=await serverSupabase();const {data:{user},error:authError}=await client.auth.getUser();
@@ -61,13 +61,15 @@ export async function POST(request:NextRequest){
   stage='configuration';
   const site=invitationSite();
   stage='prepare';
-  const parameters={p_owner:user.id,p_workspace:w.id,p_revision:w.revision,p_member:member,p_departments:assignment.departments};
-  const {data:invite,error:prepareError}=teaching
-   ? await admin.rpc('academyos_prepare_teaching_invitation',{...parameters,p_campuses:teaching.campuses,p_classes:teaching.classes})
-   : await admin.rpc('academyos_prepare_invitation',parameters);
+  const inviteCode=newInviteCode();
+  const {data:invite,error:prepareError}=await admin.rpc('academyos_issue_staff_code',{
+   p_owner:user.id,p_workspace:w.id,p_revision:w.revision,p_member:member,p_departments:assignment.departments,
+   p_campuses:teaching?.campuses??null,p_classes:teaching?.classes??null,p_hash:hashInviteCode(inviteCode),
+  });
   if(teaching&&prepareError?.code==='PGRST202')return reply({error:'Teaching assignments are temporarily unavailable. You can send the invitation without assignments and add them under Classes & rosters.'},503);
   if(prepareError)return reply({error:prepareError.message},409);
-  const redirectTo=site+'/invite/accept?invitation='+invite.id;
+  const redirectTo=site+'/invite/accept?invitation='+invite.id+
+   (clerkAccountMode()==='connected'?'&code='+inviteCode:'');
   stage='email';
   let {error:sendError}=await admin.auth.admin.inviteUserByEmail(email,{redirectTo});
   // Existing accounts receive a verified email link to the same acceptance flow.
@@ -78,8 +80,8 @@ export async function POST(request:NextRequest){
   const {data:updated}=await admin.from('academyos_workspaces').select('id,slug,school_name,configuration,revision')
    .eq('id',w.id).eq('owner_id',user.id).single();
   const workspace=updated?schoolAdminWorkspace(updated,user.email):undefined;
-  if(sendError)return reply({error:'The invitation email could not be sent. You can share the invitation code directly.',workspace,inviteCode:invite.id},502);
-  return reply({ok:true,message:'Invitation email sent to '+email+'.',workspace,inviteCode:invite.id});
+  if(sendError)return reply({error:'The invitation email could not be sent. You can share the invitation code directly.',workspace,inviteCode},502);
+  return reply({ok:true,message:'Invitation email sent to '+email+'.',workspace,inviteCode});
  }catch(error){
   if(error instanceof InvitationConfigurationError)return reply({error:error.message,code:error.code},503);
   // Never log credentials, recipient addresses, verification links, or raw provider errors.

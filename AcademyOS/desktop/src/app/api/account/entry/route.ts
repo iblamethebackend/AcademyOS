@@ -3,15 +3,13 @@ import {auth as clerkAuth} from '@clerk/nextjs/server';
 import {cookies} from 'next/headers';
 import {clerkAccountMode,clerkAccountConfigured} from '@/lib/clerk-account';
 import {createHmac} from 'node:crypto';
-import {isIP} from 'node:net';
 import {adminSupabase} from '@/lib/supabase/admin';
 import {serverSupabase} from '@/lib/supabase/server';
 import {googleAuthEnabled,liveSupabase,supabaseConfig} from '@/lib/supabase/config';
 import {accountSignupsEnabled} from '@/lib/signup-availability';
-import {clearPendingSignup,readPendingSignup,setGoogleSignupRole,setPendingSignup} from '@/lib/supabase/pending-signup';
-import {rememberSignupRole} from '@/lib/supabase/account-onboarding';
-import {signupRole} from '@/lib/account-routing';
-import {accountAccess,selectAccountWorkspace} from '@/lib/supabase/account-access';
+import {clearPendingSignup,readPendingSignup,setPendingSignup} from '@/lib/supabase/pending-signup';
+import {clearInviteCode,permitsInvitedSignup,publicOrInvitedSignup} from '@/lib/supabase/invite-codes';
+import {signupSource} from '@/lib/supabase/signup-source';
 import {signupMailAvailable,signupVerificationLimit} from '@/lib/supabase/signup-verification';
 import {clerkWorkspaceCookie,revokeClerkWorkspaceSession} from '@/lib/supabase/clerk-session';
 
@@ -21,16 +19,6 @@ async function providerAllowsSignup(){
  const {url,key}=supabaseConfig();
  const response=await fetch(new URL('/auth/v1/settings',url),{headers:{apikey:key},cache:'no-store',signal:AbortSignal.timeout(5000)});
  return response.ok&&(await response.json()).disable_signup===false;
-}
-
-function signupSource(headers:Headers,origin:string){
- const header=process.env.VERCEL==='1'
-  ?'x-vercel-forwarded-for'
-  :process.env.TRUSTED_SIGNUP_IP_HEADER?.trim();
- const ip=header?headers.get(header)?.trim():undefined;
- if(ip&&isIP(ip))return ip;
- if(['localhost','127.0.0.1','[::1]'].includes(new URL(origin).hostname))return 'loopback';
- return null;
 }
 
 type AccountAuth=Awaited<ReturnType<typeof serverSupabase>>['auth'];
@@ -73,10 +61,7 @@ export async function POST(request:NextRequest){
   const {auth}=client;
   if(action==='prepare-google'){
    if(!googleAuthEnabled)return reply({error:'Google sign-in is unavailable. Continue with email.'},503);
-   const role=signupRole(body.role);
-   if(body.role!==null&&!role)return reply({error:'Choose a signup account type.'},400);
-   if(role&&!accountSignupsEnabled)return reply({error:'New account signups are temporarily paused.'},403);
-   await setGoogleSignupRole(role);
+   if(body.signup===true&&!await publicOrInvitedSignup(accountSignupsEnabled))return reply({error:'Public signups are paused. Use a valid school invite.'},403);
    return reply({ok:true});
   }
   if(action==='sign-out'){
@@ -88,6 +73,7 @@ export async function POST(request:NextRequest){
     store.delete('academyos-clerk-invitation');
    }
    await clearPendingSignup();
+   await clearInviteCode();
    const {error}=await auth.signOut({scope:'local'});
    if(error&&error.name!=='AuthSessionMissingError')return reply({error:'Sign-out failed. Try again.'},503);
    return reply({destination:'/login'});
@@ -136,7 +122,6 @@ export async function POST(request:NextRequest){
     return reply({error:'Could not verify your code. Try again in a moment.'},503);
    }
    if(!data.session||!data.user?.email_confirmed_at)return reply({error:'Could not finish verification. Try signing in again.'},503);
-   await rememberSignupRole(data.user,signup?.role);
    await clearPendingSignup();
    return reply({destination:'/dashboard'});
   }
@@ -145,11 +130,11 @@ export async function POST(request:NextRequest){
   const password=typeof body.password==='string'?body.password:'';
   if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!password||password.length>1024)return reply({error:'Enter a valid email address and password.'},400);
   if(action==='sign-up'){
-   const role=signupRole(body.role)??'school';
-   if(!accountSignupsEnabled)return reply({error:'New account signups are temporarily paused.'},403);
+   const invited=await permitsInvitedSignup();
+   if(!accountSignupsEnabled&&!invited)return reply({error:'New account signups are temporarily paused.'},403);
    if(password.length<8||Buffer.byteLength(password)>72||!/[a-z]/i.test(password)||!/[0-9]/.test(password))return reply({error:'Use at least 8 characters, including a letter and a number. Use at most 72 bytes.'},400);
    if(!signupMailAvailable(origin))return reply({error:'Local signup email requires a local Supabase project with Mailpit.'},503);
-   if(!await providerAllowsSignup())return reply({error:'New account signups are temporarily paused.'},403);
+   if(!invited&&!await providerAllowsSignup())return reply({error:'New account signups are temporarily paused.'},403);
    const {data:{user}}=await auth.getUser();
    if(user)return reply({error:'Sign out of your current account before creating another.'},409);
    const source=signupSource(request.headers,origin);
@@ -162,16 +147,16 @@ export async function POST(request:NextRequest){
    if(limit.data!==true)return reply({error:'Too many account creation attempts. Try again later.'},429);
    const deliveryLimit=await signupVerificationLimit('send',email,{source});
    if(deliveryLimit.status!=='allowed'||!deliveryLimit.stamp)return verificationLimitReply(deliveryLimit);
-   const {data,error}=await admin.auth.admin.createUser({email,password,email_confirm:false,app_metadata:{academyos_signup_role:role}});
+   const {data,error}=await admin.auth.admin.createUser({email,password,email_confirm:false});
    if(error?.code!=='email_exists'&&error?.code!=='user_already_exists'&&(error||!data.user)){
     await signupVerificationLimit('failed',email,{stamp:deliveryLimit.stamp});
     return reply({error:'Could not create this account. Please try again.'},400);
    }
-   await setPendingSignup(email,role);
+   await setPendingSignup(email);
    const delivery=await sendSignupEmail(auth,email,origin,deliveryLimit.stamp);
-   return reply({verification:{email,role,resendAt:deliveryLimit.retryAt,sent:delivery==='sent'}},201);
+   return reply({verification:{email,resendAt:deliveryLimit.retryAt,sent:delivery==='sent'}},201);
   }
-  const {data,error}=await auth.signInWithPassword({email,password});
+  const {error}=await auth.signInWithPassword({email,password});
   // Supabase checks the password before returning email_not_confirmed.
   if(error?.code==='email_not_confirmed'){
    const {data:{user}}=await auth.getUser();
@@ -184,10 +169,6 @@ export async function POST(request:NextRequest){
   }
   if(error)return reply({error:error.status===429?'Too many attempts. Try again in a moment.':'Unable to sign in. Check your email and password.'},error.status===429?429:401);
   await clearPendingSignup();
-  if(data.user){
-   const access=await accountAccess(client,data.user.id,undefined,data.user.email);
-   if(access)await selectAccountWorkspace(access);
-  }
   return reply({destination:'/dashboard'});
  }catch{return reply({error:'Account access is temporarily unavailable. Please try again.'},503)}
 }

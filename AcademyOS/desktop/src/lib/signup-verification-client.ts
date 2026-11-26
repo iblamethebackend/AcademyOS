@@ -1,8 +1,5 @@
-import type {SignupRole} from './account-routing';
-
 export type SignupVerification = {
  email: string;
- role: SignupRole;
  resendAt: number;
  sent?: boolean;
 };
@@ -10,14 +7,14 @@ export type SignupVerification = {
 export const signupVerificationStorageKey = 'academyos.signup-verification';
 export const signupVerifiedEvent = 'academyos.signup-verified';
 
-export function readSignupVerification(email: string, role: SignupRole): SignupVerification {
+export function readSignupVerification(email: string): SignupVerification {
  try {
   const saved = JSON.parse(sessionStorage.getItem(signupVerificationStorageKey) ?? 'null');
   if (saved?.email === email && Number.isFinite(saved.resendAt)) {
-   return {email, role, resendAt: saved.resendAt};
+   return {email, resendAt: saved.resendAt};
   }
  } catch { /* The signed server cookie is enough to restore the pending signup. */ }
- return {email, role, resendAt: 0};
+ return {email, resendAt: 0};
 }
 
 export function saveSignupVerification(verification: SignupVerification | null) {
@@ -26,8 +23,8 @@ export function saveSignupVerification(verification: SignupVerification | null) 
    sessionStorage.removeItem(signupVerificationStorageKey);
    return;
   }
-  const {email, role, resendAt} = verification;
-  sessionStorage.setItem(signupVerificationStorageKey, JSON.stringify({email, role, resendAt}));
+  const {email, resendAt} = verification;
+  sessionStorage.setItem(signupVerificationStorageKey, JSON.stringify({email, resendAt}));
  } catch { /* Verification also works when browser storage is unavailable. */ }
 }
 
