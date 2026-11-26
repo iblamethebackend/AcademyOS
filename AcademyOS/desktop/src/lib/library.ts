@@ -8,5 +8,7 @@ export type LibraryLoan = {
   id:string;title:string;code:string;studentName:string;admissionNumber:string;
   issuedOn:string;dueOn:string;returnedOn:string|null;overdue:boolean;
 };
+export type FamilyLibraryBook = Pick<LibraryTitle,'id'|'title'|'author'> & {available:boolean};
+export type FamilyLibraryLoan = Pick<LibraryTitle,'id'|'title'|'author'> & {dueOn:string};
 export type LibraryPage<T> = {records:T[];hasMore:boolean;today:string};
 export type LibraryStudent = {id:string;name:string;admissionNo:string;grade:string};

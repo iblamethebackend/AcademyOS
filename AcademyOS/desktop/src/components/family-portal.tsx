@@ -9,6 +9,7 @@ import {academicRequest,useAcademicResource} from './use-academic-resource';
 import {GuardianFeeStatement} from './fee-ledger';
 import {GuardianCertificates} from './certificate-requests';
 import {FamilyReportCards} from './report-cards';
+import {FamilyLibrary} from './family-library';
 
 const endpoint = '/api/family';
 const homeworkStatus = {not_received:'Not received',received:'Received',graded:'Graded'};
@@ -92,7 +93,7 @@ function StudentDay({link,guardian}:{link:string;guardian:boolean}) {
     <nav className="family-jump" aria-label="School day sections">
       <a href="#family-attendance">Attendance</a><a href="#family-timetable">Timetable</a>
       <a href="#family-homework">Homework</a><a href="#family-notices">Notices</a>
-      <a href="#family-report-cards">Report cards</a>
+      <a href="#family-report-cards">Report cards</a><a href="#family-library">Library</a>
       {guardian && <><a href="#family-fees">Fees</a><a href="#family-certificates">Certificates</a></>}
     </nav>
     <div className="family-day-grid">
@@ -131,6 +132,7 @@ function StudentDay({link,guardian}:{link:string;guardian:boolean}) {
       </section>
     </div>
     <FamilyReportCards link={link}/>
+    <FamilyLibrary link={link} guardian={guardian}/>
     {guardian && <><GuardianFeeStatement link={link}/><GuardianCertificates link={link}/></>}
   </>;
 }

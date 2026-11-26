@@ -80,6 +80,41 @@
   outline: 2px solid var(--app-accent, var(--action));
   outline-offset: 3px;
 }
+.family-library-body { display: grid; gap: 12px; }
+.family-library-actions, .family-library-search, .family-library-due {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.family-library-actions { margin-block-end: 10px; }
+.family-library-actions .button, .family-library-search .button { min-height: 44px; }
+.family-library-actions .button[aria-pressed="true"] { background: var(--action); border-color: var(--action); color: #fff; }
+.family-library-search { align-items: end; }
+.family-library-search label { display: grid; gap: 5px; flex: 1 1 12rem; max-width: 28rem; font-size: .875rem; min-width: 0; }
+.family-library-search input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+}
+.family-library-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 8px 14px;
+}
+.family-library-row > :last-child { justify-self: start; }
+.family-library-due { font-size: .875rem; font-variant-numeric: tabular-nums; }
+.family-library-row .badge.sand { background: #f8f0dc; color: #754e1a; }
+.family-library-row .badge.rose { background: #faeae6; color: #8e3b2e; }
+@media (max-width: 430px) {
+  .family-library-row { grid-template-columns: minmax(0,1fr); }
+}
 @media (max-width: 660px) {
   .family-day-grid { grid-template-columns: minmax(0,1fr); }
   .family-heading h1 { font-size: 1.625rem; }
