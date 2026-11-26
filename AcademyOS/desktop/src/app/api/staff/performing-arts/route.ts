@@ -42,7 +42,7 @@ export async function GET(request:NextRequest) {
   try {
     const scope=await academicScope(workspaceId,'performing_arts');
     if (scope.failure) return scope.failure;
-    const {data,error}=await scope.admin.rpc('academyos_read_department_assets',{
+    const {data,error}=await scope.admin.rpc('academyos_read_department_assets_with_reservations',{
       p_workspace:workspaceId,p_config_revision:scope.revision,p_department:department,p_member:scope.memberId,
       p_view:view,p_page:page,p_query:query,p_today:academicToday(scope.state),p_campus:campus,p_kind:kind,
     });
