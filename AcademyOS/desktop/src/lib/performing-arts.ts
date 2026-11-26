@@ -12,7 +12,7 @@ export type AssetBorrower = {id:string;name:string;reference:string};
 export type BorrowerKind = typeof borrowerKinds[number];
 export type DepartmentAsset = {
   id:string;campusId:string;name:string;code:string;category:string;location:string;
-  condition:AssetCondition;conditionNote:string|null;onLoan:boolean;revision:number;
+  condition:AssetCondition;conditionNote:string|null;onLoan:boolean;revision:number;nextReservedOn:string|null;
 };
 export type DepartmentAssetLoan = {
   id:string;campusId:string;name:string;code:string;borrowerName:string;borrowerKind:BorrowerKind;

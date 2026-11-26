@@ -37,7 +37,7 @@ export async function GET(request:NextRequest) {
   try {
     const scope=await academicScope(workspaceId,'performing_arts');
     if (scope.failure) return scope.failure;
-    const {data,error}=await scope.admin.rpc('academyos_read_arts_performances',{
+    const {data,error}=await scope.admin.rpc('academyos_read_arts_performances_with_reservations',{
       p_workspace:workspaceId,p_revision:scope.revision,p_member:scope.memberId,p_view:view,p_today:academicToday(scope.state),
       p_id:id,p_kind:kind,p_query:query,p_page:page,
     });
@@ -78,6 +78,17 @@ export async function POST(request:NextRequest) {
     const scope=await academicScope(workspaceId,'performing_arts');
     if (scope.failure) return scope.failure;
     const today=academicToday(scope.state);
+    if (action==='reserve_asset'||action==='release_asset') {
+      const {performanceId,reservationRevision}=body;
+      if (!uuid(performanceId) || typeof reservationRevision!=='number' ||
+          !Number.isInteger(reservationRevision) || reservationRevision<0 || reservationRevision>=2147483647)
+        return academicReply({error:'Refresh this plan before changing its equipment reservation.'},400);
+      const {error}=await scope.admin.rpc('academyos_set_arts_asset_reservation',{
+        p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
+        p_performance:performanceId,p_link:id,p_today:today,p_reservation_revision:reservationRevision,p_reserve:action==='reserve_asset',
+      });
+      return error?performanceError(error):academicReply({saved:true});
+    }
     let values;
     try { values=actionValues(action,body,today); }
     catch (error) { return academicReply({error:error instanceof Error?error.message:'Check the performance details.'},400); }

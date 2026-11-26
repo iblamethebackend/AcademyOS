@@ -1,7 +1,7 @@
 'use client';
 
 import {useDeferredValue,useState,type FormEvent} from 'react';
-import {performanceKinds,performanceStatuses,type Performance,type PerformanceAction,type PerformanceChoice,
+import {artsReservationChangeEvent,performanceKinds,performanceStatuses,type Performance,type PerformanceAction,type PerformanceChoice,
   type PerformanceKind,type PerformancePage,type PerformanceResource} from '@/lib/arts-performances';
 import type {AssetCampus} from '@/lib/performing-arts';
 import {dateLabel} from '@/lib/teacher/model';
@@ -17,6 +17,8 @@ const copy:Record<PerformanceAction,[title:string,button:string,success:string]>
   edit:['Edit performance','Save changes','Performance updated.'],
   add_link:['Add to performance','Add to plan','Resource added to the plan.'],
   remove_link:['Remove from performance','Remove from plan','Resource removed from the plan.'],
+  reserve_asset:['Reserve equipment','Reserve equipment','Equipment reserved.'],
+  release_asset:['Release reservation','Release reservation','Reservation released.'],
 };
 type View = keyof typeof viewLabels;
 type Editor = {action:PerformanceAction;id:string;performance?:Performance;kind?:PerformanceKind;resource?:PerformanceResource};
@@ -58,12 +60,15 @@ export function PerformingArtsPerformances({workspaceId}:{workspaceId:string}) {
     try {
       await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         ...fields,workspaceId,id,action,performanceId:performance?.id,revision:performance?.revision,kind,
+        reservationRevision:editor.resource?.reservationRevision,
       })});
       if (action==='create') {showView('upcoming');setSelectedId(id)}
       if (action==='edit') {
         const nextView=fields.status==='planned' && String(fields.date)>=(data?.today ?? '')?'upcoming':'history';
         if (nextView!==view) {showView(nextView);setSelectedId(id)}
       }
+      if (action==='edit'||action==='reserve_asset'||action==='release_asset'||(action==='remove_link'&&kind==='asset'))
+        window.dispatchEvent(new CustomEvent(artsReservationChangeEvent,{detail:workspaceId}));
       setMessage(copy[action][2]);setEditor(undefined);listing.reload();plan.reload();
     } catch (caught) {
       setError(caught instanceof Error?caught.message:'The performance change could not be saved.');
@@ -105,7 +110,9 @@ export function PerformingArtsPerformances({workspaceId}:{workspaceId:string}) {
           {plan.data && <div className="arts-performance-sections">
             {(Object.keys(performanceKinds) as PerformanceKind[]).map(kind=><PlanSection key={kind} kind={kind}
               performance={performance} records={plan.data?.records.filter(record=>record.kind===kind) ?? []}
-              onAdd={()=>open('add_link',{performance,kind})} onRemove={resource=>open('remove_link',{performance,kind,resource})}/>)}
+              onAdd={()=>open('add_link',{performance,kind})} onRemove={resource=>open('remove_link',{performance,kind,resource})}
+              canReserve={performance.date>=data.today}
+              onReservation={resource=>open(resource.reserved?'release_asset':'reserve_asset',{performance,kind,resource})}/>)}
           </div>}
         </section>}
       </li>)}
@@ -118,9 +125,9 @@ export function PerformingArtsPerformances({workspaceId}:{workspaceId:string}) {
   </section>;
 }
 
-function PlanSection({kind,performance,records,onAdd,onRemove}:{
-  kind:PerformanceKind;performance:Performance;records:PerformanceResource[];
-  onAdd:()=>void;onRemove:(resource:PerformanceResource)=>void;
+function PlanSection({kind,performance,records,onAdd,onRemove,canReserve,onReservation}:{
+  kind:PerformanceKind;performance:Performance;records:PerformanceResource[];canReserve:boolean;
+  onAdd:()=>void;onRemove:(resource:PerformanceResource)=>void;onReservation:(resource:PerformanceResource)=>void;
 }) {
   return <section aria-label={performanceKinds[kind]}>
     <div className="arts-assets-heading arts-performance-section-heading">
@@ -134,8 +141,12 @@ function PlanSection({kind,performance,records,onAdd,onRemove}:{
           <strong>{item.name}</strong>
           <ResourceDetails resource={item} performance={performance}/>
         </div>
-        {performance.status==='planned' && <button type="button" className="text-button"
-          aria-label={'Remove '+item.name} onClick={()=>onRemove(item)}>Remove</button>}
+        {performance.status==='planned' && <div className="arts-performance-link-actions">
+          {kind==='asset' && canReserve && <button type="button" className="text-button"
+            aria-label={(item.reserved?'Release reservation for ':'Reserve ')+item.name} onClick={()=>onReservation(item)}>
+            {item.reserved?'Release':'Reserve'}</button>}
+          <button type="button" className="text-button" aria-label={'Remove '+item.name} onClick={()=>onRemove(item)}>Remove</button>
+        </div>}
       </li>)}
     </ul> : <p className="arts-performance-meta">{kind==='asset'?'No equipment added.':kind==='ensemble'?'No ensembles added.':'No rehearsals added.'}</p>}
   </section>;
@@ -146,7 +157,10 @@ function ResourceDetails({resource,performance}:{resource:PerformanceResource;pe
   if (resource.kind==='asset') {
     const label=resource.needsRepair?'Needs repair':resource.onLoanUntil?'On loan':'Available now';
     return <><p className="arts-performance-meta">{resource.code}{resource.onLoanUntil && ' · Due back '+dateLabel(resource.onLoanUntil)}</p>
-      <Badge tone={resource.needsRepair||resource.onLoanUntil?'sand':'sage'}>{label}</Badge></>;
+      <div className="arts-performance-badges">
+        <Badge tone={resource.needsRepair||resource.onLoanUntil?'sand':'sage'}>{label}</Badge>
+        {resource.reserved && <Badge tone="neutral">Reserved for this event</Badge>}
+      </div></>;
   }
   if (!resource.sameCampus || !resource.date) return null;
   const late=resource.date>performance.date || (resource.date===performance.date && (resource.endsAt ?? '')>performance.startsAt);
@@ -194,8 +208,14 @@ function PerformanceEditor({editor,workspaceId,campuses,today,busy,error,onSave,
         </>}
         {action==='add_link' && performance && kind && <ResourcePicker workspaceId={workspaceId} performance={performance} kind={kind}/>}
         {action==='remove_link' && <p className="arts-asset-context">
-          Remove <strong>{resource?.name}</strong> from {performance?.title}?
+          Remove <strong>{resource?.name}</strong> from {performance?.title}?{resource?.reserved && ' This also releases its reservation.'}
         </p>}
+        {(action==='reserve_asset'||action==='release_asset') && performance && resource && <>
+          <p className="arts-asset-context"><strong>{resource.name}</strong> · {performance.title} · {fullDate(performance.date)} · {performance.startsAt}–{performance.endsAt}</p>
+          <p className="arts-asset-context">{action==='reserve_asset'
+            ?'Loans must be due before the performance date while this reservation is active.'
+            :'Release this item for other bookings and loans.'}</p>
+        </>}
       </fieldset>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="arts-asset-form-actions">
