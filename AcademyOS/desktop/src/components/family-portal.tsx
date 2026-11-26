@@ -6,6 +6,9 @@ import {dateLabel} from '@/lib/teacher/model';
 import {DashIcon as Icon} from './dashboard-icons';
 import {Badge} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {GuardianFeeStatement} from './fee-ledger';
+import {GuardianCertificates} from './certificate-requests';
+import {FamilyReportCards} from './report-cards';
 
 const endpoint = '/api/family';
 const homeworkStatus = {not_received:'Not received',received:'Received',graded:'Graded'};
@@ -40,7 +43,7 @@ export function FamilyPortal() {
         access.reload();
       }}/>)}
     </section>}
-    {current && <StudentDay key={current.id} link={current.id}/>}
+    {current && <StudentDay key={current.id} link={current.id} guardian={current.role==='guardian'}/>}
   </>;
 }
 
@@ -77,7 +80,7 @@ function ratio(present:number,total:number) {
   return total ? Math.round(100*present/total)+'%' : '—';
 }
 
-function StudentDay({link}:{link:string}) {
+function StudentDay({link,guardian}:{link:string;guardian:boolean}) {
   const resource = useAcademicResource<FamilyDay>(endpoint+'?'+new URLSearchParams({link}));
   const day = resource.data;
   if (resource.loading) return <p role="status">Loading this school day…</p>;
@@ -89,6 +92,8 @@ function StudentDay({link}:{link:string}) {
     <nav className="family-jump" aria-label="School day sections">
       <a href="#family-attendance">Attendance</a><a href="#family-timetable">Timetable</a>
       <a href="#family-homework">Homework</a><a href="#family-notices">Notices</a>
+      <a href="#family-report-cards">Report cards</a>
+      {guardian && <><a href="#family-fees">Fees</a><a href="#family-certificates">Certificates</a></>}
     </nav>
     <div className="family-day-grid">
       <section className="family-panel" id="family-attendance" aria-labelledby="family-attendance-title">
@@ -125,5 +130,7 @@ function StudentDay({link}:{link:string}) {
         </li>)}</ul> : <p>Your school hasn’t shared any notices yet.</p>}
       </section>
     </div>
+    <FamilyReportCards link={link}/>
+    {guardian && <><GuardianFeeStatement link={link}/><GuardianCertificates link={link}/></>}
   </>;
 }

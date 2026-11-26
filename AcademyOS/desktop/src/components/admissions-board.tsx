@@ -1,0 +1,164 @@
+'use client';
+
+import {useState,type FormEvent} from 'react';
+import {admissionLabels,admissionStages,type Admission,type AdmissionBoard,type AdmissionStage,type AdmissionSummary} from '@/lib/admissions';
+import {dateLabel} from '@/lib/teacher/model';
+import {Field,Modal} from './ui';
+import {academicRequest,useAcademicResource} from './use-academic-resource';
+import './admissions-board.css';
+
+const path = '/api/staff/admissions';
+const advance = {
+  enquiry:'Mark applied',applied:'Record interaction',interaction:'Record offer',offered:'Verify fee receipt',fee_verified:'Enroll student',
+  admitted:'',withdrawn:'',
+};
+type Edit = {action:'create';id:string} | {action:'advance'|'follow_up'|'withdraw';record:Admission};
+
+export function AdmissionsOverview({workspaceId}:{workspaceId:string}) {
+  const resource = useAcademicResource<{summary:AdmissionSummary}>(path+'?'+new URLSearchParams({workspaceId,view:'director'}));
+  return <section className="staff-card admissions-panel" id="director-admissions" aria-labelledby="director-admissions-title">
+    <h2 id="director-admissions-title">Admissions pipeline</h2>
+    {resource.loading && <p role="status">Loading admissions totals…</p>}
+    {resource.error && <p role="alert">{resource.error} <button type="button" className="text-button" onClick={resource.reload}>Retry</button></p>}
+    {resource.data && <AdmissionsCounts summary={resource.data.summary}/>}
+  </section>;
+}
+
+function AdmissionsCounts({summary}:{summary:AdmissionSummary}) {
+  const counts = new Map(summary.map(item=>[item.stage,item.total]));
+  return <dl className="admissions-counts">
+    {admissionStages.map(stage=><div key={stage}><dt>{admissionLabels[stage]}</dt><dd>{counts.get(stage) ?? 0}</dd></div>)}
+    <div><dt>Follow-ups due</dt><dd>{summary.reduce((total,item)=>total+item.due,0)}</dd></div>
+  </dl>;
+}
+
+export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
+  const [stage,setStage] = useState('');
+  const [page,setPage] = useState(0);
+  const [edit,setEdit] = useState<Edit>();
+  const [error,setError] = useState('');
+  const [message,setMessage] = useState('');
+  const [busy,setBusy] = useState(false);
+  const params = new URLSearchParams({workspaceId,page:String(page)});
+  if (stage) params.set('stage',stage);
+  const resource = useAcademicResource<AdmissionBoard>(path+'?'+params);
+  const data = resource.data;
+
+  function choose(next?: Edit) {
+    setEdit(next);
+    setError('');
+  }
+
+  async function save(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!edit || busy) return;
+    setBusy(true);
+    setError('');
+    setMessage('');
+    const creating = edit.action==='create';
+    const values = Object.fromEntries(new FormData(event.currentTarget));
+    try {
+      await academicRequest(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+        workspaceId,action:edit.action,id:creating ? edit.id : edit.record.id,revision:creating ? 0 : edit.record.revision,values,
+      })});
+      setEdit(undefined);
+      if (creating) {setPage(0);setStage('');}
+      else if (page && stage && data?.records.length===1 && edit.action!=='follow_up') setPage(page-1);
+      setMessage(creating?'Enquiry added.':edit.action==='withdraw'?'Application withdrawn.'
+        :edit.action==='follow_up'?'Follow-up updated.':edit.record.stage==='fee_verified'?'Student enrolled in the selected section.':'Application updated.');
+      resource.reload();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'This application could not be saved.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <section className="staff-card admissions-panel" id="staff-admissions" aria-labelledby="admissions-title">
+    <div className="admissions-heading">
+      <h2 id="admissions-title">Admissions</h2>
+      {data && <button className="button primary" type="button" disabled={!data.grades.length}
+        onClick={()=>choose({action:'create',id:crypto.randomUUID()})}>New enquiry</button>}
+    </div>
+    {message && <p role="status">{message}</p>}
+    {resource.loading && <p role="status">Loading admissions…</p>}
+    {resource.error && <p role="alert">{resource.error} <button type="button" className="text-button" onClick={resource.reload}>Retry</button></p>}
+    {data && <>
+      <AdmissionsCounts summary={data.summary}/>
+      {!data.grades.length && <p>Configure grades in the academic year before adding enquiries.</p>}
+      <Field label="Application stage"><select value={stage} onChange={event=>{setStage(event.target.value);setPage(0)}}>
+        <option value="">All stages</option>
+        {admissionStages.map(value=><option key={value} value={value}>{admissionLabels[value]}</option>)}
+      </select></Field>
+      {data.records.length ? <ul className="admissions-list">{data.records.map(record=><li key={record.id}>
+        <details>
+          <summary><strong>{record.student_name}</strong> <span>{record.grade} · {admissionLabels[record.stage]}</span>
+            {record.follow_up_on && <small>{record.follow_up_on<=data.today?'Follow-up due':'Follow up'} · {dateLabel(record.follow_up_on)}</small>}
+          </summary>
+          <p>{record.guardian_name} · {record.guardian_email}</p>
+          {record.source && <p>Source · {record.source}</p>}
+          {record.receipt_reference && <p>Receipt reference · {record.receipt_reference}</p>}
+          {record.admission_number && <p>Admission number · {record.admission_number}</p>}
+          {advance[record.stage] && <div className="admissions-actions">
+            <button type="button" className="button primary" onClick={()=>choose({action:'advance',record})}>{advance[record.stage]}</button>
+            <button type="button" className="button" onClick={()=>choose({action:'follow_up',record})}>Schedule follow-up</button>
+            <button type="button" className="text-button" onClick={()=>choose({action:'withdraw',record})}>Withdraw</button>
+          </div>}
+        </details>
+      </li>)}</ul> : <p>{stage ? 'No applications at this stage.' : 'Add the first enquiry to start tracking admissions.'}</p>}
+      {(page>0 || data.hasMore) && <div className="admissions-actions">
+        <button type="button" className="button" disabled={!page} onClick={()=>setPage(page-1)}>Previous</button>
+        <span>Page {page+1}</span>
+        <button type="button" className="button" disabled={!data.hasMore} onClick={()=>setPage(page+1)}>Next</button>
+      </div>}
+    </>}
+    {edit && data && <AdmissionForm edit={edit} data={data} busy={busy} error={error} save={save}
+      close={()=>{if (!busy) choose()}} reload={()=>{choose();resource.reload()}}/>}
+  </section>;
+}
+
+function AdmissionForm({edit,data,busy,error,save,close,reload}:{
+  edit:Edit; data:AdmissionBoard; busy:boolean; error:string;
+  save:(event:FormEvent<HTMLFormElement>)=>void;close:()=>void;reload:()=>void;
+}) {
+  const record = edit.action==='create' ? undefined : edit.record;
+  const enrolling = edit.action==='advance' && record?.stage==='fee_verified';
+  const classes = enrolling ? data.classes.filter(cls=>cls.grade===record?.grade) : [];
+  const title = edit.action==='create' ? 'New enquiry' : edit.action==='advance' ? advance[edit.record.stage]
+    : edit.action==='withdraw' ? 'Withdraw application?' : 'Schedule follow-up';
+  return <Modal title={title} eyebrow="" onClose={close} closeOnBackdrop={!busy}>
+    <form className="modal-body admissions-form" onSubmit={save}>
+      {record && <p><strong>{record.student_name}</strong> · {record.grade}</p>}
+      <fieldset disabled={busy}>
+        {edit.action==='create' && <>
+          <Field label="Student name"><input name="studentName" minLength={2} maxLength={120} required/></Field>
+          <Field label="Parent or guardian name"><input name="guardianName" minLength={2} maxLength={120} required/></Field>
+          <Field label="Contact email"><input name="email" type="email" maxLength={254} required/></Field>
+          <Field label="Grade sought"><select name="grade" required defaultValue="">
+            <option value="">Choose a grade</option>{data.grades.map(grade=><option key={grade}>{grade}</option>)}
+          </select></Field>
+          <Field label="Enquiry source"><input name="source" maxLength={80}/></Field>
+        </>}
+        {(edit.action==='create' || edit.action==='follow_up') &&
+          <Field label="Next follow-up" hint="Leave blank to clear the follow-up date."><input name="followUpOn" type="date" defaultValue={record?.follow_up_on ?? ''}/></Field>}
+        {edit.action==='advance' && record?.stage==='offered' &&
+          <Field label="Finance receipt reference" hint="Use the reference from a payment Finance has already verified."><input name="receiptReference" minLength={3} maxLength={100} required/></Field>}
+        {enrolling && (classes.length ? <>
+          <Field label="Class and section"><select name="classId" defaultValue="" required><option value="">Choose a section</option>
+            {classes.map(cls=><option key={cls.id} value={cls.id}>{cls.name}</option>)}
+          </select></Field>
+          <Field label="Admission number"><input name="admissionNumber" maxLength={64} required/></Field>
+          <p>Enrollment adds the student directly to this section’s roster.</p>
+        </> : <p>Ask School Admin to create a section for {record?.grade} before enrolling this student.</p>)}
+        {edit.action==='withdraw' && <p>The application remains in the admissions history and stops appearing in follow-ups.</p>}
+      </fieldset>
+      {error && <p role="alert" className="error">{error} <button className="text-button" type="button" onClick={reload}>Reload applications</button></p>}
+      <div className="form-actions">
+        <button className="button" type="button" onClick={close} disabled={busy}>Cancel</button>
+        <button className="button primary" type="submit" disabled={busy || enrolling && !classes.length}>
+          {busy?'Saving…':edit.action==='create'?'Save enquiry':edit.action==='withdraw'?'Withdraw application':title}
+        </button>
+      </div>
+    </form>
+  </Modal>;
+}

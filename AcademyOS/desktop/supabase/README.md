@@ -142,6 +142,20 @@ School Admin opens **People & invitations → Students → Family access**, sele
 
 Directors can publish or withdraw school-wide notices under **Family notices**. The portal shows only the selected student's finalized attendance, their current class timetable, published homework and school notices. Homework uploads, marks publication and email delivery for family invitations are still pending.
 
+## Connected admissions
+
+Apply `migrations/20261126004114_connected_admissions.sql` before deploying admissions. It creates private applications, a stage history and a transaction that enrolls a student in an existing section.
+
+Active **Admissions** and **Front office** staff can log enquiries, set follow-up dates, advance or withdraw applications, and enroll students after recording a verified external Finance receipt reference. Directors see aggregate counts only. Enrollment requires a unique school admission number and a section for the requested grade. It updates the existing student roster atomically.
+
+Integrated collection, document checklists, seat targets, and automatic family access are pending. Schools can approve family access separately from the student roster.
+
+## Connected fee ledger
+
+Apply `migrations/20261126004744_connected_fees.sql` after the family portals migration and before deploying the fee ledger. Finance staff can issue individual INR charges, record cash, bank or UPI payments received elsewhere, and reverse a recorded receipt with a reason. A reversal restores the ledger balance and preserves the original receipt.
+
+Directors see school-wide collection and outstanding totals. Verified guardians can see statements and recorded receipts for each linked child. Student accounts have no fee access. Online checkout, webhooks, refunds, fee plans and concessions are pending.
+
 ## Teaching assignments on invitations
 
 After applying `invitations.sql`, apply `migrations/20261125154758_scoped_teacher_invitations.sql` before deploying the teacher invite form. It adds a service-role-only function that saves the teacher's assignments with the pending invitation in a single transaction. Existing invitations keep using the current function when no assignments are selected. After the invitation is accepted, the teacher's existing **My classes** page reads their class and subject assignments.
