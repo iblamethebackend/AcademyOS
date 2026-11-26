@@ -6,6 +6,7 @@ import {
   type CertificateAction,type CertificateKind,type CertificateQueue,type CertificateRecord,type CertificateStaffView,
 } from '@/lib/certificates';
 import {familyEmail} from '@/lib/family-portals';
+import {escapeDocumentText as escapeHtml,privatePrintDocument} from '@/lib/print-document';
 import {schoolDate,validTaskDate} from '@/lib/staff-tasks';
 import type {WorkspaceRoleConfiguration} from '@/lib/workspace-roles';
 import {workspaceIdPattern} from '@/lib/workspace-roles';
@@ -13,7 +14,7 @@ import {academicReply} from './academic-timetable';
 import {adminSupabase} from './admin';
 import {familyStorageMissing,readFamilyLinks} from './family-access';
 import {serverSupabase} from './server';
-import {staffMembership} from './staff';
+import {staffCampuses,staffMembership} from './staff';
 
 type CertificateScope = {
   view:CertificateStaffView|'guardian'; role:typeof certificateRoles[CertificateStaffView]|'guardian';
@@ -47,8 +48,7 @@ export async function certificateScope(workspaceOrLink:string,view:CertificateSc
   const role = certificateRoles[view];
   const access = await staffMembership(user.id,undefined,workspaceOrLink,{email:user.email,requiredRole:role});
   if (!access) return {failure:academicReply({error:'An active '+role+' assignment is required for this view.'},403)};
-  const campusIds = view==='principal' ? access.state.campuses
-    .filter(campus=>campus.inChargeId===access.member.id || campus.staffIds?.includes(access.member.id)).map(campus=>campus.id) : undefined;
+  const campusIds = view==='principal' ? staffCampuses(access.state,access.member.id).map(campus=>campus.id) : undefined;
   return {scope:{view,role,workspace:workspaceOrLink,state:access.state,revision:access.workspace.revision,
     userId:user.id,member:access.member.id,campusIds}};
 }
@@ -143,11 +143,6 @@ export async function writeCertificate(scope:CertificateScope,body:Record<string
   return error ? certificateError(error) : academicReply({saved:true});
 }
 
-function escapeHtml(text:string|null) {
-  return (text ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-    .replaceAll('"','&quot;').replaceAll("'",'&#39;');
-}
-
 function printCertificate(record:IssuedCertificate) {
   const {school,campus,name,grade,admissionNo,schoolYear} = record.document;
   const title = certificateKinds[record.kind];
@@ -155,7 +150,7 @@ function printCertificate(record:IssuedCertificate) {
   const leaving = record.departure_on ? '<dt>Leaving date</dt><dd>'+escapeHtml(record.departure_on)+'</dd>' : '';
   const description = record.kind==='transfer' ? 'This certifies that the student shown below attended this school and left on the date recorded.'
     : 'This certifies that the student shown below is enrolled at this school for the academic year stated.';
-  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+  return privatePrintDocument(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
   <title>${title} · ${serial}</title><style>
   body{margin:0 auto;padding:28px;max-width:720px;font:16px/1.55 system-ui,sans-serif;color:#18181b}
   main{padding:clamp(18px,5vw,50px);border:1px solid #787880} h1{font-size:2rem;margin:28px 0 6px}
@@ -167,9 +162,5 @@ function printCertificate(record:IssuedCertificate) {
   <h1>${title}</h1><p><small>${serial} · Issued ${escapeHtml(record.issued_on)}</small></p><p>${description}</p>
   <dl><dt>Student</dt><dd>${escapeHtml(name)}</dd><dt>Admission number</dt><dd>${escapeHtml(admissionNo)}</dd>
   <dt>Grade</dt><dd>${escapeHtml(grade)}</dd><dt>Academic year</dt><dd>${escapeHtml(schoolYear)}</dd>${leaving}</dl>
-  <footer>Approved by ${escapeHtml(record.approver)}, Principal</footer></main></body></html>`,{headers:{
-    'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',
-    'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
-    'Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow',
-  }});
+  <footer>Approved by ${escapeHtml(record.approver)}, Principal</footer></main></body></html>`);
 }
