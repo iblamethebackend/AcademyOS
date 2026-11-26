@@ -20,3 +20,17 @@ export type DepartmentAssetLoan = {
   returnNote:string|null;overdue:boolean;
 };
 export type AssetPage<T> = {records:T[];campuses:AssetCampus[];hasMore:boolean;today:string};
+
+export const rehearsalActions = ['add_room','schedule','reschedule','cancel'] as const;
+export type RehearsalAction = typeof rehearsalActions[number];
+export type RehearsalRoom = {id:string;name:string;campusId:string};
+export type Rehearsal = {
+  id:string;roomId:string;title:string;group:string;date:string;startsAt:string;endsAt:string;revision:number;cancelled:boolean;
+};
+export type RehearsalWeek = AssetPage<Rehearsal> & {rooms:RehearsalRoom[];from:string;through:string};
+
+export function cleanArtsText(value:unknown,max:number,min=1) {
+  if (typeof value!=='string') return undefined;
+  const clean=value.trim();
+  return clean.length>=min && clean.length<=max && !/[\u0000-\u001f\u007f]/.test(clean)?clean:undefined;
+}

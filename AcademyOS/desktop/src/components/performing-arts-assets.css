@@ -54,3 +54,24 @@
   :is(.arts-assets,.arts-asset-editor) :is(input,select,textarea) { font-size: 16px; }
   .arts-asset-controls { flex-basis: 100%; }
 }
+
+
+.arts-rehearsal-toolbar { margin-bottom: 12px; }
+.arts-rehearsal-week-controls { display:flex; align-items:center; gap:8px; min-width:0; }
+.arts-rehearsal-week-controls label { display:flex; align-items:center; gap:8px; min-width:0; color:var(--muted); font-size:.875rem; }
+.arts-rehearsal-week-controls button:first-child svg { transform:rotate(180deg); }
+.arts-rehearsal-week-controls input { width:auto; }
+.arts-rehearsal-week { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px 12px; padding-top:12px; border-top:1px solid var(--line); }
+.arts-rehearsal-week details { color:var(--muted); font-size:.875rem; }
+.arts-rehearsal-week summary { cursor:pointer; }
+.arts-rehearsal-week ul { padding-inline-start:18px; margin:6px 0 0; overflow-wrap:anywhere; }
+.arts-rehearsal-day { margin-top:18px; }
+.arts-rehearsal-day h3 { font-size:.875rem; margin:0 0 6px; color:var(--muted); }
+.arts-rehearsal-row { align-items:center; }
+.arts-rehearsal-row h4 { margin:0; font-size:1rem; line-height:1.35; }
+.arts-rehearsal-time { flex:0 0 auto; font-size:.875rem; color:var(--ink); font-variant-numeric:tabular-nums; }
+.arts-rehearsal-row .arts-asset-main { flex-basis:10rem; }
+@media(max-width:600px) {
+  .arts-rehearsal-week-controls label span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .arts-rehearsal-row .arts-asset-controls:empty { display:none; }
+}

@@ -1,6 +1,6 @@
 import type {NextRequest} from 'next/server';
 import {academicToday} from '@/lib/academic-timetable';
-import {assetActions,assetCategories,assetConditions,assetViews,borrowerKinds,type AssetAction} from '@/lib/performing-arts';
+import {assetActions,assetCategories,assetConditions,assetViews,borrowerKinds,cleanArtsText,type AssetAction} from '@/lib/performing-arts';
 import {isSameOrigin} from '@/lib/request-origin';
 import {validTaskDate} from '@/lib/staff-tasks';
 import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
@@ -19,12 +19,6 @@ function assetError(error:unknown) {
   return academicReply({error:'Performing Arts records could not be reached. Try again shortly.'},503);
 }
 
-function cleanText(value:unknown,max:number,min=1) {
-  if (typeof value!=='string') return undefined;
-  const clean=value.trim();
-  return clean.length>=min && clean.length<=max && !/[\u0000-\u001f\u007f]/.test(clean)?clean:undefined;
-}
-
 function includes(options:readonly string[],value:unknown) {
   return typeof value==='string' && options.includes(value);
 }
@@ -38,11 +32,11 @@ export async function GET(request:NextRequest) {
   const workspaceId=params.get('workspaceId');
   const view=params.get('view') ?? 'assets';
   const page=Number(params.get('page') ?? '0');
-  const query=cleanText(params.get('q') ?? '',100,0);
+  const query=cleanArtsText(params.get('q') ?? '',100,0);
   const campus=params.get('campus');
   const kind=params.get('kind');
   if (!uuid(workspaceId) || (!Object.hasOwn(assetViews,view) && view!=='borrowers') || query===undefined ||
-      !Number.isInteger(page) || page<0 || page>10000 || (campus!==null && !cleanText(campus,64)) ||
+      !Number.isInteger(page) || page<0 || page>10000 || (campus!==null && !cleanArtsText(campus,64)) ||
       (view==='borrowers' && (!campus || !includes(borrowerKinds,kind))))
     return academicReply({error:'Choose a valid campus and asset view.'},400);
   try {
@@ -64,8 +58,8 @@ function assetValues(action:AssetAction,body:Record<string,unknown>,today:string
   const revision=body.revision;
   const validRevision=typeof revision==='number' && Number.isInteger(revision) && revision>0 && revision<2147483647;
   if (action==='add' || action==='edit') {
-    const name=cleanText(body.name,100),code=cleanText(body.code,48),location=cleanText(body.location ?? '',100,0);
-    const category=body.category,campusId=cleanText(body.campusId,64);
+    const name=cleanArtsText(body.name,100),code=cleanArtsText(body.code,48),location=cleanArtsText(body.location ?? '',100,0);
+    const category=body.category,campusId=cleanArtsText(body.campusId,64);
     if (!name || !code || location===undefined || !includes(assetCategories,category) ||
       (action==='add' && (!campusId || !validCondition)) || (action==='edit' && !validRevision))
       throw new Error('Enter a name, unique code, category and campus for this asset.');
@@ -73,12 +67,12 @@ function assetValues(action:AssetAction,body:Record<string,unknown>,today:string
   }
   if (action==='checkout') {
     const {assetId,borrowerKind,dueOn}=body;
-    const borrowerId=cleanText(body.borrowerId,64);
+    const borrowerId=cleanArtsText(body.borrowerId,64);
     if (!uuid(assetId) || !includes(borrowerKinds,borrowerKind) || !borrowerId || !validTaskDate(dueOn) || dueOn<today)
       throw new Error('Choose a borrower and enter a due date on or after today.');
     return {assetId,borrowerKind,borrowerId,dueOn};
   }
-  const note=cleanText(body.note ?? '',240,0);
+  const note=cleanArtsText(body.note ?? '',240,0);
   if (!validCondition || note===undefined || ((condition==='needs_repair' || action==='condition') && !note))
     throw new Error('Choose the asset’s condition and add a note for a repair or condition change.');
   if (action==='condition' && (!uuid(body.assetId) || !validRevision)) throw new Error('Reload the asset register.');
