@@ -65,6 +65,10 @@ export async function staffMembership(userId: string, slug?: string, workspaceId
   return member ? membership(workspace, member, false) : null;
 }
 
+export function staffCampuses(state:WorkspaceRoleConfiguration,memberId:string) {
+  return state.campuses.filter(campus=>campus.inChargeId===memberId || campus.staffIds?.includes(memberId));
+}
+
 export async function staffAccount(userId: string, slug?: string, workspaceId?: string, selection?: StaffSelection) {
   const membership = await staffMembership(userId, slug, workspaceId, selection);
   if (!membership) return null;
@@ -79,7 +83,7 @@ export async function staffAccount(userId: string, slug?: string, workspaceId?: 
     member: { name: member.name, email: member.email, role },
     department: state.departments?.find(department => department.id === member.departmentId)?.name || 'Not assigned',
     academicYear: state.academic.name,
-    campuses: state.campuses.filter(campus => campus.staffIds?.includes(member.id) || campus.inChargeId === member.id)
+    campuses: staffCampuses(state,member.id)
       .map(campus => ({ name: campus.name, city: campus.city })),
     classes: classes.map(({ schoolClass, role: teachingRole, subjects, students }) => ({
       id: schoolClass.id, name: schoolClassName(schoolClass), grade: schoolClass.grade, section: schoolClass.section,

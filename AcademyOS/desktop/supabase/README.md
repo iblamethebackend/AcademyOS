@@ -150,6 +150,12 @@ Active **Admissions** and **Front office** staff can log enquiries, set follow-u
 
 Integrated collection, document checklists, seat targets, and automatic family access are pending. Schools can approve family access separately from the student roster.
 
+## Connected fee ledger
+
+Apply `migrations/20261126004744_connected_fees.sql` after the family portals migration and before deploying the fee ledger. Finance staff can issue individual INR charges, record cash, bank or UPI payments received elsewhere, and reverse a recorded receipt with a reason. A reversal restores the ledger balance and preserves the original receipt.
+
+Directors see school-wide collection and outstanding totals. Verified guardians can see statements and recorded receipts for each linked child. Student accounts have no fee access. Online checkout, webhooks, refunds, fee plans and concessions are pending.
+
 ## Teaching assignments on invitations
 
 After applying `invitations.sql`, apply `migrations/20261125154758_scoped_teacher_invitations.sql` before deploying the teacher invite form. It adds a service-role-only function that saves the teacher's assignments with the pending invitation in a single transaction. Existing invitations keep using the current function when no assignments are selected. After the invitation is accepted, the teacher's existing **My classes** page reads their class and subject assignments.
