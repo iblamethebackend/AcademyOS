@@ -18,6 +18,7 @@ import {ScienceLabs} from '@/components/science-labs';
 import {PerformingArtsAssets} from '@/components/performing-arts-assets';
 import {PerformingArtsRehearsals} from '@/components/performing-arts-rehearsals';
 import {PerformingArtsEnsembles} from '@/components/performing-arts-ensembles';
+import {PerformingArtsPerformances} from '@/components/performing-arts-performances';
 import {performingArtsRole} from '@/lib/performing-arts';
 import './staff.css';
 export const metadata={title:'Your school dashboard · AcademyOS'};
@@ -48,7 +49,8 @@ export default async function Page(){
   ...(labs?[{id:'science-labs',label:'Science labs',href:'#science-labs',icon:'flask'}]:[]),
   ...(arts?[{id:'performing-arts',label:'Performing Arts assets',href:'#performing-arts-assets',icon:'palette'},
     {id:'performing-arts-rehearsals',label:'Rehearsal schedule',href:'#performing-arts-rehearsals',icon:'calendar'},
-    {id:'performing-arts-ensembles',label:'Ensembles',href:'#performing-arts-ensembles',icon:'people'}]:[]),
+    {id:'performing-arts-ensembles',label:'Ensembles',href:'#performing-arts-ensembles',icon:'people'},
+    {id:'performing-arts-performances',label:'Performances',href:'#performing-arts-performances',icon:'calendar'}]:[]),
   ...(certificates?[{id:'certificates',label:'Certificates',href:'#staff-certificates',icon:'file'}]:[]),
   ...(reports?[{id:'report-cards',label:reports==='exams'?'Report cards':'Campus report cards',href:'#staff-report-cards',icon:'chart'}]:[]),
   ...(admissions?[{id:'admissions',label:'Admissions',href:'#staff-admissions',icon:'addperson'}]:[]),
@@ -69,6 +71,7 @@ export default async function Page(){
    <PerformingArtsAssets workspaceId={account.workspaceId}/>
    <PerformingArtsRehearsals workspaceId={account.workspaceId}/>
    <PerformingArtsEnsembles workspaceId={account.workspaceId}/>
+   <PerformingArtsPerformances workspaceId={account.workspaceId}/>
   </div>}
   {certificates&&<StaffCertificates workspaceId={account.workspaceId} view={certificates}/>}
   {reports&&<StaffReportCards workspaceId={account.workspaceId} view={reports}/>}
