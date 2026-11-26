@@ -5,6 +5,7 @@ import {isSameOrigin} from '@/lib/request-origin';
 import {validTaskDate} from '@/lib/staff-tasks';
 import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
 import {feeError} from '@/lib/supabase/fee-response';
+import {addTestCheckoutStatus,razorpayTestSettings} from '@/lib/supabase/razorpay-test';
 import {workspaceIdPattern} from '@/lib/workspace-roles';
 
 export async function GET(request:NextRequest) {
@@ -30,7 +31,7 @@ export async function GET(request:NextRequest) {
     if (!scope.state.students.some(student=>student.id===studentId)) return academicReply({error:'This student is not on the school roster.'},404);
     const {data,error} = await scope.admin.rpc('academyos_fee_statement',{...filters,p_student:studentId,p_page:page,p_staff:true});
     if (error) throw error;
-    return academicReply(data);
+    return academicReply(razorpayTestSettings()?.workspace===workspaceId ? await addTestCheckoutStatus(data,true) : data);
   } catch (error) {
     return feeError(error);
   }
