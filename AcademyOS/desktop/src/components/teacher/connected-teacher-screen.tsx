@@ -12,6 +12,7 @@ import {ConnectedAttendance} from './connected-attendance';
 import {ConnectedHomework} from './connected-homework';
 import {ConnectedGradebook} from './connected-gradebook';
 import {ScienceLabs} from '../science-labs';
+import {TeacherParticipation} from '../arts-participation';
 const connectionStatus: Record<Exclude<TeacherPageId, 'today' | 'work' | 'classes' | 'timetable' | 'attendance' | 'assignments' | 'assessments'>, string> = {
  lessons: 'Lesson plan drafting and publishing are not yet available for school accounts.',
  inbox: 'School messaging is not yet connected.',
@@ -34,7 +35,10 @@ export function ConnectedTeacherScreen({account,screen}:{account:TeacherAccount;
   <ConnectedAcademicTimetable workspaceId={account.workspaceId} todayOnly/>
   <div className="tr-grid-two">{tasks}<TeacherPanel title="Your school" description={account.academicYear}><div className="tr-panel-body"><div className="tr-profile-details"><span>Department<strong>{account.department}</strong></span><span>Campuses<strong>{account.campuses.map(c=>c.name).join(', ')||'Not assigned yet'}</strong></span><span>Account<strong>{account.member.email}</strong></span></div></div></TeacherPanel></div>
   <SchoolDirectory school={account.slug}/>
- </>:screen==='work'?tasks:screen==='classes'?classesView
+ </>:screen==='work'?tasks:screen==='classes'?<>
+   {account.classes.some(schoolClass=>schoolClass.role==='Class teacher') && <TeacherParticipation key={account.workspaceId} workspaceId={account.workspaceId}/>}
+   {classesView}
+  </>
   :screen==='timetable'?<><ConnectedAcademicTimetable workspaceId={account.workspaceId}/>
    <ScienceLabs key={account.workspaceId} workspaceId={account.workspaceId} teacher/></>
   :screen==='attendance'?<Suspense fallback={<p role="status">Loading attendance…</p>}><ConnectedAttendance workspaceId={account.workspaceId}/></Suspense>

@@ -6,6 +6,7 @@ import {artsReservationChangeEvent,performanceKinds,performanceStatuses,type Per
 import type {AssetCampus} from '@/lib/performing-arts';
 import {dateLabel} from '@/lib/teacher/model';
 import {Badge,Field,Modal} from './ui';
+import {StaffParticipation} from './arts-participation';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 
@@ -28,6 +29,7 @@ export function PerformingArtsPerformances({workspaceId}:{workspaceId:string}) {
   const [view,setView]=useState<View>('upcoming');
   const [page,setPage]=useState(0);
   const [selectedId,setSelectedId]=useState('');
+  const [planVersion,setPlanVersion]=useState(0);
   const [editor,setEditor]=useState<Editor>();
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
@@ -41,6 +43,10 @@ export function PerformingArtsPerformances({workspaceId}:{workspaceId:string}) {
     workspaceId,view:'plan',performance:selected.id,
   }):undefined,true);
   const campuses=new Map(data?.campuses.map(campus=>[campus.id,campus.name]));
+
+  function refreshPlan() {
+    plan.reload();setPlanVersion(value=>value+1);
+  }
 
   function open(action:PerformanceAction,details:Pick<Editor,'performance'|'kind'|'resource'>={}) {
     const id=(action==='edit'?details.performance?.id:details.resource?.id) ?? crypto.randomUUID();
@@ -69,7 +75,7 @@ export function PerformingArtsPerformances({workspaceId}:{workspaceId:string}) {
       }
       if (action==='edit'||action==='reserve_asset'||action==='release_asset'||(action==='remove_link'&&kind==='asset'))
         window.dispatchEvent(new CustomEvent(artsReservationChangeEvent,{detail:workspaceId}));
-      setMessage(copy[action][2]);setEditor(undefined);listing.reload();plan.reload();
+      setMessage(copy[action][2]);setEditor(undefined);listing.reload();refreshPlan();
     } catch (caught) {
       setError(caught instanceof Error?caught.message:'The performance change could not be saved.');
     } finally {setBusy(false)}
@@ -103,7 +109,7 @@ export function PerformingArtsPerformances({workspaceId}:{workspaceId:string}) {
         {selected?.id===performance.id && <section className="arts-performance-plan" aria-labelledby="arts-plan-title">
           <div className="arts-assets-heading">
             <h4 id="arts-plan-title">{performance.title} plan</h4>
-            <button className="text-button" type="button" onClick={plan.reload} disabled={plan.loading}>Refresh plan</button>
+            <button className="text-button" type="button" onClick={refreshPlan} disabled={plan.loading}>Refresh plan</button>
           </div>
           {plan.error && <LoadError message={plan.error} retry={plan.reload}/>}
           {plan.loading && !plan.data && <p role="status">Loading performance plan…</p>}
@@ -114,6 +120,8 @@ export function PerformingArtsPerformances({workspaceId}:{workspaceId:string}) {
               canReserve={performance.date>=data.today}
               onReservation={resource=>open(resource.reserved?'release_asset':'reserve_asset',{performance,kind,resource})}/>)}
           </div>}
+          <StaffParticipation key={performance.id+':'+planVersion} workspaceId={workspaceId} performanceId={performance.id}
+            cancelled={performance.status==='cancelled'}/>
         </section>}
       </li>)}
     </ul> : <p className="arts-assets-message">{!data.campuses.length?'Ask your School Admin to assign you to a campus.'
