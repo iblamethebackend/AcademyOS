@@ -8,7 +8,11 @@ import {Modal} from './ui';
 import './workspace-roles.css';
 
 type Assignments = {primaryRole:string; assigned:AdditionalWorkspaceRole[]; options:AdditionalWorkspaceRole[]};
-const descriptions = {Teacher:'Own assigned classes and subjects',Director:'School-wide oversight of teachers and assigned work'};
+const descriptions:Record<AdditionalWorkspaceRole,string> = {
+  Teacher:'Own assigned classes and subjects',
+  Director:'School-wide oversight of teachers and assigned work',
+  'Science Labs':'Manage lab bookings and equipment at assigned campuses',
+};
 
 export function WorkspaceRoleAssignment({workspaceId,revision,member,onClose,onSaved}:{
   workspaceId:string;revision:number;member:Member;onClose:()=>void;onSaved:(workspace:CloudWorkspace)=>void;

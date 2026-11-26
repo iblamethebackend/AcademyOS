@@ -14,6 +14,7 @@ import {StaffCertificates} from '@/components/certificate-requests';
 import {StaffReportCards} from '@/components/report-cards';
 import {ApprovalsInbox} from '@/components/approvals-inbox';
 import {LibraryCirculation} from '@/components/library-circulation';
+import {ScienceLabs} from '@/components/science-labs';
 import './staff.css';
 export const metadata={title:'Your school dashboard · AcademyOS'};
 export default async function Page(){
@@ -31,6 +32,7 @@ export default async function Page(){
  const admissions=office||account.member.role==='Admissions';
  const finance=account.member.role==='Finance';
  const library=account.member.role==='Library';
+ const labs=account.member.role==='Science Labs';
  const principal=account.member.role==='Principal';
  const reports=account.member.role==='Examinations'?'exams':account.member.role==='Principal'?'principal':null;
  const certificates=office?'office':finance?'finance':library?'library':account.member.role==='Principal'?'principal':null;
@@ -38,6 +40,7 @@ export default async function Page(){
   ...(principal?[{id:'approvals',label:'Approvals inbox',href:'#approvals-inbox',icon:'check'}]:[]),
   ...(finance?[{id:'fees',label:'Fee ledger',href:'#staff-fees',icon:'coins'}]:[]),
   ...(library?[{id:'library',label:'Library circulation',href:'#library-circulation',icon:'book'}]:[]),
+  ...(labs?[{id:'science-labs',label:'Science labs',href:'#science-labs',icon:'flask'}]:[]),
   ...(certificates?[{id:'certificates',label:'Certificates',href:'#staff-certificates',icon:'file'}]:[]),
   ...(reports?[{id:'report-cards',label:reports==='exams'?'Report cards':'Campus report cards',href:'#staff-report-cards',icon:'chart'}]:[]),
   ...(admissions?[{id:'admissions',label:'Admissions',href:'#staff-admissions',icon:'addperson'}]:[]),
@@ -53,6 +56,7 @@ export default async function Page(){
   {admissions&&<AdmissionsBoard workspaceId={account.workspaceId}/>}
   {finance&&<FinanceLedger workspaceId={account.workspaceId}/>}
   {library&&<LibraryCirculation workspaceId={account.workspaceId}/>}
+  {labs&&<ScienceLabs key={account.workspaceId} workspaceId={account.workspaceId}/>}
   {certificates&&<StaffCertificates workspaceId={account.workspaceId} view={certificates}/>}
   {reports&&<StaffReportCards workspaceId={account.workspaceId} view={reports}/>}
   {office&&<PeriodSubstitutions workspaceId={account.workspaceId}/>}
