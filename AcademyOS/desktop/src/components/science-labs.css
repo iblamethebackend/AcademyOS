@@ -59,6 +59,20 @@
 .science-lab-context strong { color: var(--ink); }
 .science-lab-field-row { display: grid; gap: 12px; grid-template-columns: repeat(2,minmax(0,1fr)); }
 .science-lab-dialog :is(.field,input,select) { min-width: 0; }
+.science-lab-booking-plan { margin-top: 8px; }
+.science-lab-booking-plan summary { color: var(--ink); cursor: pointer; font-size: .875rem; width: fit-content; }
+.science-lab-plan { list-style: none; margin: 8px 0 0; padding: 0; color: var(--muted); font-size: .875rem; }
+.science-lab-plan li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 5px 0; border-top: 1px solid var(--line); }
+.science-lab-plan strong,.science-lab-kit-row strong { color: var(--ink); }
+.science-lab-plan .science-lab-short { color: var(--ink); }
+.science-lab-practical-choice { display: grid; gap: 10px; min-width: 0; }
+.science-lab-kit { border-top: 1px solid var(--line); padding-top: 9px; }
+.science-lab-kit legend { padding-right: 7px; font-weight: 600; }
+.science-lab-kit-row,.science-lab-picker-line { display: flex; align-items: end; flex-wrap: wrap; gap: 8px 12px; }
+.science-lab-kit-row>span { flex: 1 1 9rem; align-self: center; font-size: .875rem; overflow-wrap: anywhere; }
+.science-lab-kit-row .field { flex: 1 1 7rem; }
+.science-lab-picker-line .field { flex: 1 1 10rem; }
+.science-lab-context + .science-lab-plan { margin: 0 0 14px; }
 .science-lab-form-actions { justify-content: flex-end; margin-top: 18px; }
 :is(.science-labs,.science-lab-dialog) :is(a,button,input,select):focus-visible {
   outline: 2px solid var(--app-accent, var(--action));
