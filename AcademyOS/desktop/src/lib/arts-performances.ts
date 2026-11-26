@@ -18,3 +18,10 @@ export type PerformanceResource = {
 };
 export type PerformanceChoice = {id:string;name:string;detail:string;date:string|null};
 export type PerformancePage<T> = AssetPage<T>;
+
+export type ParticipationClass = {id:string;name:string;students:string[]};
+export type ParticipationPreview = {
+  classes:ParticipationClass[];count:number;active:boolean;revision:number;changed:boolean;token:string;
+};
+export type TeacherPerformance = Pick<Performance,'id'|'title'|'venue'|'date'|'startsAt'|'endsAt'|'status'> & {classes:ParticipationClass[]};
+export type TeacherPerformancePage = {records:TeacherPerformance[];hasMore:boolean};
