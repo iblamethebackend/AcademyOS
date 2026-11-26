@@ -22,7 +22,7 @@ function Totals({totals,overview}:{totals:FeeTotals;overview?:FeeOverview}) {
 export function DirectorFeeOverview({workspaceId}:{workspaceId:string}) {
   const resource = useAcademicResource<{totals:FeeOverview}>(endpoint+'?'+new URLSearchParams({workspaceId,view:'director'}));
   return <section id="director-fees" className="staff-card fee-panel" aria-labelledby="director-fees-title">
-    <h2 id="director-fees-title">Fee collection</h2>
+    <h2 id="director-fees-title">Collections and balances</h2>
     {resource.loading && <p role="status">Loading fee totals…</p>}
     {resource.error && <p role="alert">{resource.error} <button className="text-button" onClick={resource.reload}>Retry</button></p>}
     {resource.data?.totals && <Totals totals={resource.data.totals} overview={resource.data.totals}/>}

@@ -1,0 +1,41 @@
+import {
+  Activity, ArrowLeftRight, Award, CalendarDays, ClipboardCheck, FileChartColumn, House,
+  Inbox, Megaphone, NotebookPen, UserRoundPlus, UsersRound, WalletCards,
+} from 'lucide-react';
+import type {NavigationGroup,NavigationItem} from '../ui/workspace-navigation-shell';
+
+type DirectorGroup = Omit<NavigationGroup,'items'> & {items:readonly (NavigationItem & {legacy:readonly string[]})[]};
+
+export const directorGroups = [
+  {items: [
+    {id:'today',label:'Today',href:'/director',icon:House,legacy:['staff-overview','overview']},
+  ]},
+  {label:'Academics',items:[
+    {id:'classes-today',label:'Classes today',href:'/director/classes-today',icon:CalendarDays,legacy:['director-live']},
+    {id:'attendance-by-campus',label:'Attendance by campus',href:'/director/attendance-by-campus',icon:ClipboardCheck,legacy:['director-attendance','attendance-today']},
+    {id:'marks-windows',label:'Marks windows',href:'/director/marks-windows',icon:NotebookPen,legacy:['marks-windows','marks']},
+    {id:'report-cards',label:'Report cards',href:'/director/report-cards',icon:FileChartColumn,legacy:['director-report-cards']},
+  ]},
+  {label:'Teachers',items:[
+    {id:'teacher-activity',label:'Teacher activity',href:'/director/teacher-activity',icon:Activity,legacy:['director-teacher-activity']},
+    {id:'assigned-work',label:'Teachers & assigned work',href:'/director/assigned-work',icon:UsersRound,legacy:['director-work','work']},
+    {id:'substitutions',label:'Substitutions',href:'/director/substitutions',icon:ArrowLeftRight,legacy:['period-substitutions']},
+  ]},
+  {label:'Students and families',items:[
+    {id:'family-notices',label:'Family notices',href:'/director/family-notices',icon:Megaphone,legacy:['director-family-notices']},
+    {id:'certificates',label:'Certificates',href:'/director/certificates',icon:Award,legacy:['director-certificates']},
+  ]},
+  {label:'Operations',items:[
+    {id:'admissions-pipeline',label:'Admissions pipeline',href:'/director/admissions-pipeline',icon:UserRoundPlus,legacy:['director-admissions','admissions']},
+    {id:'fee-collection',label:'Fee collection',href:'/director/fee-collection',icon:WalletCards,legacy:['director-fees']},
+  ]},
+  {items:[
+    {id:'approvals-inbox',label:'Approvals inbox',href:'/director/approvals-inbox',icon:Inbox,legacy:['approvals-inbox','approvals']},
+  ]},
+] as const satisfies readonly DirectorGroup[];
+
+export const directorPages = directorGroups.flatMap<(typeof directorGroups)[number]['items'][number]>(group=>group.items);
+
+export function legacyDirectorPage(section:string) {
+  return directorPages.find(item => (item.legacy as readonly string[]).includes(section));
+}

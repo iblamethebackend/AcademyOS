@@ -50,7 +50,7 @@ export function PeriodSubstitutions({workspaceId,readonly=false}:{workspaceId:st
   }
 
   return <section id="period-substitutions" className="staff-card academic-loop-panel" aria-labelledby="period-substitutions-title">
-    <h2 id="period-substitutions-title">Substitutions</h2>
+    <h2 id="period-substitutions-title">{readonly?'Cover assignments':'Substitutions'}</h2>
     <div className="academic-loop-toolbar">
       <label><span>Timetable date</span><input type="date" value={date||resource.data?.from||''} onChange={event=>{
         if(validTaskDate(event.target.value)){setDate(event.target.value);setSaved('');}

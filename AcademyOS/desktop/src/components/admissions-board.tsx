@@ -17,10 +17,12 @@ type Edit = {action:'create';id:string} | {action:'advance'|'follow_up'|'withdra
 export function AdmissionsOverview({workspaceId}:{workspaceId:string}) {
   const resource = useAcademicResource<{summary:AdmissionSummary}>(path+'?'+new URLSearchParams({workspaceId,view:'director'}));
   return <section className="staff-card admissions-panel" id="director-admissions" aria-labelledby="director-admissions-title">
-    <h2 id="director-admissions-title">Admissions pipeline</h2>
+    <h2 id="director-admissions-title">Applications by stage</h2>
     {resource.loading && <p role="status">Loading admissions totals…</p>}
     {resource.error && <p role="alert">{resource.error} <button type="button" className="text-button" onClick={resource.reload}>Retry</button></p>}
-    {resource.data && <AdmissionsCounts summary={resource.data.summary}/>}
+    {resource.data && (resource.data.summary.some(stage=>stage.total>0)
+      ? <AdmissionsCounts summary={resource.data.summary}/>
+      : <p>No admissions recorded yet. Applications appear here as the admissions team adds them.</p>)}
   </section>;
 }
 

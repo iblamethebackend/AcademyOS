@@ -43,7 +43,7 @@ export function DirectorMarks({workspaceId}:{workspaceId:string}) {
 
   return <section id="marks-windows" className="staff-card gradebook-panel" aria-labelledby="marks-windows-title">
     <div className="gradebook-director-heading">
-      <h2 id="marks-windows-title">Marks windows</h2>
+      <h2 id="marks-windows-title">Submission windows</h2>
       {list.data && !formId && <button className="button primary" type="button" onClick={()=>{setError('');setMessage('');setFormId(crypto.randomUUID());options.reload()}}>
         Schedule marks window
       </button>}

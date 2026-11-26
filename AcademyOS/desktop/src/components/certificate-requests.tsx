@@ -28,10 +28,12 @@ type Editor = {id:string;action:EditAction;record?:CertificateRecord};
 export function CertificateOverview({workspaceId}:{workspaceId:string}) {
   const resource = useAcademicResource<{pending:number}>(staffEndpoint+'?'+new URLSearchParams({workspaceId,view:'director'}));
   return <section className="staff-card certificate-panel" id="director-certificates" aria-labelledby="director-certificates-title">
-    <h2 id="director-certificates-title">Certificates</h2>
+    <h2 id="director-certificates-title">Requests awaiting review</h2>
     {resource.loading && <p role="status">Loading certificate counts…</p>}
     {resource.error && <p role="alert">{resource.error} <button className="text-button" onClick={resource.reload}>Retry</button></p>}
-    {resource.data && <p><strong>{resource.data.pending}</strong> pending {resource.data.pending===1?'request':'requests'}</p>}
+    {resource.data && (resource.data.pending
+      ? <p><strong>{resource.data.pending}</strong> pending {resource.data.pending===1?'request':'requests'} · <a href="/director/approvals-inbox">Open approvals inbox</a></p>
+      : <p>No certificate requests are waiting for review.</p>)}
   </section>;
 }
 

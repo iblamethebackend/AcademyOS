@@ -1,122 +1,128 @@
-.director-teacher { border-top: 1px solid var(--line); padding: 14px 0; }
-.director-teacher summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; cursor: pointer; padding: 6px 0; overflow-wrap: anywhere; list-style: none; }
-.director-teacher summary::-webkit-details-marker { display: none; }
-.director-teacher summary > svg { color: var(--app-muted); }
-.director-teacher[open] summary > svg { transform: rotate(90deg); }
-.director-teacher small { display: block; margin-top: 4px; }
-.director-teacher .director-task-count { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.director-teacher li { margin: 12px 0; overflow-wrap: anywhere; }
-
-.director-today { display: grid; gap: 16px; }
-.director-today .app-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-
-.director-day-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(230px, 1fr);
-  align-items: start;
-  gap: 16px;
+.director-page { display: grid; gap: var(--app-gap); min-width: 0; }
+.director-filter { display: inline-flex; align-items: center; gap: 8px; color: var(--app-muted); font-weight: 550; font-size: .8125rem; }
+.director-filter select, .director-button {
+  min-height: var(--app-control);
+  max-width: 100%;
+  border: 1px solid var(--app-control-line);
+  border-radius: var(--app-control-radius);
+  background: var(--app-surface);
+  color: var(--app-text);
+  font: inherit;
 }
+.director-filter select { min-width: 0; padding: 6px 10px; }
+.director-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 6px 12px; font-weight: 600; cursor: pointer; }
+.director-button:hover { background: var(--app-subtle); }
+.director-button:disabled { cursor: wait; opacity: .7; }
 
-.director-section { min-width: 0; padding: clamp(16px, 2.5vw, 24px); }
-.director-section :is(h2, h3) { margin: 0; }
-.director-section > p { margin: 10px 0; }
-.director-section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-.director-section-heading > span { color: var(--app-muted); font-size: .875rem; }
+.director-kpis { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; }
 
-.director-campuses {
+.director-summary-row { display: grid; grid-template-columns: minmax(0,1.48fr) minmax(0,1fr); gap: var(--app-gap); align-items: start; }
+.director-alerts, .director-periods, .director-holidays, .director-absence-list { margin: 0; padding: 0; list-style: none; }
+.director-alerts li + li, .director-periods li + li, .director-holidays li + li, .director-absence-list li + li { border-block-start: 1px solid var(--app-line); }
+.director-alert-link {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
-  color: var(--app-muted);
-  font-size: .875rem;
-}
-
-.director-campuses select {
-  min-width: 0;
-  max-width: 100%;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 0;
   min-height: 40px;
-  padding: 6px 9px;
-  border: 1px solid var(--app-control-line, var(--line));
-  border-radius: 8px;
-  background: var(--app-surface, var(--surface));
-  color: var(--app-ink, var(--ink));
+  color: var(--app-text);
+  text-decoration: none;
+}
+.director-alert-link:hover strong { color: var(--app-accent); text-decoration: underline; text-underline-offset: 3px; }
+.director-alert-link .surface-status { flex: none; }
+.director-alert-link small, .director-periods small, .director-teacher small { display: block; color: var(--app-muted); margin-block-start: 2px; font-size: .75rem; }
+.director-view-link, .director-text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  gap: 6px;
+  color: var(--app-accent);
   font: inherit;
+  font-size: .8125rem;
+  font-weight: 650;
+  text-decoration: none;
 }
-
-.director-today :is(a, button, select, summary):focus-visible {
-  outline: 2px solid var(--app-accent);
-  outline-offset: 3px;
-}
-
-.director-today a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.director-filters { display: flex; flex-wrap: wrap; gap: 4px; }
-.director-filters button {
-  border: 1px solid transparent;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--app-muted);
-  padding: 6px 9px;
-  font: inherit;
-  font-size: .875rem;
-  cursor: pointer;
-}
-.director-filters button:hover { background: var(--app-bg); }
-.director-filters button[aria-pressed="true"] { background: var(--app-active); color: var(--app-ink, var(--ink)); }
-
-.director-list { list-style: none; padding: 0; margin: 12px 0; }
-.director-list li { border-top: 1px solid var(--line); padding: 10px 0; min-width: 0; overflow-wrap: anywhere; }
-
+button.director-text-link { border: 0; padding: 0; background: transparent; cursor: pointer; }
+.director-view-link:hover, .director-text-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.director-view-link svg { flex: none; }
 .director-periods li {
   display: grid;
-  grid-template-columns: minmax(76px, auto) minmax(0, 1fr) minmax(108px, .8fr);
+  grid-template-columns: 94px minmax(0,1fr) minmax(128px,.8fr);
   align-items: start;
-  gap: 10px;
+  gap: 8px 14px;
+  padding: 12px 0;
 }
-.director-period-time { font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
-.director-period-details, .director-period-status { display: grid; justify-items: start; gap: 4px; }
-.director-teacher-link { color: var(--app-accent); font-size: .875rem; }
-.director-state {
-  border-radius: 6px;
-  padding: 2px 6px;
-  background: var(--app-bg);
-  color: var(--app-ink, var(--ink));
-  font-size: .75rem;
-  font-weight: 600;
+.director-period-time { font-variant-numeric: tabular-nums; font-size: .8125rem; font-weight: 650; color: var(--app-muted); white-space: nowrap; }
+.director-period-detail, .director-period-status { min-width: 0; overflow-wrap: anywhere; }
+.director-period-status { justify-self: end; }
+.director-period-detail > .director-text-link { width: fit-content; }
+.director-page .surface-card-body > :is(.director-button,.director-view-link) { margin-block: 10px; }
+.director-filters { display: flex; flex-wrap: wrap; gap: 4px; }
+.director-filters button {
+  min-height: var(--app-control); padding: 5px 10px; color: var(--app-muted); background: transparent;
+  border: 1px solid transparent; border-radius: var(--app-control-radius); font: inherit; font-size: .8125rem; cursor: pointer;
 }
-.director-state[data-finalized="true"] { background: var(--app-active); }
+.director-filters button:hover { background: var(--app-subtle); }
+.director-filters button[aria-pressed="true"] { background: var(--app-active); color: var(--app-accent); font-weight: 650; }
+.director-holidays li, .director-absence-list li { display: flex; justify-content: space-between; gap: 10px; padding: 11px 0; }
+.director-holidays time, .director-absence-list small { color: var(--app-muted); }
+.director-distribution { min-width: 145px; }
+.director-campus-periods .director-view-link { margin-block-end: -4px; }
+.director-mobile-distribution { display: none; }
+.director-stacked { display: flex; width: min(100%, 190px); height: 8px; overflow: hidden; gap: 1px; border-radius: 99px; margin-block: 4px; }
+.director-stacked span[data-category="present"] { background: #4b9572; }
+.director-stacked span[data-category="late"] { background: #d69b44; }
+.director-stacked span[data-category="absent"] { background: #cc6777; }
+.director-stacked span[data-category="excused"] { background: #8b83b2; }
+.director-table-note { margin: 10px 0 14px; color: var(--app-muted); font-size: .75rem; }
 
-.director-alerts li, .director-upcoming li { display: flex; align-items: flex-start; gap: 9px; }
-.director-alerts svg { flex-shrink: 0; margin-top: 2px; color: var(--app-muted); }
-.director-upcoming { margin-top: 16px; }
-.director-upcoming time { flex: 0 0 auto; color: var(--app-muted); font-size: .875rem; }
-
-.director-inline-counts {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin: 12px 0;
+.director-activity-counts { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin: 0; padding-block: 16px; }
+.director-activity-counts dt { color: var(--app-muted); font-size: .8125rem; }
+.director-activity-counts dd { margin: 2px 0 0; font-weight: 680; font-size: 1.375rem; font-variant-numeric: tabular-nums; }
+.director-teacher + .director-teacher { border-top: 1px solid var(--app-line); }
+.director-teacher summary {
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center;
+  min-height: 44px; gap: 10px; padding: 10px 0; cursor: pointer; overflow-wrap: anywhere; list-style: none;
 }
-.director-inline-counts dt { color: var(--app-muted); font-size: .875rem; }
-.director-inline-counts dd { margin: 3px 0 0; font-weight: 650; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
-.director-campus-list li {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, .6fr) minmax(0, 1.5fr) auto;
-  gap: 10px;
-  align-items: center;
-  font-size: .875rem;
+.director-teacher summary::-webkit-details-marker { display: none; }
+.director-teacher summary svg, .director-task-count { color: var(--app-muted); }
+.director-teacher[open] summary svg { transform: rotate(90deg); }
+.director-task-count { font-size: .75rem; font-variant-numeric: tabular-nums; text-align: end; }
+.director-teacher li { margin-block: 8px; }
+.director-teacher p { color: var(--app-muted); }
+.director-account { display: grid; justify-items: start; }
+.director-account p { margin: 2px 0 0; }
+.workspace-navigation-shell .director-page > .staff-card {
+  min-width: 0;
+  padding: var(--app-card-padding);
+  background: var(--app-surface);
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-card-shadow);
 }
-.director-absence-list li { display: flex; justify-content: space-between; gap: 10px; }
-.director-absence-list small { color: var(--muted); }
-.director-section .director-task-count { color: var(--app-muted); font-size: .875rem; }
+.workspace-navigation-shell .director-page > .staff-card > h2 { padding-block-end: 12px; border-block-end: 1px solid var(--app-line); }
 
-@media (max-width: 1060px) { .director-today .app-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 900px) { .director-day-grid { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 560px) {
-  .director-campuses select { font-size: 16px; }
-  .director-inline-counts, .director-campus-list li { grid-template-columns: repeat(2,minmax(0, 1fr)); }
-  .director-periods li { grid-template-columns: minmax(0, 1fr) minmax(102px, .85fr); }
-  .director-period-time { grid-column: 1 / -1; }
-  .director-today :is(button, select) { min-height: 44px; }
-  .director-campus-list button { justify-self: end; }
+@media (width < 1280px) {
+  .director-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (width < 1024px) {
+  .director-summary-row { grid-template-columns: minmax(0,1fr); }
+}
+@media (width < 768px) {
+  .workspace-navigation-shell.workspace-ui { --app-gap: 16px; --app-card-padding: 20px; }
+  .director-kpis { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .director-periods li { grid-template-columns: 1fr; gap: 5px; }
+  .director-period-status { justify-self: start; }
+  .director-activity-counts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .director-filter select { font-size: 1rem; }
+  .director-page .surface-table { min-width: 0; }
+  .director-page .surface-table :is(th,td) { padding-inline: 3px; overflow-wrap: anywhere; }
+  .director-page .surface-table :is(th,td):first-child { padding-inline-start: 0; }
+  .director-page .surface-table tbody th { min-width: 70px; }
+  .director-page .surface-table thead th:last-child, .director-distribution { display: none; }
+  .director-mobile-distribution { display: table-row; }
+  .director-page .surface-table tr:has(+ .director-mobile-distribution) > :is(th,td) { border-bottom: none; padding-bottom: 0; }
+  .director-page .director-mobile-distribution td { padding-block: 4px 10px; }
+  .director-stacked { width: 100%; }
 }

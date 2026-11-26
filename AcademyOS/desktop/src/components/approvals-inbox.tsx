@@ -14,7 +14,11 @@ const savedMessages:Record<ApprovalAction,string> = {
   return:'Report cards returned for changes.',withdraw:'Report cards withdrawn.',
 };
 
-export function ApprovalsInbox({workspaceId,view}:{workspaceId:string;view:ApprovalView}) {
+export function ApprovalsInbox({workspaceId,view,pendingPage}:{
+  workspaceId:string;
+  view:ApprovalView;
+  pendingPage?:ReturnType<typeof useAcademicResource<ApprovalQueue>>;
+}) {
   const [tab,setTab] = useState<ApprovalTab>('pending');
   const [page,setPage] = useState(0);
   const [preview,setPreview] = useState('');
@@ -23,7 +27,9 @@ export function ApprovalsInbox({workspaceId,view}:{workspaceId:string;view:Appro
   const [error,setError] = useState('');
   const [message,setMessage] = useState('');
   const query = new URLSearchParams({workspaceId,view});
-  const resource = useAcademicResource<ApprovalQueue>(endpoint+'?'+query+'&'+new URLSearchParams({tab,page:String(page)}),true);
+  const shared = tab==='pending' && page===0 ? pendingPage : undefined;
+  const requested = useAcademicResource<ApprovalQueue>(shared?undefined:endpoint+'?'+query+'&'+new URLSearchParams({tab,page:String(page)}),true);
+  const resource = shared??requested;
   const inbox = resource.data;
   const date = new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:inbox?.timezone});
   const isHistory = tab==='history';
@@ -47,13 +53,14 @@ export function ApprovalsInbox({workspaceId,view}:{workspaceId:string;view:Appro
       setEditor(undefined);setPreview('');setMessage(savedMessages[action]);
       if (page) setPage(0);
       resource.reload();
+      if (pendingPage && !shared) pendingPage.reload();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'The decision could not be saved.');
     } finally {setBusy(false)}
   }
 
   return <section className="staff-card approvals-panel" id="approvals-inbox" aria-labelledby="approvals-inbox-title">
-    <h2 id="approvals-inbox-title">Approvals inbox</h2>
+    <h2 id="approvals-inbox-title">{view==='director'?'Items for review':'Approvals inbox'}</h2>
     <nav className="approvals-tabs" aria-label="Approval views">
       {(Object.keys(approvalTabs) as ApprovalTab[]).map(key=><button key={key} className="button" type="button" aria-pressed={key===tab}
         onClick={()=>change(key,0)}>

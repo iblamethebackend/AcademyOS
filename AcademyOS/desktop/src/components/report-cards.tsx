@@ -19,10 +19,12 @@ type Editor = {id:string;action:EditAction;run?:ReportRun};
 export function ReportOverview({workspaceId}:{workspaceId:string}) {
   const resource = useAcademicResource<{pending:number;published:number}>(endpoint+'?'+new URLSearchParams({workspaceId,view:'director'}));
   return <section className="staff-card report-panel" id="director-report-cards" aria-labelledby="director-report-cards-title">
-    <h2 id="director-report-cards-title">Report cards</h2>
+    <h2 id="director-report-cards-title">Review and publishing status</h2>
     {resource.loading && <p role="status">Loading report counts…</p>}
     {resource.error && <p className="error" role="alert">{resource.error} <button className="text-button" onClick={resource.reload}>Retry</button></p>}
-    {resource.data && <p>{resource.data.pending} awaiting approval · {resource.data.published} published class reports</p>}
+    {resource.data && (resource.data.pending||resource.data.published
+      ? <p>{resource.data.pending} awaiting approval · {resource.data.published} published class reports</p>
+      : <p>No class reports are awaiting approval or published. Reports appear here after Examinations submits them.</p>)}
   </section>;
 }
 

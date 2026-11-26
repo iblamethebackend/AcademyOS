@@ -40,7 +40,7 @@ export function DirectorFamilyNotices({workspaceId}:{workspaceId:string}) {
 
   return <section id="director-family-notices" className="staff-card family-admin" aria-labelledby="director-notices-heading">
     <div className="family-admin-actions">
-      <h2 id="director-notices-heading">Family notices</h2>
+      <h2 id="director-notices-heading">Published notices</h2>
       {resource.data && !id && !withdrawId && <button className="button primary" type="button" onClick={()=>{
         setId(crypto.randomUUID());setTitle('');setBody('');setError('');setMessage('');
       }}>New notice</button>}
