@@ -56,6 +56,11 @@
 }
 
 
+.arts-ensemble-roster { flex:1 0 100%; min-width:0; padding:12px 0 2px; }
+.arts-ensemble-roster h4 { margin:0; font-size:.95rem; overflow-wrap:anywhere; }
+.arts-ensemble-roster .arts-assets-list { margin-top:8px; }
+.arts-ensemble-member { display:flex; align-items:center; justify-content:space-between; gap:8px 12px; padding:8px 0; border-top:1px solid var(--line); }
+.arts-ensemble-member span { min-width:0; overflow-wrap:anywhere; }
 .arts-rehearsal-toolbar { margin-bottom: 12px; }
 .arts-rehearsal-week-controls { display:flex; align-items:center; gap:8px; min-width:0; }
 .arts-rehearsal-week-controls label { display:flex; align-items:center; gap:8px; min-width:0; color:var(--muted); font-size:.875rem; }

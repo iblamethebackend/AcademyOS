@@ -35,7 +35,7 @@ export async function GET(request:NextRequest) {
     if (scope.failure) return scope.failure;
     const today=academicToday(scope.state);
     const {from,through}=schoolWeek(date ?? today);
-    const {data,error}=await scope.admin.rpc('academyos_read_rehearsals',{
+    const {data,error}=await scope.admin.rpc('academyos_read_rehearsals_with_ensembles',{
       p_workspace:workspaceId,p_revision:scope.revision,p_member:scope.memberId,
       p_from:from,p_through:through,p_campus:campus,p_page:page,
     });
@@ -61,10 +61,12 @@ function rehearsalValues(action:RehearsalAction,body:Record<string,unknown>,toda
   const title=cleanArtsText(body.title,120);
   const group=cleanArtsText(body.group ?? '',80,0);
   const {roomId,date,startsAt,endsAt}=body;
+  const ensembleId=body.ensembleId===''?null:body.ensembleId;
+  if (ensembleId!==undefined && ensembleId!==null && !uuid(ensembleId)) throw new Error('Choose a valid ensemble.');
   if (!title || group===undefined || !uuid(roomId) || !validTaskDate(date) || date<today ||
       typeof startsAt!=='string' || !clockTime.test(startsAt) || typeof endsAt!=='string' || !clockTime.test(endsAt) || startsAt>=endsAt)
     throw new Error('Enter a rehearsal title, room, upcoming date, and an end time after the start time.');
-  return {title,group,roomId,date,startsAt,endsAt,revision};
+  return {title,group,roomId,date,startsAt,endsAt,revision,ensembleId};
 }
 
 export async function POST(request:NextRequest) {
@@ -80,7 +82,7 @@ export async function POST(request:NextRequest) {
     let values;
     try { values=rehearsalValues(action,body,today); }
     catch (error) { return academicReply({error:error instanceof Error?error.message:'Check the rehearsal details.'},400); }
-    const {error}=await scope.admin.rpc('academyos_write_rehearsal',{
+    const {error}=await scope.admin.rpc('academyos_write_rehearsal_with_ensemble',{
       p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
       p_action:action,p_id:id,p_today:today,p_values:values,
     });

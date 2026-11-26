@@ -7,6 +7,7 @@ import {validTaskDate} from '@/lib/staff-tasks';
 import {dateLabel} from '@/lib/teacher/model';
 import {DashIcon as Icon} from './dashboard-icons';
 import {Badge,Field,Modal} from './ui';
+import {RehearsalEnsembleFields} from './performing-arts-ensembles';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 
@@ -134,19 +135,24 @@ export function PerformingArtsRehearsals({workspaceId}:{workspaceId:string}) {
       <span>Page {page+1}</span>
       <button className="button" type="button" disabled={!week?.hasMore||resource.loading||page>=10000} onClick={()=>setPage(page+1)}>Next</button>
     </div>}
-    {editor && week && <RehearsalEditor key={editor.action+editor.id} editor={editor} week={week} date={date} campus={campus}
+    {editor && week && <RehearsalEditor key={editor.action+editor.id} workspaceId={workspaceId} editor={editor} week={week} date={date} campus={campus}
       busy={busy} error={error} onSave={save} onClose={()=>{if (!busy) setEditor(undefined)}}/>}
   </section>;
 }
 
-function RehearsalEditor({editor,week,date,campus,busy,error,onSave,onClose}:{
-  editor:Editor;week:RehearsalWeek;date:string;campus:string;busy:boolean;error:string;
+function RehearsalEditor({workspaceId,editor,week,date,campus,busy,error,onSave,onClose}:{
+  workspaceId:string;editor:Editor;week:RehearsalWeek;date:string;campus:string;busy:boolean;error:string;
   onSave:(event:FormEvent<HTMLFormElement>)=>void;onClose:()=>void;
 }) {
   const {action,record}=editor;
   const [title,submit]=labels[action];
   const preferred=week.rooms.filter(room=>!campus||room.campusId===campus);
   const defaultRoom=record?.roomId ?? (preferred.length===1?preferred[0].id:'');
+  const [roomId,setRoomId]=useState(defaultRoom);
+  const [groupLabel,setGroupLabel]=useState(record?.group ?? '');
+  const roomCampus=week.rooms.find(room=>room.id===roomId)?.campusId;
+  const currentCampus=week.rooms.find(room=>room.id===record?.roomId)?.campusId;
+  const currentEnsemble=record?.ensembleId && currentCampus===roomCampus?{id:record.ensembleId,name:record.group}:undefined;
   const defaultDate=record?.date ?? (date>=week.today?date:week.today);
   const roomName=week.rooms.find(room=>room.id===record?.roomId)?.name;
   return <Modal title={title} eyebrow="" className="arts-asset-editor" onClose={onClose} closeOnBackdrop={!busy}>
@@ -163,13 +169,14 @@ function RehearsalEditor({editor,week,date,campus,busy,error,onSave,onClose}:{
           <p className="arts-asset-context">Cancelling releases this room for another booking.</p>
         </> : <>
           <Field label="Rehearsal title"><input name="title" required maxLength={120} defaultValue={record?.title} placeholder="e.g. Annual day rehearsal"/></Field>
-          <Field label="Group (optional)"><input name="group" maxLength={80} defaultValue={record?.group} placeholder="e.g. Senior choir"/></Field>
-          <Field label="Room"><select name="roomId" required defaultValue={defaultRoom}>
+          <Field label="Room"><select name="roomId" required value={roomId} onChange={event=>setRoomId(event.target.value)}>
             <option value="">Select a room</option>
             {week.rooms.map(room=><option key={room.id} value={room.id}>
               {room.name} · {week.campuses.find(item=>item.id===room.campusId)?.name}
             </option>)}
           </select></Field>
+          <RehearsalEnsembleFields key={roomCampus} workspaceId={workspaceId} campusId={roomCampus} current={currentEnsemble}
+            groupLabel={groupLabel} setGroupLabel={setGroupLabel}/>
           <Field label="Rehearsal date"><input name="date" type="date" required min={week.today} defaultValue={defaultDate}/></Field>
           <div className="arts-asset-fields">
             <Field label="Start time"><input name="startsAt" type="time" required defaultValue={record?.startsAt}/></Field>

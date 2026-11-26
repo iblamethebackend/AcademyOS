@@ -21,11 +21,20 @@ export type DepartmentAssetLoan = {
 };
 export type AssetPage<T> = {records:T[];campuses:AssetCampus[];hasMore:boolean;today:string};
 
+export const ensembleKinds = ['Choir','Band','Dance','Drama','Other'] as const;
+export const ensembleActions = ['create','edit','add_member','remove_member'] as const;
+export type EnsembleAction = typeof ensembleActions[number];
+export type Ensemble = {
+  id:string;campusId:string;name:string;kind:typeof ensembleKinds[number];active:boolean;revision:number;size:number;
+};
+export type EnsembleMember = {id:string;name:string|null};
+export type EnsemblePage<T> = {records:T[];campuses:AssetCampus[];hasMore:boolean};
+
 export const rehearsalActions = ['add_room','schedule','reschedule','cancel'] as const;
 export type RehearsalAction = typeof rehearsalActions[number];
 export type RehearsalRoom = {id:string;name:string;campusId:string};
 export type Rehearsal = {
-  id:string;roomId:string;title:string;group:string;date:string;startsAt:string;endsAt:string;revision:number;cancelled:boolean;
+  id:string;roomId:string;title:string;group:string;date:string;startsAt:string;endsAt:string;revision:number;cancelled:boolean;ensembleId:string|null;
 };
 export type RehearsalWeek = AssetPage<Rehearsal> & {rooms:RehearsalRoom[];from:string;through:string};
 
