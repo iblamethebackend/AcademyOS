@@ -8,6 +8,7 @@ import {AdmissionsOverview} from '@/components/admissions-board';
 import {DirectorFeeOverview} from '@/components/fee-ledger';
 import {CertificateOverview} from '@/components/certificate-requests';
 import {ReportOverview} from '@/components/report-cards';
+import {ApprovalsInbox} from '@/components/approvals-inbox';
 import {DashIcon as Icon} from '@/components/dashboard-icons';
 import {serverSupabase} from '@/lib/supabase/server';
 import {directorOverview} from '@/lib/supabase/staff';
@@ -31,6 +32,7 @@ export default async function DirectorPage(){
   {id:'classes-today',label:'Classes today',href:'#director-live',icon:'calendar'},
   {id:'attendance-today',label:'Attendance by campus',href:'#director-attendance',icon:'check'},
   {id:'teacher-activity',label:'Teacher activity',href:'#director-teacher-activity',icon:'chart'},
+  {id:'approvals',label:'Approvals inbox',href:'#approvals-inbox',icon:'check'},
   {id:'work',label:'Teachers & assigned work',href:'#director-work',icon:'people'},
   {id:'substitutions',label:'Substitutions',href:'#period-substitutions',icon:'calendar'},
   {id:'marks',label:'Marks windows',href:'#marks-windows',icon:'chart'},
@@ -41,6 +43,7 @@ export default async function DirectorPage(){
   {id:'report-cards',label:'Report cards',href:'#director-report-cards',icon:'chart'},
  ]}>
    <DirectorToday workspaceId={overview.workspaceId}/>
+   <ApprovalsInbox workspaceId={overview.workspaceId} view="director"/>
    <AdmissionsOverview workspaceId={overview.workspaceId}/>
    <DirectorFeeOverview workspaceId={overview.workspaceId}/>
    <CertificateOverview workspaceId={overview.workspaceId}/>

@@ -2,7 +2,7 @@ import type { Member, State } from './model';
 
 export const schoolAdminRole = 'School Admin';
 export const workspaceIdPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-export const additionalWorkspaceRoles = ['Teacher', 'Director'] as const;
+export const additionalWorkspaceRoles = ['Teacher', 'Director', 'Science Labs', 'Performing Arts'] as const;
 export type AdditionalWorkspaceRole = (typeof additionalWorkspaceRoles)[number];
 
 type RoleAssignment = {
@@ -15,7 +15,7 @@ type RoleAssignment = {
 export type WorkspaceRoleConfiguration = State & { roleAssignments?: RoleAssignment[] };
 
 export function isAdditionalWorkspaceRole(role: unknown): role is AdditionalWorkspaceRole {
-  return role === 'Teacher' || role === 'Director';
+  return additionalWorkspaceRoles.some(option => option === role);
 }
 
 export function readAdditionalWorkspaceRoles(value: unknown) {

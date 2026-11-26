@@ -11,10 +11,10 @@ import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './report-cards.css';
 
 const endpoint = '/api/staff/report-cards';
-const titles = {draft:'Prepare report cards',publish:'Publish report cards',withdraw:'Withdraw report cards',discard:'Discard draft'};
-const confirmations = {draft:'Report draft prepared.',publish:'Report cards published.',
-  withdraw:'Report cards withdrawn.',discard:'Report draft discarded.'};
-type Editor = {id:string;action:ReportAction;run?:ReportRun};
+const titles = {draft:'Prepare report cards',discard:'Discard draft'};
+const confirmations = {draft:'Report draft prepared.',discard:'Report draft discarded.'};
+type EditAction = Extract<ReportAction,'draft'|'discard'>;
+type Editor = {id:string;action:EditAction;run?:ReportRun};
 
 export function ReportOverview({workspaceId}:{workspaceId:string}) {
   const resource = useAcademicResource<{pending:number;published:number}>(endpoint+'?'+new URLSearchParams({workspaceId,view:'director'}));
@@ -37,7 +37,7 @@ export function StaffReportCards({workspaceId,view}:{workspaceId:string;view:Exc
   const resource = useAcademicResource<ReportQueue>(query+'&page='+page,true);
   const queue = resource.data;
   const previewQuery = preview ? query+'&report='+encodeURIComponent(preview) : undefined;
-  function open(action:ReportAction,run?:ReportRun) {
+  function open(action:EditAction,run?:ReportRun) {
     setError('');
     setEditor({action,id:run?.id ?? crypto.randomUUID(),run});
   }
@@ -62,7 +62,7 @@ export function StaffReportCards({workspaceId,view}:{workspaceId:string;view:Exc
   }
   return <section className="staff-card report-panel" id="staff-report-cards" aria-labelledby="staff-report-cards-title">
     <div className="report-heading">
-      <h2 id="staff-report-cards-title">{view==='exams'?'Report cards':'Report approvals'}</h2>
+      <h2 id="staff-report-cards-title">{view==='exams'?'Report cards':'Campus report cards'}</h2>
       {view==='exams' && queue && <button className="button primary" type="button" disabled={!queue.classes?.length}
         onClick={()=>open('draft')}>Prepare report cards</button>}
     </div>
@@ -76,13 +76,11 @@ export function StaffReportCards({workspaceId,view}:{workspaceId:string;view:Exc
             <small>{run.student_count} {run.student_count===1?'student':'students'}{run.published_on?' · Published '+dateLabel(run.published_on):''}</small></div>
           <Badge tone="neutral">{reportStatuses[run.status]}</Badge>
         </div>
-        {run.withdrawal_reason && <p>{run.withdrawal_reason}</p>}
+        {(run.return_reason ?? run.withdrawal_reason) && <p>{run.return_reason ?? run.withdrawal_reason}</p>}
         <div className="report-actions">
           <button className="button" type="button" aria-expanded={preview===run.id}
             onClick={()=>setPreview(preview===run.id?'':run.id)}>{preview===run.id?'Close preview':'Preview report cards'}</button>
           {view==='exams' && run.status==='draft' && <button className="text-button" type="button" onClick={()=>open('discard',run)}>Discard draft</button>}
-          {view==='principal' && run.status==='draft' && <button className="button primary" type="button" onClick={()=>open('publish',run)}>Publish report cards</button>}
-          {view==='principal' && run.status==='published' && <button className="text-button" type="button" onClick={()=>open('withdraw',run)}>Withdraw report cards</button>}
         </div>
         {preview===run.id && previewQuery && <StaffPreview key={run.id} url={previewQuery}/>}
       </li>)}</ul> : <p>{queue.campusMissing?'Ask School Admin to assign you to a campus.'
@@ -131,12 +129,7 @@ function ReportEditor({editor,queue,query,busy,error,save,close}:{
             <ReportPaging page={page} hasMore={marked.data?.hasMore ?? false} busy={marked.loading} change={setPage}/>
           </fieldset>}
         </>}
-        {action==='publish' && <p>Linked students and guardians will be able to view and print these results after publication.</p>}
         {action==='discard' && <p>The draft will be closed and kept in the report history.</p>}
-        {action==='withdraw' && <>
-          <p>The report will be removed from student and guardian portals. The school will keep the original in its report history.</p>
-          <Field label="Withdrawal reason"><textarea name="reason" required minLength={5} maxLength={300} rows={3}/></Field>
-        </>}
       </fieldset>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="form-actions">
@@ -147,7 +140,7 @@ function ReportEditor({editor,queue,query,busy,error,save,close}:{
   </Modal>;
 }
 
-function StaffPreview({url}:{url:string}) {
+export function StaffPreview({url}:{url:string}) {
   const [selected,setSelected] = useState('');
   const roster = useAcademicResource<ReportPreview>(url);
   const student = selected || roster.data?.students?.[0]?.studentId;
@@ -190,7 +183,7 @@ export function FamilyReportCards({link}:{link:string}) {
           {result.error && <p className="error" role="alert">{result.error} <button className="text-button" onClick={result.reload}>Retry</button></p>}
           {card && <>
             <ReportResults card={card}/>
-            {report.publisher_name && <p>Approved by {report.publisher_name}, Principal</p>}
+            {report.publisher_name && <p>Approved by {report.publisher_name}, {report.publisher_role ?? 'Principal'}</p>}
             <a className="button" href={detailQuery+'&print=1'} target="_blank" rel="noreferrer">Open print view</a>
           </>}
         </div>}

@@ -15,7 +15,7 @@ export type CertificateStage = keyof typeof certificateStages;
 export type CertificateRecord = {
   id:string; kind:CertificateKind; stage:CertificateStage; revision:number; requestedOn:string; issuedOn:string|null;
   student?:string; admissionNo?:string; campus?:string; serial:string|null; finance:boolean; library:boolean;
-  note?:string; approver?:string|null; decisionNote?:string|null;
+  note?:string; approver?:string|null; approverRole?:'Principal'|'Director'; decisionNote?:string|null;
 };
 export type CertificateQueue = {
   records:CertificateRecord[]; today:string; hasMore:boolean; campusMissing?:boolean; students?:{id:string;name:string;admissionNo:string}[];
