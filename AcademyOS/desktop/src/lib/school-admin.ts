@@ -59,13 +59,18 @@ export function preservesDepartmentRecords(current: State, draft: State) {
   });
 }
 
-export type SetupFileTarget = { kind: 'logo' | 'certificate' } | { kind: 'campus'; campusId: string };
+export type SetupFileTarget = { kind: 'logo' | 'certificate' } | { kind: 'campus'; campusId: string; newCampus?: boolean } | { kind: 'member'; memberId: string };
 
 export function setupFileFolder(state: State, target: SetupFileTarget) {
   if (target.kind === 'logo') return 'school-logo';
   if (target.kind === 'certificate') return 'school-certificates';
+  if (target.kind === 'member' && /^[a-z0-9_-]{1,64}$/i.test(target.memberId) &&
+    (state.members.some(member => member.id === target.memberId) ||
+      /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(target.memberId)))return 'member-' + target.memberId;
   if ('campusId' in target && /^[a-z0-9_-]{1,64}$/i.test(target.campusId) &&
-    state.campuses.some(campus => campus.id === target.campusId)) {
+    (state.campuses.some(campus => campus.id === target.campusId) ||
+      target.newCampus === true && state.campuses.length < 2000 &&
+      /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(target.campusId))) {
     return 'campus-' + target.campusId;
   }
 }
@@ -77,8 +82,10 @@ export function validSetupUpload(target: SetupFileTarget, file: {name: string; s
 function setupFiles(state: State) {
   return [
     { attachment: state.brand.logo, folder: 'school-logo' },
+    ...state.members.map(member => ({ attachment: member.photo, folder: 'member-' + member.id })),
     ...state.campuses.flatMap(campus => [
       { attachment: campus.photo, folder: 'campus-' + campus.id },
+      ...(campus.photos ?? []).map(attachment => ({ attachment, folder: 'campus-' + campus.id })),
       { attachment: campus.logo, folder: 'campus-' + campus.id },
     ]),
     ...(state.achievements ?? []).map(achievement => ({ attachment: achievement.certificate, folder: 'school-certificates' })),

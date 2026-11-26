@@ -1,6 +1,17 @@
-import type {Campus,Member,State} from './model';
+import {id,type Campus,type Member,type State} from './model';
+import {validContactNumber} from './phone-input';
 
 export type CampusInChargeDraft={id:string;name:string;email:string};
+export const maxCampusPhotos=10;
+
+export function campusPhotos(campus:Campus){
+ const photos=[...(campus.photo?[campus.photo]:[]),...(campus.photos||[])];
+ return photos.filter((photo,index)=>photos.findIndex(item=>item.path===photo.path)===index);
+}
+
+export function createCampusDraft():Campus{
+ return {id:id(),name:'',city:'',code:'',address:'',phone:'',email:'',inChargeId:'',staffIds:[],studentIds:[]};
+}
 
 export function validCampusPhoto(file:{name:string;size:number}){
  return typeof file.name==='string'&&file.name.length<=180&&Number.isInteger(file.size)&&file.size>0&&file.size<=5*1024*1024&&['png','jpg','jpeg'].includes(file.name.split('.').pop()?.toLowerCase()||'');
@@ -29,15 +40,23 @@ export function validCampusConfiguration(value:unknown):boolean{
   if(!campus||!text(campus.id,64,1)||ids.has(campus.id)||!text(campus.name,60,1)||!text(campus.city,60,1)||!text(campus.code,12,2)||!/^[A-Za-z0-9-]{2,12}$/.test(campus.code)||codes.has(campus.code.toLowerCase()))return false;
   ids.add(campus.id);codes.add(campus.code.toLowerCase());
   if(campus.address!==undefined&&!text(campus.address,500))return false;
+  if(campus.phone!==undefined&&(!text(campus.phone,40)||campus.phone!==''&&!validContactNumber(campus.phone)))return false;
+  if(campus.email!==undefined&&(!text(campus.email,254)||campus.email!==''&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(campus.email)))return false;
+  if(campus.photos!==undefined&&(!Array.isArray(campus.photos)||campus.photos.length>maxCampusPhotos||
+    !campus.photos.every(photo=>!!photo&&validSchoolImage(photo))||
+    new Set(campus.photos.map(photo=>photo.path)).size!==campus.photos.length||
+    new Set(campus.photos.map(photo=>photo.id)).size!==campus.photos.length))return false;
+  if(campus.photos&&campus.photo&&!campus.photos.some(photo=>photo.path===campus.photo!.path))return false;
   if(!validIds(campus.staffIds,staff)||!validIds(campus.studentIds,students))return false;
   if(campus.inChargeId!==undefined&&campus.inChargeId!==''&&(!text(campus.inChargeId,64,1)||!staff.has(campus.inChargeId)||!campus.staffIds?.includes(campus.inChargeId)))return false;
   return validSchoolImage(campus.photo)&&validSchoolImage(campus.logo);
  });
 }
 export function saveCampus(state:State,campus:Campus):State{
- if(state.campuses.length&&!state.campuses.some(item=>item.id===campus.id))throw new Error('Adding another campus is currently unavailable.');
- const saved={...campus,name:campus.name.trim(),city:campus.city.trim(),code:campus.code.trim().toUpperCase(),address:(campus.address||'').trim(),staffIds:Array.from(new Set([...(campus.staffIds||[]),...(campus.inChargeId?[campus.inChargeId]:[])])),studentIds:Array.from(new Set(campus.studentIds||[]))};
+ const saved={...campus,name:campus.name.trim(),city:campus.city.trim(),code:campus.code.trim().toUpperCase(),address:(campus.address||'').trim(),phone:campus.phone?.trim(),email:campus.email?.trim().toLowerCase(),staffIds:Array.from(new Set([...(campus.staffIds||[]),...(campus.inChargeId?[campus.inChargeId]:[])])),studentIds:Array.from(new Set(campus.studentIds||[]))};
  if(saved.address.length<5)throw new Error('Enter the full campus address (at least 5 characters).');
+ if(saved.phone&&!validContactNumber(saved.phone))throw new Error('Enter a valid campus contact number, including its country code.');
+ if(saved.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(saved.email))throw new Error('Enter a valid campus email address.');
  if(state.campuses.some(item=>item.id!==saved.id&&item.code.toLowerCase()===saved.code.toLowerCase()))throw new Error('This campus code is already used. Choose a unique code.');
  const next={...state,campuses:state.campuses.some(item=>item.id===saved.id)?state.campuses.map(item=>item.id===saved.id?saved:item):[...state.campuses,saved]};
  if(!validCampusConfiguration(next))throw new Error('Check the campus details, photo and selected staff or students.');

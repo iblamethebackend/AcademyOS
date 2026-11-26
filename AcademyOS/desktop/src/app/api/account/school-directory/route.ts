@@ -4,6 +4,8 @@ import type {SchoolDirectoryProfile} from '@/lib/school-directory';
 import {adminSupabase} from '@/lib/supabase/admin';
 import {serverSupabase} from '@/lib/supabase/server';
 import {teacherPhotoBucket,teacherPhotoPath} from '@/lib/teacher/profile-photo';
+import {memberPhotoObjectPath} from '@/lib/member-photos';
+import {schoolFilesBucket} from '@/lib/staff-tasks';
 
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 
@@ -52,7 +54,8 @@ export async function GET(request:NextRequest){
     department:state.departments?.find(department=>department.id===member.departmentId)?.name||'',
     phone:'',bio:''
    };
-   if(!accountId)return {profile,photoPath:''};
+   const rosterPhotoPath=memberPhotoObjectPath(member.photo,workspace.id,member.id)||'';
+   if(!accountId)return {profile,photoPath:'',rosterPhotoPath};
    const {data,error}=accountId===user.id?{data:{user},error:null}:await admin.auth.admin.getUserById(accountId);
    if(error&&error.status!==404)throw error;
    const metadata=data.user?.user_metadata;
@@ -60,7 +63,7 @@ export async function GET(request:NextRequest){
    profile.name=readText(metadata?.teacher_profile_name,100)||member.name;
    profile.phone=readText(metadata?.contact_phone,32);
    profile.bio=readText(metadata?.bio,500);
-   return {profile,photoPath:teacherPhotoPath(metadata?.teacher_photo_path,accountId)};
+   return {profile,photoPath:teacherPhotoPath(metadata?.teacher_photo_path,accountId),rosterPhotoPath};
   };
 
   const entries:Awaited<ReturnType<typeof profileFor>>[]=[];
@@ -72,6 +75,12 @@ export async function GET(request:NextRequest){
    const {data}=await admin.storage.from(teacherPhotoBucket).createSignedUrls([...new Set(photos)],3600);
    const signedUrls=new Map(data?.map(file=>[file.path,file.signedUrl]));
    for(const entry of entries)entry.profile.photoUrl=signedUrls.get(entry.photoPath)||undefined;
+  }
+  const rosterPhotos=entries.filter(entry=>!entry.profile.photoUrl&&entry.rosterPhotoPath);
+  if(rosterPhotos.length){
+   const {data}=await admin.storage.from(schoolFilesBucket).createSignedUrls([...new Set(rosterPhotos.map(entry=>entry.rosterPhotoPath))],3600);
+   const signedUrls=new Map(data?.map(file=>[file.path,file.signedUrl]));
+   for(const entry of rosterPhotos)entry.profile.photoUrl=signedUrls.get(entry.rosterPhotoPath)||undefined;
   }
   return reply({profiles:entries.map(entry=>entry.profile)});
  }catch{

@@ -1,5 +1,5 @@
 'use client';
-import {useState,type FormEvent,type RefObject} from 'react';
+import {useEffect,useRef,useState,type FormEvent,type RefObject} from 'react';
 import {InvitePicker} from './invite-picker';
 import {id,roles,type Member} from '@/lib/model';
 import {schoolClassName} from '@/lib/classes';
@@ -9,6 +9,8 @@ import {invitationDepartment,normalizeDepartmentName,suggestedDepartmentPrefix} 
 import {useSetup} from './setup-context';
 import {Modal} from './ui';
 import {DashIcon as Icon} from './dashboard-icons';
+import {preparePassportPhoto} from '@/lib/prepare-passport-photo';
+import {uploadTaskFile} from '@/lib/staff-task-files';
 import './workspace-invite.css';
 
 type TeachingDraft=Omit<TeachingInvitation,'subjects'>&{
@@ -43,6 +45,19 @@ export function WorkspaceInvite({role='Teacher',departmentId='',onClose,anchor,r
  const [error,setError]=useState('');
  const [busy,setBusy]=useState(false);
  const [code,setCode]=useState('');
+ const [newMemberId]=useState(id);
+ const [photo,setPhoto]=useState<File|null>(null),[photoPreview,setPhotoPreview]=useState(''),[photoError,setPhotoError]=useState('');
+ const [preparingPhoto,setPreparingPhoto]=useState(false),[uploadingPhoto,setUploadingPhoto]=useState(false);
+ const photoPicker=useRef<HTMLInputElement>(null),photoVersion=useRef(0);
+ useEffect(()=>{if(!photo){setPhotoPreview('');return}const url=URL.createObjectURL(photo);setPhotoPreview(url);return()=>URL.revokeObjectURL(url)},[photo]);
+ useEffect(()=>()=>{photoVersion.current++},[]);
+ async function choosePhoto(file:File|null){
+  if(!file)return;
+  const version=++photoVersion.current;setPreparingPhoto(true);setPhotoError('');
+  try{const portrait=await preparePassportPhoto(file);if(version===photoVersion.current)setPhoto(portrait)}
+  catch(error){if(version===photoVersion.current){setPhoto(null);setPhotoError(error instanceof Error?error.message:'Choose a readable JPG or PNG photo.')}}
+  finally{if(version===photoVersion.current)setPreparingPhoto(false)}
+ }
  const email=draft.email.trim().toLowerCase();
  const existing=state.members.find(member=>member.email.toLowerCase()===email);
  const classes=state.classes??[];
@@ -54,7 +69,8 @@ export function WorkspaceInvite({role='Teacher',departmentId='',onClose,anchor,r
  }
  async function submit(event:FormEvent){
   event.preventDefault();
-  if(saving||storageError||busy||code)return;
+  if(saving||storageError||busy||preparingPhoto||code)return;
+  if(photoError){setError('Choose a valid passport photo or remove the selection.');return}
   if(!draft.name.trim()){setError('Enter your teammate’s name.');return;}
   if(existing?.status==='Active'){
    setError('This email is already in the school roster. Review its existing invitation in People & invitations.');
@@ -65,13 +81,19 @@ export function WorkspaceInvite({role='Teacher',departmentId='',onClose,anchor,r
    classTeacherOf:teaching.classTeacherOf,
    subjects:teaching.subjects.map(({classId,subject})=>({classId,subject})),
   }:undefined;
-  if(cloud){
-   setBusy(true);
-   setError('');
-   try{
+  setBusy(true);setError('');
+  try{
+   const memberId=existing?.id??newMemberId;
+   let portrait=existing?.photo;
+   if(photo){
+    setUploadingPhoto(true);
+    try{portrait=await uploadTaskFile(photo,memberId,state.school.slug,!!cloud,{kind:'member',memberId})}
+    finally{setUploadingPhoto(false)}
+   }
+   if(cloud){
     const response=await fetch('/api/invitations',{
      method:'POST',headers:{'Content-Type':'application/json'},
-     body:JSON.stringify({...draft,teaching:scope,workspaceId,revision}),
+     body:JSON.stringify({...draft,memberId,photo:portrait,teaching:scope,workspaceId,revision}),
     });
     const result=await response.json();
     if(result.workspace)syncCloud?.(result.workspace);
@@ -79,14 +101,11 @@ export function WorkspaceInvite({role='Teacher',departmentId='',onClose,anchor,r
     if(!response.ok)throw new Error(result.error||'The invitation could not be sent.');
     notify(result.message);
     if(!result.inviteCode)onClose();
-   }catch(error){setError((error as Error).message);}
-   finally{setBusy(false);}
-   return;
-  }
-  try{
+    return;
+   }
    const assignment=invitationDepartment(departments,draft.departmentId);
    const member:Member={
-    id:existing?.id??id(),name:draft.name.trim(),email,role:draft.role,
+    id:memberId,name:draft.name.trim(),email,role:draft.role,photo:portrait,
     departmentId:assignment.departmentId,status:'Invited',
    };
    const assignments=assignInvitedTeacher(state,member,scope);
@@ -94,15 +113,16 @@ export function WorkspaceInvite({role='Teacher',departmentId='',onClose,anchor,r
     ...current,...assignments,departments:assignment.departments,
     members:existing?current.members.map(person=>person.id===member.id?member:person):[...current.members,member],
    }),'Invitation prepared for '+member.name+'. No email sent.');
-  }catch(error){setError((error as Error).message);return;}
-  onClose();
+   onClose();
+  }catch(error){setError((error as Error).message);}
+  finally{setBusy(false);}
  }
  const departmentOptions=[
   {value:'',label:'No department assigned'},
   ...departments.map(d=>({value:d.id,label:d.name,group:'School departments'})),
   ...suggestions.map(name=>({value:suggestedDepartmentPrefix+name,label:name,group:'Suggested departments',disabled:departments.length>=100})),
  ];
- return <Modal title={code?'School invitation code':'Invite a teammate'} eyebrow={state.school.name} className="workspace-invite-modal" onClose={onClose} closeOnBackdrop={!!anchor&&!busy} anchor={anchor} returnFocus={returnFocus} dialogId={dialogId} workspaceMotion={!!anchor}>
+ return <Modal title={code?'School invitation code':'Invite a teammate'} eyebrow={state.school.name} className="workspace-invite-modal" onClose={()=>{if(!busy&&!preparingPhoto)onClose()}} closeOnBackdrop={!!anchor&&!busy&&!preparingPhoto} anchor={anchor} returnFocus={returnFocus} dialogId={dialogId} workspaceMotion={!!anchor}>
   {code?<><div className="invite-body">
    {error&&<p className="invite-error" role="alert"><Icon name="warning" size={17}/>{error}</p>}
    <InvitationCode email={draft.email.trim()} code={code}/>
@@ -111,6 +131,14 @@ export function WorkspaceInvite({role='Teacher',departmentId='',onClose,anchor,r
    <div className="invite-body"><fieldset><legend>Contact details</legend><div className="invite-field-grid">
    <label className="invite-field"><span>Full name</span><div className="invite-control" data-input-frame><Icon name="people" size={17}/><input disabled={busy} aria-label="Teammate name" autoFocus autoComplete="name" required maxLength={70} placeholder="e.g. Priya Sharma" value={draft.name} onChange={e=>{setDraft({...draft,name:e.target.value});setError('')}}/></div></label>
    <label className="invite-field"><span>Work email</span><div className="invite-control" data-input-frame><Icon name="mail" size={17}/><input disabled={busy} aria-label="Teammate email" required type="email" autoComplete="email" maxLength={254} placeholder="name@school.com" value={draft.email} onChange={e=>{setDraft({...draft,email:e.target.value});setError('')}}/></div></label>
+   </div><div className="invite-photo-field">
+    <div className="invite-photo-preview">{photoPreview?<img src={photoPreview} alt="Passport photo preview"/>:<Icon name="people" size={27}/>}</div>
+    <div className="invite-photo-copy"><h3>Passport-size photo <span>Optional</span></h3><p>JPG or PNG, up to 5 MB. Cropped to passport proportions.</p>
+     <input ref={photoPicker} hidden type="file" accept=".jpg,.jpeg,.png" aria-label="Choose teammate passport photo" disabled={busy||preparingPhoto} onChange={event=>{void choosePhoto(event.target.files?.[0]||null);event.target.value=''}}/>
+     <div className="invite-photo-actions"><button type="button" className="invite-cancel" disabled={busy||preparingPhoto} onClick={()=>photoPicker.current?.click()}><Icon name="upload" size={15}/>{preparingPhoto?'Preparing photo...':photo?'Change photo':'Upload photo'}</button>
+      {(photo||photoError)&&<button type="button" className="invite-photo-remove" disabled={busy||preparingPhoto} onClick={()=>{photoVersion.current++;setPhoto(null);setPhotoError('');setError('')}}>Remove</button>}
+     </div>{photoError&&<p className="invite-photo-error" role="alert">{photoError}</p>}
+    </div>
    </div></fieldset>
    <fieldset><legend>School access</legend><div className="invite-field-grid">
    <InvitePicker label="Workspace role" listLabel="Workspace roles" options={roles.map(role=>({value:role,label:role}))} value={draft.role} disabled={busy} onChange={role=>{
@@ -174,7 +202,7 @@ export function WorkspaceInvite({role='Teacher',departmentId='',onClose,anchor,r
    {error&&<p className="invite-error" role="alert"><Icon name="warning" size={17}/>{error}</p>}
    <p className="invite-preview-note"><Icon name="mail" size={16}/>{cloud?'Your teammate will receive an email to verify their address and set a password.':'Preview mode saves the invitation in this browser. No email is sent.'}</p>
    </div>
-   <div className="invite-actions"><button className="invite-cancel" type="button" disabled={busy} onClick={onClose}>Cancel</button><button className="invite-submit" type="submit" disabled={busy||!!saving||storageError}>{busy?'Sending invitation...':cloud?'Send invitation':'Prepare invitation'}<Icon name="arrow" size={16}/></button></div>
+   <div className="invite-actions"><button className="invite-cancel" type="button" disabled={busy||preparingPhoto} onClick={onClose}>Cancel</button><button className="invite-submit" type="submit" disabled={busy||preparingPhoto||!!saving||storageError}>{uploadingPhoto?'Uploading photo...':busy?'Sending invitation...':cloud?'Send invitation':'Prepare invitation'}<Icon name="arrow" size={16}/></button></div>
   </form>}
  </Modal>
 }

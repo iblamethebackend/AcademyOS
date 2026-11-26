@@ -46,14 +46,15 @@ export async function POST(request: NextRequest) {
   const { workspaceId, name, size } = body;
   const target: SetupFileTarget | undefined = body.kind === 'logo' || body.kind === 'certificate'
     ? { kind: body.kind }
-    : body.kind === 'campus' && typeof body.campusId === 'string' ? { kind: 'campus', campusId: body.campusId } : undefined;
+    : body.kind === 'campus' && typeof body.campusId === 'string' ? { kind: 'campus', campusId: body.campusId, newCampus: body.newCampus === true }
+    : body.kind === 'member' && typeof body.memberId === 'string' ? { kind: 'member', memberId: body.memberId } : undefined;
   if (!target || !validSetupUpload(target, { name, size }))
     return reply({ error: 'Choose a supported file for school setup.' }, 400);
   try {
     const access = await ownedSetupFiles(workspaceId);
     if (access.error) return access.error;
     const folder = setupFileFolder(access.state, target);
-    if (!folder) return reply({ error: 'Select a campus in this school.' }, 400);
+    if (!folder) return reply({ error: 'Choose a valid school file target.' }, 400);
     const id = crypto.randomUUID();
     const path = workspaceId + '/' + folder + '/' + id + '.' + name.split('.').pop()!.toLowerCase();
     const { data, error } = await access.files.createSignedUploadUrl(path);

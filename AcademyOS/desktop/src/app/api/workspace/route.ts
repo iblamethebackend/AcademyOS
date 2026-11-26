@@ -10,6 +10,7 @@ import {validDepartmentConfiguration} from '@/lib/departments';
 import {validAchievementConfiguration} from '@/lib/school-achievements';
 import {validCampusConfiguration,validSchoolImage} from '@/lib/campuses';
 import {validClassConfiguration} from '@/lib/classes';
+import {validMemberPhotos} from '@/lib/member-photos';
 import {validStudentPortalGrade} from '@/lib/family-portals';
 import {initialState,slugValid,type State} from '@/lib/model';
 import {makeRegisteredState,schoolRegistrationErrors,type Registration} from '@/lib/school-registration';
@@ -80,7 +81,7 @@ export async function PATCH(request:NextRequest){
    return reply({error:'The school update is incomplete or too large.'},400);
   if(hasOperationalChanges(state))return reply({error:'School Admin can save school setup only.'},403);
   if(!validDepartmentConfiguration(state)||!validAchievementConfiguration(state)||!validCampusConfiguration(state)||
-    !validClassConfiguration(state)||!validSchoolImage(state.brand.logo)||!state.members.length||!state.academic.grades.length||
+    !validClassConfiguration(state)||!validMemberPhotos(state)||!validSchoolImage(state.brand.logo)||!state.members.length||!state.academic.grades.length||
     (state.brand.studentPortalMinGrade!==undefined&&!validStudentPortalGrade(state.brand.studentPortalMinGrade)))
    return reply({error:'Check your school setup and try again.'},400);
 
@@ -95,8 +96,8 @@ export async function PATCH(request:NextRequest){
   if(!row)return stale();
   const current=row.configuration as StoredWorkspaceConfiguration;
   const existingIds=new Set(current.campuses.map(campus=>campus.id));
-  if(state.campuses.length>1&&state.campuses.some(campus=>!existingIds.has(campus.id)))
-   return reply({error:'Adding another campus is currently unavailable.'},400);
+  if(state.campuses.some(campus=>!existingIds.has(campus.id)&&(campus.address?.trim().length??0)<5))
+   return reply({error:'Enter the full address for each new campus.'},400);
   if(!preservesDepartmentRecords(current,state))
    return reply({error:'A department with existing records must keep its workspace type and cannot be removed from setup.'},409);
   if(!validSetupFileChanges(current,state,selected))

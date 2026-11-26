@@ -10,6 +10,7 @@ import {schoolAdminWorkspace} from '@/lib/school-admin';
 import {isSameOrigin} from '@/lib/request-origin';
 import {hashInviteCode,newInviteCode} from '@/lib/supabase/invite-codes';
 import {clerkAccountMode} from '@/lib/clerk-account';
+import {memberPhotoObjectPath} from '@/lib/member-photos';
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 // Read-only diagnostics for verified owners. Never return credentials or roster data.
 export async function GET(){
@@ -54,7 +55,13 @@ export async function POST(request:NextRequest){
   try{assignment=invitationDepartment(state.departments||[],body.departmentId)}catch{return reply({error:'Choose an available school department and try again.'},400)}
   const existing=state.members.find(member=>member.email.toLowerCase()===email);
   if(existing?.status==='Active')return reply({error:'This person is already active.'},409);
-  const member:Member={id:existing?.id??crypto.randomUUID(),name,email,role:body.role,departmentId:assignment.departmentId,status:'Invited'};
+  if(body.memberId!==undefined&&(typeof body.memberId!=='string'||
+    (!existing&&!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(body.memberId))))return reply({error:'Check the invited member and try again.'},400);
+  const memberId=existing?.id??body.memberId??crypto.randomUUID();
+  if(!existing&&state.members.some(member=>member.id===memberId))return reply({error:'This member record already exists. Reload before inviting.'},409);
+  const photo=body.photo===undefined?existing?.photo:body.photo;
+  if(photo!==undefined&&!memberPhotoObjectPath(photo,w.id,memberId))return reply({error:'Choose a valid passport photo uploaded for this teammate in this school.'},400);
+  const member:Member={id:memberId,name,email,role:body.role,departmentId:assignment.departmentId,status:'Invited',...(photo?{photo}:{})};
   let teaching:ReturnType<typeof assignInvitedTeacher>;
   try{teaching=assignInvitedTeacher(state,member,body.teaching)}
   catch(error){return reply({error:error instanceof Error?error.message:'Check the teaching assignments and try again.'},400)}

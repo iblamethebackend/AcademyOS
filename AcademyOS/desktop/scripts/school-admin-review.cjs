@@ -61,6 +61,23 @@ assert.equal(preservesDepartmentRecords(state,{...draft,departments:[{...draft.d
 
 assert.equal(setupFileFolder(state,{kind:'campus',campusId:'c1'}),'campus-c1');
 assert.equal(setupFileFolder(state,{kind:'campus',campusId:'another-school'}),undefined);
+const newCampusId='01234567-1000-4000-8000-000000000003';
+assert.equal(setupFileFolder(state,{kind:'campus',campusId:newCampusId}),undefined);
+assert.equal(setupFileFolder(state,{kind:'campus',campusId:newCampusId,newCampus:true}),'campus-'+newCampusId);
+assert.equal(setupFileFolder(state,{kind:'campus',campusId:'../another-school',newCampus:true}),undefined);
+assert.equal(setupFileFolder(state,{kind:'campus',campusId:'another-school',newCampus:true}),undefined);
+const campusFile=workspaceId+'/campus-'+newCampusId+'/'+filename;
+const newCampusDraft={...draft,campuses:[...draft.campuses,{id:newCampusId,name:'East campus',city:'Delhi',code:'EAST',photo:attachment(campusFile)}]};
+assert.equal(validSetupFileChanges(state,newCampusDraft,workspaceId),true);
+assert.equal(hasSetupFile(state,campusFile,workspaceId),false,'Unsaved draft uploads must not become readable school records.');
+const secondCampusFile=workspaceId+'/campus-'+newCampusId+'/01234567-1000-4000-8000-000000000004.png';
+const galleryDraft={...newCampusDraft,campuses:[...draft.campuses,{...newCampusDraft.campuses.at(-1),photos:[attachment(campusFile),attachment(secondCampusFile)]}]};
+assert.equal(validSetupFileChanges(state,galleryDraft,workspaceId),true);
+assert.equal(hasSetupFile(galleryDraft,secondCampusFile,workspaceId),true,'Saved gallery photos must be accessible through private school storage.');
+assert.equal(hasSetupFile(galleryDraft,secondCampusFile,'another-school'),false);
+const unsafeGallery={...galleryDraft,campuses:[...draft.campuses,{...galleryDraft.campuses.at(-1),photos:[attachment(campusFile),attachment('another-school/campus-'+newCampusId+'/'+filename)]}]};
+assert.equal(validSetupFileChanges(state,unsafeGallery,workspaceId),false,'Gallery uploads must stay in the owning school.');
+assert.equal(validSetupFileChanges(state,{...newCampusDraft,campuses:[...draft.campuses,{...newCampusDraft.campuses.at(-1),photo:attachment('another-school/campus-'+newCampusId+'/'+filename)}]},workspaceId),false);
 assert.equal(hasSetupFile(state,legacyCampusFile,workspaceId),true);
 assert.equal(hasSetupFile(state,taskFile,workspaceId),false);
 assert.equal(hasSetupFile(state,legacyCampusFile,'another-school'),false);
