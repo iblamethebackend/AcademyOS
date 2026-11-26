@@ -148,7 +148,9 @@ function CertificateEditor({editor,data,busy,error,onSave,onClose}:{
           <Field label="Reason for request (optional)"><textarea name="note" rows={3} maxLength={300}/></Field>
         </>}
         {action==='clear_finance' && <p>The ledger will check this student’s outstanding fee balance.</p>}
-        {action==='clear_library' && <p>Confirm that the student has returned library items and cleared any library dues.</p>}
+        {action==='clear_library' && <p>{record?.kind==='transfer'
+          ?'Return any open library loans before clearing this transfer request.'
+          :'Confirm that you have reviewed the student’s library record.'}</p>}
         {action==='issue' && <>
           <p>The register will assign a certificate number and save the student details as of today.</p>
           {record?.kind==='transfer' && <Field label="Leaving date"><input name="departureOn" type="date" max={data.today} required/></Field>}
