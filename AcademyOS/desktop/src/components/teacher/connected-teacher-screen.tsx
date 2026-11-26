@@ -11,12 +11,10 @@ import {ConnectedAcademicTimetable} from './connected-academic-timetable';
 import {ConnectedAttendance} from './connected-attendance';
 import {ConnectedHomework} from './connected-homework';
 import {ConnectedGradebook} from './connected-gradebook';
+import {ConnectedLessonPlanner} from './connected-lesson-planner';
 import {ScienceLabs} from '../science-labs';
 import {TeacherParticipation} from '../arts-participation';
-const connectionStatus: Record<Exclude<TeacherPageId, 'today' | 'work' | 'classes' | 'timetable' | 'attendance' | 'assignments' | 'assessments'>, string> = {
- lessons: 'Lesson plan drafting and publishing are not yet available for school accounts.',
- inbox: 'School messaging is not yet connected.',
-};
+const connectionStatus = 'School messaging is not yet connected.';
 
 export function ConnectedTeacherScreen({account,screen}:{account:TeacherAccount;screen:TeacherPageId}){
  const current=connectedTeacherPages.find(page=>page.id===screen)!;
@@ -25,7 +23,7 @@ export function ConnectedTeacherScreen({account,screen}:{account:TeacherAccount;
  const tasks=<TeacherPanel title="Your assigned work" description="Work shared with you by your school" action={<TeacherBadge>{open.length} open</TeacherBadge>}>
   {account.tasks.length?<div className="tr-panel-body">{account.tasks.map(task=><article className="tr-connected-task" key={task.id}><div><h3>{task.title}</h3><p>{task.description}</p><small>Due {task.dueDate}</small></div><TeacherBadge tone={task.status==='Completed'?'sage':'sand'}>{task.status}</TeacherBadge></article>)}</div>:<TeacherEmpty icon="check" title="A clear start" description="No tasks assigned yet. Work from your school will appear here."/>}
  </TeacherPanel>;
- return <>{screen!=='today'&&<TeacherHeading eyebrow={current.group} title={current.label} description={account.school+' / '+account.department}><span className="tr-year"><Icon name="book" size={16}/>{account.academicYear}</span></TeacherHeading>}
+ return <>{screen!=='today'&&<TeacherHeading eyebrow={current.group} title={current.label} description={screen==='lessons'?account.school:account.school+' / '+account.department}><span className="tr-year"><Icon name="book" size={16}/>{account.academicYear}</span></TeacherHeading>}
  {screen==='today'?<>
   <WorkspaceSummary context={account.school+' · '+account.academicYear} title="Make room for great teaching." description="Your assigned classes and the work shared with you by your school." action={<Link href="/teacher/work">View assigned work</Link>} stats={[
    {label:'Assigned classes',value:account.classes.length,note:account.department},
@@ -44,6 +42,7 @@ export function ConnectedTeacherScreen({account,screen}:{account:TeacherAccount;
   :screen==='attendance'?<Suspense fallback={<p role="status">Loading attendance…</p>}><ConnectedAttendance workspaceId={account.workspaceId}/></Suspense>
   :screen==='assignments'?<ConnectedHomework key={account.workspaceId} workspaceId={account.workspaceId}/>
   :screen==='assessments'?<ConnectedGradebook key={account.workspaceId} workspaceId={account.workspaceId}/>
-  :<TeacherPanel title={current.label}><TeacherEmpty icon={current.icon} title="School connection pending" description={connectionStatus[screen]}/><Link className="button" href="/teacher/work">View assigned work</Link></TeacherPanel>}
+  :screen==='lessons'?<ConnectedLessonPlanner key={account.workspaceId} workspaceId={account.workspaceId}/>
+ :<TeacherPanel title={current.label}><TeacherEmpty icon={current.icon} title="School connection pending" description={connectionStatus}/><Link className="button" href="/teacher/work">View assigned work</Link></TeacherPanel>}
  </>;
 }
