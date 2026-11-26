@@ -1,6 +1,7 @@
 'use client';
 
-import {useDeferredValue,useState,type FormEvent} from 'react';
+import {useDeferredValue,useEffect,useState,type FormEvent} from 'react';
+import {artsReservationChangeEvent} from '@/lib/arts-performances';
 import {shiftSchoolDate} from '@/lib/academic-timetable';
 import {assetCategories,assetConditions,assetViews,type AssetAction,type AssetBorrower,type AssetCampus,
   type AssetCondition,type AssetPage,type AssetView,type BorrowerKind,type DepartmentAsset,type DepartmentAssetLoan} from '@/lib/performing-arts';
@@ -38,6 +39,14 @@ export function PerformingArtsAssets({workspaceId}:{workspaceId:string}) {
   const [message,setMessage]=useState('');
   const params=new URLSearchParams({workspaceId,view,page:String(page),q:search,...(campus?{campus}:{})});
   const resource=useAcademicResource<AssetPage<DepartmentAsset|DepartmentAssetLoan>>(endpoint+'?'+params,true);
+  const {reload}=resource;
+  useEffect(()=>{
+    function refresh(event:Event) {
+      if (event instanceof CustomEvent && event.detail===workspaceId) reload();
+    }
+    window.addEventListener(artsReservationChangeEvent,refresh);
+    return ()=>window.removeEventListener(artsReservationChangeEvent,refresh);
+  },[workspaceId,reload]);
   const data=resource.data;
   const campusNames=new Map(data?.campuses.map(item=>[item.id,item.name]));
 
@@ -92,6 +101,7 @@ export function PerformingArtsAssets({workspaceId}:{workspaceId:string}) {
           <h3>{record.name} <small>{record.code}</small></h3>
           {'category' in record ? <>
             <p>{[record.category,campusNames.get(record.campusId),record.location].filter(Boolean).join(' · ')}</p>
+            {record.nextReservedOn && <p>{record.nextReservedOn===data.today?'Reserved today':'Reserved '+dateLabel(record.nextReservedOn)}</p>}
             {record.conditionNote && <p>{record.conditionNote}</p>}
           </> : <>
             <p>{record.borrowerName} · {record.borrowerKind==='student'?'Student':'Staff'} · {campusNames.get(record.campusId)}</p>
@@ -105,7 +115,7 @@ export function PerformingArtsAssets({workspaceId}:{workspaceId:string}) {
               <Badge tone={record.condition==='needs_repair'?'sand':'neutral'}>{assetConditions[record.condition]}</Badge>}
             <button type="button" className="text-button" onClick={()=>open('edit',{asset:record})}>Edit</button>
             {!record.onLoan && <button type="button" className="text-button" onClick={()=>open('condition',{asset:record})}>Update condition</button>}
-            {!record.onLoan && record.condition!=='needs_repair' &&
+            {!record.onLoan && record.condition!=='needs_repair' && record.nextReservedOn!==data.today &&
               <button type="button" className="button" onClick={()=>open('checkout',{asset:record})}>Check out</button>}
           </> : record.conditionIn ? <Badge tone={record.conditionIn==='needs_repair'?'sand':'neutral'}>{assetConditions[record.conditionIn]}</Badge>
             : <>{record.overdue && <Badge tone="sand">Overdue</Badge>}
@@ -124,7 +134,9 @@ export function PerformingArtsAssets({workspaceId}:{workspaceId:string}) {
   </section>;
 }
 
-function BorrowerFields({workspaceId,campus,today}:{workspaceId:string;campus:string;today:string}) {
+function BorrowerFields({workspaceId,campus,today,reservedOn}:{workspaceId:string;campus:string;today:string;reservedOn:string|null}) {
+  const usualDue=shiftSchoolDate(today,7);
+  const maxDue=reservedOn?shiftSchoolDate(reservedOn,-1):undefined;
   const [kind,setKind]=useState<BorrowerKind>('student');
   const [query,setQuery]=useState('');
   const search=useDeferredValue(query.trim());
@@ -144,7 +156,9 @@ function BorrowerFields({workspaceId,campus,today}:{workspaceId:string;campus:st
       <option value="">{resource.loading?'Loading borrowers…':resource.data?.records.length?'Choose a borrower':'No matching borrowers'}</option>
       {resource.data?.records.map(person=><option key={person.id} value={person.id}>{[person.name,person.reference].filter(Boolean).join(' · ')}</option>)}
     </select></Field>
-    <Field label="Due date"><input name="dueOn" type="date" required min={today} defaultValue={shiftSchoolDate(today,7)}/></Field>
+    <Field label="Due date" hint={reservedOn?'Return before the '+dateLabel(reservedOn)+' reservation.':undefined}>
+      <input name="dueOn" type="date" required min={today} max={maxDue} defaultValue={maxDue&&maxDue<usualDue?maxDue:usualDue}/>
+    </Field>
   </>;
 }
 
@@ -176,7 +190,7 @@ function AssetEditor({editor,workspaceId,campuses,campus,today,busy,error,onSave
           </select></Field>}
           <Field label="Storage location (optional)"><input name="location" maxLength={100} defaultValue={asset?.location}/></Field>
         </>}
-        {action==='checkout' && asset && <BorrowerFields workspaceId={workspaceId} campus={asset.campusId} today={today}/>}
+        {action==='checkout' && asset && <BorrowerFields workspaceId={workspaceId} campus={asset.campusId} today={today} reservedOn={asset.nextReservedOn}/>}
         {(action==='add'||action==='return'||action==='condition') && <Field label={action==='return'?'Return condition':'Condition'}>
           <select name="condition" value={condition} onChange={event=>setCondition(event.target.value as AssetCondition)}>
             {(Object.keys(assetConditions) as AssetCondition[]).map(value=><option key={value} value={value}>{assetConditions[value]}</option>)}
