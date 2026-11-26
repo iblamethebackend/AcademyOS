@@ -15,8 +15,10 @@ export function TeacherShell({children}:{children:ReactNode}){
  const path=usePathname(),{account,state,ready,online,storageError,toast}=useTeacher();
  const [panel,setPanel]=useState<'search'|'profile'|null>(null),[query,setQuery]=useState('');
  const scroll=useRef<HTMLDivElement>(null);
- const pages=account?connectedTeacherPages:teacherPages;
- const current=pages.find(item=>item.path===path)||teacherPages[0],unread=account?0:state.messages.filter(message=>message.unread).length;
+ const allPages=account?connectedTeacherPages:teacherPages;
+ const isClassTeacher=account?.classes.some(item=>item.role==='Class teacher');
+ const pages=allPages.filter(item=>item.id!=='my-class'||isClassTeacher);
+ const current=allPages.find(item=>item.path===path)||teacherPages[0],unread=account?0:state.messages.filter(message=>message.unread).length;
  useEffect(()=>{setPanel(null);scroll.current?.scrollTo(0,0)},[path]);
  const navigationGroups=[
   {id:'day',label:'School day',group:'YOUR SCHOOL DAY',icon:'calendar'},

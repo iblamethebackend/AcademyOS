@@ -1,13 +1,13 @@
 'use client';
 import Link from 'next/link';
 import type {ComponentProps} from 'react';
-import {teacherPages} from '@/lib/teacher/model';
+import {connectedTeacherPages} from '@/lib/teacher/model';
 import {useTeacher} from './teacher-context';
 
 export function TeacherTabLink(props:ComponentProps<typeof Link>){
  const {account}=useTeacher();
  const href=props.href;
- if(!account||typeof href!=='string'||!teacherPages.some(page=>page.path===href))return <Link {...props}/>;
+ if(!account||typeof href!=='string'||!connectedTeacherPages.some(page=>page.path===href))return <Link {...props}/>;
  // Connected tabs are views of the account already loaded by the teacher layout.
  return <Link {...props} prefetch={false} onNavigate={event=>{
   event.preventDefault();
