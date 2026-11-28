@@ -5,6 +5,8 @@ import { serverSupabase } from './server';
 import { staffMembership } from './staff';
 import { periodLabels, periodTeacherSubjects, type TimetablePeriod } from '@/lib/academic-timetable';
 import type { WorkspaceRoleConfiguration } from '@/lib/workspace-roles';
+import {facilitiesRole} from '@/lib/facilities';
+import {sportsRole} from '@/lib/sports-pe';
 import {transportRole} from '@/lib/transport';
 
 export const academicReply = (body: unknown, status = 200) => NextResponse.json(body, {status,headers:{'Cache-Control':'private, no-store'}});
@@ -23,7 +25,7 @@ export function academicDatabaseError(error: unknown) {
   return academicReply({error:'School timetable and attendance could not be reached. Try again shortly.'},503);
 }
 
-export async function academicScope(workspaceId: string, role: 'owner' | 'teacher' | 'office' | 'coverage' | 'principal' | 'director' | 'admissions' | 'finance' | 'library' | 'labs' | 'performing_arts' | 'transport') {
+export async function academicScope(workspaceId: string, role: 'owner' | 'teacher' | 'office' | 'coverage' | 'principal' | 'director' | 'admissions' | 'finance' | 'library' | 'labs' | 'performing_arts' | 'sports' | 'facilities' | 'transport') {
   const client = await serverSupabase();
   const {data:{user},error:authError} = await client.auth.getUser();
   if (authError || !user?.email_confirmed_at)
@@ -39,7 +41,7 @@ export async function academicScope(workspaceId: string, role: 'owner' | 'teache
   const allowedRoles = role === 'teacher' ? ['Teacher'] : role === 'office' ? ['Front office']
     : role === 'principal' ? ['Principal'] : role === 'director' ? ['Director'] : role === 'admissions' ? ['Admissions','Front office']
     : role === 'finance' ? ['Finance'] : role === 'library' ? ['Library'] : role === 'labs' ? ['Science Labs']
-    : role === 'performing_arts' ? ['Performing Arts'] : role === 'transport' ? [transportRole] : ['Front office','Director'];
+    : role === 'performing_arts' ? ['Performing Arts'] : role === 'sports' ? [sportsRole] : role === 'facilities' ? [facilitiesRole] : role === 'transport' ? [transportRole] : ['Front office','Director'];
   const access = await staffMembership(user.id,undefined,workspaceId,{email:user.email,allowedRoles});
   if (!access) return {failure:academicReply({error:role==='teacher'
     ? 'An active Teacher assignment in this school is required.'
@@ -50,7 +52,9 @@ export async function academicScope(workspaceId: string, role: 'owner' | 'teache
     : role === 'library' ? 'An active Library assignment in this school is required.'
     : role === 'labs' ? 'An active Science Labs assignment in this school is required.'
     : role === 'performing_arts' ? 'An active Performing Arts assignment in this school is required.'
+    : role === 'sports' ? 'An active Sports & PE assignment in this school is required.'
     : role === 'transport' ? 'An active Transport assignment in this school is required.'
+    : role === 'facilities' ? 'An active Facilities & Stores assignment in this school is required.'
     : 'An active Front office or Director assignment in this school is required.'},403)};
   return {
     admin,userId:user.id,ownerId:access.workspace.owner_id,revision:access.workspace.revision,state:access.state,

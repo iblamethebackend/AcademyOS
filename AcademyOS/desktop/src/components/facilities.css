@@ -1,0 +1,20 @@
+.facilities-order { align-items: flex-start; }
+.facilities-note { white-space: pre-wrap; }
+.facilities-order details { margin-top: 8px; color: var(--muted); font-size: .875rem; }
+.facilities-order summary { cursor: pointer; }
+.facilities-order details ul { padding-inline-start: 16px; margin: 6px 0 0; }
+.facilities-summary { margin-top: 12px; }
+.facilities-summary dl {
+  flex: 2 1 22rem;
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 8px 16px;
+  margin: 0;
+}
+.facilities-summary dt { color: var(--muted); overflow-wrap: anywhere; }
+.facilities-summary dd { margin: 2px 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { .facilities-summary dl { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
+.facilities-asset-summary dl { grid-template-columns: repeat(5,minmax(0,1fr)); }
+@media (max-width: 740px) { .facilities-asset-summary dl { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 520px) { .facilities-asset-summary dl { grid-template-columns: repeat(2,minmax(0,1fr)); } }

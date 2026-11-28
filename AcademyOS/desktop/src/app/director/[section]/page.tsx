@@ -1,9 +1,19 @@
+import {StorePurchases} from '@/components/store-purchases';
+import {DirectorStores} from '@/components/facilities-stores';
 import {notFound,permanentRedirect} from 'next/navigation';
 import {DirectorToday} from '@/components/director-today';
 import {DirectorApprovals} from '@/components/director/frame';
 import {directorPages,legacyDirectorPage} from '@/components/director/navigation';
 import {PeriodSubstitutions} from '@/components/period-substitutions';
+import {DirectorSafetyAudits} from '@/components/facilities-safety';
+import {DirectorFacilitiesAssets} from '@/components/facilities-assets';
+import {DirectorFacilities} from '@/components/facilities';
+import {HousePointsPanel} from '@/components/house-points';
+import {DirectorAwardsTally} from '@/components/sports-awards';
+import {SportsFitness} from '@/components/sports-fitness';
+import {SportsBookings} from '@/components/sports-bookings';
 import {TransportIncidentInbox} from '@/components/transport-incidents';
+import {DirectorSportsSummary} from '@/components/sports-pe';
 import {DirectorMarks} from '@/components/director-marks';
 import {DirectorFamilyNotices} from '@/components/director-family-notices';
 import {AdmissionsOverview} from '@/components/admissions-board';
@@ -47,6 +57,8 @@ export default async function Page({params,searchParams}:Props) {
     'report-cards': <ReportOverview workspaceId={workspaceId}/>,
     substitutions: <PeriodSubstitutions workspaceId={workspaceId} readonly/>,
     'marks-windows': <DirectorMarks workspaceId={workspaceId}/>,
+    sports: <><DirectorSportsSummary workspaceId={workspaceId}/><SportsBookings workspaceId={workspaceId} readOnly/><SportsFitness workspaceId={workspaceId} readOnly/><DirectorAwardsTally workspaceId={workspaceId}/><HousePointsPanel workspaceId={workspaceId} view="standings"/></>,
+    facilities: <><DirectorFacilities workspaceId={workspaceId}/><DirectorSafetyAudits workspaceId={workspaceId}/><SportsBookings workspaceId={workspaceId} facilities readOnly/><DirectorFacilitiesAssets workspaceId={workspaceId}/><DirectorStores workspaceId={workspaceId}/><StorePurchases workspaceId={workspaceId} view="director"/></>,
     'transport-incidents': <TransportIncidentInbox workspaceId={workspaceId} audience="director"/>,
     'family-notices': <DirectorFamilyNotices workspaceId={workspaceId}/>,
   };

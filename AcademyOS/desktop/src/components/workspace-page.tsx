@@ -6,6 +6,7 @@ import { SchoolOverview, SchoolOverviewPanel } from './school-overview';
 import { AcademicYearSkeleton } from './academic-year-skeleton';
 import { workspacePages } from '@/lib/workspace';
 import {WorkspaceApprovalRouting} from './workspace-approval-routing';
+import {useSetup} from './setup-context';
 
 function SectionLoading() {
   return <div className="workspace-inline-skeleton" role="status">
@@ -22,6 +23,7 @@ const LifecycleScreen = dynamic(() => import('./setup-launch').then(module => mo
 const WorkspaceDepartments = dynamic(() => import('./workspace-departments').then(module => module.WorkspaceDepartments), { loading });
 const WorkspaceCampuses = dynamic(() => import('./workspace-campuses').then(module => module.WorkspaceCampuses), { loading });
 const WorkspaceStaffActivity = dynamic(() => import('./workspace-staff-activity').then(module => module.WorkspaceStaffActivity), { loading });
+const HousePointsPanel = dynamic(() => import('./house-points').then(module => module.HousePointsPanel), { loading });
 const WorkspaceTimetable = dynamic(() => import('./workspace-timetable').then(module => module.WorkspaceTimetable), { loading });
 
 const screens = {
@@ -41,10 +43,12 @@ export function WorkspacePage({ section, view, record, initialClass }: {
   record?: string;
   initialClass?: string;
 }) {
+  const {workspaceId,cloud} = useSetup();
   if (section === 'overview' || section === 'operations') return <SchoolOverview administration={section === 'operations'}/>;
   if (section === 'people') return <PeopleScreen key={JSON.stringify([view, record, initialClass])} initialView={view} initialRecord={record} initialClass={initialClass}/>;
   const meta = workspacePages.find(page => page.id === section)!;
   const Screen = screens[section as keyof typeof screens];
   if (section === 'staff-activity') return <SchoolOverviewPanel current={2}><Screen/></SchoolOverviewPanel>;
-  return <><WorkspaceHeader title={meta.label} description={meta.description}/>{section==='settings'&&<WorkspaceApprovalRouting/>}<Screen/></>;
+  return <><WorkspaceHeader title={meta.label} description={meta.description}/>{section==='settings'&&<WorkspaceApprovalRouting/>}<Screen/>
+    {section==='academics'&&cloud&&workspaceId&&<HousePointsPanel key={workspaceId} workspaceId={workspaceId} view="setup"/>}</>;
 }

@@ -1,5 +1,6 @@
 'use client';
 import {Suspense} from 'react';
+import {FacilitiesOrders} from '../facilities';
 import {WorkspaceSummary} from '../role-dashboard/workspace-summary';
 import {SchoolDirectory} from '../school-directory';
 import {TeacherTabLink as Link} from './teacher-tab-link';
@@ -45,6 +46,7 @@ export function ConnectedTeacherScreen({account,screen}:{account:TeacherAccount;
   :screen==='assignments'?<ConnectedHomework key={account.workspaceId} workspaceId={account.workspaceId}/>
   :screen==='assessments'?<ConnectedGradebook key={account.workspaceId} workspaceId={account.workspaceId}/>
   :screen==='lessons'?<ConnectedLessonPlanner key={account.workspaceId} workspaceId={account.workspaceId}/>
+ :screen==='facilities'?<FacilitiesOrders workspaceId={account.workspaceId} view="mine"/>
  :<TeacherPanel title={current.label}><TeacherEmpty icon={current.icon} title="School connection pending" description={connectionStatus}/><Link className="button" href="/teacher/work">View assigned work</Link></TeacherPanel>}
  </>;
 }

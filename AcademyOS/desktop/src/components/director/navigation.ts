@@ -1,6 +1,6 @@
 import {
   Activity, ArrowLeftRight, Award, CalendarDays, ClipboardCheck, FileChartColumn, House,
-  Inbox, Megaphone, NotebookPen, TriangleAlert, UserRoundPlus, UsersRound, WalletCards,
+  Inbox, Megaphone, NotebookPen, Trophy, TriangleAlert, UserRoundPlus, UsersRound, WalletCards, Wrench,
 } from 'lucide-react';
 import type {NavigationGroup,NavigationItem} from '../ui/workspace-navigation-shell';
 
@@ -28,6 +28,8 @@ export const directorGroups = [
   {label:'Operations',items:[
     {id:'admissions-pipeline',label:'Admissions pipeline',href:'/director/admissions-pipeline',icon:UserRoundPlus,legacy:['director-admissions','admissions']},
     {id:'fee-collection',label:'Fee collection',href:'/director/fee-collection',icon:WalletCards,legacy:['director-fees']},
+    {id:'sports',label:'Sports & PE',href:'/director/sports',icon:Trophy,legacy:[]},
+    {id:'facilities',label:'Facilities & Stores',href:'/director/facilities',icon:Wrench,legacy:[]},
     {id:'transport-incidents',label:'Transport incidents',href:'/director/transport-incidents',icon:TriangleAlert,legacy:[]},
   ]},
   {items:[

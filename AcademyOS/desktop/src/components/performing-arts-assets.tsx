@@ -2,6 +2,7 @@
 
 import {useDeferredValue,useEffect,useState,type FormEvent} from 'react';
 import {artsReservationChangeEvent} from '@/lib/arts-performances';
+import {sportsEquipmentCategories} from '@/lib/sports-pe';
 import {shiftSchoolDate} from '@/lib/academic-timetable';
 import {assetCategories,assetConditions,assetViews,type AssetAction,type AssetBorrower,type AssetCampus,
   type AssetCondition,type AssetPage,type AssetView,type BorrowerKind,type DepartmentAsset,type DepartmentAssetLoan} from '@/lib/performing-arts';
@@ -10,7 +11,15 @@ import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 
-const endpoint='/api/staff/performing-arts';
+const equipment = {
+  arts: {endpoint:'/api/staff/performing-arts',id:'performing-arts-assets',title:'Performing Arts assets',
+    description:'Track instruments, costumes, props, and stage equipment across your assigned campuses.',
+    categories:assetCategories,example:'e.g. Student violin',empty:'Register an instrument, costume, prop, or piece of stage equipment.'},
+  sports: {endpoint:'/api/staff/sports/equipment',id:'sports-equipment',title:'Sports equipment',
+    description:'Track equipment loans, returns, and condition at your assigned campuses.',
+    categories:sportsEquipmentCategories,example:'e.g. Match football',empty:'Register the first piece of sports equipment.'},
+} as const;
+type Equipment = (typeof equipment)[keyof typeof equipment];
 const actionCopy:Record<AssetAction,[title:string,button:string,success:string]> = {
   add:['Register an asset','Register asset','Asset registered.'],
   edit:['Edit asset','Save changes','Asset updated.'],
@@ -18,8 +27,7 @@ const actionCopy:Record<AssetAction,[title:string,button:string,success:string]>
   return:['Record a return','Record return','Return recorded.'],
   condition:['Update condition','Save condition','Condition updated.'],
 };
-const emptyCopy:Record<AssetView,string> = {
-  assets:'Register an instrument, costume, prop, or piece of stage equipment.',
+const emptyCopy:Record<Exclude<AssetView,'assets'>,string> = {
   loans:'No assets are on loan.',
   overdue:'No overdue loans.',
   repairs:'No assets need repair.',
@@ -27,7 +35,10 @@ const emptyCopy:Record<AssetView,string> = {
 };
 type Editor = {id:string;action:AssetAction;asset?:DepartmentAsset;loan?:DepartmentAssetLoan};
 
-export function PerformingArtsAssets({workspaceId}:{workspaceId:string}) {
+export function DepartmentAssets({workspaceId,department='arts'}:{workspaceId:string;department?:keyof typeof equipment}) {
+  const config=equipment[department];
+  const {endpoint}=config;
+  const headingId=department==='arts'?'arts-assets-title':config.id+'-title';
   const [view,setView]=useState<AssetView>('assets');
   const [campus,setCampus]=useState('');
   const [page,setPage]=useState(0);
@@ -41,12 +52,13 @@ export function PerformingArtsAssets({workspaceId}:{workspaceId:string}) {
   const resource=useAcademicResource<AssetPage<DepartmentAsset|DepartmentAssetLoan>>(endpoint+'?'+params,true);
   const {reload}=resource;
   useEffect(()=>{
+    if (department!=='arts') return;
     function refresh(event:Event) {
       if (event instanceof CustomEvent && event.detail===workspaceId) reload();
     }
     window.addEventListener(artsReservationChangeEvent,refresh);
     return ()=>window.removeEventListener(artsReservationChangeEvent,refresh);
-  },[workspaceId,reload]);
+  },[workspaceId,reload,department]);
   const data=resource.data;
   const campusNames=new Map(data?.campuses.map(item=>[item.id,item.name]));
 
@@ -72,9 +84,9 @@ export function PerformingArtsAssets({workspaceId}:{workspaceId:string}) {
     } finally {setBusy(false)}
   }
 
-  return <section id="performing-arts-assets" className="arts-assets" aria-labelledby="arts-assets-title">
+  return <section id={config.id} className="arts-assets" aria-labelledby={headingId}>
     <header className="arts-assets-heading">
-      <div><h2 id="arts-assets-title">Performing Arts assets</h2><p>Track instruments, costumes, props, and stage equipment across your assigned campuses.</p></div>
+      <div><h2 id={headingId}>{config.title}</h2><p>{config.description}</p></div>
       {!!data?.campuses.length && view==='assets' && <button className="button primary" type="button" onClick={()=>open('add')}>Register asset</button>}
     </header>
     <nav className="arts-assets-tabs" aria-label="Asset views">
@@ -123,18 +135,18 @@ export function PerformingArtsAssets({workspaceId}:{workspaceId:string}) {
         </div>
       </li>)}
     </ul> : <p className="arts-assets-message">{!data.campuses.length?'Ask your School Admin to assign you to a campus to manage its assets.'
-      : search?'No records match that search.':emptyCopy[view]}</p>)}
+      : search?'No records match that search.':view==='assets'?config.empty:emptyCopy[view]}</p>)}
     {(page>0 || data?.hasMore) && <div className="arts-assets-pagination">
       <button className="button" type="button" disabled={!page||resource.loading} onClick={()=>setPage(page-1)}>Previous</button>
       <span>Page {page+1}</span>
       <button className="button" type="button" disabled={!data?.hasMore||resource.loading||page>=10000} onClick={()=>setPage(page+1)}>Next</button>
     </div>}
-    {editor && data && <AssetEditor key={editor.action+editor.id} editor={editor} workspaceId={workspaceId} campuses={data.campuses}
+    {editor && data && <AssetEditor key={editor.action+editor.id} editor={editor} config={config} workspaceId={workspaceId} campuses={data.campuses}
       campus={campus} today={data.today} busy={busy} error={error} onSave={save} onClose={()=>{if (!busy) setEditor(undefined)}}/>}
   </section>;
 }
 
-function BorrowerFields({workspaceId,campus,today,reservedOn}:{workspaceId:string;campus:string;today:string;reservedOn:string|null}) {
+function BorrowerFields({endpoint,workspaceId,campus,today,reservedOn}:{endpoint:string;workspaceId:string;campus:string;today:string;reservedOn:string|null}) {
   const usualDue=shiftSchoolDate(today,7);
   const maxDue=reservedOn?shiftSchoolDate(reservedOn,-1):undefined;
   const [kind,setKind]=useState<BorrowerKind>('student');
@@ -162,8 +174,8 @@ function BorrowerFields({workspaceId,campus,today,reservedOn}:{workspaceId:strin
   </>;
 }
 
-function AssetEditor({editor,workspaceId,campuses,campus,today,busy,error,onSave,onClose}:{
-  editor:Editor;workspaceId:string;campuses:AssetCampus[];campus:string;today:string;busy:boolean;error:string;
+function AssetEditor({editor,config,workspaceId,campuses,campus,today,busy,error,onSave,onClose}:{
+  editor:Editor;config:Equipment;workspaceId:string;campuses:AssetCampus[];campus:string;today:string;busy:boolean;error:string;
   onSave:(event:FormEvent<HTMLFormElement>)=>void;onClose:()=>void;
 }) {
   const {action,asset,loan}=editor;
@@ -177,11 +189,11 @@ function AssetEditor({editor,workspaceId,campuses,campus,today,busy,error,onSave
       <fieldset disabled={busy}>
         {!assetForm && <p className="arts-asset-context"><strong>{asset?.name ?? loan?.name}</strong> · {asset?.code ?? loan?.code}{loan && ' · '+loan.borrowerName}</p>}
         {assetForm && <>
-          <Field label="Asset name"><input name="name" required maxLength={100} defaultValue={asset?.name} placeholder="e.g. Student violin"/></Field>
+          <Field label="Asset name"><input name="name" required maxLength={100} defaultValue={asset?.name} placeholder={config.example}/></Field>
           <div className="arts-asset-fields">
             <Field label="Asset code"><input name="code" required maxLength={48} defaultValue={asset?.code}/></Field>
-            <Field label="Category"><select name="category" required defaultValue={asset?.category ?? 'Instrument'}>
-              {assetCategories.map(category=><option key={category}>{category}</option>)}
+            <Field label="Category"><select name="category" required defaultValue={asset?.category ?? config.categories[0]}>
+              {config.categories.map(category=><option key={category}>{category}</option>)}
             </select></Field>
           </div>
           {action==='add' && <Field label="Campus"><select name="campusId" required defaultValue={campus || (campuses.length===1?campuses[0].id:'')}>
@@ -190,7 +202,7 @@ function AssetEditor({editor,workspaceId,campuses,campus,today,busy,error,onSave
           </select></Field>}
           <Field label="Storage location (optional)"><input name="location" maxLength={100} defaultValue={asset?.location}/></Field>
         </>}
-        {action==='checkout' && asset && <BorrowerFields workspaceId={workspaceId} campus={asset.campusId} today={today} reservedOn={asset.nextReservedOn}/>}
+        {action==='checkout' && asset && <BorrowerFields endpoint={config.endpoint} workspaceId={workspaceId} campus={asset.campusId} today={today} reservedOn={asset.nextReservedOn}/>}
         {(action==='add'||action==='return'||action==='condition') && <Field label={action==='return'?'Return condition':'Condition'}>
           <select name="condition" value={condition} onChange={event=>setCondition(event.target.value as AssetCondition)}>
             {(Object.keys(assetConditions) as AssetCondition[]).map(value=><option key={value} value={value}>{assetConditions[value]}</option>)}

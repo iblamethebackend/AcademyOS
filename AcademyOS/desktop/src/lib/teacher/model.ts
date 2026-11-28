@@ -24,6 +24,7 @@ export const connectedTeacherPages = [
   : page.id === 'assignments' ? {...page, label: 'Homework'}
   : page.id === 'assessments' ? {...page, label: 'Gradebook'} : page),
  {id:'my-class',path:'/teacher/my-class',label:'My Class',icon:'cap',group:'YOUR SCHOOL DAY'},
+ {id:'facilities',path:'/teacher/facilities',label:'Maintenance',icon:'building',group:'YOUR WORKSPACE'},
 ] as const;
 export type TeacherPageId=typeof teacherPages[number]['id'];
 export type ConnectedTeacherPageId=typeof connectedTeacherPages[number]['id'];

@@ -1,3 +1,5 @@
+import {StorePurchases} from '@/components/store-purchases';
+import {FacilitiesStores} from '@/components/facilities-stores';
 import {redirect} from 'next/navigation';
 import {serverSupabase} from '@/lib/supabase/server';
 import {staffAccount} from '@/lib/supabase/staff';
@@ -15,11 +17,21 @@ import {StaffReportCards} from '@/components/report-cards';
 import {ApprovalsInbox} from '@/components/approvals-inbox';
 import {LibraryCirculation} from '@/components/library-circulation';
 import {ScienceLabs} from '@/components/science-labs';
-import {PerformingArtsAssets} from '@/components/performing-arts-assets';
+import {DepartmentAssets} from '@/components/performing-arts-assets';
 import {PerformingArtsRehearsals} from '@/components/performing-arts-rehearsals';
 import {PerformingArtsEnsembles} from '@/components/performing-arts-ensembles';
 import {PerformingArtsPerformances} from '@/components/performing-arts-performances';
 import {performingArtsRole} from '@/lib/performing-arts';
+import {FacilitiesSafetyAudits} from '@/components/facilities-safety';
+import {FacilitiesAssets} from '@/components/facilities-assets';
+import {FacilitiesOrders} from '@/components/facilities';
+import {facilitiesRole} from '@/lib/facilities';
+import {HousePointsPanel} from '@/components/house-points';
+import {SportsAwards} from '@/components/sports-awards';
+import {SportsFitness} from '@/components/sports-fitness';
+import {SportsBookings} from '@/components/sports-bookings';
+import {SportsBoard} from '@/components/sports-pe';
+import {sportsRole} from '@/lib/sports-pe';
 import {TransportRegister} from '@/components/transport-register';
 import {TransportIncidentAlerts,TransportIncidentInbox} from '@/components/transport-incidents';
 import {transportRole} from '@/lib/transport';
@@ -42,6 +54,8 @@ export default async function Page(){
  const library=account.member.role==='Library';
  const labs=account.member.role==='Science Labs';
  const arts=account.member.role===performingArtsRole;
+ const sports=account.member.role===sportsRole;
+ const facilities=account.member.role===facilitiesRole;
  const transport=account.member.role===transportRole;
  const principal=account.member.role==='Principal';
  const reports=account.member.role==='Examinations'?'exams':account.member.role==='Principal'?'principal':null;
@@ -49,6 +63,7 @@ export default async function Page(){
  return <StaffWorkspaceFrame workspaceId={account.workspaceId} school={account.school} session={account.academicYear} name={account.member.name} role={account.member.role} anchors={[
   ...(principal?[{id:'approvals',label:'Approvals inbox',href:'#approvals-inbox',icon:'check'},
     {id:'transport-incidents',label:'Transport incidents',href:'#transport-incident-inbox',icon:'shield'}]:[]),
+  ...((finance||facilities||principal)?[{id:'purchases',label:'Store purchases',href:'#store-purchases',icon:'coins'}]:[]),
   ...(finance?[{id:'fees',label:'Fee ledger',href:'#staff-fees',icon:'coins'}]:[]),
   ...(library?[{id:'library',label:'Library circulation',href:'#library-circulation',icon:'book'}]:[]),
   ...(labs?[{id:'science-labs',label:'Science labs',href:'#science-labs',icon:'flask'}]:[]),
@@ -56,7 +71,18 @@ export default async function Page(){
     {id:'performing-arts-rehearsals',label:'Rehearsal schedule',href:'#performing-arts-rehearsals',icon:'calendar'},
     {id:'performing-arts-ensembles',label:'Ensembles',href:'#performing-arts-ensembles',icon:'people'},
     {id:'performing-arts-performances',label:'Performances',href:'#performing-arts-performances',icon:'calendar'}]:[]),
+  ...(sports?[{id:'sports',label:'Teams & fixtures',href:'#sports-pe',icon:'cap'},
+    {id:'sports-bookings',label:'Venue bookings',href:'#sports-bookings',icon:'calendar'},
+    {id:'sports-fitness',label:'Fitness tests',href:'#sports-fitness',icon:'chart'},
+    {id:'sports-awards',label:'Medals & achievements',href:'#sports-awards',icon:'spark'},
+    {id:'house-points',label:'House points',href:'#house-points',icon:'chart'},
+    {id:'sports-equipment',label:'Sports equipment',href:'#sports-equipment',icon:'grid'}]:[]),
   ...(transport?[{id:'transport',label:'Transport registers',href:'#transport-register',icon:'building'}]:[]),
+  ...(facilities?[{id:'facilities-orders',label:'Maintenance work orders',href:'#facilities-orders',icon:'building'},
+    {id:'facilities-safety',label:'Safety audits',href:'#facilities-safety',icon:'shield'},
+    {id:'facilities-bookings',label:'Hall and room bookings',href:'#facilities-bookings',icon:'calendar'},
+    {id:'facilities-stores',label:'Stores stock ledger',href:'#facilities-stores',icon:'grid'},
+    {id:'facilities-assets',label:'Asset register & service',href:'#facilities-assets',icon:'grid'}]:[]),
   ...(certificates?[{id:'certificates',label:'Certificates',href:'#staff-certificates',icon:'file'}]:[]),
   ...(reports?[{id:'report-cards',label:reports==='exams'?'Report cards':'Campus report cards',href:'#staff-report-cards',icon:'chart'}]:[]),
   ...(admissions?[{id:'admissions',label:'Admissions',href:'#staff-admissions',icon:'addperson'}]:[]),
@@ -68,18 +94,32 @@ export default async function Page(){
  {label:'Assigned classes',value:account.classes.length,note:account.department},
  {label:'Open tasks',value:account.tasks.filter(t=>t.status!=='Completed').length,note:'Work awaiting completion'},
  ]}/>
-  {principal&&<><TransportIncidentAlerts workspaceId={account.workspaceId} audience="principal"/><TransportIncidentInbox workspaceId={account.workspaceId} audience="principal"/><ApprovalsInbox workspaceId={account.workspaceId} view="principal"/></>}
+  {principal&&<><TransportIncidentAlerts workspaceId={account.workspaceId} audience="principal"/><TransportIncidentInbox workspaceId={account.workspaceId} audience="principal"/><ApprovalsInbox workspaceId={account.workspaceId} view="principal"/><StorePurchases workspaceId={account.workspaceId} view="principal"/></>}
   {admissions&&<AdmissionsBoard workspaceId={account.workspaceId}/>}
-  {finance&&<FinanceLedger workspaceId={account.workspaceId}/>}
+  {finance&&<><FinanceLedger workspaceId={account.workspaceId}/><StorePurchases workspaceId={account.workspaceId} view="finance"/></>}
   {library&&<LibraryCirculation workspaceId={account.workspaceId}/>}
   {labs&&<ScienceLabs key={account.workspaceId} workspaceId={account.workspaceId}/>}
   {arts&&<div className="app-data-stack" key={account.workspaceId}>
-   <PerformingArtsAssets workspaceId={account.workspaceId}/>
+   <DepartmentAssets workspaceId={account.workspaceId}/>
    <PerformingArtsRehearsals workspaceId={account.workspaceId}/>
    <PerformingArtsEnsembles workspaceId={account.workspaceId}/>
    <PerformingArtsPerformances workspaceId={account.workspaceId}/>
   </div>}
+  {sports&&<div className="app-data-stack" key={account.workspaceId}>
+   <SportsBoard workspaceId={account.workspaceId}/>
+   <SportsBookings workspaceId={account.workspaceId}/>
+   <SportsFitness workspaceId={account.workspaceId}/>
+   <SportsAwards workspaceId={account.workspaceId}/>
+   <HousePointsPanel workspaceId={account.workspaceId} view="ledger"/>
+   <DepartmentAssets workspaceId={account.workspaceId} department="sports"/>
+  </div>}
   {transport&&<TransportRegister key={account.workspaceId} workspaceId={account.workspaceId}/>}
+  {facilities&&<div className="app-data-stack" key={account.workspaceId}>
+    <FacilitiesOrders workspaceId={account.workspaceId} view="facilities"/>
+    <FacilitiesSafetyAudits workspaceId={account.workspaceId}/>
+    <SportsBookings workspaceId={account.workspaceId} facilities/>
+    <FacilitiesAssets workspaceId={account.workspaceId}/><FacilitiesStores workspaceId={account.workspaceId}/><StorePurchases workspaceId={account.workspaceId} view="facilities"/>
+  </div>}
   {certificates&&<StaffCertificates workspaceId={account.workspaceId} view={certificates}/>}
   {reports&&<StaffReportCards workspaceId={account.workspaceId} view={reports}/>}
   {office&&<PeriodSubstitutions workspaceId={account.workspaceId}/>}
