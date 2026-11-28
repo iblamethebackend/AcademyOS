@@ -13,7 +13,7 @@ import {FamilyLibrary} from './family-library';
 import {FamilyTransport} from './family-transport';
 import {FamilyTransportAlerts} from './family-transport-alerts';
 import {FamilyMedicalVisits} from './medical-room';
-import {FamilyCampConsent} from './family-camp-consent';
+import {FamilyCampConsent,FamilyConsentReminders} from './family-camp-consent';
 import {FamilyCampHistory} from './family-camp-history';
 import {FamilyVaccinationAlert} from './family-vaccination-alert';
 import {FamilyHealthProfile} from './medical-health-profile';
@@ -24,6 +24,7 @@ const homeworkStatus = {not_received:'Not received',received:'Received',graded:'
 export function FamilyPortal() {
   const access = useAcademicResource<{choices:FamilyChoice[]}>(endpoint);
   const [selected,setSelected] = useState('');
+  const [review,setReview]=useState<{link:string;camp:string;attempt:number}>();
   const active = access.data?.choices.filter(choice=>choice.student) ?? [];
   const pending = access.data?.choices.filter(choice=>!choice.student) ?? [];
   const current = active.find(choice=>choice.id===selected) ?? active[0];
@@ -34,7 +35,7 @@ export function FamilyPortal() {
         {current?.student && <p>{[current.student.name,current.student.className || current.student.grade,current.student.campus,current.school].filter(Boolean).join(' · ')}</p>}
       </div>
       {active.length>1 && <label className="family-switch">Switch student
-        <select value={current?.id ?? ''} onChange={event=>setSelected(event.target.value)}>
+        <select value={current?.id ?? ''} onChange={event=>{setReview(undefined);setSelected(event.target.value)}}>
           {active.map(choice=><option key={choice.id} value={choice.id}>{choice.student!.name} · {choice.school}{choice.student!.campus?' · '+choice.student!.campus:''}</option>)}
         </select>
       </label>}
@@ -51,7 +52,12 @@ export function FamilyPortal() {
         access.reload();
       }}/>)}
     </section>}
-    {current && <StudentDay key={current.id} link={current.id} child={current.student!.name} guardian={current.role==='guardian'}/>}
+    {current?.role==='guardian'&&active.filter(choice=>choice.role==='guardian').map(choice=>
+      <FamilyConsentReminders key={choice.id} link={choice.id} child={choice.student!.name} onReview={camp=>{
+        setSelected(choice.id);
+        setReview(previous=>({link:choice.id,camp,attempt:(previous?.attempt??0)+1}));
+      }}/>)}
+    {current && <StudentDay review={review?.link===current.id?review:undefined} key={current.id} link={current.id} child={current.student!.name} guardian={current.role==='guardian'}/>}
   </>;
 }
 
@@ -88,7 +94,7 @@ function ratio(present:number,total:number) {
   return total ? Math.round(100*present/total)+'%' : '—';
 }
 
-function StudentDay({link,guardian,child}:{link:string;guardian:boolean;child:string}) {
+function StudentDay({link,guardian,child,review}:{link:string;guardian:boolean;child:string;review?:{camp:string;attempt:number}}) {
   const [campHistory,setCampHistory]=useState({open:false,camp:''});
   const resource = useAcademicResource<FamilyDay>(endpoint+'?'+new URLSearchParams({link}));
   const day = resource.data;
@@ -143,7 +149,7 @@ function StudentDay({link,guardian,child}:{link:string;guardian:boolean;child:st
         </li>)}</ul> : <p>Your school hasn’t shared any notices yet.</p>}
       </section>
     </div>
-    {guardian && <><FamilyTransport link={link}/><FamilyMedicalVisits key={link} link={link}/><FamilyCampConsent link={link} child={child}/><FamilyCampHistory link={link} open={campHistory.open} camp={campHistory.camp}
+    {guardian && <><FamilyTransport link={link}/><FamilyMedicalVisits key={link} link={link}/><FamilyCampConsent key={review?.attempt??0} target={review?.camp} link={link} child={child}/><FamilyCampHistory link={link} open={campHistory.open} camp={campHistory.camp}
       onToggle={open=>setCampHistory({open,camp:''})}/><FamilyHealthProfile link={link}/></>}
     <FamilyReportCards link={link}/>
     <FamilyLibrary link={link} guardian={guardian}/>
