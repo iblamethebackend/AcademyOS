@@ -22,4 +22,4 @@ export const readiness=[{id:'rosters',title:'Review your school rosters',detail:
 export function canLaunch(s:State){return setupSteps.every(x=>s.completed.includes(x.id))&&readiness.every(x=>s.checks.includes(x.id))&&!s.pause&&!s.deletionScheduled}
 export function slugValid(slug:string){return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)&&slug.length>=3&&slug.length<=40}
 export function id(){return crypto.randomUUID()}
-export function download(name:string,data:string,type='application/json'){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+export function download(name:string,data:BlobPart,type='application/json'){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}

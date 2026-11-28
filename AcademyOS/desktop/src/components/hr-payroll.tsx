@@ -2,10 +2,12 @@
 
 import {useDeferredValue,useEffect,useState,type FormEvent} from 'react';
 import {
-  payrollMonthValid,payrollPaise,payrollReviewEndpoint,payrollStatusLabels,payoutFilterLabels,payoutFilterValid,
+  payrollCsvFilename,payrollExportEndpoint,payrollMonthValid,payrollPaise,payrollReviewEndpoint,payrollStatusLabels,
+  payoutFilterLabels,payoutFilterValid,
   type PayrollAmounts,type PayrollPage,type PayrollStaff,type PayoutFilter,
 } from '@/lib/hr-payroll';
 import {dateLabel} from '@/lib/teacher/model';
+import {download} from '@/lib/model';
 import {SportsPagination} from './sports-pe';
 import {PayrollPayoutEditor,PayoutStatus} from './hr-payroll-payout';
 import {Badge,Field,Modal} from './ui';
@@ -34,6 +36,8 @@ export function HrPayroll({workspaceId}:{workspaceId:string}) {
   const [payoutStatus,setPayoutStatus]=useState<PayoutFilter>('all');
   const [message,setMessage]=useState('');
   const [createError,setCreateError]=useState('');
+  const [exportError,setExportError]=useState('');
+  const [exporting,setExporting]=useState(false);
   const [creating,setCreating]=useState(false);
   const [submitting,setSubmitting]=useState(false);
   const [confirming,setConfirming]=useState(false);
@@ -50,7 +54,7 @@ export function HrPayroll({workspaceId}:{workspaceId:string}) {
   },[data]);
 
   function resetList() {
-    setPage(0);setMessage('');setCreateError('');
+    setPage(0);setMessage('');setCreateError('');setExportError('');
   }
 
   async function createDraft() {
@@ -80,6 +84,24 @@ export function HrPayroll({workspaceId}:{workspaceId:string}) {
     }
   }
 
+  async function exportCsv() {
+    if(exporting||loading||data?.status!=='approved'||!data.campusId)return;
+    setExporting(true);setExportError('');
+    const {campusId,month}=data;
+    const params=new URLSearchParams({workspaceId,campus:campusId,month});
+    try {
+      const response=await fetch(payrollExportEndpoint+'?'+params,{cache:'no-store'});
+      if(!response.ok||!response.headers.get('Content-Type')?.toLowerCase().startsWith('text/csv')) {
+        const problem=await response.json().catch(()=>null);
+        throw new Error(problem?.error||'Payroll could not be exported. Try again shortly.');
+      }
+      const csv=await response.blob();
+      download(payrollCsvFilename(campusId,month),csv,csv.type);
+    } catch(caught) {
+      setExportError(caught instanceof Error?caught.message:'Payroll could not be exported.');
+    } finally {setExporting(false)}
+  }
+
   const selected=controls??data;
   const locked=data?.status==='submitted'||data?.status==='approved';
   return <section id="hr-payroll" className="arts-assets hr-payroll" aria-labelledby="hr-payroll-title">
@@ -90,17 +112,19 @@ export function HrPayroll({workspaceId}:{workspaceId:string}) {
         onClick={()=>void createDraft()}>{creating?'Creating…':'Create monthly draft'}</button>}
       {data?.hasDraft&&<div className="arts-asset-controls">
         <button type="button" className="button" disabled={loading||creating||submitting} onClick={reload}>Refresh records</button>
+        {data.status==='approved'&&data.campusId&&<button type="button" className="button" disabled={loading||exporting}
+          onClick={()=>void exportCsv()}>{exporting?'Exporting…':'Export campus CSV'}</button>}
         {!locked&&data.entries>0&&<button type="button" className="button primary" disabled={loading||submitting}
           onClick={()=>{setCreateError('');setConfirming(true)}}>Submit for approval</button>}
       </div>}
     </header>
     {selected&&<div className="arts-assets-filters">
       <Field label="Payroll month"><input type="month" value={month||selected.month} max={selected.today.slice(0,7)}
-        disabled={creating} onChange={event=>{
+        disabled={creating||exporting} onChange={event=>{
           if(payrollMonthValid(event.target.value)){setMonth(event.target.value);setPayoutStatus('all');resetList()}
         }}/></Field>
       {!!selected.campuses.length&&<Field label="Payroll campus">
-        <select value={campus||selected.campusId||''} disabled={creating} onChange={event=>{
+        <select value={campus||selected.campusId||''} disabled={creating||exporting} onChange={event=>{
           setCampus(event.target.value);setPayoutStatus('all');resetList();
         }}>
           {selected.campuses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
@@ -118,6 +142,7 @@ export function HrPayroll({workspaceId}:{workspaceId:string}) {
       </Field>}
     </div>}
     {message&&<p role="status" className="arts-assets-message">{message}</p>}
+    {exportError&&<p role="alert" className="error">{exportError}</p>}
     {(error||createError)&&<p role="alert" className="error">{error||createError}{' '}
       <button type="button" className="text-button" onClick={()=>{
         setCreateError('');setMonth('');setCampus('');setPage(0);setPayoutStatus('all');reload();

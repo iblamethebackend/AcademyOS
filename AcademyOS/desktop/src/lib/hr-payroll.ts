@@ -6,6 +6,11 @@ export const payrollIdentifier=(value:unknown):value is string=>typeof value==='
   &&value.trim()===value&&!/[\u0000-\u001f\u007f]/.test(value);
 
 export const payrollPayoutEndpoint='/api/staff/hr/payroll/payouts';
+export const payrollExportEndpoint='/api/staff/hr/payroll/export';
+export function payrollCsvFilename(campus:string,month:string) {
+  const safeCampus=campus.replace(/[^a-z0-9_-]+/gi,'-').replace(/^-+|-+$/g,'');
+  return 'payroll-'+(safeCampus||'campus')+'-'+month+'.csv';
+}
 export const payoutReferenceMaxLength=120;
 export function payoutReference(value:unknown) {
   if(typeof value!=='string'||/[\u0000-\u001f\u007f-\u009f]/.test(value))return null;
