@@ -50,7 +50,7 @@ export function LoginScreen({
     profile: { name: registrationAccount.ownerName, email: registrationAccount.email, imageUrl: '' },
   } : undefined;
   const entryStyle = isRegistration ? ' app-entry--signup app-entry--registration' : useSignupLayout || variant === 'signup-result' ? ' app-entry--signup' : variant === 'login' ? ' app-entry--signin' : '';
-  return <div data-theme={theme} className={'app-entry academy-auth' + entryStyle}>
+  return <div data-theme={theme} data-entry-variant={variant} className={'app-entry academy-auth' + entryStyle}>
     <PublicNavbar theme={theme} toggleTheme={toggleTheme} initialAccount={initialAccount}/>
     {useSignupLayout ? <main className="account-signup-layout">
       <div className="account-signup-form-wrap">{accountContent ?? (isSchoolJoin ? <LiveJoinForm/> : <LiveLoginForm signUp pendingSignupEmail={pendingSignupEmail} signupBlocked={signupBlocked} inviteCode={inviteCode} inviteUnavailable={inviteUnavailable} expiredSignupLink={expiredSignupLink}/>)}</div>

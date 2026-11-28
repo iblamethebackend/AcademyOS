@@ -368,3 +368,19 @@
 @keyframes signup-drift { to { transform: translate(9%, -6%) rotate(10deg); } }
 @keyframes signup-float { 50% { transform: translateY(-4px); } }
 @keyframes signup-shake { 25% { transform: translateX(-3px); } 65% { transform: translateX(3px); } }
+
+/* Account creation shares the auth frame, with density tuned to a single desktop viewport. */
+.app-entry[data-entry-variant="account-signup"] > .account-signup-layout > .account-signup-form-wrap {
+  padding-block: clamp(12px, 2svh, 24px);
+}
+.app-entry[data-entry-variant="account-signup"] > .app-entry-footer { padding-block: 8px; }
+@media (min-width: 1024px) and (max-height: 900px) {
+  .app-entry[data-entry-variant="account-signup"] .signup-brand-panel { padding-block: 24px; }
+  .app-entry[data-entry-variant="account-signup"] .signup-brand-quote { padding: 24px; }
+  .app-entry[data-entry-variant="account-signup"] .signup-brand-quote blockquote { font-size: clamp(32px, 4.8svh, 48px); }
+  .app-entry[data-entry-variant="account-signup"] .signup-brand-quote figcaption { margin-top: 16px; }
+  .app-entry[data-entry-variant="account-signup"] .signup-preview { margin-block: 16px; }
+}
+@media (min-width: 1024px) and (max-height: 760px) {
+  .app-entry[data-entry-variant="account-signup"] > .account-signup-layout > .account-signup-form-wrap { padding-block: 8px; }
+}

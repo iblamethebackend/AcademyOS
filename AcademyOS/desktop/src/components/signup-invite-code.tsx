@@ -1,7 +1,10 @@
+// From Uiverse.io by garerim - https://uiverse.io/garerim/bitter-donkey-79
+// MIT License, Copyright (c) garerim (Matheo GARERI)
 'use client';
 
 import {useId,useState} from 'react';
 import {useRouter} from 'next/navigation';
+import './signup-invite-code.css';
 
 export function SignupInviteCode({initialCode=''}:{initialCode?:string}) {
  const router=useRouter();
@@ -24,15 +27,21 @@ export function SignupInviteCode({initialCode=''}:{initialCode?:string}) {
   finally{setPending(false)}
  }
  return <div className="signup-invite-disclosure">
-  <button className="text-button" type="button" aria-expanded={show} aria-controls={id} onClick={()=>setShow(!show)}>Have an invite code?</button>
+  <button className="text-button signup-invite-toggle" type="button" aria-expanded={show} aria-controls={id} onClick={()=>setShow(!show)}>Have an invite code?</button>
   <div id={id} hidden={!show} className="signup-invite-controls">
    <label htmlFor={id+'-code'}>School invite code</label>
-   <input id={id+'-code'} name="signupInviteCode" type="text" autoComplete="off" spellCheck={false}
-    placeholder="Enter your code" maxLength={36} value={code} onChange={event=>{setCode(event.target.value);setSaved(false)}} disabled={pending}/>
-   <button type="button" className="button" disabled={pending||!code.trim()} onClick={()=>void save(code.trim())}>{pending?'Checking…':'Use code'}</button>
-   {saved&&<button type="button" className="text-button" disabled={pending} onClick={()=>void save('')}>Remove code</button>}
-   {saved?<p role="status">Code saved. Verify your email to continue.</p>:<p>Save the code before you continue.</p>}
-   {error&&<p className="account-signup-error" role="alert">{error}</p>}
+   <div className="signup-invite-entry">
+    <input className="signup-invite-input" id={id+'-code'} name="signupInviteCode" type="text" autoComplete="off" spellCheck={false}
+     aria-describedby={id+'-hint'+(error?' '+id+'-error':'')} aria-invalid={!!error}
+     placeholder="Enter your code" maxLength={36} value={code} onChange={event=>{setCode(event.target.value);setSaved(false);setError('')}} disabled={pending}
+     onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();event.stopPropagation();if(!pending&&code.trim())void save(code.trim())}}}/>
+    <button type="button" className="button signup-invite-save" disabled={pending||!code.trim()} onClick={()=>void save(code.trim())}>{pending?'Checking…':'Use code'}</button>
+   </div>
+   <div className="signup-invite-feedback">
+    <p id={id+'-hint'} role={saved?'status':undefined}>{saved?'Code saved. Verify your email to continue.':'Save the code before you continue.'}</p>
+    {saved&&<button type="button" className="text-button signup-invite-remove" disabled={pending} onClick={()=>void save('')}>Remove code</button>}
+   </div>
+   {error&&<p id={id+'-error'} className="account-signup-error" role="alert">{error}</p>}
   </div>
  </div>;
 }
