@@ -373,7 +373,7 @@
 .app-entry[data-entry-variant="account-signup"] > .account-signup-layout > .account-signup-form-wrap {
   padding-block: clamp(12px, 2svh, 24px);
 }
-.app-entry[data-entry-variant="account-signup"] > .app-entry-footer { padding-block: 8px; }
+.academy-auth:is([data-entry-variant="login"], [data-entry-variant="account-signup"]) { grid-template-rows: auto 1fr; }
 @media (min-width: 1024px) and (max-height: 900px) {
   .app-entry[data-entry-variant="account-signup"] .signup-brand-panel { padding-block: 24px; }
   .app-entry[data-entry-variant="account-signup"] .signup-brand-quote { padding: 24px; }
@@ -381,6 +381,9 @@
   .app-entry[data-entry-variant="account-signup"] .signup-brand-quote figcaption { margin-top: 16px; }
   .app-entry[data-entry-variant="account-signup"] .signup-preview { margin-block: 16px; }
 }
-@media (min-width: 1024px) and (max-height: 760px) {
+@media (min-width: 1024px) and (max-height: 800px) {
   .app-entry[data-entry-variant="account-signup"] > .account-signup-layout > .account-signup-form-wrap { padding-block: 8px; }
+}
+@media (min-width: 1024px) and (max-height: 760px) {
+  .app-entry[data-entry-variant="account-signup"] > .account-signup-layout > .account-signup-form-wrap { padding-block: 4px; }
 }

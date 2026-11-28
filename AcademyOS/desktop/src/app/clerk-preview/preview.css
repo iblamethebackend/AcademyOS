@@ -70,20 +70,21 @@
 [data-entry-variant="account-signup"] :is(.cl-rootBox, .cl-cardBox) { width: 100%; max-width: 400px; min-width: 0; }
 [data-entry-variant="account-signup"] .cl-card { padding: 24px 28px; gap: 20px; }
 [data-entry-variant="account-signup"] .cl-header { gap: 12px; }
-[data-entry-variant="account-signup"] .cl-logoBox { height: 28px; }
-[data-entry-variant="account-signup"] .cl-logoImage { height: 28px; width: auto; }
 [data-entry-variant="account-signup"] :is(.cl-main, .cl-form, .cl-formFields) { gap: 16px; }
 [data-entry-variant="account-signup"] :is(.cl-formFieldInput, .cl-socialButtonsBlockButton, .cl-formButtonPrimary) { min-height: 44px; font-size: 14px; }
 [data-entry-variant="account-signup"] .cl-footerAction { padding: 12px 16px; }
 @media (max-height: 900px) {
   [data-entry-variant="account-signup"] .cl-card { padding: 20px 28px; gap: 16px; }
-  [data-entry-variant="account-signup"] .cl-logoBox { display: none; }
   [data-entry-variant="account-signup"] :is(.cl-main, .cl-form, .cl-formFields) { gap: 12px; }
 }
-@media (min-width: 1024px) and (max-height: 760px) {
+@media (min-width: 1024px) and (max-height: 800px) {
   [data-entry-variant="account-signup"] .cl-card { padding: 16px 24px; gap: 12px; }
+  [data-entry-variant="account-signup"] .cl-header { gap: 8px; }
   [data-entry-variant="account-signup"] :is(.cl-main, .cl-form, .cl-formFields) { gap: 8px; }
   [data-entry-variant="account-signup"] .cl-footerAction { padding-block: 8px; }
+}
+@media (min-width: 1024px) and (max-height: 760px) {
+  [data-entry-variant="account-signup"] .cl-card { padding-block: 12px; }
 }
 @media (max-width: 479px) {
   [data-entry-variant="account-signup"] .cl-card { padding-inline: 20px; }

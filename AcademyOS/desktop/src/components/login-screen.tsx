@@ -44,6 +44,7 @@ export function LoginScreen({
   const isSchoolJoin = variant === 'signup' && liveSupabase;
   const useSignupLayout = isAccountSignup || isSchoolJoin || (variant==='login'&&!!accountContent);
   const isRegistration = variant === 'register-school';
+  const showFooter = variant !== 'login' && !isAccountSignup;
   const initialAccount = registrationAccount ? {
     loading: false,
     destination: '/register-school',
@@ -66,7 +67,7 @@ export function LoginScreen({
           : <LiveResetPasswordForm/>}
       </section>
     </main>}
-    <footer className="app-entry-footer"><span>{useSignupLayout ? '© 2026 AcademyOS' : 'AcademyOS'}</span><button className="text-button" onClick={() => setHelp(true)}>Get sign-in help</button></footer>
+    {showFooter && <footer className="app-entry-footer"><span>{useSignupLayout ? '© 2026 AcademyOS' : 'AcademyOS'}</span><button className="text-button" onClick={() => setHelp(true)}>Get sign-in help</button></footer>}
     {help && <Modal title="Account help" eyebrow="" onClose={() => setHelp(false)}><div className="modal-body">
       <p>Your school office can send an invitation or help recover your account. Sign in using the email address your school has on file.</p>
       {!liveSupabase && <p className="muted">This preview runs locally using fictional records.</p>}
