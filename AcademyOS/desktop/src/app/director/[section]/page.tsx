@@ -1,6 +1,7 @@
 import {StorePurchases} from '@/components/store-purchases';
 import {StaffLeave} from '@/components/staff-hr';
 import {Recruitment} from '@/components/hr-recruitment';
+import {DirectorPayrollApprovals} from '@/components/hr-payroll-approvals';
 import {DirectorStores} from '@/components/facilities-stores';
 import {notFound,permanentRedirect} from 'next/navigation';
 import {DirectorToday} from '@/components/director-today';
@@ -53,7 +54,8 @@ export default async function Page({params,searchParams}:Props) {
   }
   const panels = {
     'approvals-inbox': <><DirectorApprovals workspaceId={workspaceId}/><StaffLeave workspaceId={workspaceId} view="director"/>
-      <Recruitment workspaceId={workspaceId} approvals/></>,
+      <Recruitment workspaceId={workspaceId} approvals/>
+      <DirectorPayrollApprovals workspaceId={workspaceId}/></>,
     'my-leave': <StaffLeave workspaceId={workspaceId}/>,
     'admissions-pipeline': <AdmissionsOverview workspaceId={workspaceId}/>,
     'fee-collection': <DirectorFeeOverview workspaceId={workspaceId}/>,

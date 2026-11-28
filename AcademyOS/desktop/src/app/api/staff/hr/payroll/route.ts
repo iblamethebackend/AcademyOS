@@ -35,7 +35,7 @@ export async function GET(request:NextRequest) {
   try {
     const scope=await academicScope(workspaceId,'hr');
     if(scope.failure) return scope.failure;
-    const {data,error}=await scope.admin.rpc('academyos_read_hr_payroll',{
+    const {data,error}=await scope.admin.rpc('academyos_read_hr_payroll_period',{
       p_workspace:workspaceId,p_revision:scope.revision,p_member:scope.memberId,p_campus:campus,
       p_period:month?month+'-01':null,p_today:academicToday(scope.state),p_query:query,p_page:page,
     });

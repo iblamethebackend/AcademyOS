@@ -34,3 +34,5 @@
 @media (max-width: 420px) {
   .hr-payroll-counts { font-size: .75rem; }
 }
+
+.hr-payroll-review .arts-assets-message { margin: 0; }

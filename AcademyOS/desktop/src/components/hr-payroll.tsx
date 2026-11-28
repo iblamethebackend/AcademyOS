@@ -1,7 +1,7 @@
 'use client';
 
 import {useDeferredValue,useEffect,useState,type FormEvent} from 'react';
-import {payrollMonthValid,payrollPaise,type PayrollAmounts,type PayrollPage,type PayrollStaff} from '@/lib/hr-payroll';
+import {payrollMonthValid,payrollPaise,payrollReviewEndpoint,payrollStatusLabels,type PayrollAmounts,type PayrollPage,type PayrollStaff} from '@/lib/hr-payroll';
 import {dateLabel} from '@/lib/teacher/model';
 import {SportsPagination} from './sports-pe';
 import {Badge,Field,Modal} from './ui';
@@ -30,6 +30,8 @@ export function HrPayroll({workspaceId}:{workspaceId:string}) {
   const [message,setMessage]=useState('');
   const [createError,setCreateError]=useState('');
   const [creating,setCreating]=useState(false);
+  const [submitting,setSubmitting]=useState(false);
+  const [confirming,setConfirming]=useState(false);
   const [editing,setEditing]=useState<PayrollStaff>();
   const [controls,setControls]=useState<Pick<PayrollPage,'campuses'|'campusId'|'month'|'today'>>();
   const params=new URLSearchParams({workspaceId,q:search,page:String(page)});
@@ -57,14 +59,34 @@ export function HrPayroll({workspaceId}:{workspaceId:string}) {
     } finally {setCreating(false)}
   }
 
+  async function submitDraft() {
+    if(submitting||loading||!data?.campusId||!data.reviewRevision)return;
+    setSubmitting(true);setCreateError('');
+    try {
+      await academicRequest(payrollReviewEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+        workspaceId,campus:data.campusId,month:data.month,action:'submit',revision:data.reviewRevision,
+      })});
+      setMessage('Payroll submitted for Director approval.');
+    }catch(caught){
+      setCreateError(caught instanceof Error?caught.message:'Could not submit payroll.');
+    }finally{
+      setConfirming(false);setSubmitting(false);reload();
+    }
+  }
+
   const selected=controls??data;
+  const locked=data?.status==='submitted'||data?.status==='approved';
   return <section id="hr-payroll" className="arts-assets hr-payroll" aria-labelledby="hr-payroll-title">
     <header className="arts-assets-heading">
       <div><h2 id="hr-payroll-title">Monthly payroll</h2>
         <p>Review attendance and approved leave, then enter pay amounts for a manual payout.</p></div>
       {data?.campusId&&!data.hasDraft&&<button type="button" className="button primary" disabled={creating||loading}
         onClick={()=>void createDraft()}>{creating?'Creating…':'Create monthly draft'}</button>}
-      {data?.hasDraft&&<button type="button" className="button" disabled={loading||creating} onClick={reload}>Refresh records</button>}
+      {data?.hasDraft&&<div className="arts-asset-controls">
+        <button type="button" className="button" disabled={loading||creating||submitting} onClick={reload}>Refresh records</button>
+        {!locked&&data.entries>0&&<button type="button" className="button primary" disabled={loading||submitting}
+          onClick={()=>{setCreateError('');setConfirming(true)}}>Submit for approval</button>}
+      </div>}
     </header>
     {selected&&<div className="arts-assets-filters">
       <Field label="Payroll month"><input type="month" value={month||selected.month} max={selected.today.slice(0,7)}
@@ -90,10 +112,13 @@ export function HrPayroll({workspaceId}:{workspaceId:string}) {
     {data&&!data.campusId&&<p className="arts-assets-message">Ask your School Admin to assign you to a campus.</p>}
     {data?.campusId&&!data.hasDraft&&<p className="arts-assets-message">This campus has no draft for the selected month.</p>}
     {data?.hasDraft&&<div className="hr-payroll-summary">
-      <div><Badge tone="sand">Draft</Badge><strong>{money(data.totalPaise)}</strong>
-        <span>Draft total for {data.entries} {data.entries===1?'staff member':'staff members'}</span></div>
+      <div><Badge tone={data.status==='approved'?'sage':'sand'}>{payrollStatusLabels[data.status??'draft']}</Badge><strong>{money(data.totalPaise)}</strong>
+        <span>{locked?'Payroll total':'Draft total'} for {data.entries} {data.entries===1?'staff member':'staff members'}</span></div>
       <p>{data.workdays} school workdays through {dateLabel(data.through,{day:'numeric',month:'short',year:'numeric'})}.
-        {' '}Attendance uses the current school calendar. Pay adjustments are entered manually.</p>
+        {' '}{locked?'Attendance and amounts were saved at submission.':'Attendance uses the current school calendar. Pay adjustments are entered manually.'}</p>
+      {data.status==='approved'&&<p>Approved amounts are locked. Payouts are manual.</p>}
+      {data.status==='submitted'&&<p>The Director can approve this payroll or return it to HR for changes.</p>}
+      {data.status==='returned'&&<p data-ph-no-capture><strong>Director feedback</strong> · {data.decisionNote}</p>}
       {!data.calendarReady&&<p>Ask School Admin to set the working week so attendance days can be counted.</p>}
     </div>}
     {data?.hasDraft&&!data.records.length&&<p className="arts-assets-message">
@@ -108,21 +133,35 @@ export function HrPayroll({workspaceId}:{workspaceId:string}) {
         <AttendanceCounts staff={staff}/>
         <div className="arts-asset-controls hr-payroll-actions">
           {staff.grossPaise===null?<span>Amounts pending</span>:<strong>{money(staff.grossPaise+staff.extrasPaise-staff.deductionsPaise)}</strong>}
-          <button type="button" className="button" disabled={loading||creating} aria-label={'Edit payroll amounts for '+staff.name}
-            onClick={()=>setEditing(staff)}>{staff.grossPaise===null?'Enter amounts':'Edit amounts'}</button>
+          <button type="button" className="button" disabled={loading||creating||submitting}
+            aria-label={(locked?'View':'Edit')+' payroll amounts for '+staff.name}
+            onClick={()=>setEditing(staff)}>{locked?'View amounts':staff.grossPaise===null?'Enter amounts':'Edit amounts'}</button>
         </div>
       </li>)}
     </ul>}
     <SportsPagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
-    {editing&&data?.campusId&&<PayrollAmountEditor workspaceId={workspaceId} campus={data.campusId} month={data.month} staff={editing}
+    {confirming&&data?.hasDraft&&<Modal title="Submit payroll for approval" className="arts-asset-editor"
+      onClose={()=>{if(!submitting)setConfirming(false)}} closeOnBackdrop={!submitting}>
+      <div className="modal-body">
+        <p><strong>{money(data.totalPaise)}</strong> for {data.entries} {data.entries===1?'staff member':'staff members'}.</p>
+        <p>Only staff with saved amounts are included. The payroll becomes read-only while the Director reviews it.</p>
+        <div className="arts-asset-form-actions">
+          <button type="button" className="button" disabled={submitting} onClick={()=>setConfirming(false)}>Cancel</button>
+          <button type="button" className="button primary" disabled={submitting} onClick={()=>void submitDraft()}>
+            {submitting?'Submitting…':'Submit payroll'}
+          </button>
+        </div>
+      </div>
+    </Modal>}
+    {editing&&data?.campusId&&<PayrollAmountEditor readOnly={locked} workspaceId={workspaceId} campus={data.campusId} month={data.month} staff={editing}
       onClose={()=>setEditing(undefined)} onReload={()=>{setEditing(undefined);reload()}} onSaved={action=>{
         setEditing(undefined);setMessage(action==='clear'?'Payroll amounts cleared.':'Draft payroll amounts saved.');reload();
       }}/>}
   </section>;
 }
 
-function PayrollAmountEditor({workspaceId,campus,month,staff,onClose,onReload,onSaved}:{
-  workspaceId:string;campus:string;month:string;staff:PayrollStaff;onClose:()=>void;onReload:()=>void;
+function PayrollAmountEditor({workspaceId,campus,month,staff,readOnly,onClose,onReload,onSaved}:{
+  workspaceId:string;campus:string;month:string;staff:PayrollStaff;readOnly:boolean;onClose:()=>void;onReload:()=>void;
   onSaved:(action:'save'|'clear')=>void;
 }) {
   const [busy,setBusy]=useState(false);
@@ -131,7 +170,7 @@ function PayrollAmountEditor({workspaceId,campus,month,staff,onClose,onReload,on
   const fieldAmount=(paise:number|null)=>paise===null?'':(paise/100).toFixed(2);
 
   async function save(action:'save'|'clear',amounts?:PayrollAmounts) {
-    if(busy)return;
+    if(busy||readOnly)return;
     setBusy(true);setError(undefined);
     try {
       await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
@@ -158,25 +197,25 @@ function PayrollAmountEditor({workspaceId,campus,month,staff,onClose,onReload,on
     void save('save',{grossPaise,extrasPaise,deductionsPaise});
   }
 
-  return <Modal title="Edit draft payroll" className="arts-asset-editor hr-payroll-editor" onClose={dismiss} closeOnBackdrop={!busy}>
+  return <Modal title={readOnly?'Payroll amounts':'Edit draft payroll'} className="arts-asset-editor hr-payroll-editor" onClose={dismiss} closeOnBackdrop={!busy}>
     <form className="modal-body" onSubmit={submit} onInput={()=>{if(error&&!error.reload)setError(undefined)}}>
       <fieldset disabled={busy}>
         <p className="arts-asset-context"><strong>{staff.name}</strong>{' · '+dateLabel(month+'-01',{month:'long',year:'numeric'})}</p>
         <AttendanceCounts staff={staff}/>
-        <Field label="Base monthly pay (₹)"><input inputMode="decimal" name="gross" required maxLength={10}
+        <Field label="Base monthly pay (₹)"><input inputMode="decimal" name="gross" required readOnly={readOnly} maxLength={10}
           defaultValue={fieldAmount(staff.grossPaise)}/></Field>
-        <Field label="Other earnings (₹)"><input inputMode="decimal" name="extras" maxLength={10} defaultValue={fieldAmount(staff.extrasPaise)}/></Field>
-        <Field label="Manual deductions (₹)"><input inputMode="decimal" name="deductions" maxLength={10}
+        <Field label="Other earnings (₹)"><input inputMode="decimal" name="extras" readOnly={readOnly} maxLength={10} defaultValue={fieldAmount(staff.extrasPaise)}/></Field>
+        <Field label="Manual deductions (₹)"><input inputMode="decimal" name="deductions" readOnly={readOnly} maxLength={10}
           defaultValue={fieldAmount(staff.deductionsPaise)}/></Field>
         <p className="arts-asset-context">Draft pay equals base pay plus other earnings minus deductions.</p>
       </fieldset>
       {error&&<p role="alert" className="error">{error.message}{error.reload&&<>{' '}
         <button type="button" className="text-button" onClick={onReload}>Reload draft</button></>}</p>}
       <div className="arts-asset-form-actions">
-        {staff.grossPaise!==null&&<button type="button" className="text-button danger-text" disabled={busy}
+        {!readOnly&&staff.grossPaise!==null&&<button type="button" className="text-button danger-text" disabled={busy}
           onClick={()=>void save('clear')}>Clear amounts</button>}
-        <button type="button" className="button" disabled={busy} onClick={dismiss}>Cancel</button>
-        <button type="submit" className="button primary" disabled={busy}>{busy?'Saving…':'Save amounts'}</button>
+        <button type="button" className="button" disabled={busy} onClick={dismiss}>{readOnly?'Close':'Cancel'}</button>
+        {!readOnly&&<button type="submit" className="button primary" disabled={busy}>{busy?'Saving…':'Save amounts'}</button>}
       </div>
     </form>
   </Modal>;

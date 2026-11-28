@@ -10,7 +10,8 @@ export type PayrollStaff={
 };
 export type PayrollPage={
   campuses:{id:string;name:string}[];campusId:string|null;month:string;today:string;through:string;
-  hasDraft:boolean;hasMore:boolean;calendarReady:boolean;workdays:number;entries:number;totalPaise:number;records:PayrollStaff[];
+  hasDraft:boolean;status:PayrollStatus|null;reviewRevision:number|null;decisionNote:string|null;
+  hasMore:boolean;calendarReady:boolean;workdays:number;entries:number;totalPaise:number;records:PayrollStaff[];
 };
 
 export function payrollPaise(value:FormDataEntryValue|null) {
@@ -19,3 +20,13 @@ export function payrollPaise(value:FormDataEntryValue|null) {
   const amount=Number(rupees)*100+Number(paise.padEnd(2,'0'));
   return amount<=payrollMaxPaise?amount:null;
 }
+
+export const payrollReviewEndpoint='/api/staff/hr/payroll/reviews';
+export const payrollStatusLabels={draft:'Draft',submitted:'Awaiting approval',returned:'Returned to HR',approved:'Approved'} as const;
+export type PayrollStatus=keyof typeof payrollStatusLabels;
+
+export type PayrollReviewItem={campusId:string;campus:string;month:string;entries:number;totalPaise:number};
+export type PayrollReviewQueue={records:PayrollReviewItem[];hasMore:boolean};
+export type PayrollReviewDetail=Pick<PayrollPage,'entries'|'totalPaise'|'records'|'hasMore'|'through'>&{
+  reviewRevision:number;status:'submitted'|'approved';canDecide:boolean;
+};
