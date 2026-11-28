@@ -52,6 +52,7 @@ async function main() {
       '20261130170000_medical_health_profiles.sql','20261130200000_medical_camps.sql',
       '20261130210000_medical_camp_attendance.sql','20261130220000_medical_camp_guardian_history.sql',
       '20261130230000_medical_vaccination_notifications.sql','20261201000000_medical_vaccination_consent.sql',
+      '20261201010000_medical_camp_consent_register.sql',
     ]) await db.exec(migration(name));
     const camp=key(60), southCamp=key(61), healthCamp=key(62), secondGuardian=key(63), secondLink=key(64);
     for(const [id,campus,kind] of [[camp,'north','vaccination'],[southCamp,'south','vaccination'],[healthCamp,'north','health']]){
@@ -64,13 +65,18 @@ async function main() {
     const decide=(decision,revision=0,identity=first,id=camp,version=1)=>call('set_guardian_camp_consent',[...identity,id,version,revision,decision]);
     const staff=(child='ami',campus='north')=>call('medical_student_consent',[school,1,north,'north',campus,camp,child]);
     const attendance=(status,revision=0,id=camp)=>call('write_medical_camp_attendance',[school,1,north,'north','north',id,'ami',revision,status,'','']);
+    const register=(status='all',page=0,campus='north',id=camp,actor=north,member='north',workspace=school)=>
+      call('medical_camp_consent_register',[workspace,1,actor,member,campus,id,status,page]);
     const alert=()=>call('read_guardian_vaccination_alert',first);
 
     for(const role of ['anon','authenticated','service_role']){
       await db.exec('set role '+role);
       await assert.rejects(db.exec('select * from public.academyos_vaccination_consents'),{code:'42501'});
       await assert.rejects(db.exec('select * from public.academyos_vaccination_consent_audit'),{code:'42501'});
-      if(role!=='service_role')await assert.rejects(list(),{code:'42501'});
+      if(role!=='service_role'){
+        await assert.rejects(list(),{code:'42501'});
+        await assert.rejects(register(),{code:'42501'});
+      }
     }
     assert.deepEqual((await list()).records.map(r=>[r.id,r.decision]),[[camp,'pending']]);
     assert.equal(await list([studentLink,...first.slice(1)]),null);
@@ -81,11 +87,23 @@ async function main() {
     assert.equal(await decide('approved',0,first,healthCamp),false);
     await assert.rejects(staff('sam'),{code:'42501'});
     await assert.rejects(staff('ami','south'),{code:'42501'});
+    const pendingStudent={id:'ami',name:'Ami Test',reference:'NT-01',status:'pending'};
+    assert.deepEqual(await register(),{records:[pendingStudent],hasMore:false});
+    assert.deepEqual(await register('approved'),{records:[],hasMore:false});
+    await assert.rejects(register('invalid'),{code:'22023'});
+    await assert.rejects(register('all',-1),{code:'22023'});
+    await assert.rejects(register('all',0,'north',healthCamp),{code:'40001'});
+    await assert.rejects(register('all',0,'south',southCamp),{code:'42501'});
+    await assert.rejects(register('all',0,'north',southCamp),{code:'42501'});
+    await assert.rejects(register('all',0,'north',camp,teacher,'teacher'),{code:'42501'});
+    await assert.rejects(register('all',0,'north',camp,north,'north',other),{code:'42501'});
     assert.equal(await decide('approved'),true);
+    assert.equal((await register('approved')).records[0].status,'approved');
     assert.deepEqual(await staff(),{status:'approved'});
     await assert.rejects(decide('declined',0),{code:'40001'});
     await decide('declined',0,second);
     assert.deepEqual(await staff(),{status:'declined'});
+    assert.equal((await register('declined')).records[0].status,'declined');
     assert.equal((await list()).records[0].decision,'approved');
     await db.exec('reset role');
     await db.query('update public.academyos_family_links set revoked_at=now() where id=$1',[link]);
@@ -97,6 +115,7 @@ async function main() {
     await db.query("update public.academyos_medical_camps set camp_on=(now() at time zone 'Asia/Kolkata')::date,revision=2 where id=$1",[camp]);
     await db.exec('set role service_role');
     assert.deepEqual(await staff(),{status:'pending'});
+    assert.deepEqual((await register('pending')).records,[pendingStudent]);
     await assert.rejects(decide('approved'),{code:'40001'});
     await attendance('attended');
     await assert.rejects(attendance('vaccinated',1),{code:'40001'});
@@ -110,11 +129,27 @@ async function main() {
     assert.equal((await list()).records[0].recorded,true);
     await assert.rejects(decide('declined',1,first,camp,2),{code:'40001'});
     await db.exec('reset role');
+    // Exercise a two-page roster, including students without links or attendance.
+    for(let i=1;i<=21;i++){
+      const id='fixture-'+String(i).padStart(2,'0');
+      config.students.push({id,name:'Fixture '+i,admissionNo:id});
+      config.classes[0].studentIds.push(id);
+    }
+    await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,config]);
+    const auditId=(await db.query('select max(id) as last from public.academyos_vaccination_consent_audit')).rows[0].last;
+    const firstPage=await register('pending'),lastPage=await register('pending',1);
+    assert.equal(firstPage.records.length,20);assert.equal(firstPage.hasMore,true);
+    assert.equal(lastPage.records.length,1);assert.equal(lastPage.hasMore,false);
+    const ids=firstPage.records.concat(lastPage.records).map(row=>row.id).sort();
+    assert.equal(new Set(ids).size,21);
+    const disclosed=await db.query("select student_id from public.academyos_vaccination_consent_audit where id>$1 and camp_id=$2 and camp_revision=2 and actor_id=$3 and purpose='staff_read' and status='pending' order by student_id",[auditId,camp,north]);
+    assert.deepEqual(disclosed.rows.map(row=>row.student_id),ids);
     const purposes=(await db.query('select distinct purpose from public.academyos_vaccination_consent_audit')).rows.map(r=>r.purpose).sort();
     assert.deepEqual(purposes,['guardian_decision','guardian_read','staff_read','vaccination_record']);
     await db.exec("alter table public.academyos_vaccination_consent_audit add constraint simulated_failure check(false) not valid");
     await assert.rejects(list(),{code:'23514'});
     await assert.rejects(staff(),{code:'23514'});
+    await assert.rejects(register(),{code:'23514'});
     console.log('PASS guardian and campus scope, consent conflicts, schedule changes, vaccination enforcement, notifications, audit and privileges.');
   } finally {await db.close()}
 }

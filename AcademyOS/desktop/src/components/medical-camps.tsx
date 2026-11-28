@@ -5,6 +5,7 @@ import {medicalCampKinds,medicalCampViews,type MedicalCamp,type MedicalCampPage,
 import type {MedicalCampus} from '@/lib/medical-room';
 import {dateLabel} from '@/lib/teacher/model';
 import {Badge,Field} from './ui';
+import {MedicalCampConsentRegister} from './medical-camp-consent-register';
 import {MedicalCampAttendance} from './medical-camp-attendance';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './medical-camps.css';
@@ -110,6 +111,12 @@ export function MedicalCamps({workspaceId,campuses,loading,error,onRetry}:{
             onClick={()=>setRegister(register===camp.id?'':camp.id)}>
             {register===camp.id?'Hide attendance':'Attendance'}
           </button>
+          {camp.kind==='vaccination'&&camp.status==='scheduled'&&<button type="button" className="button" disabled={controlsDisabled}
+            aria-expanded={register==='consent-'+camp.id} aria-controls={register==='consent-'+camp.id?'camp-consent-'+camp.id:undefined}
+            aria-label={(register==='consent-'+camp.id?'Hide consent register for ':'View consent register for ')+camp.title}
+            onClick={()=>setRegister(register==='consent-'+camp.id?'':'consent-'+camp.id)}>
+            {register==='consent-'+camp.id?'Hide consent register':'Consent register'}
+          </button>}
           {view==='history'?<Badge tone={camp.status==='cancelled'?'rose':'neutral'}>
             {camp.status==='cancelled'?'Cancelled':'Past'}
           </Badge>:<>
@@ -121,6 +128,9 @@ export function MedicalCamps({workspaceId,campuses,loading,error,onRetry}:{
             }}>Cancel camp</button>
           </>}
         </div>
+        {register==='consent-'+camp.id&&camp.kind==='vaccination'&&camp.status==='scheduled'&&<div className="medical-camp-row-editor">
+          <MedicalCampConsentRegister key={camp.id+':'+camp.revision} workspaceId={workspaceId} camp={camp}/>
+        </div>}
         {register===camp.id&&<div className="medical-camp-row-editor">
           <MedicalCampAttendance workspaceId={workspaceId} camp={camp} id={'camp-attendance-'+camp.id}/>
         </div>}
