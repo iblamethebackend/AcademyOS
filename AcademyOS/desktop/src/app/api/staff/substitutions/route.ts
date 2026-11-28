@@ -4,6 +4,7 @@ import {activeAcademicTeachers} from '@/lib/supabase/academic-teachers';
 import {isSameOrigin} from '@/lib/request-origin';
 import {validTaskDate} from '@/lib/staff-tasks';
 import {academicDatabaseError,academicReply,academicScope,readPeriods} from '@/lib/supabase/academic-timetable';
+import {familyStorageMissing} from '@/lib/supabase/family-access';
 import {workspaceIdPattern} from '@/lib/workspace-roles';
 
 export async function GET(request:NextRequest){
@@ -17,11 +18,18 @@ export async function GET(request:NextRequest){
     if(scope.failure)return scope.failure;
     const today = academicToday(scope.state);
     const from = date??today;
-    const [periods,teachers] = await Promise.all([
-      readPeriods(scope,workspaceId,from,from,oversight),
+    const [scheduled,teachers,leave] = await Promise.all([
+      readPeriods(scope,workspaceId,from,from),
       oversight?[]:activeAcademicTeachers(scope,workspaceId),
+      scope.admin.rpc('academyos_read_hr_coverage',{p_workspace:workspaceId,p_revision:scope.revision,p_day:from}),
     ]);
-    return academicReply({periods,teachers,today,from,through:from});
+    if(leave.error&&!familyStorageMissing(leave.error)) throw leave.error;
+    const unavailable = new Set<string>(leave.data??[]);
+    const periods = scheduled.map(period=>({...period,teacherOnLeave:unavailable.has(period.teacherId),
+      coverOnLeave:!!period.cover&&unavailable.has(period.cover.teacherId)}))
+      .filter(period=>!oversight||period.cover||period.teacherOnLeave);
+    return academicReply({periods,teachers:teachers.filter(teacher=>!unavailable.has(teacher.id)),
+      coverageAvailable:!leave.error,today,from,through:from});
   }catch(error){return academicDatabaseError(error);}
 }
 
@@ -42,6 +50,8 @@ export async function POST(request:NextRequest){
       p_workspace:body.workspaceId,p_workspace_revision:scope.revision,p_period:body.periodId,p_period_revision:body.revision,
       p_actor:scope.userId,p_cover_teacher_member:body.teacherId,
     });
+    if(error?.code==='22023'&&error.message)
+      return academicReply({error:error.message},400);
     return error?academicDatabaseError(error):academicReply({saved:true});
   }catch(error){return academicDatabaseError(error);}
 }

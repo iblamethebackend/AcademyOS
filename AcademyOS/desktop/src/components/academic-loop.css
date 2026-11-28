@@ -12,7 +12,7 @@
   margin-block-end: 14px;
 }
 .academic-loop-toolbar label { display: grid; gap: 5px; font-size: .875rem; }
-.academic-loop-toolbar input, .academic-register-list select {
+.academic-loop-toolbar :is(input, select), .academic-register-list select {
   min-height: 42px;
   padding: 6px 10px;
   border: 1px solid var(--app-control-line, var(--line));

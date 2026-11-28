@@ -14,3 +14,12 @@ export type LeaveRequest = {
 export type HrPage<T> = {
  records:T[];hasMore:boolean;campuses:{id:string;name:string}[];periodStart:string|null;periodEnd:string|null;balances:LeaveBalance[];
 };
+
+export const staffAttendanceMarks={present:'Present',absent:'Absent',unmarked:'Unmarked'} as const;
+export const staffAttendanceStatuses={...staffAttendanceMarks,on_leave:'On leave'} as const;
+export type StaffAttendanceStatus=keyof typeof staffAttendanceStatuses;
+export type StaffAttendanceRow={id:string;name:string;role:string;status:StaffAttendanceStatus;revision:number;editable:boolean};
+export type StaffAttendanceDay={
+  campuses:{id:string;name:string}[];campusId:string|null;date:string;today:string;
+  counts:Record<StaffAttendanceStatus,number>;records:StaffAttendanceRow[];hasMore:boolean;
+};

@@ -36,6 +36,7 @@ import {TransportRegister} from '@/components/transport-register';
 import {TransportIncidentAlerts,TransportIncidentInbox} from '@/components/transport-incidents';
 import {transportRole} from '@/lib/transport';
 import {HrRegister,StaffLeave} from '@/components/staff-hr';
+import {StaffAttendance} from '@/components/staff-attendance';
 import {hrRole} from '@/lib/hr';
 import './staff.css';
 export const metadata={title:'Your school dashboard · AcademyOS'};
@@ -83,6 +84,7 @@ export default async function Page(){
   ...(account.member.role===hrRole?[{id:'hr-register',label:'Staff register',href:'#hr-register',icon:'people'},
     {id:'hr-leave',label:'Staff leave',href:'#hr-leave',icon:'calendar'}]:[]),
   ...(principal?[{id:'leave-approvals',label:'Leave approvals',href:'#leave-approvals',icon:'check'}]:[]),
+  ...(principal||account.member.role===hrRole?[{id:'staff-attendance',label:'Staff attendance',href:'#staff-attendance',icon:'calendar'}]:[]),
   {id:'staff-leave',label:'My leave',href:'#staff-leave',icon:'calendar'},
   ...(facilities?[{id:'facilities-orders',label:'Maintenance work orders',href:'#facilities-orders',icon:'building'},
     {id:'facilities-safety',label:'Safety audits',href:'#facilities-safety',icon:'shield'},
@@ -123,6 +125,8 @@ export default async function Page(){
   {account.member.role===hrRole&&<><HrRegister key={account.workspaceId} workspaceId={account.workspaceId}/>
     <StaffLeave key={account.workspaceId+'-hr'} workspaceId={account.workspaceId} view="hr_history"/></>}
   {principal&&<StaffLeave key={account.workspaceId+'-review'} workspaceId={account.workspaceId} view="principal"/>}
+  {(principal||account.member.role===hrRole)&&<StaffAttendance key={account.workspaceId+account.member.role}
+    workspaceId={account.workspaceId} view={principal?'principal':'hr'}/>}
   <StaffLeave key={account.workspaceId+'-leave'} workspaceId={account.workspaceId}/>
   {facilities&&<div className="app-data-stack" key={account.workspaceId}>
     <FacilitiesOrders workspaceId={account.workspaceId} view="facilities"/>
