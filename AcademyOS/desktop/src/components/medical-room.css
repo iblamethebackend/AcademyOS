@@ -1,0 +1,36 @@
+
+.medical-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  padding: 14px 0;
+  margin: 14px 0 0;
+  border-block: 1px solid var(--line);
+}
+.medical-counts div { display: flex; align-items: baseline; gap: 10px; }
+.medical-counts dt { color: var(--muted); }
+.medical-counts dd { margin: 0; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.medical-filters fieldset { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.medical-filters { align-items: end; }
+.medical-filters:empty { display: none; }
+.medical-room .medical-filters .field { margin: 0; }
+.medical-visit { padding: 16px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.medical-visit h3,.medical-editor h3 { margin: 0; font-size: 1rem; }
+.medical-visit-header,.medical-student { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 8px 16px; }
+.medical-visit-notes { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap: 12px 20px; margin: 12px 0; }
+.medical-visit-notes dt { font-size: .875rem; font-weight: 600; }
+.medical-visit-notes dd { margin: 3px 0 0; white-space: pre-wrap; }
+.medical-room .medical-visit-meta { margin: 4px 0; color: var(--muted); font-size: .875rem; }
+.medical-visit > .button { margin-top: 8px; }
+.medical-editor { margin-top: 16px; padding: 16px 0; border-block: 1px solid var(--line); }
+.medical-editor fieldset { margin-top: 12px; }
+.medical-check { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.medical-room .medical-check input { min-height: auto; margin: 0; }
+.medical-student-results { display: grid; gap: 6px; list-style: none; margin: 6px 0 0; padding: 0; max-height: 12rem; overflow-y: auto; }
+.medical-student-results .button { width: 100%; justify-content: start; text-align: start; overflow-wrap: anywhere; }
+#family-medical-history { margin-top: 12px; }
+
+@media (max-width: 600px) {
+  .medical-room { --app-control: 44px; }
+  .medical-room :is(.button, .field input, .field select, .medical-student .text-button) { min-height: 44px; }
+}

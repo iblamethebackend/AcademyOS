@@ -16,6 +16,7 @@ const descriptions:Record<AdditionalWorkspaceRole,string> = {
   'Sports & Physical Education':'Manage teams, fixtures and equipment at assigned campuses',
   Transport:'Manage vehicles, drivers, and routes at assigned campuses',
   HR:'Manage staff records and leave entitlements at assigned campuses',
+  'Medical Room':'Record infirmary visits and parent callbacks at assigned campuses',
   'Facilities & Stores':'Manage maintenance work orders at assigned campuses',
 };
 

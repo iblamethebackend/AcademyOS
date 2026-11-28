@@ -31,6 +31,7 @@ export const directorGroups = [
     {id:'sports',label:'Sports & PE',href:'/director/sports',icon:Trophy,legacy:[]},
     {id:'facilities',label:'Facilities & Stores',href:'/director/facilities',icon:Wrench,legacy:[]},
     {id:'transport-incidents',label:'Transport incidents',href:'/director/transport-incidents',icon:TriangleAlert,legacy:[]},
+    {id:'medical-room',label:'Medical Room',href:'/director/medical-room',icon:Activity,legacy:[]},
   ]},
   {items:[
     {id:'approvals-inbox',label:'Approvals inbox',href:'/director/approvals-inbox',icon:Inbox,legacy:['approvals-inbox','approvals']},

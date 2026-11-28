@@ -12,6 +12,7 @@ import {FamilyReportCards} from './report-cards';
 import {FamilyLibrary} from './family-library';
 import {FamilyTransport} from './family-transport';
 import {FamilyTransportAlerts} from './family-transport-alerts';
+import {FamilyMedicalVisits} from './medical-room';
 
 const endpoint = '/api/family';
 const homeworkStatus = {not_received:'Not received',received:'Received',graded:'Graded'};
@@ -96,7 +97,7 @@ function StudentDay({link,guardian}:{link:string;guardian:boolean}) {
       <a href="#family-attendance">Attendance</a><a href="#family-timetable">Timetable</a>
       <a href="#family-homework">Homework</a><a href="#family-notices">Notices</a>
       <a href="#family-report-cards">Report cards</a><a href="#family-library">Library</a>
-      {guardian && <><a href="#family-ride-alerts">Ride alerts</a><a href="#family-transport">Transport</a><a href="#family-fees">Fees</a><a href="#family-certificates">Certificates</a></>}
+      {guardian && <><a href="#family-ride-alerts">Ride alerts</a><a href="#family-transport">Transport</a><a href="#family-medical-visits">Medical Room</a><a href="#family-fees">Fees</a><a href="#family-certificates">Certificates</a></>}
     </nav>
     {guardian && <FamilyTransportAlerts link={link}/>}
     <div className="family-day-grid">
@@ -134,7 +135,7 @@ function StudentDay({link,guardian}:{link:string;guardian:boolean}) {
         </li>)}</ul> : <p>Your school hasn’t shared any notices yet.</p>}
       </section>
     </div>
-    {guardian && <FamilyTransport link={link}/>}
+    {guardian && <><FamilyTransport link={link}/><FamilyMedicalVisits key={link} link={link}/></>}
     <FamilyReportCards link={link}/>
     <FamilyLibrary link={link} guardian={guardian}/>
     {guardian && <><GuardianFeeStatement link={link}/><GuardianCertificates link={link}/></>}

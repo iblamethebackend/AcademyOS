@@ -17,6 +17,7 @@ import {DirectorAwardsTally} from '@/components/sports-awards';
 import {SportsFitness} from '@/components/sports-fitness';
 import {SportsBookings} from '@/components/sports-bookings';
 import {TransportIncidentInbox} from '@/components/transport-incidents';
+import {MedicalRoomSummary} from '@/components/medical-room';
 import {DirectorSportsSummary} from '@/components/sports-pe';
 import {DirectorMarks} from '@/components/director-marks';
 import {DirectorFamilyNotices} from '@/components/director-family-notices';
@@ -68,6 +69,7 @@ export default async function Page({params,searchParams}:Props) {
     sports: <><DirectorSportsSummary workspaceId={workspaceId}/><SportsBookings workspaceId={workspaceId} readOnly/><SportsFitness workspaceId={workspaceId} readOnly/><DirectorAwardsTally workspaceId={workspaceId}/><HousePointsPanel workspaceId={workspaceId} view="standings"/></>,
     facilities: <><DirectorFacilities workspaceId={workspaceId}/><DirectorSafetyAudits workspaceId={workspaceId}/><SportsBookings workspaceId={workspaceId} facilities readOnly/><DirectorFacilitiesAssets workspaceId={workspaceId}/><DirectorStores workspaceId={workspaceId}/><StorePurchases workspaceId={workspaceId} view="director"/></>,
     'transport-incidents': <TransportIncidentInbox workspaceId={workspaceId} audience="director"/>,
+    'medical-room': <MedicalRoomSummary workspaceId={workspaceId} audience="director"/>,
     'family-notices': <DirectorFamilyNotices workspaceId={workspaceId}/>,
   };
   return <div className="director-page">

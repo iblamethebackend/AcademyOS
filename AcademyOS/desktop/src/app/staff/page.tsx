@@ -41,6 +41,8 @@ import {HrRecruitmentAndOnboarding} from '@/components/hr-onboarding';
 import {StaffAttendance} from '@/components/staff-attendance';
 import {HrPayroll} from '@/components/hr-payroll';
 import {hrRole} from '@/lib/hr';
+import {MedicalRoom,MedicalRoomSummary} from '@/components/medical-room';
+import {medicalRole} from '@/lib/medical-room';
 import './staff.css';
 export const metadata={title:'Your school dashboard · AcademyOS'};
 export default async function Page(){
@@ -64,11 +66,14 @@ export default async function Page(){
  const facilities=account.member.role===facilitiesRole;
  const transport=account.member.role===transportRole;
  const principal=account.member.role==='Principal';
+ const medical=account.member.role===medicalRole;
  const reports=account.member.role==='Examinations'?'exams':account.member.role==='Principal'?'principal':null;
  const certificates=office?'office':finance?'finance':library?'library':account.member.role==='Principal'?'principal':null;
  return <StaffWorkspaceFrame workspaceId={account.workspaceId} school={account.school} session={account.academicYear} name={account.member.name} role={account.member.role} anchors={[
   ...(principal?[{id:'approvals',label:'Approvals inbox',href:'#approvals-inbox',icon:'check'},
-    {id:'transport-incidents',label:'Transport incidents',href:'#transport-incident-inbox',icon:'shield'}]:[]),
+    {id:'transport-incidents',label:'Transport incidents',href:'#transport-incident-inbox',icon:'shield'},
+    {id:'medical-room-summary',label:'Medical Room activity',href:'#medical-room-summary',icon:'shield'}]:[]),
+  ...(medical?[{id:'medical-room',label:'Medical Room',href:'#medical-room',icon:'shield'}]:[]),
   ...((finance||facilities||principal)?[{id:'purchases',label:'Store purchases',href:'#store-purchases',icon:'coins'}]:[]),
   ...(finance?[{id:'fees',label:'Fee ledger',href:'#staff-fees',icon:'coins'}]:[]),
   ...(library?[{id:'library',label:'Library circulation',href:'#library-circulation',icon:'book'}]:[]),
@@ -108,12 +113,12 @@ export default async function Page(){
   ...(office?[{id:'substitutions',label:'Substitutions',href:'#period-substitutions',icon:'calendar'}]:[]),
   {id:'work',label:'Assigned work',href:'#assigned-work',icon:'file'},
   {id:'directory',label:'School directory',href:'#school-directory',icon:'people'},
- ]}><WorkspaceSummary context={account.school+' · '+account.academicYear} title="Staff overview" description={account.member.role+' · '+account.department} action={<a className="button" href="#assigned-work">View assigned work</a>} stats={[
+ ]}>{medical?<MedicalRoom key={account.workspaceId} workspaceId={account.workspaceId}/>:<WorkspaceSummary context={account.school+' · '+account.academicYear} title="Staff overview" description={account.member.role+' · '+account.department} action={<a className="button" href="#assigned-work">View assigned work</a>} stats={[
  {label:'Assigned campuses',value:account.campuses.length,note:account.campuses.map(c=>c.name).join(', ')||'No campus assigned'},
  {label:'Assigned classes',value:account.classes.length,note:account.department},
  {label:'Open tasks',value:account.tasks.filter(t=>t.status!=='Completed').length,note:'Work awaiting completion'},
- ]}/>
-  {principal&&<><TransportIncidentAlerts workspaceId={account.workspaceId} audience="principal"/><TransportIncidentInbox workspaceId={account.workspaceId} audience="principal"/><ApprovalsInbox workspaceId={account.workspaceId} view="principal"/><StorePurchases workspaceId={account.workspaceId} view="principal"/></>}
+ ]}/>}
+  {principal&&<><MedicalRoomSummary workspaceId={account.workspaceId} audience="principal"/><TransportIncidentAlerts workspaceId={account.workspaceId} audience="principal"/><TransportIncidentInbox workspaceId={account.workspaceId} audience="principal"/><ApprovalsInbox workspaceId={account.workspaceId} view="principal"/><StorePurchases workspaceId={account.workspaceId} view="principal"/></>}
   {admissions&&<AdmissionsBoard workspaceId={account.workspaceId}/>}
   {finance&&<><FinanceLedger workspaceId={account.workspaceId}/><StorePurchases workspaceId={account.workspaceId} view="finance"/></>}
   {library&&<LibraryCirculation workspaceId={account.workspaceId}/>}
