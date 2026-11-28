@@ -17,3 +17,16 @@ export type MedicalCamp={
   revision:number;
 };
 export type MedicalCampPage={records:MedicalCamp[];hasMore:boolean;today:string;timezone:string};
+
+export const medicalAttendanceStatuses={attended:'Attended',vaccinated:'Vaccinated',voided:'Voided'} as const;
+export type MedicalAttendanceStatus=keyof typeof medicalAttendanceStatuses;
+export type MedicalAttendanceRecord={
+  id:string;
+  name:string;
+  reference:string;
+  status:MedicalAttendanceStatus;
+  vaccine:string;
+  batch:string;
+  revision:number;
+};
+export type MedicalAttendancePage={records:MedicalAttendanceRecord[];hasMore:boolean;canEdit:boolean};

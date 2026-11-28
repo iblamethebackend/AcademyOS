@@ -5,6 +5,7 @@ import {medicalCampKinds,medicalCampViews,type MedicalCamp,type MedicalCampPage,
 import type {MedicalCampus} from '@/lib/medical-room';
 import {dateLabel} from '@/lib/teacher/model';
 import {Badge,Field} from './ui';
+import {MedicalCampAttendance} from './medical-camp-attendance';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './medical-camps.css';
 
@@ -27,6 +28,7 @@ export function MedicalCamps({workspaceId,campuses,loading,error,onRetry}:{
   const [view,setView]=useState<MedicalCampView>('upcoming');
   const [page,setPage]=useState(0);
   const [action,setAction]=useState<CampAction>();
+  const [register,setRegister]=useState('');
   const [notice,setNotice]=useState('');
   const heading=useRef<HTMLHeadingElement>(null);
   const scheduleButton=useRef<HTMLButtonElement>(null);
@@ -59,7 +61,7 @@ export function MedicalCamps({workspaceId,campuses,loading,error,onRetry}:{
       <div><h2 id="medical-camps-heading" ref={heading} tabIndex={-1}>Vaccination &amp; health camps</h2>
         <p>See what’s scheduled at your assigned campuses.</p></div>
       <button ref={scheduleButton} type="button" className="button primary" disabled={!data||controlsDisabled} onClick={()=>{
-        trigger.current=null;setAction({kind:'schedule',id:crypto.randomUUID()});setNotice('');
+        trigger.current=null;setAction({kind:'schedule',id:crypto.randomUUID()});setRegister('');setNotice('');
       }}>Schedule camp</button>
     </header>
     {action?.kind==='schedule'&&data&&<CampEditor key={action.id} workspaceId={workspaceId} id={action.id}
@@ -68,12 +70,12 @@ export function MedicalCamps({workspaceId,campuses,loading,error,onRetry}:{
       <nav className="arts-assets-tabs" aria-label="Camp schedule views">
         {(Object.keys(medicalCampViews) as MedicalCampView[]).map(option=><button key={option} type="button"
           className="button" disabled={!!action} aria-pressed={view===option} onClick={()=>{
-            setView(option);setPage(0);setNotice('');
+            setView(option);setPage(0);setRegister('');setNotice('');
           }}>{medicalCampViews[option]}</button>)}
       </nav>
       <div className="arts-assets-filters medical-filters medical-camp-toolbar">
         {campuses.length>1&&<Field label="Camp campus"><select value={campus} disabled={!!action} onChange={event=>{
-          setCampus(event.target.value);setPage(0);setNotice('');
+          setCampus(event.target.value);setPage(0);setRegister('');setNotice('');
         }}>
           <option value="">All assigned campuses</option>
           {campuses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
@@ -102,17 +104,26 @@ export function MedicalCamps({workspaceId,campuses,loading,error,onRetry}:{
           <p>{medicalCampKinds[camp.kind]} · {campuses.find(item=>item.id===camp.campusId)?.name} · {camp.venue}</p>
         </div>
         <div className="arts-asset-controls">
+          <button type="button" className="button" disabled={controlsDisabled}
+            aria-expanded={register===camp.id} aria-controls={register===camp.id?'camp-attendance-'+camp.id:undefined}
+            aria-label={(register===camp.id?'Hide attendance for ':'View attendance for ')+camp.title}
+            onClick={()=>setRegister(register===camp.id?'':camp.id)}>
+            {register===camp.id?'Hide attendance':'Attendance'}
+          </button>
           {view==='history'?<Badge tone={camp.status==='cancelled'?'rose':'neutral'}>
             {camp.status==='cancelled'?'Cancelled':'Past'}
           </Badge>:<>
             <button type="button" className="button" disabled={controlsDisabled} aria-label={'Reschedule '+camp.title} onClick={event=>{
-              trigger.current=event.currentTarget;setAction({kind:'reschedule',record:camp});setNotice('');
+              trigger.current=event.currentTarget;setAction({kind:'reschedule',record:camp});setRegister('');setNotice('');
             }}>Reschedule</button>
             <button type="button" className="button" disabled={controlsDisabled} aria-label={'Cancel '+camp.title} onClick={event=>{
-              trigger.current=event.currentTarget;setAction({kind:'cancel',record:camp});setNotice('');
+              trigger.current=event.currentTarget;setAction({kind:'cancel',record:camp});setRegister('');setNotice('');
             }}>Cancel camp</button>
           </>}
         </div>
+        {register===camp.id&&<div className="medical-camp-row-editor">
+          <MedicalCampAttendance workspaceId={workspaceId} camp={camp} id={'camp-attendance-'+camp.id}/>
+        </div>}
         {action&&action.kind!=='schedule'&&action.record.id===camp.id&&<div className="medical-camp-row-editor">
           {action.kind==='reschedule'?<CampEditor workspaceId={workspaceId} id={camp.id} record={camp}
             campuses={campuses} campus={camp.campusId} today={data.today} onClose={closeAction} onSaved={()=>saved('reschedule')}/>
@@ -121,10 +132,10 @@ export function MedicalCamps({workspaceId,campuses,loading,error,onRetry}:{
       </li>)}
     </ul>}
     {(page>0||data?.hasMore)&&<nav className="arts-assets-pagination" aria-label="Camp schedule pages">
-      <button type="button" className="button" disabled={!page||controlsDisabled} onClick={()=>setPage(page-1)}>Previous</button>
+      <button type="button" className="button" disabled={!page||controlsDisabled} onClick={()=>{setPage(page-1);setRegister('')}}>Previous</button>
       <span>Page {page+1}</span>
       <button type="button" className="button" disabled={!data?.hasMore||controlsDisabled||page>=10000}
-        onClick={()=>setPage(page+1)}>Next</button>
+        onClick={()=>{setPage(page+1);setRegister('')}}>Next</button>
     </nav>}
   </section>;
 }

@@ -6,14 +6,15 @@ import type {MedicalStudent} from '@/lib/medical-room';
 import {Field} from './ui';
 import {useAcademicResource} from './use-academic-resource';
 
-export function MedicalStudentSearch({workspaceId,campus,inputRef,onSelect,viewProfile=false}:{
+export function MedicalStudentSearch({workspaceId,campus,inputRef,onSelect,viewProfile=false,campId}:{
   workspaceId:string;campus:string;inputRef:RefObject<HTMLInputElement|null>;
-  onSelect:(student:MedicalStudent)=>void;viewProfile?:boolean;
+  onSelect:(student:MedicalStudent)=>void;viewProfile?:boolean;campId?:string;
 }) {
   const [query,setQuery]=useState('');
   const search=useDeferredValue(query.trim());
+  const endpoint=campId?'/api/staff/medical-room/camps/attendance':'/api/staff/medical-room';
   const results=useAcademicResource<{records:MedicalStudent[]}>(campus&&search.length>=2
-    ? '/api/staff/medical-room?'+new URLSearchParams({workspaceId,view:'students',campus,q:search}):undefined);
+    ? endpoint+'?'+new URLSearchParams({workspaceId,view:'students',campus,q:search,...(campId?{camp:campId}:{})}):undefined);
   return <div>
     <Field label="Find a student"><input ref={inputRef} type="search" disabled={!campus} value={query} autoComplete="off"
       placeholder="Name or admission number" maxLength={100} onChange={event=>setQuery(event.target.value)}/></Field>
@@ -25,6 +26,7 @@ export function MedicalStudentSearch({workspaceId,campus,inputRef,onSelect,viewP
         const label=item.name+(item.reference?' · '+item.reference:'');
         return <li key={item.id}><button type="button" className="button" onClick={()=>onSelect(item)}
           aria-label={viewProfile?'View health profile for '+label:undefined}>{label}</button></li>;
-      })}</ul>:<p>No students match this search at the selected campus.</p>)}
+      })}</ul>:<p>{campId?'No students available to add. If a student already has an entry, search the register.'
+        :'No students match this search at the selected campus.'}</p>)}
   </div>;
 }

@@ -12,6 +12,11 @@
 .medical-camps .medical-editor fieldset { margin-top: 12px; }
 .medical-camps .medical-editor .field { margin: 0; }
 .medical-camp-fields .arts-asset-context { align-self: end; padding-block: 10px; }
+.medical-camp-register { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 14px; }
+.medical-camp-register :is(h4,h5) { margin: 0; font-size: 1rem; }
+.medical-camp-register .medical-student-results { margin-bottom: 12px; }
+.medical-camp-register-search .field { flex: 0 1 15rem; min-width: 0; }
+.medical-camp-register-search input { width: 100%; }
 
 @media (max-width: 600px) {
   .medical-camps .medical-camp-toolbar p { margin-inline-start: 0; }
