@@ -3,8 +3,10 @@ import {useEffect} from 'react';
 import {liveSupabase} from '@/lib/supabase/config';
 import {browserSupabase} from '@/lib/supabase/browser';
 import {getDemoSession,touchDemoSession,clearDemoSession} from '@/lib/demo-auth';
-export function SessionActivity(){
+import {ConnectedSessionActivity} from './connected-session-activity';
+export function SessionActivity({clerkManaged=false}:{clerkManaged?:boolean}){
  useEffect(()=>{
+  if(clerkManaged)return;
   if(!liveSupabase){
    let lastTouch=0;
    function check(touch=false){
@@ -59,6 +61,6 @@ export function SessionActivity(){
   document.addEventListener('visibilitychange',visible);window.addEventListener('focus',visible);window.addEventListener('online',visible);
   const timer=setInterval(()=>{if(document.visibilityState==='visible')void check(false)},60000);
   return()=>{stopped=true;request?.abort();subscription.unsubscribe();clearTimeout(expiryTimer);clearInterval(timer);for(const event of ['pointerdown','keydown','wheel','touchstart'])window.removeEventListener(event,activity);document.removeEventListener('visibilitychange',visible);window.removeEventListener('focus',visible);window.removeEventListener('online',visible)};
- },[]);
- return null;
+ },[clerkManaged]);
+ return clerkManaged?<ConnectedSessionActivity/>:null;
 }

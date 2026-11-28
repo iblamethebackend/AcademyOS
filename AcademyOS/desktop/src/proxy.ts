@@ -73,13 +73,19 @@ async function supabaseProxy(request:NextRequest,clerk?:{userId:string|null;sess
    }
   }
  });
- let authenticated=false,inactive=false;let user:User|null=null;
- try{const {data,error}=await client.auth.getUser();user=data.user;authenticated=!!user&&!error}
- catch{/* Fail closed when the Auth service is unavailable. */}
+ let authenticated=false,inactive=false,authUnavailable=false;let user:User|null=null;
+ try{
+  const {data,error}=await client.auth.getUser();
+  user=data.user;authenticated=!!user&&!error;
+  authUnavailable=!!error&&(error.name==='AuthRetryableFetchError'||(error.status??0)>=500);
+ }catch{authUnavailable=true}
+ if(clerk&&authUnavailable){
+  return NextResponse.json({error:'Account access is temporarily unavailable. Please retry.'},{status:503,headers:{'Cache-Control':'private, no-store'}});
+ }
  if(clerk){
   const linked=authenticated&&user&&clerk.userId&&clerk.sessionId&&await validClerkWorkspaceSession(client,user,clerk.userId,clerk.sessionId,request.cookies.get(clerkWorkspaceCookie)?.value);
   if(!linked){
-   if(request.nextUrl.pathname.startsWith('/api/'))return NextResponse.json({code:'SIGNED_OUT'},{status:401,headers:{'Cache-Control':'private, no-store'}});
+   if(request.nextUrl.pathname.startsWith('/api/'))return NextResponse.json({code:clerk.userId?'WORKSPACE_SESSION_REQUIRED':'SIGNED_OUT'},{status:401,headers:{'Cache-Control':'private, no-store'}});
    return NextResponse.redirect(new URL(clerk.userId?clerkAccount.complete:clerkAccount.signIn,request.url));
   }
  }
