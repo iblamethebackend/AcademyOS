@@ -2,6 +2,7 @@
 import {Suspense} from 'react';
 import {FacilitiesOrders} from '../facilities';
 import {StaffLeave} from '../staff-hr';
+import {StaffPayslips} from '../staff-payslips';
 import {WorkspaceSummary} from '../role-dashboard/workspace-summary';
 import {SchoolDirectory} from '../school-directory';
 import {TeacherTabLink as Link} from './teacher-tab-link';
@@ -49,6 +50,7 @@ export function ConnectedTeacherScreen({account,screen}:{account:TeacherAccount;
   :screen==='lessons'?<ConnectedLessonPlanner key={account.workspaceId} workspaceId={account.workspaceId}/>
  :screen==='facilities'?<FacilitiesOrders workspaceId={account.workspaceId} view="mine"/>
  :screen==='leave'?<StaffLeave key={account.workspaceId} workspaceId={account.workspaceId}/>
+ :screen==='payslips'?<StaffPayslips key={account.workspaceId} workspaceId={account.workspaceId} title="Approved payslips"/>
  :<TeacherPanel title={current.label}><TeacherEmpty icon={current.icon} title="School connection pending" description={connectionStatus}/><Link className="button" href="/teacher/work">View assigned work</Link></TeacherPanel>}
  </>;
 }

@@ -1,5 +1,6 @@
 import {StorePurchases} from '@/components/store-purchases';
 import {StaffLeave} from '@/components/staff-hr';
+import {StaffPayslips} from '@/components/staff-payslips';
 import {Recruitment} from '@/components/hr-recruitment';
 import {DirectorPayrollApprovals} from '@/components/hr-payroll-approvals';
 import {DirectorStores} from '@/components/facilities-stores';
@@ -57,6 +58,7 @@ export default async function Page({params,searchParams}:Props) {
       <Recruitment workspaceId={workspaceId} approvals/>
       <DirectorPayrollApprovals workspaceId={workspaceId}/></>,
     'my-leave': <StaffLeave workspaceId={workspaceId}/>,
+    'my-payslips': <StaffPayslips key={workspaceId} workspaceId={workspaceId} title="Approved payslips"/>,
     'admissions-pipeline': <AdmissionsOverview workspaceId={workspaceId}/>,
     'fee-collection': <DirectorFeeOverview workspaceId={workspaceId}/>,
     certificates: <CertificateOverview workspaceId={workspaceId}/>,

@@ -26,6 +26,7 @@ export const connectedTeacherPages = [
  {id:'my-class',path:'/teacher/my-class',label:'My Class',icon:'cap',group:'YOUR SCHOOL DAY'},
  {id:'facilities',path:'/teacher/facilities',label:'Maintenance',icon:'building',group:'YOUR WORKSPACE'},
  {id:'leave',path:'/teacher/leave',label:'My leave',icon:'calendar',group:'YOUR WORKSPACE'},
+ {id:'payslips',path:'/teacher/payslips',label:'My payslips',icon:'file',group:'YOUR WORKSPACE'},
 ] as const;
 export type TeacherPageId=typeof teacherPages[number]['id'];
 export type ConnectedTeacherPageId=typeof connectedTeacherPages[number]['id'];

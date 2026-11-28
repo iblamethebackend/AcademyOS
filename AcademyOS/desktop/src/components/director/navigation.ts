@@ -1,5 +1,5 @@
 import {
-  Activity, ArrowLeftRight, Award, CalendarDays, ClipboardCheck, FileChartColumn, House,
+  Activity, ArrowLeftRight, Award, CalendarDays, ClipboardCheck, FileChartColumn, FileText, House,
   Inbox, Megaphone, NotebookPen, Trophy, TriangleAlert, UserRoundPlus, UsersRound, WalletCards, Wrench,
 } from 'lucide-react';
 import type {NavigationGroup,NavigationItem} from '../ui/workspace-navigation-shell';
@@ -35,6 +35,7 @@ export const directorGroups = [
   {items:[
     {id:'approvals-inbox',label:'Approvals inbox',href:'/director/approvals-inbox',icon:Inbox,legacy:['approvals-inbox','approvals']},
     {id:'my-leave',label:'My leave',href:'/director/my-leave',icon:CalendarDays,legacy:[]},
+    {id:'my-payslips',label:'My payslips',href:'/director/my-payslips',icon:FileText,legacy:[]},
   ]},
 ] as const satisfies readonly DirectorGroup[];
 

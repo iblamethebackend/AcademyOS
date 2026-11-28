@@ -9,6 +9,10 @@ function revision(){
 const appVersion=createHash('sha256').update(revision()+'|'+(process.env.VERCEL_DEPLOYMENT_ID||process.env.VERCEL_URL||'local')).digest('hex').slice(0,20);
 const config:NextConfig={
  devIndicators:false,
+ serverExternalPackages:['pdfkit'],
+ outputFileTracingIncludes:{
+  '/api/staff/hr/payslips':['./src/lib/fonts/NotoSansDevanagari.ttf'],
+ },
  env:{NEXT_PUBLIC_APP_VERSION:appVersion},
  async headers() {
   return ['/fonts/:path*', '/landing-pages/aura-2026-10-27-assets/:path*'].map(source => ({
