@@ -184,6 +184,8 @@ export function HrPayroll({workspaceId}:{workspaceId:string}) {
           {staff.payout&&<PayoutStatus payout={staff.payout}/>}
           {staff.payout?.status==='unpaid'&&<button type="button" className="button" disabled={loading}
             aria-label={'Mark '+staff.name+' as paid'} onClick={()=>setRecording(staff)}>Mark as paid</button>}
+          {staff.payout?.status==='paid'&&<button type="button" className="button" disabled={loading}
+            aria-label={'Manage payout for '+staff.name} onClick={()=>setRecording(staff)}>Manage payout</button>}
         </div>
       </li>)}
     </ul>}
@@ -204,8 +206,11 @@ export function HrPayroll({workspaceId}:{workspaceId:string}) {
     {recording&&data?.campusId&&data.status==='approved'&&<PayrollPayoutEditor
       workspaceId={workspaceId} campus={data.campusId} month={data.month} today={data.today} staff={recording}
       amount={money((recording.grossPaise??0)+recording.extrasPaise-recording.deductionsPaise)}
-      onClose={()=>setRecording(undefined)} onSaved={()=>{
-        setRecording(undefined);setMessage('Payment recorded.');reload();
+      onClose={()=>setRecording(undefined)} onSaved={action=>{
+        setRecording(undefined);
+        setMessage(action==='undo'?'Payment record undone. Staff member marked unpaid.'
+          :action==='correct'?'Payment details corrected.':'Payment recorded.');
+        reload();
       }}/>}
     {editing&&data?.campusId&&<PayrollAmountEditor readOnly={locked} workspaceId={workspaceId} campus={data.campusId} month={data.month} staff={editing}
       onClose={()=>setEditing(undefined)} onReload={()=>{setEditing(undefined);reload()}} onSaved={action=>{

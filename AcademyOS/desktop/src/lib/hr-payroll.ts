@@ -12,16 +12,29 @@ export function payrollCsvFilename(campus:string,month:string) {
   return 'payroll-'+(safeCampus||'campus')+'-'+month+'.csv';
 }
 export const payoutReferenceMaxLength=120;
-export function payoutReference(value:unknown) {
+export const payoutReasonMaxLength=500;
+
+function payoutText(value:unknown,maxLength:number) {
   if(typeof value!=='string'||/[\u0000-\u001f\u007f-\u009f]/.test(value))return null;
-  const reference=value.trim();
-  return reference.length>0&&reference.length<=payoutReferenceMaxLength?reference:null;
+  const text=value.trim();
+  return text.length>0&&text.length<=maxLength?text:null;
 }
+
+export const payoutReference=(value:unknown)=>payoutText(value,payoutReferenceMaxLength);
+export const payoutReason=(value:unknown)=>payoutText(value,payoutReasonMaxLength);
+
+export type PayoutAction='record'|'correct'|'undo';
+export type PayoutReceipt={paidOn:string;reference:string};
+export type PayoutEvent={
+  revision:number;action:PayoutAction;actor:string;changedAt:string;reason:string|null;
+  before:PayoutReceipt|null;after:PayoutReceipt|null;
+};
+export type PayoutDetail={revision:number;receipt:PayoutReceipt|null;history:PayoutEvent[];timeZone:string};
 
 export const payoutFilterLabels={all:'All',unpaid:'Unpaid',paid:'Paid'} as const;
 export type PayoutFilter=keyof typeof payoutFilterLabels;
 export const payoutFilterValid=(value:unknown):value is PayoutFilter=>value==='all'||value==='unpaid'||value==='paid';
-export type PayrollPayout={status:'unpaid'|'not_due'}|{status:'paid';paidOn:string;reference:string};
+export type PayrollPayout={status:'unpaid'|'not_due'}|({status:'paid'}&PayoutReceipt);
 export type PayrollPayoutCounts={paid:number;unpaid:number;notDue:number};
 
 export type PayrollAmounts={grossPaise:number;extrasPaise:number;deductionsPaise:number};
