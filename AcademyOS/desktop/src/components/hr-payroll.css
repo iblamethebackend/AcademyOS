@@ -1,0 +1,36 @@
+.hr-payroll-summary {
+  display: grid;
+  gap: 8px;
+  margin-block: 12px 18px;
+}
+.hr-payroll-summary > div, .hr-payroll-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.hr-payroll-summary strong, .hr-payroll-actions strong { font-variant-numeric: tabular-nums; }
+.hr-payroll-summary strong { font-size: 1.25rem; }
+.hr-payroll-summary p, .hr-payroll-summary > div > span:not(.badge) { color: var(--muted); }
+
+.hr-payroll-row .arts-asset-main { flex-basis: 11rem; }
+.hr-payroll-counts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 8px;
+  margin: 0;
+  font-size: .8125rem;
+}
+.hr-payroll-row .hr-payroll-counts { flex: 1 1 17rem; }
+.hr-payroll-counts dt { color: var(--muted); }
+.hr-payroll-counts dd {
+  margin: 2px 0 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.hr-payroll-editor .hr-payroll-counts { padding-block: 6px; }
+.hr-payroll-editor .text-button { min-height: 44px; }
+
+@media (max-width: 420px) {
+  .hr-payroll-counts { font-size: .75rem; }
+}

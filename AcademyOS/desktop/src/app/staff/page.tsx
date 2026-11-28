@@ -38,6 +38,7 @@ import {transportRole} from '@/lib/transport';
 import {HrRegister,StaffLeave} from '@/components/staff-hr';
 import {HrRecruitmentAndOnboarding} from '@/components/hr-onboarding';
 import {StaffAttendance} from '@/components/staff-attendance';
+import {HrPayroll} from '@/components/hr-payroll';
 import {hrRole} from '@/lib/hr';
 import './staff.css';
 export const metadata={title:'Your school dashboard · AcademyOS'};
@@ -86,6 +87,7 @@ export default async function Page(){
     {id:'hr-documents',label:'Staff documents',href:'#hr-documents',icon:'file'},
     {id:'hr-appraisals',label:'Staff appraisals',href:'#hr-appraisals',icon:'file'},
     {id:'hr-staff-exits',label:'Staff exits',href:'#hr-staff-exits',icon:'file'},
+    {id:'hr-payroll',label:'Monthly payroll',href:'#hr-payroll',icon:'coins'},
     {id:'hr-recruitment',label:'Recruitment',href:'#hr-recruitment',icon:'addperson'},
     {id:'hr-onboarding',label:'Onboarding',href:'#hr-onboarding',icon:'check'},
     {id:'hr-probation',label:'Probation reviews',href:'#hr-probation',icon:'calendar'},
@@ -131,7 +133,8 @@ export default async function Page(){
   {transport&&<TransportRegister key={account.workspaceId} workspaceId={account.workspaceId}/>}
   {account.member.role===hrRole&&<><HrRegister key={account.workspaceId} workspaceId={account.workspaceId}/>
     <HrRecruitmentAndOnboarding key={account.workspaceId+'-recruitment'} workspaceId={account.workspaceId}/>
-    <StaffLeave key={account.workspaceId+'-hr'} workspaceId={account.workspaceId} view="hr_history"/></>}
+    <StaffLeave key={account.workspaceId+'-hr'} workspaceId={account.workspaceId} view="hr_history"/>
+    <HrPayroll key={account.workspaceId+'-payroll'} workspaceId={account.workspaceId}/></>}
   {principal&&<StaffLeave key={account.workspaceId+'-review'} workspaceId={account.workspaceId} view="principal"/>}
   {(principal||account.member.role===hrRole)&&<StaffAttendance key={account.workspaceId+account.member.role}
     workspaceId={account.workspaceId} view={principal?'principal':'hr'}/>}
