@@ -3,6 +3,7 @@
 import {useDeferredValue,useState,type FormEvent} from 'react';
 import {leaveKinds,leaveStatuses,type HrPage,type HrStaffRecord,type LeaveBalance,type LeaveRequest} from '@/lib/hr';
 import {dateLabel} from '@/lib/teacher/model';
+import {HrAppraisals} from './hr-appraisals';
 import {HrDocuments} from './hr-documents';
 import {SportsPagination} from './sports-pe';
 import {Badge,Field,Modal} from './ui';
@@ -31,6 +32,7 @@ function HrFeedback({message,error,onRetry,loading}:{message:string;error?:strin
 
 export function HrRegister({workspaceId}:{workspaceId:string}) {
   const [documentStaff,setDocumentStaff]=useState<Pick<HrStaffRecord,'id'|'name'>>();
+  const [appraisalStaff,setAppraisalStaff]=useState<Pick<HrStaffRecord,'id'|'name'>>();
   const [query,setQuery]=useState('');
   const search=useDeferredValue(query.trim());
   const [page,setPage]=useState(0);
@@ -76,6 +78,8 @@ export function HrRegister({workspaceId}:{workspaceId:string}) {
             onClick={()=>setEditor({action:'profile',staff})}>Edit profile</button>
           <a href="#hr-documents" className="button" aria-label={'Documents for '+staff.name}
             onClick={()=>setDocumentStaff({id:staff.id,name:staff.name})}>Documents</a>
+          <a href="#hr-appraisals" className="button" aria-label={'Appraisals for '+staff.name}
+            onClick={()=>setAppraisalStaff({id:staff.id,name:staff.name})}>Appraisals</a>
         </div>
       </li>)}
     </ul>}
@@ -83,6 +87,8 @@ export function HrRegister({workspaceId}:{workspaceId:string}) {
     {editor&&<HrEditor workspaceId={workspaceId} editor={editor} onClose={()=>setEditor(undefined)}
       onSaved={()=>{setEditor(undefined);setMessage('Staff record saved.');resource.reload()}}/>}
     </section>
+    <HrAppraisals key={appraisalStaff?.id??'all'} workspaceId={workspaceId}
+      staff={appraisalStaff} onClearSelection={()=>setAppraisalStaff(undefined)}/>
   </>;
 }
 

@@ -84,6 +84,7 @@ export default async function Page(){
   ...(transport?[{id:'transport',label:'Transport registers',href:'#transport-register',icon:'building'}]:[]),
   ...(account.member.role===hrRole?[{id:'hr-register',label:'Staff register',href:'#hr-register',icon:'people'},
     {id:'hr-documents',label:'Staff documents',href:'#hr-documents',icon:'file'},
+    {id:'hr-appraisals',label:'Staff appraisals',href:'#hr-appraisals',icon:'file'},
     {id:'hr-recruitment',label:'Recruitment',href:'#hr-recruitment',icon:'addperson'},
     {id:'hr-onboarding',label:'Onboarding',href:'#hr-onboarding',icon:'check'},
     {id:'hr-probation',label:'Probation reviews',href:'#hr-probation',icon:'calendar'},
