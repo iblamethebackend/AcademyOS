@@ -12,6 +12,7 @@ import {schoolAdminRole} from '@/lib/workspace-roles';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import {Card,DataTable,EmptyState,PageHeader,StatTile,StatusChip,type StatusTone} from './ui/workspace-surface';
 import {Modal} from './ui';
+import {DirectorSyllabusCoverage} from './director/syllabus-coverage';
 
 const endpoint = '/api/staff/director-today';
 const sections = {
@@ -245,6 +246,7 @@ function DailyOverview({day,workspaceId,section,campus,teacher,initialFilter,ref
 
     {section==='teacher-activity' && <>
       <Card title="Activity totals"><ActivityCounts counts={counts}/></Card>
+      <DirectorSyllabusCoverage workspaceId={workspaceId} campusId={campusId}/>
       <Card title="Activity by teacher" action={view.teachers.length>0 && <label className="director-filter">Teacher
         <select value={teacherId} onChange={event=>{setTeacher(event.target.value);setTeacherLimit(10)}}>
           <option value="">All teachers with activity</option>
