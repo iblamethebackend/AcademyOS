@@ -20,13 +20,19 @@ export async function POST(request:NextRequest) {
  let stage='verify-clerk-session';
  try {
   const clerk=await clerkClient();
-  const session=await clerk.sessions.getSession(sessionId);
+  const [sessionResult,accountResult]=await Promise.allSettled([
+   clerk.sessions.getSession(sessionId),
+   clerk.users.getUser(userId),
+  ]);
+  if(sessionResult.status==='rejected')throw sessionResult.reason;
+  const session=sessionResult.value;
   if(session.status!=='active'||session.userId!==userId){
    await clearClerkWorkspaceCookies();
    return go(request,clerkAccount.signIn);
   }
   stage='load-clerk-account';
-  const account=await clerk.users.getUser(userId);
+  if(accountResult.status==='rejected')throw accountResult.reason;
+  const account=accountResult.value;
   const primary=account.emailAddresses.find(address=>address.id===account.primaryEmailAddressId);
   if(account.banned||account.locked||primary?.verification?.status!=='verified')throw new ClerkWorkspaceAccessError('verify-email');
   stage='open-workspace-session';

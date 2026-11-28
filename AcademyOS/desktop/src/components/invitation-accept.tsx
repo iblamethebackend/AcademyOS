@@ -4,6 +4,7 @@ import {useEffect,useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {Brand} from './brand';
+import {MacStepper} from './ui/mac-stepper';
 import {Icon} from './icons';
 import {invitationPasswordValid} from '@/lib/invitations';
 export function InvitationAccept(){
@@ -26,7 +27,8 @@ export function InvitationAccept(){
   <header className="invitation-topbar"><Brand compact href="/"/><span><Icon name="shield" size={15}/>Secure school access</span></header>
   <div className="invitation-layout">
    <section className="invitation-card" aria-labelledby="invitation-title">
-    <ol className="invitation-steps" aria-label="Joining your school">{['Verify email',account?.existingAccount?'Join school':'Set password','Your workspace'].map((step,index)=><li key={step} className={index<(account?1:0)?'complete':index===(account?1:0)?'current':''} aria-current={index===(account?1:0)?'step':undefined}><span>{index<(account?1:0)?<Icon name="check" size={12}/>:index+1}</span>{step}</li>)}</ol>
+    <MacStepper steps={['Verify email',account?(account.existingAccount?'Join school':'Set password'):'Join school','Open workspace']}
+      current={account?1:0} label="Joining your school"/>
     <div className="invitation-heading"><span className="invitation-symbol"><Icon name={account?'shield':'mail'} size={24}/></span><span className="invitation-eyebrow">{account?'ONE LAST STEP':'YOU?RE INVITED'}</span><h1 id="invitation-title">{account?(account.existingAccount?'Join your school':'Set your password.'):'Your school is waiting.'}</h1><p>{account?<>Welcome, {account.name.split(' ')[0]}. {account.existingAccount ? "Accept your invitation to join" : "Create a password to join"} <strong>{account.school}</strong>.</>:'A place for your team, your work, and a calmer school day. Verify your invitation to get started.'}</p></div>
     {account&&<div className="invitation-account"><span className="invitation-avatar" aria-hidden="true">{initials}</span><div><strong>{account.email}</strong><span>{account.role} / {account.school}</span></div><span className="invitation-verified"><Icon name="check" size={13}/>Verified</span></div>}
     <form onSubmit={submit} aria-busy={busy}>

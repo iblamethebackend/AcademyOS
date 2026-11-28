@@ -15,63 +15,6 @@
 }
 
 .registration-progress { margin-bottom: 24px; }
-.registration-progress ol {
-  display: flex;
-  align-items: center;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.registration-progress li {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-  color: var(--label-2);
-  font-size: 12px;
-}
-.registration-progress li:not(:last-child) { flex: 1; }
-.registration-progress li:not(:last-child)::after {
-  flex: 1;
-  min-width: 7px;
-  height: 2px;
-  margin-inline: 2px 9px;
-  border-radius: 99px;
-  background: linear-gradient(var(--accent), var(--accent)) left center / 0% 100% no-repeat var(--separator);
-  content: "";
-  transition: background-size 300ms var(--registration-ease);
-}
-.registration-progress li[data-complete="true"]::after { background-size: 100% 100%; }
-.registration-node {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 20px;
-  height: 20px;
-  border: 1.5px solid var(--label-3);
-  border-radius: 50%;
-  font-size: 11px;
-  font-weight: 500;
-}
-.registration-progress li[aria-current="step"] { color: var(--label); font-weight: 500; }
-.registration-progress li[aria-current="step"] .registration-node {
-  border-color: var(--accent);
-  background: var(--field-bg);
-  color: var(--accent);
-}
-.registration-progress li[data-complete="true"] .registration-node {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--primary-ink);
-}
-.registration-step-label button {
-  min-height: 28px;
-  padding: 0 4px;
-  border-radius: 6px;
-  color: var(--accent);
-}
-.registration-step-label button:hover { background: var(--eye-hover); }
-.registration-progress-mobile { display: none; }
 
 .registration-heading { margin-bottom: 24px; }
 .registration-heading > p {
@@ -349,7 +292,7 @@
 
 @media (max-width: 639px), (pointer: coarse) {
   .registration-layout .registration-mac[data-ui="mac"] { --field-height: 44px; --button-height: 44px; --field-text-size: 16px; }
-  .registration-edit, .registration-step-label button { min-height: 44px; }
+  .registration-edit { min-height: 44px; }
   .mac-select-panel [role="option"] { min-height: 36px; }
 }
 @media (max-width: 639px) {
@@ -358,28 +301,10 @@
   .registration-phone .mac-select-panel { width: min(420px, calc(100vw - 42px)); }
 }
 @media (max-width: 479px) {
-  .registration-progress { display: flex; flex-direction: column-reverse; gap: 8px; }
-  .registration-progress-mobile { display: block; margin: 0; color: var(--label-2); font-size: 12px; }
-  .registration-progress ol { gap: 4px; }
-  .registration-progress ol li { display: block; flex: 1; }
-  .registration-progress li:not(:last-child)::after { content: none; }
-  .registration-progress .registration-node {
-    width: 100%;
-    height: 3px;
-    border: 0;
-    border-radius: 99px;
-    background: var(--separator);
-    color: transparent;
-    transition: background-color 300ms var(--registration-ease);
-  }
-  .registration-progress li[data-reached="true"] .registration-node { background: var(--accent); color: transparent; }
-  .registration-progress .registration-node svg { display: none; }
-  .registration-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .registration-step-label button { display: none; }
   .registration-review-group dl > div { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .registration-mac *, .registration-progress li::after { scroll-behavior: auto; }
+  .registration-mac * { scroll-behavior: auto; }
   .registration-stage, .registration-stage[data-back="true"] { --registration-slide: 0px; }
   .registration-fields > *, .registration-review > * { animation-delay: 0ms; }
   .registration-field-error { animation-name: registration-item-in; }

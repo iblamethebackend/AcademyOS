@@ -4,7 +4,8 @@ import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {useEffect,useLayoutEffect,useRef,useState,type FormEvent,type ReactNode} from 'react';
 import {AnimatePresence,motion,usePresence,usePresenceData,useReducedMotion} from 'motion/react';
-import {ArrowLeft,ArrowRight,Check,CheckCircle2,CircleAlert,Eye,EyeOff,Globe,LoaderCircle,MapPin,School,UserRound} from 'lucide-react';
+import {ArrowLeft,ArrowRight,CheckCircle2,CircleAlert,Eye,EyeOff,Globe,LoaderCircle,MapPin,School,UserRound} from 'lucide-react';
+import {MacStepper} from './ui/mac-stepper';
 import {SchoolBoardField} from './school-board-field';
 import {PhoneNumberField} from './phone-number-field';
 import {createCloudWorkspace} from '@/lib/supabase/workspace';
@@ -20,22 +21,12 @@ const actions=['Continue to email preview','Verify preview code','Review school 
 const backLabels=['','owner details','email preview','school details'];
 
 function RegistrationProgress({step,onSchool}: {step:number;onSchool:()=>void}){
- const summary=`Step ${step+1} of 4 · ${steps[step]}`;
  return <div className="registration-progress">
-  <ol aria-label="School registration progress">
-   {steps.map((label,index)=><li key={label} data-reached={index<=step} data-complete={index<step}
-    aria-current={index===step?'step':undefined}>
-    <span className="registration-node" aria-hidden="true">{index<step?<Check size={12} strokeWidth={2.4}/>:index+1}</span>
-    <span className="registration-step-label">
-     {step===3&&index===2?<button type="button" onClick={onSchool}>School</button>:label}
-     {index<step&&<span className="sr-only"> completed</span>}
-    </span>
-   </li>)}
-  </ol>
-  <p className="registration-progress-mobile" aria-hidden="true">{summary}</p>
-  <span className="sr-only" role="status">Step {step+1} of 4: {steps[step]}</span>
+  <MacStepper steps={steps} current={step} label="School registration progress"
+   renderLabel={(label,index)=>step===3&&index===2?<button type="button" onClick={onSchool}>{label}</button>:label}/>
  </div>;
 }
+
 
 function FieldError({id,message}:{id:string;message?:string}){
  return message?<p id={id} className="account-signup-error registration-field-error"><CircleAlert size={14} aria-hidden="true"/>{message}</p>:null;
