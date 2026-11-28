@@ -25,7 +25,7 @@ const feedback={
   approve_offer:'Offer approved.',return_offer:'Offer returned to HR.',hire:'Hire recorded.',close_candidate:'Candidacy closed.',
 };
 
-export function Recruitment({workspaceId,approvals=false}:{workspaceId:string;approvals?:boolean}) {
+export function Recruitment({workspaceId,approvals=false,onHire}:{workspaceId:string;approvals?:boolean;onHire?:()=>void}) {
   const [vacancy,setVacancy]=useState<Pick<RecruitmentVacancy,'id'|'title'>>();
   const [stage,setStage]=useState('');
   const [page,setPage]=useState(0);
@@ -45,6 +45,7 @@ export function Recruitment({workspaceId,approvals=false}:{workspaceId:string;ap
 
   function saveFinished(action:RecruitmentAction) {
     setEditor(undefined);setPage(0);setMessage(feedback[action]);resource.reload();
+    if(action==='hire')onHire?.();
   }
 
   return <section id={id} className="arts-assets" aria-labelledby={id+'-title'}>
@@ -126,6 +127,7 @@ function CandidateRow({candidate,approvals,vacancyOpen,onEdit}:{
           onClick={()=>onEdit({action:next,candidate})}>{recruitmentActions[next]}</button>}
         {candidate.stage!=='hired'&&candidate.stage!=='closed'&&<button type="button" className="text-button"
           onClick={()=>onEdit({action:'close_candidate',candidate})}>Close candidacy</button>}
+        {candidate.stage==='hired'&&<a href="#hr-onboarding" className="button">View onboarding</a>}
       </>}
     </div>
   </li>;
