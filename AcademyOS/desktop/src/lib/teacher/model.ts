@@ -19,11 +19,14 @@ export const teacherPages=[
  {id:'inbox',path:'/teacher/inbox',label:'Inbox',icon:'chat',group:'YOUR WORKSPACE'},
  {id:'work',path:'/teacher/work',label:'Tasks & leave',icon:'leaf',group:'YOUR WORKSPACE'},
 ] as const;
-export const connectedTeacherPages = teacherPages
- .map(page => page.id === 'work' ? {...page, label: 'Assigned work'}
+export const connectedTeacherPages = [
+ ...teacherPages.map(page => page.id === 'work' ? {...page, label: 'Assigned work'}
   : page.id === 'assignments' ? {...page, label: 'Homework'}
-  : page.id === 'assessments' ? {...page, label: 'Gradebook'} : page);
+  : page.id === 'assessments' ? {...page, label: 'Gradebook'} : page),
+ {id:'my-class',path:'/teacher/my-class',label:'My Class',icon:'cap',group:'YOUR SCHOOL DAY'},
+] as const;
 export type TeacherPageId=typeof teacherPages[number]['id'];
+export type ConnectedTeacherPageId=typeof connectedTeacherPages[number]['id'];
 export type Student={id:string;classId:ClassId;name:string;roll:string;admission:string;guardian:string;careAlert?:string};
 const names=[['Aarav Mehta','Anika Patel','Diya Rao','Ishaan Roy','Meera Shah','Kabir Sethi','Sara Khan','Vihaan Nair','Aanya Kapoor','Arjun Das','Tara Iyer','Rohan Joshi'],['Advait Rao','Siya Menon','Reyansh Jain','Myra Sen','Vivaan Gupta','Ira Thomas','Krish Bhat','Avni Reddy','Dev Sharma','Zoya Ali'],['Nisha Pillai','Aryan Verma','Rhea Bose','Neil Dutta','Kiara Singh','Dhruv Shah','Anvi Rao','Ved Sinha']];
 export const students:Student[]=classes.flatMap((group,index)=>names[index].map((name,i)=>({id:group.id+'-'+(i+1),classId:group.id,name,roll:String(i+1).padStart(2,'0'),admission:'GF-'+String(index*100+i+1).padStart(3,'0'),guardian:'Parent of '+name,...(index===0&&i===2?{careAlert:'An approved care plan is on file. Contact the school nurse for classroom guidance.'}:{})})));
