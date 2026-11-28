@@ -14,6 +14,7 @@ import {FamilyTransport} from './family-transport';
 import {FamilyTransportAlerts} from './family-transport-alerts';
 import {FamilyMedicalVisits} from './medical-room';
 import {FamilyCampHistory} from './family-camp-history';
+import {FamilyVaccinationAlert} from './family-vaccination-alert';
 import {FamilyHealthProfile} from './medical-health-profile';
 
 const endpoint = '/api/family';
@@ -87,6 +88,7 @@ function ratio(present:number,total:number) {
 }
 
 function StudentDay({link,guardian}:{link:string;guardian:boolean}) {
+  const [campHistory,setCampHistory]=useState({open:false,camp:''});
   const resource = useAcademicResource<FamilyDay>(endpoint+'?'+new URLSearchParams({link}));
   const day = resource.data;
   if (resource.loading) return <p role="status">Loading this school day…</p>;
@@ -101,7 +103,10 @@ function StudentDay({link,guardian}:{link:string;guardian:boolean}) {
       <a href="#family-report-cards">Report cards</a><a href="#family-library">Library</a>
       {guardian && <><a href="#family-ride-alerts">Ride alerts</a><a href="#family-transport">Transport</a><a href="#family-medical-visits">Medical Room</a><a href="#family-camp-history">Camp history</a><a href="#family-health-profile">Health profile</a><a href="#family-fees">Fees</a><a href="#family-certificates">Certificates</a></>}
     </nav>
-    {guardian && <FamilyTransportAlerts link={link}/>}
+    {guardian && <><FamilyVaccinationAlert link={link} onView={camp=>{
+      setCampHistory({open:true,camp});
+      requestAnimationFrame(()=>document.getElementById('family-camp-history-title')?.focus());
+    }}/><FamilyTransportAlerts link={link}/></>}
     <div className="family-day-grid">
       <section className="family-panel" id="family-attendance" aria-labelledby="family-attendance-title">
         <h2 id="family-attendance-title">Attendance</h2>
@@ -137,7 +142,8 @@ function StudentDay({link,guardian}:{link:string;guardian:boolean}) {
         </li>)}</ul> : <p>Your school hasn’t shared any notices yet.</p>}
       </section>
     </div>
-    {guardian && <><FamilyTransport link={link}/><FamilyMedicalVisits key={link} link={link}/><FamilyCampHistory link={link}/><FamilyHealthProfile link={link}/></>}
+    {guardian && <><FamilyTransport link={link}/><FamilyMedicalVisits key={link} link={link}/><FamilyCampHistory link={link} open={campHistory.open} camp={campHistory.camp}
+      onToggle={open=>setCampHistory({open,camp:''})}/><FamilyHealthProfile link={link}/></>}
     <FamilyReportCards link={link}/>
     <FamilyLibrary link={link} guardian={guardian}/>
     {guardian && <><GuardianFeeStatement link={link}/><GuardianCertificates link={link}/></>}
