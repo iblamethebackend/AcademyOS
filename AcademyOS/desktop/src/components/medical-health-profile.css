@@ -1,6 +1,11 @@
 
 .health-profile-body,.health-profile-form,.health-profile-details,.health-profile-search { display: grid; gap: 12px; }
 .health-profile-body { margin-top: 16px; }
+.health-profile .health-profile-tabs { padding: 0 0 12px; }
+.health-profile .health-profile-tabs .button[aria-pressed="true"] {
+  border-color: var(--app-accent, var(--action));
+  background: var(--app-subtle, var(--action-soft));
+}
 .health-profile-body > .button,.health-profile-search > .field { justify-self: start; }
 .health-profile-search > .field,.health-profile-search input[type="search"] { width: min(100%,26rem); }
 .health-profile-search > div { min-width: 0; }

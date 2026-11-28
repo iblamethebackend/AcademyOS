@@ -1,0 +1,19 @@
+
+.care-alerts { display: grid; gap: 12px; min-width: 0; }
+.care-alerts .arts-assets-heading h3,.care-alerts .medical-editor h4 { margin: 0; font-size: 1rem; }
+.care-alerts .medical-editor { margin-top: 0; }
+.care-alerts-list { list-style: none; margin: 0; padding: 0; }
+.care-alerts-list > li { padding: 12px 0; border-top: 1px solid var(--line, var(--app-line)); }
+.care-alerts-list h3 { margin: 0; font-size: 1rem; }
+.care-alerts-list p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.care-alerts-list h3 { overflow-wrap: anywhere; }
+.care-alerts-list .care-alert-student { margin: 0 0 5px; color: var(--muted); }
+.care-alerts-list .care-alert-student strong { color: var(--ink); }
+.care-alerts-list .text-button,.care-alert-actions { margin-top: 6px; }
+.care-alert-actions { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; }
+.care-alert-actions > span { align-self: center; }
+.care-alert-actions select { max-width: 100%; }
+@media (max-width: 600px) {
+  .care-alerts { --app-control: 44px; }
+  .care-alerts :is(.button,.tr-select select,.care-alerts-list .text-button) { min-height: 44px; }
+}

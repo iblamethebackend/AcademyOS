@@ -8,6 +8,7 @@ import {
 } from '@/lib/medical-health-profile';
 import type {MedicalCampus,MedicalStudent} from '@/lib/medical-room';
 import {MedicalStudentSearch} from './medical-student-search';
+import {StaffCareAlerts} from './medical-care-alerts';
 import {Field} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
@@ -168,7 +169,7 @@ export function StaffHealthProfiles({workspaceId,campuses,loading,error,onRetry}
     aria-labelledby="medical-health-profiles-title" data-ph-no-capture>
     <header className="arts-assets-heading"><div>
       <h2 id="medical-health-profiles-title">Health profiles</h2>
-      <p>Look up health details and emergency contacts provided by guardians.</p>
+      <p>Look up guardian-provided health details and manage alerts for teachers.</p>
     </div></header>
     <div className="health-profile-body">
       {campuses.length?<div className="health-profile-search">
@@ -188,9 +189,21 @@ export function StaffHealthProfiles({workspaceId,campuses,loading,error,onRetry}
       </div>:loading?<p role="status">Loading campuses…</p>
         :error?<ProfileError error={error} onRetry={onRetry}/>
         :<p>Ask your School Admin to assign you to a campus.</p>}
-      {student&&<StaffProfileContent key={campus+':'+student.id} workspaceId={workspaceId} campus={campus} student={student.id}/>}
+      {student&&<StaffStudentCare key={campus+':'+student.id} workspaceId={workspaceId} campus={campus} student={student.id}/>}
     </div>
   </section>;
+}
+
+function StaffStudentCare({workspaceId,campus,student}:{workspaceId:string;campus:string;student:string}) {
+  const [view,setView]=useState<'profile'|'alerts'>('profile');
+  return <>
+    <nav className="arts-assets-tabs health-profile-tabs" aria-label="Student health views">
+      <button type="button" className="button" aria-pressed={view==='profile'} onClick={()=>setView('profile')}>Health profile</button>
+      <button type="button" className="button" aria-pressed={view==='alerts'} onClick={()=>setView('alerts')}>Care alerts</button>
+    </nav>
+    {view==='profile'?<StaffProfileContent workspaceId={workspaceId} campus={campus} student={student}/>
+      :<StaffCareAlerts workspaceId={workspaceId} campus={campus} student={student}/>}
+  </>;
 }
 
 function StaffProfileContent({workspaceId,campus,student}:{workspaceId:string;campus:string;student:string}) {

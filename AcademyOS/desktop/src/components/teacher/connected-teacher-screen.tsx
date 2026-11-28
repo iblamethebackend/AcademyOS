@@ -18,6 +18,7 @@ import {ConnectedLessonPlanner} from './connected-lesson-planner';
 import {ConnectedMyClass} from './connected-my-class';
 import {ScienceLabs} from '../science-labs';
 import {TeacherParticipation} from '../arts-participation';
+import {TeacherCareAlerts} from '../medical-care-alerts';
 const connectionStatus = 'School messaging is not yet connected.';
 
 export function ConnectedTeacherScreen({account,screen}:{account:TeacherAccount;screen:ConnectedTeacherPageId}){
@@ -42,6 +43,9 @@ export function ConnectedTeacherScreen({account,screen}:{account:TeacherAccount;
    {classesView}
   </>
   :screen==='my-class'?<ConnectedMyClass key={account.workspaceId} account={account}/>
+  :screen==='care-alerts'?<TeacherPanel title="Active alerts" description="Care instructions for students in your assigned classes.">
+   <TeacherCareAlerts key={account.workspaceId} workspaceId={account.workspaceId} classes={account.classes}/>
+  </TeacherPanel>
   :screen==='timetable'?<><ConnectedAcademicTimetable workspaceId={account.workspaceId}/>
    <ScienceLabs key={account.workspaceId} workspaceId={account.workspaceId} teacher/></>
   :screen==='attendance'?<Suspense fallback={<p role="status">Loading attendance…</p>}><ConnectedAttendance workspaceId={account.workspaceId}/></Suspense>
