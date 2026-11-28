@@ -5,6 +5,7 @@ import {leaveKinds,leaveStatuses,type HrPage,type HrStaffRecord,type LeaveBalanc
 import {dateLabel} from '@/lib/teacher/model';
 import {HrAppraisals} from './hr-appraisals';
 import {HrDocuments} from './hr-documents';
+import {HrStaffExits} from './hr-staff-exits';
 import {SportsPagination} from './sports-pe';
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
@@ -33,6 +34,7 @@ function HrFeedback({message,error,onRetry,loading}:{message:string;error?:strin
 export function HrRegister({workspaceId}:{workspaceId:string}) {
   const [documentStaff,setDocumentStaff]=useState<Pick<HrStaffRecord,'id'|'name'>>();
   const [appraisalStaff,setAppraisalStaff]=useState<Pick<HrStaffRecord,'id'|'name'>>();
+  const [exitingStaff,setExitingStaff]=useState<Pick<HrStaffRecord,'id'|'name'>>();
   const [query,setQuery]=useState('');
   const search=useDeferredValue(query.trim());
   const [page,setPage]=useState(0);
@@ -80,6 +82,8 @@ export function HrRegister({workspaceId}:{workspaceId:string}) {
             onClick={()=>setDocumentStaff({id:staff.id,name:staff.name})}>Documents</a>
           <a href="#hr-appraisals" className="button" aria-label={'Appraisals for '+staff.name}
             onClick={()=>setAppraisalStaff({id:staff.id,name:staff.name})}>Appraisals</a>
+          <a href="#hr-staff-exits" className="button" aria-label={'Exits for '+staff.name}
+            onClick={()=>setExitingStaff({id:staff.id,name:staff.name})}>Exits</a>
         </div>
       </li>)}
     </ul>}
@@ -89,6 +93,8 @@ export function HrRegister({workspaceId}:{workspaceId:string}) {
     </section>
     <HrAppraisals key={appraisalStaff?.id??'all'} workspaceId={workspaceId}
       staff={appraisalStaff} onClearSelection={()=>setAppraisalStaff(undefined)}/>
+    <HrStaffExits key={exitingStaff?.id??'all'} workspaceId={workspaceId}
+      staff={exitingStaff} onClearSelection={()=>setExitingStaff(undefined)}/>
   </>;
 }
 

@@ -1,0 +1,17 @@
+.hr-exit-checklist-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.hr-exit-editor .hr-exit-checklist-item input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 0;
+}
+.hr-exit-editor .hr-exit-cancel {
+  justify-self: start;
+  min-height: 44px;
+}
