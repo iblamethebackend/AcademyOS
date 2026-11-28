@@ -1,7 +1,8 @@
 import {PricingSection,type PricingPlan} from '../ui/pricing-section';
 import {plans} from './homepage-content';
+import {schoolInquiryRecipient} from '@/lib/school-inquiry-contact';
 
-const salesEmail=process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim();
+const salesEmail=process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim()||schoolInquiryRecipient;
 const schoolPlans:PricingPlan[]=plans.map(({id,name,description,includes,accent,recommended})=>({
  id,name,description,accent,
  price:'Contact sales',
@@ -9,7 +10,7 @@ const schoolPlans:PricingPlan[]=plans.map(({id,name,description,includes,accent,
  badge:recommended?'Recommended':undefined,
  cta:{
   label:'Talk to our team',
-  href:salesEmail?`mailto:${salesEmail}?subject=${encodeURIComponent('AcademyOS '+name+' plan')}`:'/contact',
+  href:`mailto:${salesEmail}?subject=${encodeURIComponent('AcademyOS '+name+' plan')}`,
  },
  features:includes.map(label=>({label})),
 }));

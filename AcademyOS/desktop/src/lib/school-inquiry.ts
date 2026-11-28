@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 import { preregistrationEmailConfig } from '@/lib/preregistration-email';
-const recipient = 'gaurav@gaurav-sharma.in';
+import { schoolInquiryRecipient } from '@/lib/school-inquiry-contact';
 const reply = (body: unknown, status = 200) => NextResponse.json(body, { status });
 
 function field(value: unknown) {
@@ -64,7 +64,7 @@ export async function submitSchoolInquiry(request: NextRequest, kind: 'preregist
       },
       body: JSON.stringify({
         from: `AcademyOS <${config.from}>`,
-        to: [recipient],
+        to: [schoolInquiryRecipient],
         reply_to: email,
         subject,
         text,
