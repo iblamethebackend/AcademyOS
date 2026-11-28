@@ -20,6 +20,9 @@ import {PerformingArtsRehearsals} from '@/components/performing-arts-rehearsals'
 import {PerformingArtsEnsembles} from '@/components/performing-arts-ensembles';
 import {PerformingArtsPerformances} from '@/components/performing-arts-performances';
 import {performingArtsRole} from '@/lib/performing-arts';
+import {TransportRegister} from '@/components/transport-register';
+import {TransportIncidentAlerts,TransportIncidentInbox} from '@/components/transport-incidents';
+import {transportRole} from '@/lib/transport';
 import './staff.css';
 export const metadata={title:'Your school dashboard · AcademyOS'};
 export default async function Page(){
@@ -39,11 +42,13 @@ export default async function Page(){
  const library=account.member.role==='Library';
  const labs=account.member.role==='Science Labs';
  const arts=account.member.role===performingArtsRole;
+ const transport=account.member.role===transportRole;
  const principal=account.member.role==='Principal';
  const reports=account.member.role==='Examinations'?'exams':account.member.role==='Principal'?'principal':null;
  const certificates=office?'office':finance?'finance':library?'library':account.member.role==='Principal'?'principal':null;
  return <StaffWorkspaceFrame workspaceId={account.workspaceId} school={account.school} session={account.academicYear} name={account.member.name} role={account.member.role} anchors={[
-  ...(principal?[{id:'approvals',label:'Approvals inbox',href:'#approvals-inbox',icon:'check'}]:[]),
+  ...(principal?[{id:'approvals',label:'Approvals inbox',href:'#approvals-inbox',icon:'check'},
+    {id:'transport-incidents',label:'Transport incidents',href:'#transport-incident-inbox',icon:'shield'}]:[]),
   ...(finance?[{id:'fees',label:'Fee ledger',href:'#staff-fees',icon:'coins'}]:[]),
   ...(library?[{id:'library',label:'Library circulation',href:'#library-circulation',icon:'book'}]:[]),
   ...(labs?[{id:'science-labs',label:'Science labs',href:'#science-labs',icon:'flask'}]:[]),
@@ -51,6 +56,7 @@ export default async function Page(){
     {id:'performing-arts-rehearsals',label:'Rehearsal schedule',href:'#performing-arts-rehearsals',icon:'calendar'},
     {id:'performing-arts-ensembles',label:'Ensembles',href:'#performing-arts-ensembles',icon:'people'},
     {id:'performing-arts-performances',label:'Performances',href:'#performing-arts-performances',icon:'calendar'}]:[]),
+  ...(transport?[{id:'transport',label:'Transport registers',href:'#transport-register',icon:'building'}]:[]),
   ...(certificates?[{id:'certificates',label:'Certificates',href:'#staff-certificates',icon:'file'}]:[]),
   ...(reports?[{id:'report-cards',label:reports==='exams'?'Report cards':'Campus report cards',href:'#staff-report-cards',icon:'chart'}]:[]),
   ...(admissions?[{id:'admissions',label:'Admissions',href:'#staff-admissions',icon:'addperson'}]:[]),
@@ -62,7 +68,7 @@ export default async function Page(){
  {label:'Assigned classes',value:account.classes.length,note:account.department},
  {label:'Open tasks',value:account.tasks.filter(t=>t.status!=='Completed').length,note:'Work awaiting completion'},
  ]}/>
-  {principal&&<ApprovalsInbox workspaceId={account.workspaceId} view="principal"/>}
+  {principal&&<><TransportIncidentAlerts workspaceId={account.workspaceId} audience="principal"/><TransportIncidentInbox workspaceId={account.workspaceId} audience="principal"/><ApprovalsInbox workspaceId={account.workspaceId} view="principal"/></>}
   {admissions&&<AdmissionsBoard workspaceId={account.workspaceId}/>}
   {finance&&<FinanceLedger workspaceId={account.workspaceId}/>}
   {library&&<LibraryCirculation workspaceId={account.workspaceId}/>}
@@ -73,6 +79,7 @@ export default async function Page(){
    <PerformingArtsEnsembles workspaceId={account.workspaceId}/>
    <PerformingArtsPerformances workspaceId={account.workspaceId}/>
   </div>}
+  {transport&&<TransportRegister key={account.workspaceId} workspaceId={account.workspaceId}/>}
   {certificates&&<StaffCertificates workspaceId={account.workspaceId} view={certificates}/>}
   {reports&&<StaffReportCards workspaceId={account.workspaceId} view={reports}/>}
   {office&&<PeriodSubstitutions workspaceId={account.workspaceId}/>}

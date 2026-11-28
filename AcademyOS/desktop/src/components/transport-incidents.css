@@ -1,0 +1,13 @@
+.transport-alert-banner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+  padding: 12px 16px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); color: var(--ink); overflow-wrap: anywhere;
+}
+.transport-alert-banner[data-urgent="true"] { border-color: currentColor; }
+.transport-alert-banner p { margin: 2px 0 0; font-size: .875rem; color: var(--muted); }
+.transport-alert-banner .button { min-height: 44px; }
+.transport-incident-row { align-items: flex-start; }
+.transport-incident-details { white-space: pre-wrap; }
+.trip-incidents { min-width: 0; border-top: 1px solid var(--line); padding-top: 12px; }
+.trip-incident-form { padding-top: 8px; }
+.trip-incident-form h4 { margin: 0 0 8px; font-size: .9375rem; }

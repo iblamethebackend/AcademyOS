@@ -123,3 +123,24 @@
   .family-link-row, .family-notice-row { grid-template-columns: minmax(0,1fr); justify-items: start; }
   .family-switch select, .family-admin :is(select,input,textarea) { font-size: 16px; }
 }
+
+.family-transport-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 12px; }
+.family-panel .family-transport-heading h2 { margin: 0; }
+.family-transport-heading button { min-height: 44px; }
+.family-transport-body { display: grid; gap: 16px; }
+.family-transport-body h3 small { margin-inline-start: 6px; font-weight: 500; }
+.family-transport-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 20px; margin: 8px 0 0; }
+.family-transport-columns > div { border-top: 1px solid var(--line); padding-top: 8px; min-width: 0; }
+.family-transport-columns dt { color: var(--muted); font-size: .8125rem; }
+.family-transport-columns dd { margin: 3px 0 0; overflow-wrap: anywhere; }
+.family-transport-columns time { font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) {
+  .family-transport-columns { grid-template-columns: minmax(0,1fr); }
+}
+
+.family-ride-alert, .family-ride-alert-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.family-ride-alert { justify-content: space-between; }
+.family-ride-alert > div { flex: 1 1 12rem; min-width: 0; }
+.family-ride-alert .button, .family-ride-alert-pages .button { min-height: 44px; }
+.family-ride-alert time { font-variant-numeric: tabular-nums; }
+.family-ride-alert-pages { margin-top: 10px; }

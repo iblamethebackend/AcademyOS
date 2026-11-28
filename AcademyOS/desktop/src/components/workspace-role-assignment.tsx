@@ -13,6 +13,7 @@ const descriptions:Record<AdditionalWorkspaceRole,string> = {
   Director:'School-wide oversight of teachers and assigned work',
   'Science Labs':'Manage lab bookings and equipment at assigned campuses',
   'Performing Arts':'Manage instruments, costumes and loans at assigned campuses',
+  Transport:'Manage vehicles, drivers, and routes at assigned campuses',
 };
 
 export function WorkspaceRoleAssignment({workspaceId,revision,member,onClose,onSaved}:{

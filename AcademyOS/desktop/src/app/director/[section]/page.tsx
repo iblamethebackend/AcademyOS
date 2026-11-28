@@ -3,6 +3,7 @@ import {DirectorToday} from '@/components/director-today';
 import {DirectorApprovals} from '@/components/director/frame';
 import {directorPages,legacyDirectorPage} from '@/components/director/navigation';
 import {PeriodSubstitutions} from '@/components/period-substitutions';
+import {TransportIncidentInbox} from '@/components/transport-incidents';
 import {DirectorMarks} from '@/components/director-marks';
 import {DirectorFamilyNotices} from '@/components/director-family-notices';
 import {AdmissionsOverview} from '@/components/admissions-board';
@@ -46,6 +47,7 @@ export default async function Page({params,searchParams}:Props) {
     'report-cards': <ReportOverview workspaceId={workspaceId}/>,
     substitutions: <PeriodSubstitutions workspaceId={workspaceId} readonly/>,
     'marks-windows': <DirectorMarks workspaceId={workspaceId}/>,
+    'transport-incidents': <TransportIncidentInbox workspaceId={workspaceId} audience="director"/>,
     'family-notices': <DirectorFamilyNotices workspaceId={workspaceId}/>,
   };
   return <div className="director-page">

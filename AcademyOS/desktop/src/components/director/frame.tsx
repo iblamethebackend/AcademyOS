@@ -6,6 +6,7 @@ import type {ApprovalQueue} from '@/lib/approvals';
 import {ApprovalsInbox} from '../approvals-inbox';
 import {DemoSignOut} from '../demo-session-gate';
 import {useTheme} from '../theme-toggle';
+import {TransportIncidentAlerts} from '../transport-incidents';
 import {useAcademicResource} from '../use-academic-resource';
 import {WorkspaceRoleSwitcher} from '../workspace-role-switcher';
 import {WorkspaceNavigationShell,type NavigationGroup} from '../ui/workspace-navigation-shell';
@@ -49,6 +50,7 @@ export function DirectorFrame({workspaceId,school,year,name,children}:{
         <button type="button" className="button" role="switch" aria-checked={theme==='dark'} onClick={toggleTheme}>Dark mode</button>
         <DemoSignOut showProgress/>
       </div>}>
+      <TransportIncidentAlerts workspaceId={workspaceId} audience="director"/>
       {children}
     </WorkspaceNavigationShell>
   </PendingApprovals.Provider>;
