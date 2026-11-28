@@ -2,8 +2,8 @@ import {auth} from '@clerk/nextjs/server';
 import {notFound,redirect} from 'next/navigation';
 import {ClerkAccountScreen,ClerkAccountSignOut} from '@/components/clerk-account-screen';
 import {ClerkWorkspaceHandoff} from '@/components/clerk-workspace-handoff';
-import {RainbowLoader} from '@/components/ui/rainbow-loader';
-import {CircleAlert} from 'lucide-react';
+import {Brand} from '@/components/brand';
+import './handoff.css';
 import {clerkAccount,clerkAccountConfigured,clerkAccountMode} from '@/lib/clerk-account';
 
 const messages={
@@ -22,19 +22,18 @@ export default async function Page({searchParams}:{searchParams:Promise<{status?
  const {status}=await searchParams;
  const error=status&&(Object.hasOwn(messages,status)?messages[status as keyof typeof messages]:messages.unavailable);
 
- if(mode==='connected')return <ClerkAccountScreen variant="login">
+ if(mode==='connected')return <main className="clerk-handoff-shell">
+  <Brand href="/" compact/>
   <section className="clerk-handoff" aria-labelledby="clerk-handoff-title">
-   <div className="clerk-handoff-mark">
-    {error?<CircleAlert size={25} aria-hidden="true"/>:<RainbowLoader size="section"/>}
-   </div>
-   <h1 id="clerk-handoff-title">{error?'We couldn’t open your account':'Signing you in'}</h1>
-   <p role={error?'alert':'status'}>{error||'One moment while we finish signing you in to AcademyOS.'}</p>
-   {error?<div className="clerk-handoff-actions">
-    {(status==='unavailable'||!Object.hasOwn(messages,status??''))&&<a className="button primary" href={clerkAccount.complete}>Try again</a>}
-    <ClerkAccountSignOut/>
-   </div>:<ClerkWorkspaceHandoff/>}
+   {error?<><h1 id="clerk-handoff-title">We couldn’t open your account</h1>
+    <p role="alert">{error}</p>
+    <div className="clerk-handoff-actions">
+     {(status==='unavailable'||!Object.hasOwn(messages,status??''))&&<a className="button primary" href={clerkAccount.complete}>Try again</a>}
+     <ClerkAccountSignOut/>
+    </div>
+   </>:<ClerkWorkspaceHandoff/>}
   </section>
- </ClerkAccountScreen>;
+ </main>;
 
  return <ClerkAccountScreen>
   <section className="clerk-preview-session">

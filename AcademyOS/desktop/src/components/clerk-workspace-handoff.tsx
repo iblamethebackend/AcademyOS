@@ -1,25 +1,53 @@
 'use client';
 
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useState} from 'react';
 import {clerkAccount} from '@/lib/clerk-account-routes';
+import {DemoSignOut} from './demo-session-gate';
+
+const timeoutMs=12_000;
 
 export function ClerkWorkspaceHandoff() {
- const submit=useRef<HTMLFormElement>(null);
- const started=useRef(false);
- const [showRetry,setShowRetry]=useState(false);
+ const [attempt,setAttempt]=useState(0);
+ const [error,setError]=useState('');
+
  useEffect(()=>{
-  if(!started.current){
-   started.current=true;
-   submit.current?.requestSubmit();
+  const controller=new AbortController();
+  let disposed=false;
+  const timeout=window.setTimeout(()=>controller.abort(),timeoutMs);
+
+  async function openWorkspace(){
+   try{
+    const response=await fetch(clerkAccount.session,{
+     method:'POST',headers:{Accept:'application/json'},redirect:'error',signal:controller.signal,
+    });
+    if(!response.ok)throw new Error('Workspace handoff failed.');
+    const {destination}=await response.json();
+    if(typeof destination!=='string'||
+      destination!=='/dashboard'&&destination!==clerkAccount.signIn&&
+      !destination.startsWith(clerkAccount.complete+'?status='))throw new Error('Invalid handoff destination.');
+    if(!disposed)window.location.replace(destination);
+   }catch{
+    if(!disposed)setError(controller.signal.aborted
+     ? 'The school session didn’t respond in time.'
+     : 'We couldn’t connect your school session.');
+   }finally{window.clearTimeout(timeout);}
   }
-  const timer=window.setTimeout(()=>setShowRetry(true),7000);
-  return ()=>window.clearTimeout(timer);
- },[]);
- return <form ref={submit} method="post" action={clerkAccount.session} className="clerk-handoff-retry">
-  {showRetry&&<>
-   <p role="status">This is taking longer than expected.</p>
-   <button className="button" type="submit">Try again</button>
-  </>}
-  <noscript><button className="button primary" type="submit">Continue</button></noscript>
- </form>;
+
+  queueMicrotask(()=>{if(!disposed)void openWorkspace();});
+  return ()=>{disposed=true;controller.abort();window.clearTimeout(timeout);};
+ },[attempt]);
+
+ return <>
+  <h1 id="clerk-handoff-title">{error?'We couldn’t open your workspace':'Opening your workspace'}</h1>
+  {error ? <>
+   <p role="alert">{error}</p>
+   <div className="clerk-handoff-actions">
+    <button className="button primary" type="button" onClick={()=>{setError('');setAttempt(value=>value+1);}}>Try again</button>
+    <DemoSignOut clerkManaged/>
+   </div>
+  </> : <p role="status">Checking your school access…</p>}
+  <noscript><form method="post" action={clerkAccount.session}>
+   <button className="button primary" type="submit">Continue to workspace</button>
+  </form></noscript>
+ </>;
 }

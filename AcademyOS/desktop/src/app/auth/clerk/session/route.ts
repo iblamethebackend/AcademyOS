@@ -5,8 +5,10 @@ import {liveSupabase} from '@/lib/supabase/config';
 import {ClerkWorkspaceAccessError,ClerkWorkspaceSessionError,openClerkWorkspaceSession} from '@/lib/supabase/clerk-session';
 import {serverSupabase} from '@/lib/supabase/server';
 
-function go(path:string) {
- return new NextResponse(null,{status:303,headers:{Location:path,'Cache-Control':'private, no-store'}});
+function go(request:NextRequest,path:string) {
+ const headers={'Cache-Control':'private, no-store'};
+ if(request.headers.get('accept')==='application/json')return NextResponse.json({destination:path},{headers});
+ return new NextResponse(null,{status:303,headers:{...headers,Location:path}});
 }
 
 export async function POST(request:NextRequest) {
@@ -14,7 +16,7 @@ export async function POST(request:NextRequest) {
  const host=request.headers.get('host');
  if(!host||request.headers.get('origin')!==request.nextUrl.protocol+'//'+host)return new Response(null,{status:403});
  const {userId,sessionId}=await auth();
- if(!userId||!sessionId)return go(clerkAccount.signIn);
+ if(!userId||!sessionId)return go(request,clerkAccount.signIn);
  let stage='load-clerk-account';
  try {
   const account=await (await clerkClient()).users.getUser(userId);
@@ -25,12 +27,12 @@ export async function POST(request:NextRequest) {
    id:userId,externalId:account.externalId,email:primary.emailAddress.toLowerCase(),
    name:[account.firstName,account.lastName].filter(Boolean).join(' '),
   },sessionId);
-  return go('/dashboard');
+  return go(request,'/dashboard');
  }catch(error) {
   const reason=error instanceof ClerkWorkspaceAccessError?error.reason:'unavailable';
   if(reason==='unavailable'){
    console.error('Clerk workspace handoff failed',{stage:error instanceof ClerkWorkspaceSessionError?error.stage:stage});
   }
-  return go(clerkAccount.complete+'?status='+reason);
+  return go(request,clerkAccount.complete+'?status='+reason);
  }
 }

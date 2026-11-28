@@ -1,0 +1,26 @@
+.clerk-handoff-shell {
+ min-height: 100dvh;
+ display: grid;
+ grid-template-rows: auto 1fr;
+ justify-items: center;
+ padding: 24px 20px;
+ color: var(--ink);
+}
+.clerk-handoff-shell > .academy-brand { justify-self: center; }
+.clerk-handoff {
+ align-self: center;
+ width: min(100%, 29rem);
+ padding-block: 24px 72px;
+ display: grid;
+ gap: 12px;
+}
+.clerk-handoff h1 {
+ margin: 0;
+ font-size: clamp(1.65rem, 4vw, 2rem);
+ line-height: 1.15;
+ letter-spacing: -.025em;
+ text-wrap: balance;
+}
+.clerk-handoff p { margin: 0; color: var(--muted); line-height: 1.55; }
+.clerk-handoff-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-block-start: 4px; }
+.clerk-handoff .button { min-height: 44px; }

@@ -3,12 +3,14 @@ import {auth} from '@clerk/nextjs/server';
 import {shadcn} from '@clerk/ui/themes';
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
+import {cookies} from 'next/headers';
 import {Brand} from './brand';
 import {clerkAccount,clerkAccountConfigured,clerkAccountMode} from '@/lib/clerk-account';
 import {accountSignupsEnabled} from '@/lib/signup-availability';
 import {ClerkSignup} from './clerk-signup';
 import {SignupInviteCode} from './signup-invite-code';
 import {pendingInviteCode,permitsInvitedSignup} from '@/lib/supabase/invite-codes';
+import {clerkWorkspaceCookie} from '@/lib/supabase/clerk-session';
 import {LoginScreen} from './login-screen';
 import {DemoSignOut} from './demo-session-gate';
 import '@/app/clerk-preview/preview.css';
@@ -37,7 +39,11 @@ export function ClerkAccountScreen({children,variant}: {children: React.ReactNod
 }
 
 export async function ClerkLoginScreen({entry=false}:{entry?:boolean}) {
- if(entry&&clerkAccountConfigured()&&(await auth()).userId)redirect(clerkAccount.complete);
+ if(entry&&clerkAccountConfigured()&&(await auth()).userId){
+  // The dashboard guard verifies the workspace proof before it serves any account data.
+  const hasWorkspaceProof=clerkAccountMode()==='connected'&&(await cookies()).has(clerkWorkspaceCookie);
+  redirect(hasWorkspaceProof?'/dashboard':clerkAccount.complete);
+ }
  return <ClerkAccountScreen variant="login">
   <SignIn routing="path" path={clerkAccount.signIn} />
  </ClerkAccountScreen>;
