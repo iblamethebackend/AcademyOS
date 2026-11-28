@@ -30,3 +30,7 @@ export type MedicalAttendanceRecord={
   revision:number;
 };
 export type MedicalAttendancePage={records:MedicalAttendanceRecord[];hasMore:boolean;canEdit:boolean};
+
+export type GuardianCampHistoryEntry=Pick<MedicalCamp,'id'|'title'|'kind'|'date'> &
+  Pick<MedicalAttendanceRecord,'vaccine'|'batch'> & {status:Exclude<MedicalAttendanceStatus,'voided'>};
+export type GuardianCampHistoryPage={records:GuardianCampHistoryEntry[];hasMore:boolean};
