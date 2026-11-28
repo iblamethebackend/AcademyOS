@@ -368,6 +368,7 @@
   .public-navbar-toggle {
     display: grid;
     place-items: center;
+    flex: none;
     width: 44px;
     height: 44px;
     padding: 0;
@@ -382,15 +383,28 @@
 
 @media (max-width: 767px) {
   :root { --public-nav-height: 64px; }
-  .public-navbar-row { grid-template-columns: minmax(0, 1fr) auto; padding-inline: 13px 7px; }
+  .public-navbar-row {
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content);
+    column-gap: 8px;
+    padding-inline: clamp(10px, 3.125vw, 13px) 7px;
+  }
   .public-navbar-navigation { inset-inline: -1px; width: calc(100% + 2px); }
   .public-navbar-brand { grid-column: 1; }
-  .public-navbar-actions { grid-column: 2; gap: 4px; }
+  .public-navbar-actions { grid-column: 2; gap: 4px; min-width: 0; max-width: 100%; }
   .public-navbar-account-panel { inset-inline-end: -44px; }
-  .public-navbar .public-navbar-brand .academy-wordmark { font-size: 20px; }
-  .public-navbar .public-navbar-brand .academy-brand > svg { width: 25px; height: 25px; }
-  .public-navbar-cta { min-height: 38px; padding-inline: 11px; font-size: 13px; }
-  .public-navbar-actions > .public-navbar-cta { max-width: clamp(105px, 35vw, 162px); }
+  .public-navbar .public-navbar-brand .academy-brand { gap: clamp(4px, 1.55vw, 7px); }
+  .public-navbar .public-navbar-brand .academy-wordmark { font-size: clamp(16px, 5vw, 20px); }
+  .public-navbar .public-navbar-brand .academy-brand > svg {
+    width: clamp(21px, 6.55vw, 25px);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .public-navbar-actions > .public-navbar-cta {
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: clamp(7px, 2.5vw, 11px);
+    font-size: clamp(12px, 3.4vw, 13px);
+  }
 }
 
 @media (max-width: 390px) {
@@ -398,11 +412,7 @@
   .public-navbar-resources a { gap: 6px; padding-inline: 7px; }
 }
 @media (max-width: 345px) {
-  .public-navbar-row { padding-inline: 10px 5px; }
-  .public-navbar .public-navbar-brand .academy-brand { gap: 4px; }
-  .public-navbar .public-navbar-brand .academy-wordmark { font-size: 16px; }
-  .public-navbar .public-navbar-brand .academy-brand > svg { width: 21px; height: 21px; }
-  .public-navbar-actions > .public-navbar-cta { max-width: 100px; padding-inline: 7px; gap: 4px; font-size: 12px; }
+  .public-navbar-actions > .public-navbar-cta > svg { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .public-navbar { --nav-travel: 0%; }
