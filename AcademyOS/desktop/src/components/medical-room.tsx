@@ -9,6 +9,7 @@ import {
 import {Badge,Field} from './ui';
 import {StaffHealthProfiles} from './medical-health-profile';
 import {MedicineStock} from './medicine-stock';
+import {MedicalCamps} from './medical-camps';
 import {MedicalStudentSearch} from './medical-student-search';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
@@ -153,6 +154,7 @@ export function MedicalRoom({workspaceId}:{workspaceId:string}) {
     </ul>}
     <VisitPages page={page} hasMore={data?.hasMore} loading={resource.loading||!!callback} onChange={setPage}/>
   </section>
+    <MedicalCamps workspaceId={workspaceId} campuses={campuses} loading={context.loading&&!data} error={context.error} onRetry={context.reload}/>
     <StaffHealthProfiles workspaceId={workspaceId} campuses={campuses} loading={context.loading&&!data} error={context.error} onRetry={context.reload}/>
     <MedicineStock workspaceId={workspaceId} campuses={campuses} loading={context.loading&&!data} error={context.error} onRetry={context.reload}/>
   </>;

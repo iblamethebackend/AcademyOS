@@ -74,6 +74,7 @@ export default async function Page(){
     {id:'transport-incidents',label:'Transport incidents',href:'#transport-incident-inbox',icon:'shield'},
     {id:'medical-room-summary',label:'Medical Room activity',href:'#medical-room-summary',icon:'shield'}]:[]),
   ...(medical?[{id:'medical-room',label:'Medical Room',href:'#medical-room',icon:'shield'},
+    {id:'medical-camps',label:'Vaccination & health camps',href:'#medical-camps',icon:'calendar'},
     {id:'medical-health-profiles',label:'Health profiles & care alerts',href:'#medical-health-profiles',icon:'file'},
     {id:'medical-medicine-stock',label:'Medicine stock',href:'#medical-medicine-stock',icon:'grid'}]:[]),
   ...((finance||facilities||principal)?[{id:'purchases',label:'Store purchases',href:'#store-purchases',icon:'coins'}]:[]),

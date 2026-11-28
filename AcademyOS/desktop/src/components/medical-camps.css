@@ -1,0 +1,20 @@
+.medical-camps .medical-camp-toolbar p { margin-inline-start: auto; }
+.medical-camp-date {
+  flex: 0 0 11rem;
+  display: grid;
+  gap: 4px;
+  font-size: .875rem;
+}
+.medical-camp-date time { font-weight: 650; }
+.medical-camp-date span { color: var(--muted); }
+.medical-camp-row .arts-asset-main { flex-basis: 12rem; }
+.medical-camp-row-editor { flex: 1 0 100%; min-width: 0; }
+.medical-camps .medical-editor fieldset { margin-top: 12px; }
+.medical-camps .medical-editor .field { margin: 0; }
+.medical-camp-fields .arts-asset-context { align-self: end; padding-block: 10px; }
+
+@media (max-width: 600px) {
+  .medical-camps .medical-camp-toolbar p { margin-inline-start: 0; }
+  .medical-camp-date { flex-basis: 100%; }
+  .medical-camp-fields { grid-template-columns: minmax(0,1fr); }
+}
