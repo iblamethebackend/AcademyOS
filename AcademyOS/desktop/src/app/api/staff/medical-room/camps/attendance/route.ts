@@ -26,13 +26,21 @@ export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),campus=params.get('campus'),camp=params.get('camp');
   const view=params.get('view')??'register',query=field(params.get('q')??'',100),page=medicalPage(params.get('page'));
-  if(!uuid(workspaceId)||!medicalRecordKey(campus)||!uuid(camp)||(view!=='register'&&view!=='students')||
+  const student=params.get('student');
+  if(!uuid(workspaceId)||!medicalRecordKey(campus)||!uuid(camp)||(view!=='register'&&view!=='students'&&view!=='consent')||(view==='consent'&&!medicalRecordKey(student))||
     page===null||query===undefined||(view==='students'&&(query.length<2||page!==0)))
     return academicReply({error:'Choose a valid camp register view.'},400);
 
   try {
     const scope=await academicScope(workspaceId,'medical');
     if(scope.failure)return scope.failure;
+    if(view==='consent') {
+      const {data,error}=await scope.admin.rpc('academyos_medical_student_consent',{
+        p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
+        p_campus:campus,p_camp:camp,p_student:student,
+      });
+      return error?attendanceError(error):academicReply(data);
+    }
     const {data,error}=await scope.admin.rpc('academyos_read_medical_camp_attendance',{
       p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
       p_campus:campus,p_camp:camp,p_view:view,p_query:query,p_page:page,

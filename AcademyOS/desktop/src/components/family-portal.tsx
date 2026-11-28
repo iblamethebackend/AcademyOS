@@ -13,6 +13,7 @@ import {FamilyLibrary} from './family-library';
 import {FamilyTransport} from './family-transport';
 import {FamilyTransportAlerts} from './family-transport-alerts';
 import {FamilyMedicalVisits} from './medical-room';
+import {FamilyCampConsent} from './family-camp-consent';
 import {FamilyCampHistory} from './family-camp-history';
 import {FamilyVaccinationAlert} from './family-vaccination-alert';
 import {FamilyHealthProfile} from './medical-health-profile';
@@ -50,7 +51,7 @@ export function FamilyPortal() {
         access.reload();
       }}/>)}
     </section>}
-    {current && <StudentDay key={current.id} link={current.id} guardian={current.role==='guardian'}/>}
+    {current && <StudentDay key={current.id} link={current.id} child={current.student!.name} guardian={current.role==='guardian'}/>}
   </>;
 }
 
@@ -87,7 +88,7 @@ function ratio(present:number,total:number) {
   return total ? Math.round(100*present/total)+'%' : '—';
 }
 
-function StudentDay({link,guardian}:{link:string;guardian:boolean}) {
+function StudentDay({link,guardian,child}:{link:string;guardian:boolean;child:string}) {
   const [campHistory,setCampHistory]=useState({open:false,camp:''});
   const resource = useAcademicResource<FamilyDay>(endpoint+'?'+new URLSearchParams({link}));
   const day = resource.data;
@@ -101,7 +102,7 @@ function StudentDay({link,guardian}:{link:string;guardian:boolean}) {
       <a href="#family-attendance">Attendance</a><a href="#family-timetable">Timetable</a>
       <a href="#family-homework">Homework</a><a href="#family-notices">Notices</a>
       <a href="#family-report-cards">Report cards</a><a href="#family-library">Library</a>
-      {guardian && <><a href="#family-ride-alerts">Ride alerts</a><a href="#family-transport">Transport</a><a href="#family-medical-visits">Medical Room</a><a href="#family-camp-history">Camp history</a><a href="#family-health-profile">Health profile</a><a href="#family-fees">Fees</a><a href="#family-certificates">Certificates</a></>}
+      {guardian && <><a href="#family-ride-alerts">Ride alerts</a><a href="#family-transport">Transport</a><a href="#family-medical-visits">Medical Room</a><a href="#family-camp-consent">Vaccination consent</a><a href="#family-camp-history">Camp history</a><a href="#family-health-profile">Health profile</a><a href="#family-fees">Fees</a><a href="#family-certificates">Certificates</a></>}
     </nav>
     {guardian && <><FamilyVaccinationAlert link={link} onView={camp=>{
       setCampHistory({open:true,camp});
@@ -142,7 +143,7 @@ function StudentDay({link,guardian}:{link:string;guardian:boolean}) {
         </li>)}</ul> : <p>Your school hasn’t shared any notices yet.</p>}
       </section>
     </div>
-    {guardian && <><FamilyTransport link={link}/><FamilyMedicalVisits key={link} link={link}/><FamilyCampHistory link={link} open={campHistory.open} camp={campHistory.camp}
+    {guardian && <><FamilyTransport link={link}/><FamilyMedicalVisits key={link} link={link}/><FamilyCampConsent link={link} child={child}/><FamilyCampHistory link={link} open={campHistory.open} camp={campHistory.camp}
       onToggle={open=>setCampHistory({open,camp:''})}/><FamilyHealthProfile link={link}/></>}
     <FamilyReportCards link={link}/>
     <FamilyLibrary link={link} guardian={guardian}/>

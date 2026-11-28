@@ -1,0 +1,121 @@
+// Run from the desktop project with @electric-sql/pglite installed or PGLITE_MODULE set to its entry point.
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { PGlite } = require(process.env.PGLITE_MODULE || '@electric-sql/pglite');
+const key = n => '00000000-0000-4000-8000-'+String(n).padStart(12,'0');
+const [school,other,north,south,principal,director,guardian,student,owner,addRole,teacher,link,studentLink,otherLink,wrongLink] =
+  Array.from({length:15},(_,i)=>key(i+1));
+const members = [
+  ['north',north,'Medical Room'],['south',south,'Medical Room'],['principal',principal,'Principal'],
+  ['director',director,'Director'],['add',addRole,'Teacher'],['teacher',teacher,'Health & wellbeing'],['owner',owner,'School Admin'],
+].map(([id,user,role])=>({id, user, role, email:id+'@example.test', status:'Active'}));
+const config = {
+  school:{timezone:'Asia/Kolkata'},brand:{parentPortal:true},members,
+  campuses:[{id:'north',name:'North Campus',staffIds:['north','principal','add','teacher','owner']},
+    {id:'south',name:'South Campus',staffIds:['south']}],
+  students:[{id:'ami',name:'Ami Test',admissionNo:'NT-01'},{id:'sam',name:'Sam Test',admissionNo:'ST-01'}],
+  classes:[{campusId:'north',studentIds:['ami']},{campusId:'south',studentIds:['sam']}],
+  roleAssignments:[{memberId:'add',userId:addRole,roles:['Medical Room']}],
+};
+const migration = name => fs.readFileSync('supabase/migrations/'+name,'utf8');
+function func(source,name) {
+  const prefix='create function public.'+name+'(';
+  const start=source.indexOf(prefix);
+  assert(start>=0,name);
+  return source.slice(start,source.indexOf('$$;',start)+3);
+}
+async function main() {
+  const db=new PGlite();
+  try {
+    await db.exec("create role anon;create role authenticated;create role service_role bypassrls;"
+      +"create table public.academyos_workspaces(id uuid primary key,owner_id uuid,revision integer,configuration jsonb);"
+      +"create table public.academyos_invitations(workspace_id uuid,member_id text,user_id uuid,email text,status text);"
+      +"create table public.academyos_family_links(id uuid primary key,workspace_id uuid,student_id text,role text,user_id uuid,email text,accepted_at timestamptz,revoked_at timestamptz);");
+    const approvals=migration('20261126021900_shared_approvals.sql');
+    await db.exec(func(approvals,'academyos_approval_member')+func(approvals,'academyos_approval_campuses'));
+    await db.exec(func(migration('20261126012000_school_certificates.sql'),'academyos_certificate_campus'));
+    await db.exec(func(migration('20261126060000_performing_arts_assets.sql'),'academyos_department_asset_borrowers'));
+    await db.exec(migration('20261130160000_medical_room.sql'));
+    await db.query('insert into public.academyos_workspaces values ($1,$3,1,$4),($2,$3,1,$4)',[school,other,owner,config]);
+    for(const m of members.filter(m=>m.id!=='owner')) {
+      await db.query("insert into public.academyos_invitations values($1,$2,$3,$4,'accepted')",[school,m.id,m.user,m.email]);
+    }
+    for(const [id,workspace,child,role,user,email] of [
+      [link,school,'ami','guardian',guardian,'guardian@example.test'],
+      [wrongLink,school,'sam','guardian',student,'student@example.test'],
+      [studentLink,school,'ami','student',guardian,'guardian@example.test'],
+      [otherLink,other,'ami','guardian',guardian,'guardian@example.test'],
+    ]) await db.query('insert into public.academyos_family_links values($1,$2,$3,$4,$5,$6,now(),null)',[id,workspace,child,role,user,email]);
+
+    for(const name of [
+      '20261130170000_medical_health_profiles.sql','20261130200000_medical_camps.sql',
+      '20261130210000_medical_camp_attendance.sql','20261130220000_medical_camp_guardian_history.sql',
+      '20261130230000_medical_vaccination_notifications.sql','20261201000000_medical_vaccination_consent.sql',
+    ]) await db.exec(migration(name));
+    const camp=key(60), southCamp=key(61), healthCamp=key(62), secondGuardian=key(63), secondLink=key(64);
+    for(const [id,campus,kind] of [[camp,'north','vaccination'],[southCamp,'south','vaccination'],[healthCamp,'north','health']]){
+      await db.query("insert into public.academyos_medical_camps(id,workspace_id,campus_id,kind,title,venue,camp_on,starts_at,ends_at,created_by,updated_by) values($1,$2,$3,$4,'Camp','Clinic',current_date+1,'00:00','23:59:59.999999',$5,$5)",[id,school,campus,kind,north]);
+    }
+    await db.query("insert into public.academyos_family_links values($1,$2,'ami','guardian',$3,'second@example.test',now(),null)",[secondLink,school,secondGuardian]);
+    const call=async(name,args)=>(await db.query('select public.academyos_'+name+'('+args.map((_,i)=>'$'+(i+1)).join(',')+') as result',args)).rows[0].result;
+    const first=[link,guardian,'guardian@example.test'],second=[secondLink,secondGuardian,'second@example.test'];
+    const list=(identity=first)=>call('guardian_camp_consents',identity);
+    const decide=(decision,revision=0,identity=first,id=camp,version=1)=>call('set_guardian_camp_consent',[...identity,id,version,revision,decision]);
+    const staff=(child='ami',campus='north')=>call('medical_student_consent',[school,1,north,'north',campus,camp,child]);
+    const attendance=(status,revision=0,id=camp)=>call('write_medical_camp_attendance',[school,1,north,'north','north',id,'ami',revision,status,'','']);
+    const alert=()=>call('read_guardian_vaccination_alert',first);
+
+    for(const role of ['anon','authenticated','service_role']){
+      await db.exec('set role '+role);
+      await assert.rejects(db.exec('select * from public.academyos_vaccination_consents'),{code:'42501'});
+      await assert.rejects(db.exec('select * from public.academyos_vaccination_consent_audit'),{code:'42501'});
+      if(role!=='service_role')await assert.rejects(list(),{code:'42501'});
+    }
+    assert.deepEqual((await list()).records.map(r=>[r.id,r.decision]),[[camp,'pending']]);
+    assert.equal(await list([studentLink,...first.slice(1)]),null);
+    assert.equal(await list([link,student,'student@example.test']),null);
+    assert.equal(await list([link,guardian,'different@example.test']),null);
+    assert.deepEqual((await list([otherLink,...first.slice(1)])).records,[]);
+    assert.equal(await decide('approved',0,first,southCamp),false);
+    assert.equal(await decide('approved',0,first,healthCamp),false);
+    await assert.rejects(staff('sam'),{code:'42501'});
+    await assert.rejects(staff('ami','south'),{code:'42501'});
+    assert.equal(await decide('approved'),true);
+    assert.deepEqual(await staff(),{status:'approved'});
+    await assert.rejects(decide('declined',0),{code:'40001'});
+    await decide('declined',0,second);
+    assert.deepEqual(await staff(),{status:'declined'});
+    assert.equal((await list()).records[0].decision,'approved');
+    await db.exec('reset role');
+    await db.query('update public.academyos_family_links set revoked_at=now() where id=$1',[link]);
+    assert.equal(await list(),null);
+    await db.query('update public.academyos_family_links set revoked_at=now() where id=$1',[secondLink]);
+    assert.deepEqual(await staff(),{status:'pending'});
+    await db.exec('update public.academyos_family_links set revoked_at=null');
+    // Start the camp and advance its revision, just as a reschedule would.
+    await db.query("update public.academyos_medical_camps set camp_on=(now() at time zone 'Asia/Kolkata')::date,revision=2 where id=$1",[camp]);
+    await db.exec('set role service_role');
+    assert.deepEqual(await staff(),{status:'pending'});
+    await assert.rejects(decide('approved'),{code:'40001'});
+    await attendance('attended');
+    await assert.rejects(attendance('vaccinated',1),{code:'40001'});
+    assert.deepEqual(await alert(),{alert:null});
+    await decide('approved',0,first,camp,2);
+    await decide('declined',0,second,camp,2);
+    await assert.rejects(attendance('vaccinated',1),{code:'40001'});
+    await decide('approved',1,second,camp,2);
+    await attendance('vaccinated',1);
+    assert.equal((await alert()).alert.campId,camp);
+    assert.equal((await list()).records[0].recorded,true);
+    await assert.rejects(decide('declined',1,first,camp,2),{code:'40001'});
+    await db.exec('reset role');
+    const purposes=(await db.query('select distinct purpose from public.academyos_vaccination_consent_audit')).rows.map(r=>r.purpose).sort();
+    assert.deepEqual(purposes,['guardian_decision','guardian_read','staff_read','vaccination_record']);
+    await db.exec("alter table public.academyos_vaccination_consent_audit add constraint simulated_failure check(false) not valid");
+    await assert.rejects(list(),{code:'23514'});
+    await assert.rejects(staff(),{code:'23514'});
+    console.log('PASS guardian and campus scope, consent conflicts, schedule changes, vaccination enforcement, notifications, audit and privileges.');
+  } finally {await db.close()}
+}
+main().catch(error=>{console.error(error);process.exitCode=1});

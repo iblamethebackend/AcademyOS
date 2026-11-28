@@ -35,3 +35,9 @@ export type GuardianCampHistoryEntry=Pick<MedicalCamp,'id'|'title'|'kind'|'date'
   Pick<MedicalAttendanceRecord,'vaccine'|'batch'> & {status:Exclude<MedicalAttendanceStatus,'voided'>};
 export type GuardianCampHistoryPage={records:GuardianCampHistoryEntry[];hasMore:boolean};
 export type GuardianVaccinationAlert={id:string;campId:string};
+
+export const consentLabels={pending:'Awaiting response',approved:'Approved',declined:'Declined'} as const;
+export type ConsentStatus=keyof typeof consentLabels;
+export type ConsentDecision=Exclude<ConsentStatus,'pending'>;
+export type GuardianConsentCamp=Pick<MedicalCamp,'id'|'revision'|'title'|'venue'|'date'|'startsAt'|'endsAt'> &
+  {decision:ConsentStatus;responseRevision:number;recorded:boolean};

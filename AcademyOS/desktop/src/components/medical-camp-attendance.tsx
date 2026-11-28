@@ -2,7 +2,7 @@
 
 import {useEffect,useId,useRef,useState,type FormEvent} from 'react';
 import {
-  medicalAttendanceStatuses,type MedicalAttendancePage,type MedicalAttendanceRecord,type MedicalAttendanceStatus,type MedicalCamp,
+  consentLabels,type ConsentStatus,medicalAttendanceStatuses,type MedicalAttendancePage,type MedicalAttendanceRecord,type MedicalAttendanceStatus,type MedicalCamp,
 } from '@/lib/medical-camps';
 import type {MedicalStudent} from '@/lib/medical-room';
 import {MedicalStudentSearch} from './medical-student-search';
@@ -73,7 +73,7 @@ export function MedicalCampAttendance({workspaceId,camp,id}:{workspaceId:string;
         onSelect={student=>setDraft({student})}/>
       <button type="button" onClick={closeEditor} className="button">Close student lookup</button>
     </div>}
-    {adding&&draft&&data?.canEdit&&<AttendanceEditor key={draft.student.id} scope={scope} draft={draft}
+    {adding&&draft&&data?.canEdit&&<AttendanceEditor key={draft.student.id} scope={scope} vaccinationCamp={camp.kind==='vaccination'} draft={draft}
       onClose={closeEditor} onSaved={saved}/>}
     {data&&<form className="arts-assets-filters medical-filters medical-camp-register-search" onSubmit={search}>
       <Field label="Search register"><input type="search" name="query" key={query} defaultValue={query}
@@ -100,7 +100,7 @@ export function MedicalCampAttendance({workspaceId,camp,id}:{workspaceId:string;
             }}>Edit entry</button>}
         </div>
         {draft?.record?.id===record.id&&data.canEdit&&<div className="medical-camp-row-editor">
-          <AttendanceEditor key={record.id} scope={scope} draft={draft} onClose={closeEditor} onSaved={saved}/>
+          <AttendanceEditor key={record.id} scope={scope} vaccinationCamp={camp.kind==='vaccination'} draft={draft} onClose={closeEditor} onSaved={saved}/>
         </div>}
       </li>)}
     </ul>}
@@ -112,10 +112,14 @@ export function MedicalCampAttendance({workspaceId,camp,id}:{workspaceId:string;
   </section>;
 }
 
-function AttendanceEditor({scope,draft,onClose,onSaved}:{
-  scope:{workspaceId:string;camp:string;campus:string};draft:Draft;onClose:()=>void;onSaved:(status:MedicalAttendanceStatus)=>void;
+function AttendanceEditor({scope,draft,vaccinationCamp,onClose,onSaved}:{
+  scope:{workspaceId:string;camp:string;campus:string};draft:Draft;vaccinationCamp:boolean;onClose:()=>void;onSaved:(status:MedicalAttendanceStatus)=>void;
 }) {
   const heading=useId();
+  const consent=useAcademicResource<{status:ConsentStatus}>(vaccinationCamp?endpoint+'?'+new URLSearchParams({
+    ...scope,view:'consent',student:draft.student.id,
+  }):undefined);
+  const canRecordVaccine=draft.record?.status==='vaccinated'||consent.data?.status==='approved';
   const statusField=useRef<HTMLSelectElement>(null);
   const [status,setStatus]=useState<MedicalAttendanceStatus>(draft.record?.status??'attended');
   const [vaccine,setVaccine]=useState(draft.record?.vaccine??'');
@@ -126,7 +130,7 @@ function AttendanceEditor({scope,draft,onClose,onSaved}:{
 
   async function submit(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if(saving)return;
+    if(saving||(status==='vaccinated'&&!canRecordVaccine))return;
     setSaving(true);setError('');
     try {
       await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
@@ -136,17 +140,24 @@ function AttendanceEditor({scope,draft,onClose,onSaved}:{
     } catch(caught) {
       setError(caught instanceof Error?caught.message:'The attendance entry could not be saved.');
       setSaving(false);
+      consent.reload();
     }
   }
 
   return <form className="medical-editor arts-asset-editor" aria-labelledby={heading} onSubmit={submit} autoComplete="off">
     <h5 id={heading}>{draft.record?'Edit attendance for ':'Record attendance for '}{draft.student.name}</h5>
     {draft.student.reference&&<p className="medical-visit-meta">Admission no. {draft.student.reference}</p>}
+    {vaccinationCamp&&<div className="medical-visit-meta" aria-live="polite">
+      <strong>Parent consent</strong>{' '}
+      {consent.loading?'Checking…':consent.data?<Badge tone={consent.data.status==='approved'?'sage':'neutral'}>
+        {consentLabels[consent.data.status]}</Badge>:consent.error}
+      {' '}<button type="button" className="text-button" onClick={consent.reload} disabled={consent.loading||saving}>Refresh consent</button>
+    </div>}
     <fieldset disabled={saving}>
       <Field label="Attendance status"><select ref={statusField} value={status}
         onChange={event=>setStatus(event.target.value as MedicalAttendanceStatus)}>
         <option value="attended">Attended</option>
-        <option value="vaccinated">Attended and vaccinated</option>
+        <option value="vaccinated" disabled={!canRecordVaccine}>Attended and vaccinated</option>
         {draft.record&&<option value="voided">Void incorrect entry</option>}
       </select></Field>
       {status==='vaccinated'&&<div className="arts-asset-fields medical-camp-fields">
@@ -158,7 +169,7 @@ function AttendanceEditor({scope,draft,onClose,onSaved}:{
     {error&&<p className="error" role="alert">{error}</p>}
     <div className="arts-asset-form-actions">
       <button type="button" className="button" disabled={saving} onClick={onClose}>Close</button>
-      <button type="submit" className="button primary" disabled={saving}>
+      <button type="submit" className="button primary" disabled={saving||(status==='vaccinated'&&!canRecordVaccine)}>
         {saving?'Saving…':status==='voided'?'Void entry':'Save attendance'}
       </button>
     </div>
