@@ -350,6 +350,17 @@
   .public-navbar-mobile-actions { animation-delay: 125ms; }
   .public-navbar-navigation .public-navbar-link { justify-content: space-between; width: 100%; min-height: 44px; padding: 5px 10px; color: var(--nav-text); }
   .public-navbar-navigation .public-navbar-demo { justify-content: flex-start; }
+  .public-navbar-mobile-actions .public-navbar-login {
+    justify-content: center;
+    margin-top: 4px;
+    border: 1px solid var(--nav-subtle);
+    border-radius: 9999px;
+    background: var(--nav-account-surface);
+    font-weight: 650;
+  }
+  .public-navbar-mobile-actions .public-navbar-login:is(:hover, [aria-current="page"]) {
+    background: var(--nav-hover);
+  }
   .public-navbar-theme { justify-content: space-between; padding-inline: 10px; margin: 1px 0 6px; }
   .public-navbar-theme > span { display: block; font-size: 14px; color: var(--nav-quiet); }
   .public-navbar-resources {

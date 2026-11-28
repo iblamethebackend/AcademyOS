@@ -169,7 +169,7 @@ export function PublicNavbar({ theme, toggleTheme, account, initialAccount }: {
     <span>Get Started</span><Icon name="arrow" size={15}/>
   </Link>;
   const bookDemo = <Link className="public-navbar-link public-navbar-demo" href="/book-a-demo" aria-current={path === '/book-a-demo' ? 'page' : undefined}><Icon name="calendar" size={16}/>Book a Demo</Link>;
-  const login = !signedIn && !loading && <Link className="public-navbar-link" href="/login" aria-current={path === '/login' ? 'page' : undefined}>Log in</Link>;
+  const login = !signedIn && !loading && <Link className="public-navbar-link public-navbar-login" href="/login" aria-current={path === '/login' ? 'page' : undefined}>Log in</Link>;
 
   return <header className="public-navbar" data-theme={theme} ref={header} data-menu-open={menuOpen} data-resources-open={resourcesOpen} data-account-open={accountOpen} onBlur={event => {
     if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) dismiss();

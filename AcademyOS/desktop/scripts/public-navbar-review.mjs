@@ -55,7 +55,18 @@ try {
   assert.equal(await cta.getAttribute('href'),'/signup');
   await toggle.tap();
   const menu=header.getByRole('navigation',{name:'Main navigation'});
-  await menu.getByRole('link',{name:'Get Started',exact:true}).waitFor();
+  const signup=menu.getByRole('link',{name:'Get Started',exact:true});
+  const login=menu.getByRole('link',{name:'Log in',exact:true});
+  await signup.waitFor();
+  await login.waitFor();
+  assert.equal(await login.getAttribute('href'),'/login');
+  const pill=await login.evaluate(link=>{
+    const style=getComputedStyle(link);
+    return {border:style.borderTopWidth,radius:style.borderRadius,alignment:style.justifyContent};
+  });
+  assert.deepEqual(pill,{border:'1px',radius:'9999px',alignment:'center'});
+  const [loginBox,signupBox]=await Promise.all([login.boundingBox(),signup.boundingBox()]);
+  assert(loginBox.height>=44&&Math.abs(loginBox.width-signupBox.width)<1);
   await page.keyboard.press('Escape');
   await menu.waitFor({state:'hidden'});
   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
