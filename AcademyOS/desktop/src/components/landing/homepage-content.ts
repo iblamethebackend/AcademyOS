@@ -55,6 +55,6 @@ export const footer = [
  {label:'Platform',links:[['Administration','/product/school'],['Academics','/product/learning'],['Finance','/product/operations'],['Staff & HR','/workspaces/staff'],['Parent & Student','#solutions']]},
  {label:'Solutions',links:[['Private Schools','#solutions'],['School Groups','#campuses'],['Multi-Campus','#campuses'],['School Leaders','/workspaces/director']]},
  {label:'Company',links:[['About AcademyOS','#ecosystem'],['Contact','/contact']]},
- {label:'Resources',links:[['Product Overview','#platform-demo'],['Implementation','#getting-started'],['Help & Support','/contact'],['Customer Stories','#stories']]},
+ {label:'Resources',links:[['Product Overview','#platform-demo'],['Implementation','#getting-started'],['Help & Support','/contact'],['Sample school workflows','#stories']]},
  {label:'Connect',links:[['Book a Demo','/book-a-demo'],['Contact our team','/contact'],['Register your school','/register-school']]},
 ] as const;

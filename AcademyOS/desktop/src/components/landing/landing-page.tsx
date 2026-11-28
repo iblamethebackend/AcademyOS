@@ -1,40 +1,37 @@
 'use client';
 
 import Link from 'next/link';
-import {motion, scroll, useInView} from 'motion/react';
-import {useEffect, useId, useRef, useState, type ReactNode} from 'react';
+import {motion} from 'motion/react';
+import {ArrowDown, ArrowUpRight, BookOpen, Check, CircleDollarSign, ClipboardList, GraduationCap, Landmark, MessageSquare, UsersRound} from 'lucide-react';
+import {useId, useState, type ReactNode} from 'react';
 import {BrandMark, BrandWordmark} from '../brand';
 import {DashIcon as Icon} from '../dashboard-icons';
-import {LiquidButton} from '../ui/liquid-button';
-import {CylinderCarousel} from '../ui/cylinder-carousel';
 import {AnimatedGroup} from './animated-group';
 import {campuses, experiences, footer, modules, questions, roles, workflow} from './homepage-content';
-import {Bars, Dashboard, MiniRows, Snapshot} from './homepage-previews';
+import {Dashboard, MiniRows, Snapshot} from './homepage-previews';
+import {ConnectedWorkflows, NoticesPreview, ReportingPreview, RolloutTiles, SchedulePreview, SchoolExamples} from './homepage-exhibits';
 import {MarketingShell, usePublicSettings} from './marketing-shell';
 import {SchoolPricing} from './school-pricing';
 import {Tabs, TabsContent, TabsList, TabsTrigger} from './workspace-tabs';
 import './homepage.css';
 import './homepage-dark.css';
+import './homepage-refresh.css';
+import './homepage-exhibits.css';
 
 const ease = [.22, 1, .36, 1] as const;
 const demoHref = '/book-a-demo';
-const community = ['Administrators','Teachers','Finance teams','HR teams','Parents','Students'];
 const campusBenefits = ['Campus switching','Consolidated reporting','Centralized oversight','Campus-specific permissions','Unified financial visibility'];
-const campusImages=[
- {src:'/images/campus.png'},
- {src:'/images/landing/classroom.webp'},
- {src:'/images/campus-explorer.webp'},
-];
-const heroCarouselImages=Array.from({length:15},(_,index)=>campusImages[index%campusImages.length]);
-const ribbons = [
- {name:'violet',x:-28,y:24,rotate:-3},
- {name:'coral',x:24,y:-18,rotate:3},
- {name:'gold',x:-28,y:24,rotate:-3},
- {name:'luminous',x:24,y:-18,rotate:3},
-];
+const schoolTeams = [
+ { label: 'School leaders', icon: Landmark },
+ { label: 'Teachers', icon: GraduationCap },
+ { label: 'Office teams', icon: ClipboardList },
+ { label: 'Finance teams', icon: CircleDollarSign },
+ { label: 'Families', icon: UsersRound },
+ { label: 'Students', icon: BookOpen },
+] as const;
 
 function Arrow({down=false}:{down?:boolean}){
- return <span aria-hidden="true">{down?'↓':'↗'}</span>;
+ return down ? <ArrowDown size={16} aria-hidden="true"/> : <ArrowUpRight size={17} aria-hidden="true"/>;
 }
 
 function Action({href,children,tone='coral'}:{href:string;children:ReactNode;tone?:'coral'|'white'|'neutral'}){
@@ -45,32 +42,13 @@ function HomeBrand(){
  return <Link href="/" className="ah-brand" aria-label="AcademyOS home"><BrandMark/><BrandWordmark/></Link>;
 }
 
-function Atmosphere(){
- const ref=useRef<HTMLDivElement>(null);
- const {paused}=usePublicSettings();
- const inView=useInView(ref);
- return <div className="ah-atmosphere" ref={ref} aria-hidden="true">
-  {ribbons.map(({name,x,y,rotate})=><div className={'ah-ribbon ah-ribbon-'+name} key={name}>
-   <motion.div
-    initial={false}
-    animate={inView&&!paused?{x:[0,x,0],y:[0,y,0],rotate:[0,rotate,0]}:{x:0,y:0,rotate:0}}
-    transition={{duration:inView&&!paused?8:0,times:[0,.5,1],ease:'easeInOut',repeat:inView&&!paused?Infinity:0}}
-   ><span/></motion.div>
-  </div>)}
- </div>;
-}
-
 function Hero(){
  const {paused}=usePublicSettings();
- const carousel=useRef<HTMLDivElement>(null);
- const carouselVisible=useInView(carousel);
  const outlineMask=useId();
  const outlineBounds={x:1,y:1,width:598,height:148,rx:74};
- return <section className="ah-hero" aria-labelledby="ah-hero-title" data-node-id="4:33">
-  <Atmosphere/>
+ return <section className="ah-hero" aria-labelledby="ah-hero-title">
   <div className="ah-hero-copy">
    <AnimatedGroup className="ah-hero-intro" paused={paused}>
-    <p className="ah-hero-badge"><i/>The next generation of school management</p>
     <h1 id="ah-hero-title">
      <span>Your Entire School.</span>
      <span>One <em>Powerful OS.<svg className="ah-hero-outline" viewBox="0 0 600 150" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -82,27 +60,19 @@ function Hero(){
       <rect {...outlineBounds} mask={`url(#${outlineMask})`} vectorEffect="non-scaling-stroke"/>
      </svg></em></span>
     </h1>
-    <p className="ah-hero-summary">AcademyOS connects academics, administration, finances, staff, students, and parents in one intelligent platform, built for the way modern schools operate.</p>
+    <p className="ah-hero-summary">Run admissions, teaching, fees, and family communication from one connected school workspace.</p>
     <div className="ah-hero-actions">
-     <LiquidButton href={demoHref} size="lg" variant="accent">Book a Demo<Arrow/></LiquidButton>
-     <Action href="#platform-demo" tone="white">Explore the Platform</Action>
+     <Action href={demoHref}>Book a demo</Action>
+     <a className="ah-preview-link" href="#platform-demo">Try the workspace preview <Arrow down/></a>
     </div>
    </AnimatedGroup>
-   <div className="ah-hero-carousel" aria-hidden="true" ref={carousel}>
-    <CylinderCarousel images={heroCarouselImages} paused={paused||!carouselVisible} animationDuration={42}/>
-   </div>
   </div>
-  <div className="ah-community ah-wrap">
-   <p>One Connected Community</p>
-   <ul>{community.map(label=><li key={label}>{label}</li>)}</ul>
-  </div>
-  <a className="ah-scroll-cue" href="#platform-demo">Scroll to see your school, connected <Arrow down/></a>
  </section>;
 }
 
-function Heading({eyebrow,title,children,mode='left'}:{eyebrow:string;title:ReactNode;children?:ReactNode;mode?:'left'|'center'|'split'}){
+function Heading({title,children,mode='left'}:{title:ReactNode;children?:ReactNode;mode?:'left'|'center'|'split'}){
  return <header className="ah-heading" data-align={mode}>
-  <div><p className="ah-eyebrow">{eyebrow}</p><h2>{title}</h2></div>
+  <div><h2>{title}</h2></div>
   {children&&<p className="ah-heading-summary">{children}</p>}
  </header>;
 }
@@ -113,121 +83,108 @@ function Reveal({children,className,offset=24}:{children:ReactNode;className?:st
 }
 
 function ProductReveal(){
- return <section id="platform-demo" className="ah-reveal ah-section" aria-label="AcademyOS product preview" data-node-id="4:2746">
+ const [role,setRole]=useState('overview');
+ const {paused}=usePublicSettings();
+ const selected=roles.find(view=>view.id===role);
+ return <section id="platform-demo" className="ah-live-preview" aria-label="AcademyOS workspace preview">
   <div className="ah-wrap">
-   <Heading mode="center" eyebrow="The big picture. Beautifully connected." title="Clarity, from the first click.">Your people, your operations, your next decision. In one place.</Heading>
-   <Reveal className="ah-reveal-stage" offset={64}>
-    <Dashboard/>
-    <div className="ah-insight ah-insight-attendance"><small>Attendance today</small><strong>96.8%</strong><span>● Across all classes</span></div>
-    <div className="ah-insight ah-insight-academic"><div><small>Academic performance</small><strong>84.2%</strong><span>Term average · Sample data</span></div><Bars values={[45,75,62,83,100]} accent={4}/></div>
-    <div className="ah-insight ah-insight-fees"><small>Fees collected</small><strong>₹24.8L</strong><span>November · Sample data</span></div>
-   </Reveal>
-   <p className="ah-caption">AcademyOS workspace / Illustrative product data</p>
+   <Tabs value={role} onValueChange={setRole} className="ah-preview-frame" onPointerMove={event=>{
+    if(paused||event.pointerType!=='mouse')return;
+    const frame=event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty('--preview-x',(event.clientX-frame.left)+'px');
+    event.currentTarget.style.setProperty('--preview-y',(event.clientY-frame.top)+'px');
+   }}>
+    <div className="ah-preview-toolbar">
+     <div className="ah-preview-name"><BrandMark/><strong>Workspace preview</strong></div>
+     <TabsList className="ah-preview-tabs" aria-label="Choose a workspace">
+      <TabsTrigger value="overview">Overview</TabsTrigger>
+      {roles.map(view=><TabsTrigger key={view.id} value={view.id}>{view.label.split(' ')[0]}</TabsTrigger>)}
+     </TabsList>
+    </div>
+    {['overview', ...roles.map(view=>view.id)].map(value=><TabsContent key={value} value={value} className="ah-preview-panel">
+     {role===value&&<motion.div key={value} initial={paused?false:{opacity:.86,y:5}} animate={{opacity:1,y:0}} transition={{duration:paused?0:.24,ease}}>
+      <Dashboard role={selected}/>
+     </motion.div>}
+    </TabsContent>)}
+   </Tabs>
   </div>
  </section>;
 }
 
 function Ecosystem(){
- const orbit = useRef<HTMLDivElement>(null);
- const {paused} = usePublicSettings();
-
- useEffect(() => {
-  const diagram = orbit.current;
-  if (!diagram) return;
-  const core = diagram.querySelector<HTMLElement>('.ah-orbit-core')!;
-  const cards = Array.from(diagram.querySelectorAll<HTMLElement>('article'));
-  const wires = Array.from(diagram.querySelectorAll<SVGPathElement>('path[data-wire]'));
-  const mobile = matchMedia('(max-width: 620px)');
-  let stopScroll: (() => void) | undefined;
-
-  function measure() {
-   stopScroll?.();
-   const centerX = core.offsetLeft + core.offsetWidth / 2;
-   const centerY = core.offsetTop + core.offsetHeight / 2;
-   const origins = cards.map((card, index) => {
-    const x = card.offsetLeft + card.offsetWidth / 2;
-    const y = card.offsetTop + card.offsetHeight / 2;
-    const bend = (centerX + x) / 2;
-    wires[index].setAttribute('d', `M ${centerX} ${centerY} C ${bend} ${centerY}, ${bend} ${y}, ${x} ${y}`);
-    return {x: centerX - x, y: centerY - y};
-   });
-   if (paused) return;
-
-   // Opposite branches open in pairs, keeping the logo visually anchored.
-   const delays = [0.07, 0, 0.14, 0.14, 0.07, 0];
-   stopScroll = scroll(progress => {
-    cards.forEach((card, index) => {
-     const delay = mobile.matches ? index * 0.055 : delays[index];
-     const phase = Math.max(0, Math.min(1, (progress - delay) / (1 - delay)));
-     const remaining = (1 - phase) ** 2;
-     const origin = origins[index];
-     card.style.transform = phase === 1 ? '' :
-      `translate3d(${origin.x * remaining}px, ${origin.y * remaining}px, 0) scale(${1 - 0.85 * remaining})`;
-     card.style.opacity = phase === 1 ? '' : String(Math.min(1, phase * 3));
-     wires[index].style.strokeDashoffset = String(remaining);
-    });
-   }, {target: diagram!, offset: mobile.matches ? ['start 0.86', 'start 0.34'] : ['0.58 end', 'end 0.97']});
-  }
-
-  const observer = new ResizeObserver(measure);
-  [diagram, core, ...cards].forEach(element => observer.observe(element));
-  return () => {
-   stopScroll?.();
-   observer.disconnect();
-   cards.forEach(card => {card.style.removeProperty('transform'); card.style.removeProperty('opacity');});
-   wires.forEach(wire => wire.style.removeProperty('stroke-dashoffset'));
-  };
- }, [paused]);
-
- return <section className="ah-section ah-ecosystem" id="ecosystem" aria-label="Connected school" data-node-id="4:34"><div className="ah-wrap">
-  <Heading mode="split" eyebrow="The connected school" title={<>One School.<br/>Infinite Possibilities.</>}>Every department, every classroom, every connection. Finally working together.</Heading>
-  <div className="ah-orbit" ref={orbit}>
-   <svg className="ah-orbit-lines" fill="none" aria-hidden="true">
-    {modules.map(({short}) => <path key={short} data-wire="" pathLength="1" strokeDasharray="1" stroke="currentColor"/>)}
-   </svg>
-   <div className="ah-orbit-core"><BrandMark/><BrandWordmark/></div>
-   {modules.map(({short},index)=><article className="ah-orbit-node" key={short} data-position={index}>
-    <h3><Icon name={['building','cap','coins','addperson','chat','calendar'][index]} size={16}/>{short}</h3>
-    <Snapshot index={index}/>
-   </article>)}
+ const [still,setStill]=useState(false);
+ const {paused}=usePublicSettings();
+ return <section id="ecosystem" className="ah-team-band" aria-label="Connected school teams">
+  <div className="ah-wrap">
+   <div className="ah-team-header"><p>One workspace for your entire school</p>
+    <button type="button" disabled={paused} onClick={()=>setStill(!still)}>{paused?'Role strip paused':still?'Resume role strip':'Pause role strip'}</button>
+   </div>
+   <div className="ah-team-track" data-still={still||paused}>
+    {[false,true].map(duplicate=><ul key={String(duplicate)} aria-hidden={duplicate||undefined}>
+     {schoolTeams.map(({label,icon:TeamIcon})=><li key={label}><TeamIcon size={20} aria-hidden="true"/>{label}</li>)}
+    </ul>)}
+   </div>
   </div>
- </div></section>;
+ </section>;
+}
+
+function SampleChecklist(){
+ const tasks=['Review an application','Record morning attendance','Send a fee reminder'];
+ const [checked,setChecked]=useState<boolean[]>([true,false,false]);
+ const count=checked.filter(Boolean).length;
+ return <div className="ah-sample-checklist">
+  <div className="ah-checklist-header"><strong>Morning handoff</strong><span aria-live="polite">{count} of {tasks.length} complete</span></div>
+  <div className="ah-checklist-progress" aria-hidden="true"><span style={{width:(count/tasks.length)*100+'%'}}/></div>
+  {tasks.map((task,index)=><label key={task}>
+   <input type="checkbox" className="ah-sr" checked={checked[index]} onChange={event=>{
+    const done=event.currentTarget.checked;
+    setChecked(prev=>prev.map((item,i)=>i===index?done:item));
+   }}/>
+   <span className="ah-checklist-mark" aria-hidden="true"><Check size={14}/></span>
+   <span>{task}</span>
+  </label>)}
+  <small>Interactive preview · Sample tasks</small>
+ </div>;
 }
 
 function Features(){
- return <section id="features" className="ah-section" aria-label="Features" data-node-id="4:35"><div className="ah-wrap">
-  <Heading eyebrow="Everything, connected" title={<>Powerful by Design.<br/>Simple by Nature.</>}>The right tools. One beautiful rhythm.</Heading>
-  <Reveal className="ah-bento">
-   {modules.map(({name,tone,description,href},index)=><article className="ah-feature-card" data-tone={tone} key={name}>
-    <h3><Link href={href}>{name}<Arrow/></Link></h3>
+ const [admissions,academics,finance,staff,families,students]=modules;
+ const featureCards=[
+  {title:admissions.name,href:admissions.href,description:admissions.description,preview:<Snapshot index={0}/>},
+  {title:'Timetables',href:academics.href,description:'See what’s on the schedule by day and class.',preview:<SchedulePreview/>},
+  {title:'School handoffs',href:'/product/school',description:'Keep track of the work that needs to move between teams each morning.',preview:<SampleChecklist/>},
+  {title:finance.name,href:finance.href,description:finance.description,preview:<Snapshot index={2}/>},
+  {title:staff.name,href:staff.href,description:staff.description,preview:<Snapshot index={3}/>},
+  {title:families.name,href:families.href,description:families.description,preview:<Snapshot index={4}/>},
+  {title:students.name,href:students.href,description:students.description,preview:<Snapshot index={5}/>},
+  {title:'School notices',href:'/product/community',description:'Keep families up to date when the school day changes.',preview:<NoticesPreview/>},
+ ];
+ return <section id="features" className="ah-section ah-feature-section" aria-label="Features"><div className="ah-wrap">
+  <Heading mode="center" title="A clear view of the school day.">Explore the tools your teams use for admissions, timetables, finance, and family updates.</Heading>
+  <Reveal className="ah-exhibit-grid">
+   {featureCards.map(({title,description,href,preview})=><article className="ah-exhibit-card" key={title}>
+    <h3><Link href={href}>{title}<Arrow/></Link></h3>
     <p>{description}</p>
-    <Snapshot index={index}/>
+    {preview}
    </article>)}
   </Reveal>
  </div></section>;
 }
 
 function Showcase(){
- const [role,setRole]=useState<string>(roles[0].id);
- return <section id="workspace" className="ah-dark ah-section ah-showcase" aria-label="Workspace showcase" data-node-id="4:36"><div className="ah-wrap">
-  <Heading eyebrow="Meet your new workspace" title={<>Beautifully Simple.<br/>Incredibly Powerful.</>}>A familiar place for everyone. A connected view of everything.</Heading>
-  <Tabs value={role} onValueChange={setRole}>
-   <TabsList className="ah-role-tabs" aria-label="Choose a workspace">
-    {roles.map(view=><TabsTrigger key={view.id} value={view.id}>{view.label}</TabsTrigger>)}
-   </TabsList>
-   {roles.map(view=><TabsContent key={view.id} value={view.id} className="ah-role-panel">
-    {role===view.id&&<Dashboard role={view}/>}
-   </TabsContent>)}
-  </Tabs>
-  <p className="ah-caption">Designed for clarity. Built for your school. / Sample interface</p>
- </div></section>;
+ return <section id="workspace" className="ah-workspace-callout" aria-label="Explore a sample school">
+  <div className="ah-wrap">
+   <div><h2>Walk through a school workspace.</h2><p>Explore sample dashboards by role and see how the same school day looks from each seat.</p></div>
+   <Action href="/platform/try-now" tone="white">Open the sample school</Action>
+  </div>
+ </section>;
 }
 
 function Workflow(){
  return <section id="getting-started" className="ah-section" aria-label="How it works" data-node-id="4:37"><div className="ah-wrap">
-  <Heading eyebrow="A better way together" title="From Chaos to Clarity."/>
-  <Reveal><ol className="ah-workflow">{workflow.map(({name,description,detail,rows},index)=><li key={name}>
-   <span className="ah-step-index" aria-hidden="true">0{index+1}</span>
+  <Heading mode="center" title="Plan your school’s rollout.">A practical path from school setup to the first day your staff and families use AcademyOS.</Heading>
+  <Reveal className="ah-rollout"><RolloutTiles/></Reveal>
+  <Reveal><ol className="ah-workflow">{workflow.map(({name,description,detail,rows})=><li key={name}>
    <h3>{name}</h3><p>{description}</p><MiniRows title={detail} rows={rows}/>
   </li>)}</ol></Reveal>
  </div></section>;
@@ -235,7 +192,7 @@ function Workflow(){
 
 function Experiences(){
  return <section className="ah-section" id="solutions" aria-label="Solutions for school roles" data-node-id="4:38"><div className="ah-wrap">
-  <Heading eyebrow="Different roles. Shared possibilities." title={<>Built for Everyone.<br/>Designed Around You.</>}/>
+  <Heading title={<>Everyone sees<br/>what matters to them.</>}/>
   <Reveal className="ah-experiences">
    {experiences.map(({name,tone,description,detail,rows,href})=><article className="ah-role-card" data-tone={tone} key={name}>
     <h3><Link href={href}>{name}<Arrow/></Link></h3><p>{description}</p><MiniRows title={detail} rows={rows}/>
@@ -245,31 +202,16 @@ function Experiences(){
 }
 
 function Analytics(){
- return <section className="ah-section ah-dark ah-analytics" id="analytics" aria-label="School analytics" data-node-id="4:39"><div className="ah-wrap">
-  <Heading mode="split" eyebrow="See the whole picture" title={<>Turn School Data<br/>Into Better Decisions.</>}>A clear view of your institution.<br/>No spreadsheets between you and the bigger picture.</Heading>
-  <Reveal className="ah-analytics-grid">
-   <article className="ah-analytics-chart"><h3>Institution-wide reporting</h3><p>Attendance trends / Current term</p>
-    <Bars values={[28,34,31,50,43,64,57,79,71,89,82,100]} animate/>
-    <div className="ah-dashboard-days" aria-hidden="true"><span>JUL</span><span>AUG</span><span>SEP</span><span>OCT</span><span>NOV</span></div>
-    <p>Sample reporting data</p>
-   </article>
-   <div className="ah-analytics-metrics">
-    <article><h3>Fee collection insights</h3><strong>₹24.8L</strong><p>88.6% collection rate</p></article>
-    <article><h3>Academic performance</h3><strong>A−</strong><p>Current term overview</p></article>
-   </div>
-  </Reveal>
-  <div className="ah-analytics-links">
-   <Link href="/product/operations">Staff productivity <Arrow/></Link>
-   <Link href="/product/students">Enrollment analytics <Arrow/></Link>
-   <Link href="/product/community">Institution-wide reporting <Arrow/></Link>
-  </div>
+ return <section className="ah-section ah-analytics" id="analytics" aria-label="School analytics"><div className="ah-wrap">
+  <Heading mode="center" title="See how each campus is doing.">Try the campus filter to compare attendance and fee collection using sample data.</Heading>
+  <Reveal><ReportingPreview/></Reveal>
  </div></section>;
 }
 
 function Campuses(){
  const [selected,setSelected]=useState<number|null>(null);
  return <section className="ah-section" id="campuses" aria-label="Multi-campus management" data-node-id="4:40"><div className="ah-wrap ah-campus-grid">
-  <div><Heading eyebrow="Grow without growing complexity" title={<>One Platform.<br/>Every Campus.</>}>Keep every campus connected, without losing what makes each one unique.</Heading>
+  <div><Heading title={<>Keep every campus<br/>connected.</>}>Keep every campus connected, without losing what makes each one unique.</Heading>
    <ul className="ah-check-list">{campusBenefits.map(benefit=><li key={benefit}><Icon name="check" size={15}/>{benefit}</li>)}</ul>
   </div>
   <Reveal className="ah-campus-frame"><div className="ah-campus-list">
@@ -287,12 +229,20 @@ function Campuses(){
 }
 
 function Stories(){
- return <section className="ah-section" id="stories" aria-label="Customer stories" data-node-id="4:41"><div className="ah-wrap">
-  <Heading mode="split" eyebrow="Good schools deserve great systems" title={<>Real Schools.<br/>Real Possibilities.</>}>A space for the stories we’ll build together.</Heading>
-  <Reveal className="ah-stories">
-   <article data-tone="peach"><span aria-hidden="true">“</span><h3>Customer stories<br/>are coming soon.</h3></article>
-   <article data-tone="lilac"><p className="ah-eyebrow">Product preview</p><h3>A closer look at<br/>a connected school.</h3><Link href="/platform/try-now">Explore the sample workspace <Arrow/></Link></article>
-  </Reveal>
+ return <section className="ah-section ah-school-story" id="stories" aria-label="Sample school workflows"><div className="ah-wrap">
+  <Heading mode="center" title="What AcademyOS looks like at work.">Seven examples from a sample school, from admissions to the final class of the day.</Heading>
+  <Reveal><SchoolExamples/></Reveal>
+  <div className="ah-example-action"><Action href="/platform/try-now" tone="white">Open the sample school</Action></div>
+ </div></section>;
+}
+
+function Integrations(){
+ return <section className="ah-section ah-connections" id="integrations" aria-label="Connected workflows"><div className="ah-wrap">
+  <div className="ah-connection-intro">
+   <BrandMark/>
+   <Heading title="One system for the work your teams share.">Follow a workflow to see how its part of the school connects to the rest.</Heading>
+  </div>
+  <Reveal><ConnectedWorkflows/></Reveal>
  </div></section>;
 }
 
@@ -302,11 +252,11 @@ function Pricing(){
 
 function Faq(){
  return <section className="ah-section ah-faq" id="faq" aria-label="Frequently asked questions" data-node-id="4:43"><div className="ah-wrap ah-faq-grid">
-  <div><Heading eyebrow="A little more clarity" title={<>Good Questions.<br/>Clear Answers.</>}/>
+  <div><Heading title={<>Good Questions.<br/>Clear Answers.</>}/>
    <div className="ah-faq-contact"><p>Still have questions?</p><Link href="/contact">Let’s talk about your school. <Arrow/></Link></div>
   </div>
   <div className="ah-questions">
-   {questions.map(([question,answer],index)=><details key={question} name="academyos-home-faq" open={index===0}>
+   {questions.map(([question,answer])=><details key={question}>
     <summary>{question}<span aria-hidden="true"><Icon name="plus" size={16}/></span></summary>
     <p>{answer}</p>
    </details>)}
@@ -315,19 +265,15 @@ function Faq(){
 }
 
 function Closing(){
- return <section className="ah-dark ah-closing" aria-label="Book a demo" data-node-id="4:44"><div className="ah-wrap">
-  <div className="ah-closing-card">
-   <Heading mode="center" eyebrow="Your school’s next chapter" title={<>The Future of Your School<br/>Starts Here.</>}>Bring your people, processes, and possibilities together with AcademyOS.</Heading>
-   <LiquidButton href={demoHref} size="lg" variant="dark">Book Your Demo<Arrow/></LiquidButton>
-   <a className="ah-closing-explore" href="#platform-demo">Explore AcademyOS <Arrow/></a>
-   <div className="ah-closing-orbits" aria-hidden="true"><span/><span/><span/><div><BrandMark/><small>One connected OS</small></div></div>
-  </div>
- </div></section>;
+ return <section className="ah-wrap ah-contact-band" aria-labelledby="ah-contact-title">
+  <div><h2 id="ah-contact-title">Keep up with AcademyOS.</h2><p>Ask what’s new or talk to us about bringing AcademyOS to your school.</p></div>
+  <div className="ah-contact-actions"><Action href="/contact" tone="white">Contact our team</Action><Action href={demoHref}>Book a demo</Action></div>
+ </section>;
 }
 
 function HomeFooter(){
  const {paused,reduced,toggleMotion}=usePublicSettings();
- return <footer className="ah-dark ah-footer" data-node-id="4:45"><div className="ah-wrap">
+ return <footer className="ah-footer" data-node-id="4:45"><div className="ah-wrap">
   <div className="ah-footer-grid">
    <div className="ah-footer-summary"><HomeBrand/><p>One Operating System.<br/>Every Part of Your School.</p><p>From classrooms to administration, bring your entire school ecosystem together in one beautifully connected platform.</p></div>
    {footer.map(group=><nav key={group.label} aria-label={group.label+' links'}>
@@ -339,8 +285,6 @@ function HomeFooter(){
    <Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms of Service</Link>
    <button type="button" disabled={reduced} onClick={toggleMotion}>{paused?'Motion reduced':'Reduce motion'}</button>
   </div></div>
-  <div className="ah-footer-wordmark" aria-hidden="true"><BrandMark/><BrandWordmark/></div>
-  <p className="ah-caption">Connected by design. / Ready for what’s next.</p>
  </div></footer>;
 }
 
@@ -348,7 +292,7 @@ export function LandingPage(){
  return <MarketingShell layout="homepage">
   <a href="#landing-main" className="ah-skip">Skip to content</a>
   <main id="landing-main" tabIndex={-1}>
-   <Hero/><ProductReveal/><Ecosystem/><Features/><Showcase/><Workflow/><Experiences/><Analytics/><Campuses/><Stories/><Pricing/><Faq/><Closing/>
+   <Hero/><ProductReveal/><Ecosystem/><Features/><Analytics/><Workflow/><Pricing/><Stories/><Integrations/><Experiences/><Showcase/><Campuses/><Faq/><Closing/>
   </main>
   <HomeFooter/>
  </MarketingShell>;
