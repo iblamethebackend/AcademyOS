@@ -1,0 +1,33 @@
+
+.health-profile-body,.health-profile-form,.health-profile-details,.health-profile-search { display: grid; gap: 12px; }
+.health-profile-body { margin-top: 16px; }
+.health-profile-body > .button,.health-profile-search > .field { justify-self: start; }
+.health-profile-search > .field,.health-profile-search input[type="search"] { width: min(100%,26rem); }
+.health-profile-search > div { min-width: 0; }
+.health-profile :is(.button,.text-button):focus-visible { outline-offset: 2px; }
+.health-profile h3 { font-size: 1rem; }
+.health-profile-notes,.health-profile-fields,.health-contact-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr));
+  gap: 12px 18px;
+}
+.health-profile .health-profile-notes { margin: 0; }
+.health-profile .health-profile-notes dd { overflow-wrap: anywhere; }
+.health-profile-contacts { list-style: none; margin: 0; padding: 0; }
+.health-profile-contacts li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.health-profile-contacts small { display: block; margin-top: 2px; }
+.health-profile-contacts a { min-height: 44px; }
+.health-profile-emergency { display: grid; gap: 12px; margin-top: 6px; }
+.health-profile .health-contact-fields { border-top: 1px solid var(--line); padding-top: 10px; }
+.health-contact-fields legend { font-size: .875rem; font-weight: 600; padding-inline-end: 8px; }
+.health-contact-fields > .text-button { justify-self: start; min-height: 44px; }
+.health-profile-form .arts-asset-form-actions { margin-top: 0; }

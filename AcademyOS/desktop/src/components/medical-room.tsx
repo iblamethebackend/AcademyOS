@@ -1,12 +1,14 @@
 
 'use client';
 
-import {useDeferredValue,useEffect,useRef,useState,type FormEvent} from 'react';
+import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {
   medicalCallbacks,medicalViews,type GuardianMedicalPage,type MedicalCampus,type MedicalStudent,
   type MedicalSummary,type MedicalVisit,type StaffMedicalPage,
 } from '@/lib/medical-room';
 import {Badge,Field} from './ui';
+import {StaffHealthProfiles} from './medical-health-profile';
+import {MedicalStudentSearch} from './medical-student-search';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 import './medical-room.css';
@@ -101,7 +103,7 @@ export function MedicalRoom({workspaceId}:{workspaceId:string}) {
     } finally { setCallback(''); }
   }
 
-  return <section id="medical-room" className="arts-assets medical-room" aria-labelledby="medical-room-title" data-ph-no-capture>
+  return <><section id="medical-room" className="arts-assets medical-room" aria-labelledby="medical-room-title" data-ph-no-capture>
     <header className="arts-assets-heading">
       <div><h2 id="medical-room-title">Medical Room</h2><p>Log infirmary visits and follow up with parents.</p></div>
       <button ref={addButton} type="button" className="button primary" disabled={!campuses.length||!!editor||!!callback}
@@ -149,7 +151,9 @@ export function MedicalRoom({workspaceId}:{workspaceId:string}) {
       </li>)}
     </ul>}
     <VisitPages page={page} hasMore={data?.hasMore} loading={resource.loading||!!callback} onChange={setPage}/>
-  </section>;
+  </section>
+    <StaffHealthProfiles workspaceId={workspaceId} campuses={campuses} loading={context.loading&&!data} error={context.error} onRetry={context.reload}/>
+  </>;
 }
 
 function saveVisit(values:Record<string,unknown>) {
@@ -160,15 +164,13 @@ function VisitEditor({workspaceId,id,campuses,campusFilter,onClose,onSaved}:{
   workspaceId:string;id:string;campuses:MedicalCampus[];campusFilter:string;onClose:()=>void;onSaved:(campus:string)=>void;
 }) {
   const [campus,setCampus]=useState(campusFilter||(campuses.length===1?campuses[0].id:''));
-  const [query,setQuery]=useState('');
+
   const [student,setStudent]=useState<MedicalStudent>();
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState('');
   const firstField=useRef<HTMLSelectElement>(null);
   const searchInput=useRef<HTMLInputElement>(null);
-  const search=useDeferredValue(query.trim());
-  const results=useAcademicResource<{records:MedicalStudent[]}>(campus&&search.length>=2&&!student
-    ?visitUrl(workspaceId,{view:'students',campus,q:search}):undefined);
+
   useEffect(()=>{firstField.current?.focus()},[]);
 
   async function submit(event:FormEvent<HTMLFormElement>) {
@@ -191,28 +193,19 @@ function VisitEditor({workspaceId,id,campuses,campusFilter,onClose,onSaved}:{
     <h3 id="medical-editor-title">Log an infirmary visit</h3>
     <fieldset disabled={saving}>
       <Field label="Student’s campus"><select ref={firstField} required value={campus} onChange={event=>{
-        setCampus(event.target.value);setStudent(undefined);setQuery('');
+        setCampus(event.target.value);setStudent(undefined);
       }}>
         <option value="">Choose a campus</option>
         {campuses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
       </select></Field>
       {student?<div className="medical-student"><span><strong>{student.name}</strong> {student.reference}</span>
-        <button type="button" className="text-button" onClick={()=>{setStudent(undefined);setQuery('');requestAnimationFrame(()=>searchInput.current?.focus())}}>
+        <button type="button" className="text-button" onClick={()=>{setStudent(undefined);requestAnimationFrame(()=>searchInput.current?.focus())}}>
           Change student
         </button>
-      </div>:<div>
-        <Field label="Find a student"><input ref={searchInput} type="search" disabled={!campus} value={query}
-          placeholder="Name or admission number" maxLength={100} onChange={event=>setQuery(event.target.value)}/></Field>
-        <MedicalError error={results.error} onRetry={results.reload}/>
-        {results.loading&&<p role="status">Finding students…</p>}
-        {results.data&&search===query.trim()&&(results.data.records.length
-          ?<ul className="medical-student-results" aria-label="Matching students">{results.data.records.map(item=><li key={item.id}>
-            <button type="button" className="button" onClick={()=>{
-              setStudent(item);
-              requestAnimationFrame(()=>document.getElementById('medical-visit-reason')?.focus());
-            }}>{item.name}{item.reference?' · '+item.reference:''}</button>
-          </li>)}</ul>:<p>No students match this search at the selected campus.</p>)}
-      </div>}
+      </div>:<MedicalStudentSearch key={campus} workspaceId={workspaceId} campus={campus} inputRef={searchInput} onSelect={item=>{
+        setStudent(item);
+        requestAnimationFrame(()=>document.getElementById('medical-visit-reason')?.focus());
+      }}/>}
       <p className="medical-visit-meta">Linked parents can see the reason for the visit and the care given.</p>
       <Field label="Reason for visit"><textarea id="medical-visit-reason" name="reason" required rows={2} maxLength={1000}/></Field>
       <Field label="Care given"><textarea name="careGiven" required rows={3} maxLength={1600}/></Field>

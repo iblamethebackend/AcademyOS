@@ -1,0 +1,30 @@
+
+'use client';
+
+import {useDeferredValue,useState,type RefObject} from 'react';
+import type {MedicalStudent} from '@/lib/medical-room';
+import {Field} from './ui';
+import {useAcademicResource} from './use-academic-resource';
+
+export function MedicalStudentSearch({workspaceId,campus,inputRef,onSelect,viewProfile=false}:{
+  workspaceId:string;campus:string;inputRef:RefObject<HTMLInputElement|null>;
+  onSelect:(student:MedicalStudent)=>void;viewProfile?:boolean;
+}) {
+  const [query,setQuery]=useState('');
+  const search=useDeferredValue(query.trim());
+  const results=useAcademicResource<{records:MedicalStudent[]}>(campus&&search.length>=2
+    ? '/api/staff/medical-room?'+new URLSearchParams({workspaceId,view:'students',campus,q:search}):undefined);
+  return <div>
+    <Field label="Find a student"><input ref={inputRef} type="search" disabled={!campus} value={query} autoComplete="off"
+      placeholder="Name or admission number" maxLength={100} onChange={event=>setQuery(event.target.value)}/></Field>
+    {results.error&&<p className="error" role="alert">{results.error}{' '}
+      <button type="button" className="text-button" onClick={results.reload}>Retry</button></p>}
+    {results.loading&&<p role="status">Finding students…</p>}
+    {results.data&&search===query.trim()&&(results.data.records.length
+      ?<ul className="medical-student-results" aria-label="Matching students">{results.data.records.map(item=>{
+        const label=item.name+(item.reference?' · '+item.reference:'');
+        return <li key={item.id}><button type="button" className="button" onClick={()=>onSelect(item)}
+          aria-label={viewProfile?'View health profile for '+label:undefined}>{label}</button></li>;
+      })}</ul>:<p>No students match this search at the selected campus.</p>)}
+  </div>;
+}
