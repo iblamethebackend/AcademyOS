@@ -1,9 +1,13 @@
 'use client';
 
 import {useDeferredValue,useEffect,useState,type FormEvent} from 'react';
-import {payrollMonthValid,payrollPaise,payrollReviewEndpoint,payrollStatusLabels,type PayrollAmounts,type PayrollPage,type PayrollStaff} from '@/lib/hr-payroll';
+import {
+  payrollMonthValid,payrollPaise,payrollReviewEndpoint,payrollStatusLabels,payoutFilterLabels,payoutFilterValid,
+  type PayrollAmounts,type PayrollPage,type PayrollStaff,type PayoutFilter,
+} from '@/lib/hr-payroll';
 import {dateLabel} from '@/lib/teacher/model';
 import {SportsPagination} from './sports-pe';
+import {PayrollPayoutEditor,PayoutStatus} from './hr-payroll-payout';
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
@@ -27,20 +31,22 @@ export function HrPayroll({workspaceId}:{workspaceId:string}) {
   const [query,setQuery]=useState('');
   const search=useDeferredValue(query.trim());
   const [page,setPage]=useState(0);
+  const [payoutStatus,setPayoutStatus]=useState<PayoutFilter>('all');
   const [message,setMessage]=useState('');
   const [createError,setCreateError]=useState('');
   const [creating,setCreating]=useState(false);
   const [submitting,setSubmitting]=useState(false);
   const [confirming,setConfirming]=useState(false);
   const [editing,setEditing]=useState<PayrollStaff>();
-  const [controls,setControls]=useState<Pick<PayrollPage,'campuses'|'campusId'|'month'|'today'>>();
-  const params=new URLSearchParams({workspaceId,q:search,page:String(page)});
+  const [recording,setRecording]=useState<PayrollStaff>();
+  const [controls,setControls]=useState<Pick<PayrollPage,'campuses'|'campusId'|'month'|'today'|'status'>>();
+  const params=new URLSearchParams({workspaceId,q:search,page:String(page),payout:payoutStatus});
   if(campus)params.set('campus',campus);
   if(month)params.set('month',month);
   const {data,error,loading,reload}=useAcademicResource<PayrollPage>(endpoint+'?'+params,true);
 
   useEffect(()=>{
-    if(data)setControls({campuses:data.campuses,campusId:data.campusId,month:data.month,today:data.today});
+    if(data)setControls({campuses:data.campuses,campusId:data.campusId,month:data.month,today:data.today,status:data.status});
   },[data]);
 
   function resetList() {
@@ -91,22 +97,30 @@ export function HrPayroll({workspaceId}:{workspaceId:string}) {
     {selected&&<div className="arts-assets-filters">
       <Field label="Payroll month"><input type="month" value={month||selected.month} max={selected.today.slice(0,7)}
         disabled={creating} onChange={event=>{
-          if(payrollMonthValid(event.target.value)){setMonth(event.target.value);resetList()}
+          if(payrollMonthValid(event.target.value)){setMonth(event.target.value);setPayoutStatus('all');resetList()}
         }}/></Field>
       {!!selected.campuses.length&&<Field label="Payroll campus">
         <select value={campus||selected.campusId||''} disabled={creating} onChange={event=>{
-          setCampus(event.target.value);resetList();
+          setCampus(event.target.value);setPayoutStatus('all');resetList();
         }}>
           {selected.campuses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
       </Field>}
       <Field label="Find staff"><input type="search" maxLength={100} value={query} placeholder="Name or role"
         onChange={event=>{setQuery(event.target.value);resetList()}}/></Field>
+      {selected.status==='approved'&&<Field label="Payout status">
+        <select value={payoutStatus} onChange={event=>{
+          const status=event.target.value;
+          if(payoutFilterValid(status)){setPayoutStatus(status);resetList()}
+        }}>
+          {Object.entries(payoutFilterLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+        </select>
+      </Field>}
     </div>}
     {message&&<p role="status" className="arts-assets-message">{message}</p>}
     {(error||createError)&&<p role="alert" className="error">{error||createError}{' '}
       <button type="button" className="text-button" onClick={()=>{
-        setCreateError('');setMonth('');setCampus('');setPage(0);reload();
+        setCreateError('');setMonth('');setCampus('');setPage(0);setPayoutStatus('all');reload();
       }}>Reload payroll</button></p>}
     {loading&&!data&&<p role="status" className="arts-assets-message">Loading payroll…</p>}
     {data&&!data.campusId&&<p className="arts-assets-message">Ask your School Admin to assign you to a campus.</p>}
@@ -116,13 +130,19 @@ export function HrPayroll({workspaceId}:{workspaceId:string}) {
         <span>{locked?'Payroll total':'Draft total'} for {data.entries} {data.entries===1?'staff member':'staff members'}</span></div>
       <p>{data.workdays} school workdays through {dateLabel(data.through,{day:'numeric',month:'short',year:'numeric'})}.
         {' '}{locked?'Attendance and amounts were saved at submission.':'Attendance uses the current school calendar. Pay adjustments are entered manually.'}</p>
-      {data.status==='approved'&&<p>Approved amounts are locked. Payouts are manual.</p>}
+      {data.status==='approved'&&<p>Approved amounts are locked. Record each payout after you make the payment.</p>}
+      {data.payoutCounts&&<p>
+        <strong>{data.payoutCounts.unpaid}</strong> unpaid · <strong>{data.payoutCounts.paid}</strong> paid
+        {data.payoutCounts.notDue>0&&<> · {data.payoutCounts.notDue} with no payout due</>}
+      </p>}
       {data.status==='submitted'&&<p>The Director can approve this payroll or return it to HR for changes.</p>}
       {data.status==='returned'&&<p data-ph-no-capture><strong>Director feedback</strong> · {data.decisionNote}</p>}
       {!data.calendarReady&&<p>Ask School Admin to set the working week so attendance days can be counted.</p>}
     </div>}
     {data?.hasDraft&&!data.records.length&&<p className="arts-assets-message">
-      {search?'No staff match this search.':page?'No more staff on this page.':'No staff records for this campus and month.'}
+      {page?'No more staff on this page.'
+        :data.status==='approved'&&payoutStatus!=='all'?`No ${payoutStatus} payouts match this view.`
+        :search?'No staff match this search.':'No staff records for this campus and month.'}
     </p>}
     {!!data?.records.length&&<ul className="arts-assets-list" aria-label="Monthly payroll register">
       {data.records.map(staff=><li key={staff.id} className="arts-asset-row hr-payroll-row">
@@ -136,6 +156,9 @@ export function HrPayroll({workspaceId}:{workspaceId:string}) {
           <button type="button" className="button" disabled={loading||creating||submitting}
             aria-label={(locked?'View':'Edit')+' payroll amounts for '+staff.name}
             onClick={()=>setEditing(staff)}>{locked?'View amounts':staff.grossPaise===null?'Enter amounts':'Edit amounts'}</button>
+          {staff.payout&&<PayoutStatus payout={staff.payout}/>}
+          {staff.payout?.status==='unpaid'&&<button type="button" className="button" disabled={loading}
+            aria-label={'Mark '+staff.name+' as paid'} onClick={()=>setRecording(staff)}>Mark as paid</button>}
         </div>
       </li>)}
     </ul>}
@@ -153,6 +176,12 @@ export function HrPayroll({workspaceId}:{workspaceId:string}) {
         </div>
       </div>
     </Modal>}
+    {recording&&data?.campusId&&data.status==='approved'&&<PayrollPayoutEditor
+      workspaceId={workspaceId} campus={data.campusId} month={data.month} today={data.today} staff={recording}
+      amount={money((recording.grossPaise??0)+recording.extrasPaise-recording.deductionsPaise)}
+      onClose={()=>setRecording(undefined)} onSaved={()=>{
+        setRecording(undefined);setMessage('Payment recorded.');reload();
+      }}/>}
     {editing&&data?.campusId&&<PayrollAmountEditor readOnly={locked} workspaceId={workspaceId} campus={data.campusId} month={data.month} staff={editing}
       onClose={()=>setEditing(undefined)} onReload={()=>{setEditing(undefined);reload()}} onSaved={action=>{
         setEditing(undefined);setMessage(action==='clear'?'Payroll amounts cleared.':'Draft payroll amounts saved.');reload();

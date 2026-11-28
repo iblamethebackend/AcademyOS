@@ -28,6 +28,17 @@
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
+.hr-payroll-payout {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: .8125rem;
+  overflow-wrap: anywhere;
+}
 .hr-payroll-editor .hr-payroll-counts { padding-block: 6px; }
 .hr-payroll-editor .text-button { min-height: 44px; }
 
