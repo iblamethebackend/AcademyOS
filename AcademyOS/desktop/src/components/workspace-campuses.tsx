@@ -6,8 +6,9 @@ import {useSetup} from './setup-context';
 import {DashIcon as Icon} from './dashboard-icons';
 import {Badge,Empty,Field,Modal} from './ui';
 import {CampusPeoplePanel} from './campus-people-panel';
+import {PhoneNumberField} from './phone-number-field';
 import {id,type Campus} from '@/lib/model';
-import {saveCampusWithInCharge,removeCampus,validCampusPhoto} from '@/lib/campuses';
+import {campusPhotos,createCampusDraft,maxCampusPhotos,saveCampusWithInCharge,removeCampus,validCampusPhoto} from '@/lib/campuses';
 import {readSchoolFile,uploadTaskFile} from '@/lib/staff-task-files';
 import './workspace-campuses.css';
 import './campus-editor.css';
@@ -19,34 +20,40 @@ function CampusPhoto({photo,name}:{photo?:Campus['photo'];name:string}){
  return url&&!failed?<img src={url} alt={name} className="campus-photo" onError={()=>setFailed(true)}/>:<><div className="ws-campus-building"><Icon name="school" size={50}/></div>{failed&&<small className="campus-photo-error">Photo unavailable</small>}</>;
 }
 
+function SelectedCampusPhoto({file}:{file:File}){
+ const [url,setUrl]=useState('');
+ useEffect(()=>{const next=URL.createObjectURL(file);setUrl(next);return()=>URL.revokeObjectURL(next)},[file]);
+ return url?<img src={url} alt={file.name}/>:null;
+}
+
 export function CampusCard({campus,onManage}:{campus:Campus;onManage:(focusInCharge?:boolean)=>void}){
  const {state}=useSetup(),inCharge=state.members.find(member=>member.id===campus.inChargeId);
  return <article className="ws-panel campus-tile">
-  {campus.photo&&<div className="campus-tile-photo"><CampusPhoto photo={campus.photo} name={campus.name}/></div>}
+  {campus.photo&&<div className="campus-tile-photo"><CampusPhoto photo={campus.photo} name={campus.name}/>{campusPhotos(campus).length>1&&<span className="campus-tile-photo-count">{campusPhotos(campus).length} photos</span>}</div>}
   <div className="campus-tile-body"><div className="campus-tile-top"><span className="campus-tile-symbol"><Icon name="school" size={23}/></span><span className="campus-tile-code">{campus.code}</span>{state.campuses.length>1&&campus.id===state.campuses[0]?.id&&<span className="campus-tile-primary">Primary</span>}</div>
    <h2>{state.campuses.length===1&&campus.name==='Main campus'?state.school.name:campus.name}</h2><p className="campus-tile-city"><Icon name="globe" size={13}/>{campus.city}</p>
    {campus.address?.trim()&&<p className="campus-tile-address" title={campus.address}>{campus.address}</p>}
+   {(campus.phone||campus.email)&&<div className="campus-tile-contact">{campus.phone&&<a href={'tel:'+campus.phone.replace(/\s/g,'')}>{campus.phone}</a>}{campus.email&&<a href={'mailto:'+campus.email}>{campus.email}</a>}</div>}
    <div className="campus-tile-lead">{inCharge?<><span className="campus-tile-avatar" aria-hidden="true">{inCharge.name.trim().split(/\s+/).map(word=>word[0]).slice(0,2).join('')}</span><div><small>In-charge</small><strong>{inCharge.name}</strong></div></>:<button type="button" onClick={()=>onManage(true)}><Icon name="addperson" size={16}/>Assign in-charge<Icon name="plus" size={13}/></button>}</div>
   </div><footer className="campus-tile-footer"><div><span><Icon name="people" size={14}/><strong>{campus.staffIds?.length||0}</strong>staff</span><span><Icon name="cap" size={15}/><strong>{campus.studentIds?.length||0}</strong>students</span></div><button type="button" onClick={()=>onManage()} aria-label={'Edit '+campus.name}>Manage<Icon name="arrow" size={15}/></button></footer>
  </article>;
 }
 
 export function WorkspaceCampuses(){
- const {state}=useSetup();
+ const {state,saving,storageError}=useSetup();
  const [query,setQuery]=useState(''),[draft,setDraft]=useState<Campus|null>(null),[focusInCharge,setFocusInCharge]=useState(false);
  const filtered=state.campuses.filter(campus=>(campus.name+' '+campus.city+' '+campus.code+' '+(campus.address||'')+' '+(state.members.find(member=>member.id===campus.inChargeId)?.name||'')).toLowerCase().includes(query.toLowerCase()));
- return <>{state.campuses.length>1&&<div className="ws-page-tools campus-list-tools"><GooeySearch className="search-input" aria-label="Search campuses" placeholder="Search campuses" value={query} onChange={event=>setQuery(event.target.value)}/><div><span>{state.campuses.length} {state.campuses.length===1?'campus':'campuses'}</span></div></div>}<div className="ws-campus-grid campus-list-grid">{filtered.map(campus=><CampusCard key={campus.id} campus={campus} onManage={focus=>{setFocusInCharge(!!focus);setDraft(campus)}}/>)}</div>{!filtered.length&&<Empty title="No matching campuses" body="Try another search."/>}{draft&&<CampusEditor campus={draft} focusInCharge={focusInCharge} onClose={()=>setDraft(null)}/>}</>;
+ return <><div className="ws-page-tools campus-list-tools">{state.campuses.length>1&&<GooeySearch className="search-input" aria-label="Search campuses" placeholder="Search campuses" value={query} onChange={event=>setQuery(event.target.value)}/>}<div><span>{state.campuses.length} {state.campuses.length===1?'campus':'campuses'}</span><button type="button" className="button" aria-haspopup="dialog" disabled={!!saving||storageError} onClick={()=>{setFocusInCharge(false);setQuery('');setDraft(createCampusDraft())}}><Icon name="plus" size={16}/>Add campus</button></div></div><div className="ws-campus-grid campus-list-grid">{filtered.map(campus=><CampusCard key={campus.id} campus={campus} onManage={focus=>{setFocusInCharge(!!focus);setDraft(campus)}}/>)}</div>{!filtered.length&&<Empty title="No matching campuses" body="Try another search."/>}{draft&&<CampusEditor campus={draft} focusInCharge={focusInCharge} onClose={()=>setDraft(null)}/>}</>;
 }
 
 export function CampusEditor({campus,onClose,focusInCharge=false}:{campus:Campus;onClose:()=>void;focusInCharge?:boolean}){
  const {state,update,saving,storageError,cloud}=useSetup();
- const [draft,setDraft]=useState<Campus>(()=>({...campus,address:campus.address||'',inChargeId:campus.inChargeId||'',staffIds:[...(campus.staffIds||[])],studentIds:[...(campus.studentIds||[])]}));
+ const [draft,setDraft]=useState<Campus>(()=>({...campus,photos:campusPhotos(campus),address:campus.address||'',inChargeId:campus.inChargeId||'',staffIds:[...(campus.staffIds||[])],studentIds:[...(campus.studentIds||[])]}));
  const [addingInCharge,setAddingInCharge]=useState(false),[newInCharge,setNewInCharge]=useState(()=>({id:id(),name:'',email:''}));
  const [logoFile,setLogoFile]=useState<File|null>(null);
  const [photoError,setPhotoError]=useState('');const fileInput=useRef<HTMLInputElement>(null),inChargeSelect=useRef<HTMLSelectElement>(null),removeConfirmation=useRef<HTMLDivElement>(null),photoHint=useId(),photoErrorId=useId();
- const [file,setFile]=useState<File|null>(null),[preview,setPreview]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[confirmRemove,setConfirmRemove]=useState(false);
+ const [photoFiles,setPhotoFiles]=useState<{id:string;file:File}[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[confirmRemove,setConfirmRemove]=useState(false);
  const existing=state.campuses.some(item=>item.id===campus.id),primary=state.campuses[0]?.id===campus.id,blocked=busy||!!saving||storageError;
- useEffect(()=>{if(!file){setPreview('');return}const url=URL.createObjectURL(file);setPreview(url);return()=>URL.revokeObjectURL(url)},[file]);
  useEffect(()=>{if(focusInCharge){inChargeSelect.current?.focus({preventScroll:true});inChargeSelect.current?.scrollIntoView({block:'center'})}},[focusInCharge]);
  useEffect(()=>{if(confirmRemove)removeConfirmation.current?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},[confirmRemove]);
  function toggle(kind:'staffIds'|'studentIds',personId:string){setDraft(current=>({...current,[kind]:current[kind]?.includes(personId)?current[kind]!.filter(key=>key!==personId):[...(current[kind]||[]),personId]}))}
@@ -54,10 +61,11 @@ export function CampusEditor({campus,onClose,focusInCharge=false}:{campus:Campus
  async function submit(event:FormEvent){
   event.preventDefault();if(blocked)return;
   try{saveCampusWithInCharge(state,draft,addingInCharge?newInCharge:undefined)}catch(error){setError((error as Error).message);return}
-  if(file&&!validCampusPhoto(file)){setError('Choose a JPG or PNG campus photo, up to 5 MB.');return}
+  if(photoFiles.some(item=>!validCampusPhoto(item.file))){setPhotoError('Choose JPG or PNG photos, up to 5 MB each.');return}
+  if((draft.photos?.length||0)+photoFiles.length>maxCampusPhotos){setPhotoError('Add up to '+maxCampusPhotos+' photos per campus.');return}
   setBusy(true);setError('');
   try{
-   for(const [imageFile,label] of [[file,'photo'],[logoFile,'logo']] as const){
+   for(const [imageFile,label] of [...photoFiles.map(item=>[item.file,'photo'] as const),[logoFile,'logo'] as const]){
     if(!imageFile)continue;
     const image=new window.Image();
     const url=URL.createObjectURL(imageFile);
@@ -65,25 +73,39 @@ export function CampusEditor({campus,onClose,focusInCharge=false}:{campus:Campus
     catch{throw new Error('The campus '+label+' could not be read. Choose a valid JPG or PNG image.')}
     finally{URL.revokeObjectURL(url)}
    }
-   const setupTarget={kind:'campus',campusId:draft.id} as const;
-   const photo=file?await uploadTaskFile(file,draft.id,state.school.slug,!!cloud,setupTarget):draft.photo;
+   const setupTarget={kind:'campus',campusId:draft.id,newCampus:!existing} as const;
+   const photos=[...(draft.photos||[])];
+   for(const item of photoFiles)photos.push(await uploadTaskFile(item.file,draft.id,state.school.slug,!!cloud,setupTarget));
    const logo=logoFile?await uploadTaskFile(logoFile,draft.id,state.school.slug,!!cloud,setupTarget):draft.logo;
-   const value={...draft,photo,logo};
+   const value={...draft,photos,photo:photos[0],logo};
    update(current=>saveCampusWithInCharge(current,value,addingInCharge?newInCharge:undefined),'Campus saved: '+draft.name.trim()+'.');onClose();
   }catch(error){setError((error as Error).message)}finally{setBusy(false)}
  }
  function remove(){if(blocked)return;try{const next=removeCampus(state,draft.id);update(current=>({...current,campuses:next.campuses}),'Campus removed: '+draft.name+'.');onClose()}catch(error){setError((error as Error).message)}}
 
- function choosePhoto(next:File|null){
-  if(!next)return;
-  if(!validCampusPhoto(next)){setPhotoError('Choose a JPG or PNG image, up to 5 MB.');if(fileInput.current)fileInput.current.value='';return}
-  setFile(next);setPhotoError('');setError('');
+ function choosePhotos(files:FileList|null){
+  const next=Array.from(files||[]);
+  if(fileInput.current)fileInput.current.value='';
+  if(!next.length)return;
+  if(next.some(file=>!validCampusPhoto(file))){setPhotoError('Choose JPG or PNG photos, up to 5 MB each.');return}
+  if((draft.photos?.length||0)+photoFiles.length+next.length>maxCampusPhotos){setPhotoError('Add up to '+maxCampusPhotos+' photos per campus.');return}
+  setPhotoFiles(current=>[...current,...next.map(file=>({id:id(),file}))]);setPhotoError('');setError('');
  }
- function clearPhoto(){setFile(null);setPhotoError('');if(fileInput.current)fileInput.current.value=''}
+ function removePhoto(path:string){setDraft(current=>{const photos=(current.photos||[]).filter(photo=>photo.path!==path);return {...current,photos,photo:photos[0]}});setPhotoError('')}
  return <Modal wide className="campus-editor" eyebrow="YOUR SCHOOL / CAMPUS SETTINGS" title={existing?'Manage campus':'Add a campus'} onClose={()=>{if(!busy)onClose()}}>
   <form className="campus-editor-form" onSubmit={submit} aria-busy={busy}>
    <div className="campus-editor-content">
-    <div className="campus-editor-summary"><span className="campus-summary-icon"><Icon name="school" size={23}/></span><div><h3>{draft.name.trim()||'Your new campus'}</h3><p>{existing?'Keep this location and its people up to date.':'A new home for your school community.'}</p></div><Badge tone={primary?'sage':'neutral'}>{primary?'Primary campus':existing?'School campus':'New campus'}</Badge></div>
+    <div className="campus-editor-summary"><span className="campus-summary-icon"><Icon name="school" size={23}/></span><div><h3>{draft.name.trim()||'Your new campus'}</h3><p>{existing?'Keep this location and its people up to date.':'Start with a name, unique code, city and full address. Contacts, people and images can be added now or later.'}</p></div><Badge tone={primary?'sage':'neutral'}>{primary?'Primary campus':existing?'School campus':'New campus'}</Badge></div>
+    <section className="campus-editor-section campus-gallery-section" aria-label="Campus photos">
+     <div className="campus-gallery-heading"><div><h3>Campus photos</h3><p>Add views of the buildings, classrooms and facilities.</p></div><button type="button" className="campus-photo-choose" aria-label="Add campus photos" aria-describedby={photoError?photoErrorId:photoHint} disabled={blocked} onClick={()=>fileInput.current?.click()}><Icon name="upload" size={16}/>Add photos</button></div>
+     <input ref={fileInput} hidden type="file" multiple accept=".jpg,.jpeg,.png" aria-label="Choose campus photos" disabled={blocked} onChange={event=>choosePhotos(event.target.files)}/>
+     {(draft.photos?.length||photoFiles.length)?<div className="campus-photo-gallery">
+      {draft.photos?.map((photo,index)=><div className="campus-gallery-item" key={photo.path}><div className="campus-gallery-image"><CampusPhoto photo={photo} name={photo.name}/>{index===0&&<span className="campus-photo-cover">Cover</span>}</div><div className="campus-gallery-caption"><span title={photo.name}>{photo.name}</span><button type="button" aria-label={'Remove campus photo '+photo.name} disabled={blocked} onClick={()=>removePhoto(photo.path)}><Icon name="close" size={14}/></button></div></div>)}
+      {photoFiles.map((item,index)=><div className="campus-gallery-item" key={item.id}><div className="campus-gallery-image"><SelectedCampusPhoto file={item.file}/>{!draft.photos?.length&&index===0&&<span className="campus-photo-cover">Cover</span>}</div><div className="campus-gallery-caption"><span title={item.file.name}>{item.file.name}</span><button type="button" aria-label={'Remove selected photo '+item.file.name} disabled={blocked} onClick={()=>{setPhotoFiles(current=>current.filter(photo=>photo.id!==item.id));setPhotoError('')}}><Icon name="close" size={14}/></button></div></div>)}
+     </div>:<div className="campus-gallery-empty"><Icon name="upload" size={23}/><span>Select one or more campus photos</span></div>}
+     <small id={photoHint} className="campus-photo-hint">JPG or PNG · Up to {maxCampusPhotos} photos · 5 MB each. The first photo is the cover. Photos are saved with the campus.</small>
+     {photoError&&<p id={photoErrorId} className="campus-photo-error-message" role="alert">{photoError}</p>}
+    </section>
     <section className="campus-editor-section" aria-label="Campus details">
      <div className="campus-section-heading"><span><Icon name="school" size={17}/></span><div><h3>Campus details</h3><p>The essentials for this school location.</p></div></div>
      <div className="campus-editor-basics">
@@ -92,12 +114,15 @@ export function CampusEditor({campus,onClose,focusInCharge=false}:{campus:Campus
       <Field label="Campus city"><input required maxLength={60} placeholder="e.g. Bengaluru" value={draft.city} disabled={blocked} onChange={event=>setDraft({...draft,city:event.target.value})}/></Field>
       <div className="campus-charge-editor"><Field label="Campus in-charge"><select ref={inChargeSelect} value={addingInCharge?'__new_in_charge__':draft.inChargeId} disabled={blocked} onChange={event=>{setError('');if(event.target.value==='__new_in_charge__'){setAddingInCharge(true);return}setAddingInCharge(false);charge(event.target.value)}}><option value="">Not assigned</option>{state.members.filter(member=>member.status==='Active'||member.id===draft.inChargeId).map(member=><option key={member.id} value={member.id}>{member.name} / {member.role}</option>)}<option value="__new_in_charge__">+ Add new campus in-charge</option></select></Field><button type="button" className="text-button" disabled={blocked} onClick={()=>{setAddingInCharge(!addingInCharge);setError('')}}><Icon name={addingInCharge?'people':'addperson'} size={14}/>{addingInCharge?'Choose existing staff':'Add new in-charge'}</button></div>
       {addingInCharge&&<section className="campus-new-charge campus-editor-full" aria-label="New campus in-charge"><h3><Icon name="addperson" size={16}/>New campus in-charge</h3><div className="campus-editor-basics"><Field label="In-charge full name"><input required minLength={2} maxLength={70} autoComplete="name" value={newInCharge.name} disabled={blocked} onChange={event=>{setNewInCharge({...newInCharge,name:event.target.value});setError('')}} placeholder="e.g. Priya Sharma"/></Field><Field label="In-charge email"><input required type="email" maxLength={254} autoComplete="email" value={newInCharge.email} disabled={blocked} onChange={event=>{setNewInCharge({...newInCharge,email:event.target.value});setError('')}} placeholder="name@school.com"/></Field></div><p>This person will join your school team and lead this campus. No account or invitation is created.</p></section>}
-      <div className="campus-editor-full"><Field label="Campus address"><textarea required minLength={5} maxLength={500} rows={2} autoComplete="street-address" value={draft.address} disabled={blocked} onChange={event=>setDraft({...draft,address:event.target.value})} placeholder="Street, area, state / region, postal code and country"/></Field></div>
+      <div className="campus-editor-full"><Field label="Campus address" hint="Include the street, area, state / region, postal code and country."><textarea required minLength={5} maxLength={500} rows={2} autoComplete="street-address" value={draft.address} disabled={blocked} onChange={event=>setDraft({...draft,address:event.target.value})} placeholder="Street, area, state / region, postal code and country"/></Field></div>
      </div>
     </section>
-    <section className="campus-editor-section campus-editor-photo-section" aria-label="Campus photo">
-     <div className="campus-photo-preview">{preview?<img src={preview} alt="Selected campus photo"/>:<CampusPhoto photo={draft.photo} name={draft.name||'Your school'}/>}</div>
-     <div className="campus-photo-copy"><h3>Campus photo</h3><p>A familiar view to help everyone recognise this location.</p><div className="campus-photo-controls"><label className={'campus-photo-choose'+(blocked?' is-disabled':'')}><input ref={fileInput} type="file" accept=".jpg,.jpeg,.png" aria-label={draft.photo?'Replace campus photo':'Upload campus photo'} aria-invalid={!!photoError} aria-describedby={photoError?photoErrorId:photoHint} disabled={blocked} onChange={event=>choosePhoto(event.target.files?.[0]||null)}/><Icon name="upload" size={15}/><span>{file||draft.photo?'Change photo':'Choose photo'}</span></label>{file&&<button type="button" className="text-button campus-photo-reset" aria-label="Clear selected photo" disabled={blocked} onClick={clearPhoto}>Undo</button>}</div><small id={photoHint} className="campus-photo-hint">JPG or PNG / Up to 5 MB</small>{(file||draft.photo)&&<span className="campus-photo-filename" role="status">{file?.name||draft.photo?.name}</span>}{photoError&&<p id={photoErrorId} className="campus-photo-error-message" role="alert">{photoError}</p>}</div>
+    <section className="campus-editor-section" aria-label="Campus contact details">
+     <div className="campus-section-heading"><span><Icon name="mail" size={17}/></span><div><h3>Campus contact details</h3><p>Optional contact details for this campus office.</p></div></div>
+     <div className="campus-editor-basics">
+      <PhoneNumberField label="Campus contact number" inputId="campus-contact-phone" value={draft.phone||''} disabled={blocked} onChange={phone=>setDraft(current=>({...current,phone}))}/>
+      <Field label="Campus email"><input type="email" maxLength={254} autoComplete="email" placeholder="office@school.com" value={draft.email||''} disabled={blocked} onChange={event=>setDraft({...draft,email:event.target.value})}/></Field>
+     </div>
     </section>
     <section className="campus-editor-section" aria-label="Campus logo">
      <div className="campus-section-heading"><span><Icon name="school" size={17}/></span><div><h3>Campus logo</h3><p>Shown when this campus is selected in the sidebar.</p></div></div>

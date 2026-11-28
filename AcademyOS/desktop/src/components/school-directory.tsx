@@ -3,6 +3,8 @@ import {GooeySearch} from './ui/gooey-search';
 import {RainbowLoader} from './ui/rainbow-loader';
 import {useEffect,useState} from 'react';
 import type {SchoolDirectoryProfile} from '@/lib/school-directory';
+import type {TaskAttachment} from '@/lib/staff-tasks';
+import {readSchoolFile} from '@/lib/staff-task-files';
 import {Modal} from './ui';
 import './school-directory.css';
 
@@ -36,10 +38,17 @@ export function useSchoolDirectory(school:string){
  return {profiles:current?.profiles??emptyProfiles,error:current?.error||'',loading:!!school&&!current,refresh};
 }
 
-export function DirectoryAvatar({name,photoUrl}:{name:string;photoUrl?:string}){
+export function DirectoryAvatar({name,photoUrl,photo}:{name:string;photoUrl?:string;photo?:TaskAttachment}){
+ const [uploadedUrl,setUploadedUrl]=useState('');
+ useEffect(()=>{
+  let active=true,url='';setUploadedUrl('');
+  if(photo&&!photoUrl)void readSchoolFile(photo).then(blob=>{if(active){url=URL.createObjectURL(blob);setUploadedUrl(url)}}).catch(()=>{});
+  return()=>{active=false;if(url)URL.revokeObjectURL(url)};
+ },[photo,photoUrl]);
+ const imageUrl=photoUrl||uploadedUrl;
  return <span className="school-directory-avatar" aria-hidden="true">
   {name.trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase()}
-  {photoUrl&&<img key={photoUrl} src={photoUrl} alt="" loading="lazy" onError={event=>{event.currentTarget.hidden=true}}/>}
+  {imageUrl&&<img key={imageUrl} src={imageUrl} alt="" loading="lazy" onError={event=>{event.currentTarget.hidden=true}}/>}
  </span>;
 }
 

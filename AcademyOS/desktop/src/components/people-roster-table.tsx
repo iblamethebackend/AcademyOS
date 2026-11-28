@@ -22,11 +22,11 @@ type RosterProps = {
   onManageRoles?: (member: Member) => void;
 };
 
-function PersonIdentity({ name, photoUrl, email, onOpen }: {
-  name: string; photoUrl?: string; email?: string; onOpen?: () => void;
+function PersonIdentity({ name, photoUrl, photo, email, onOpen }: {
+  name: string; photoUrl?: string; photo?:Member['photo']; email?: string; onOpen?: () => void;
 }) {
   const identity = <>
-    <DirectoryAvatar name={name} photoUrl={photoUrl} />
+    <DirectoryAvatar name={name} photoUrl={photoUrl} photo={photo} />
     <span className="roster-name"><strong>{name}</strong>{email && <small>{email}</small>}</span>
   </>;
   return onOpen
@@ -55,7 +55,7 @@ export function PeopleRosterTable({
         {staff ? members.slice(offset, end).map(member => {
           const profile = profiles.get(member.id);
           return <tr key={member.id}>
-            <td><PersonIdentity name={profile?.name || member.name} photoUrl={profile?.photoUrl} email={member.email}
+            <td><PersonIdentity name={profile?.name || member.name} photoUrl={profile?.photoUrl} photo={member.photo} email={member.email}
               onOpen={profile ? () => onProfile(member.id) : undefined} /></td>
             <td data-label="Role"><div className="roster-role-stack">
               <span>{member.role}</span>

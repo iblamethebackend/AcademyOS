@@ -167,7 +167,13 @@ export async function POST(request:NextRequest){
    await setPendingSignup(email);
    return reply({destination:'/signup'});
   }
-  if(error)return reply({error:error.status===429?'Too many attempts. Try again in a moment.':'Unable to sign in. Check your email and password.'},error.status===429?429:401);
+  if(error){
+   if(process.env.NODE_ENV!=='production')console.warn('[account:sign-in]',{name:error.name,status:error.status,code:error.code});
+   if(error.name==='AuthRetryableFetchError'||!error.status||error.status>=500){
+    return reply({error:'The sign-in service is temporarily unavailable. Please try again in a moment.'},503);
+   }
+   return reply({error:error.status===429?'Too many attempts. Try again in a moment.':'Unable to sign in. Check your email and password.'},error.status===429?429:401);
+  }
   await clearPendingSignup();
   return reply({destination:'/dashboard'});
  }catch{return reply({error:'Account access is temporarily unavailable. Please try again.'},503)}
