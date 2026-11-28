@@ -3,6 +3,7 @@
 import {useState,type FormEvent} from 'react';
 import {ArrowRight,BookOpen,Building2,GraduationCap,Mail,Users} from 'lucide-react';
 import {Brand} from './brand';
+import {DemoSignOut} from './demo-session-gate';
 import {ThemeToggle,useTheme} from './theme-toggle';
 import type {PendingSchoolInvite,WorkspaceOption} from '@/lib/account-routing';
 import './account-signup.css';
@@ -73,7 +74,7 @@ export function AccountHome({route,invitationCode}:{route:Route;invitationCode?:
    <Brand href="/"/>
    <div className="account-home-actions">
     <ThemeToggle theme={theme} onToggle={toggleTheme}/>
-    <button className="button" type="button" onClick={()=>void run(async()=>{await post('/api/account/entry',{action:'sign-out'});location.replace('/login')})} disabled={busy}>Sign out</button>
+    <DemoSignOut/>
    </div>
   </header>
   <main className="account-signup-form-wrap">

@@ -2,6 +2,7 @@
 
 import {useEffect,useState} from 'react';
 import {clerkAccount} from '@/lib/clerk-account-routes';
+import {clearBrowserClerkSessionCookies} from '@/lib/clerk-session-cookies';
 import {DemoSignOut} from './demo-session-gate';
 
 const timeoutMs=12_000;
@@ -25,7 +26,10 @@ export function ClerkWorkspaceHandoff() {
     if(typeof destination!=='string'||
       destination!=='/dashboard'&&destination!==clerkAccount.signIn&&
       !destination.startsWith(clerkAccount.complete+'?status='))throw new Error('Invalid handoff destination.');
-    if(!disposed)window.location.replace(destination);
+    if(!disposed){
+     if(destination===clerkAccount.signIn)clearBrowserClerkSessionCookies();
+     window.location.replace(destination);
+    }
    }catch{
     if(!disposed)setError(controller.signal.aborted
      ? 'The school session didn’t respond in time.'

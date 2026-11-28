@@ -1,6 +1,5 @@
 import {NextResponse,type NextRequest} from 'next/server';
 import {auth as clerkAuth} from '@clerk/nextjs/server';
-import {cookies} from 'next/headers';
 import {clerkAccountMode,clerkAccountConfigured} from '@/lib/clerk-account';
 import {createHmac} from 'node:crypto';
 import {adminSupabase} from '@/lib/supabase/admin';
@@ -11,7 +10,7 @@ import {clearPendingSignup,readPendingSignup,setPendingSignup} from '@/lib/supab
 import {clearInviteCode,permitsInvitedSignup,publicOrInvitedSignup} from '@/lib/supabase/invite-codes';
 import {signupSource} from '@/lib/supabase/signup-source';
 import {signupMailAvailable,signupVerificationLimit} from '@/lib/supabase/signup-verification';
-import {clerkWorkspaceCookie,revokeClerkWorkspaceSession} from '@/lib/supabase/clerk-session';
+import {clearClerkWorkspaceCookies,revokeClerkWorkspaceSession} from '@/lib/supabase/clerk-session';
 
 const reply=(body:object,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 
@@ -68,9 +67,7 @@ export async function POST(request:NextRequest){
    if(clerkMode==='connected'){
     if(!clerkAccountConfigured())return reply({error:'Sign-out is temporarily unavailable.'},503);
     await revokeClerkWorkspaceSession((await clerkAuth()).sessionId);
-    const store=await cookies();
-    store.delete(clerkWorkspaceCookie);
-    store.delete('academyos-clerk-invitation');
+    await clearClerkWorkspaceCookies();
    }
    await clearPendingSignup();
    await clearInviteCode();

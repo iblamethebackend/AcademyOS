@@ -10,6 +10,7 @@ const source=ts.transpileModule(fs.readFileSync('src/components/connected-sessio
 async function fixture(path='/dashboard'){
  const requests=[],destinations=[],issues=[],responses=[],intervals=[],effects=[];
  let time=Date.now(),cleanup;
+ const listeners=new Map();
  const jsx=(type,props)=>({type,props});
  const exports={};
  const context={
@@ -27,7 +28,7 @@ async function fixture(path='/dashboard'){
   AbortController,
   navigator:{onLine:true},
   document:{visibilityState:'visible',addEventListener(){},removeEventListener(){}},
-  window:{addEventListener(){},removeEventListener(){},location:{replace:path=>destinations.push(path)}},
+  window:{addEventListener:(name,callback)=>listeners.set(name,callback),removeEventListener:name=>listeners.delete(name),location:{replace:path=>destinations.push(path)}},
   setTimeout:()=>1,clearTimeout(){},
   setInterval:callback=>{intervals.push(callback);return 1},clearInterval(){},
   fetch:async(url,options)=>{
@@ -43,7 +44,7 @@ async function fixture(path='/dashboard'){
  const respond=(status,data)=>responses.push({status,data});
  const start=async()=>{cleanup=effects[0]();await flush()};
  const poll=async()=>{time+=61_000;intervals.forEach(callback=>callback());await flush()};
- return {requests,destinations,issues,respond,start,poll,stop:()=>cleanup?.()};
+ return {requests,destinations,issues,respond,start,poll,fire:async name=>{listeners.get(name)?.();await flush()},stop:()=>cleanup?.()};
 }
 
 (async()=>{
@@ -75,6 +76,12 @@ async function fixture(path='/dashboard'){
  outage.respond(200,{active:true});
  await outage.poll();
  assert.equal(outage.requests.length,2);
+ await outage.fire('academyos-signout-started');
+ await outage.poll();
+ assert.equal(outage.requests.length,2,'Background activity must stop during sign-out');
+ outage.respond(200,{active:true});
+ await outage.fire('academyos-signout-failed');
+ assert.equal(outage.requests.length,3,'Activity must resume when the sign-out request fails');
  outage.stop();
 
  for(const [code,destination] of [['SIGNED_OUT','/login'],['SESSION_INACTIVE','/login?reason=inactive']]){

@@ -2,7 +2,7 @@ import {auth,clerkClient} from '@clerk/nextjs/server';
 import {NextRequest,NextResponse} from 'next/server';
 import {clerkAccount,clerkAccountConfigured,clerkAccountMode} from '@/lib/clerk-account';
 import {liveSupabase} from '@/lib/supabase/config';
-import {ClerkWorkspaceAccessError,ClerkWorkspaceSessionError,openClerkWorkspaceSession} from '@/lib/supabase/clerk-session';
+import {ClerkWorkspaceAccessError,ClerkWorkspaceSessionError,clearClerkWorkspaceCookies,openClerkWorkspaceSession} from '@/lib/supabase/clerk-session';
 import {serverSupabase} from '@/lib/supabase/server';
 
 function go(request:NextRequest,path:string) {
@@ -17,9 +17,16 @@ export async function POST(request:NextRequest) {
  if(!host||request.headers.get('origin')!==request.nextUrl.protocol+'//'+host)return new Response(null,{status:403});
  const {userId,sessionId}=await auth();
  if(!userId||!sessionId)return go(request,clerkAccount.signIn);
- let stage='load-clerk-account';
+ let stage='verify-clerk-session';
  try {
-  const account=await (await clerkClient()).users.getUser(userId);
+  const clerk=await clerkClient();
+  const session=await clerk.sessions.getSession(sessionId);
+  if(session.status!=='active'||session.userId!==userId){
+   await clearClerkWorkspaceCookies();
+   return go(request,clerkAccount.signIn);
+  }
+  stage='load-clerk-account';
+  const account=await clerk.users.getUser(userId);
   const primary=account.emailAddresses.find(address=>address.id===account.primaryEmailAddressId);
   if(account.banned||account.locked||primary?.verification?.status!=='verified')throw new ClerkWorkspaceAccessError('verify-email');
   stage='open-workspace-session';

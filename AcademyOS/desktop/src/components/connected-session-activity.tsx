@@ -15,7 +15,7 @@ export function ConnectedSessionActivity(){
 
  useEffect(()=>{
   if(!workspacePath.test(pathname))return;
-  let stopped=false,busy=false,blocked=false,repaired=false,lastTouch=0;
+  let stopped=false,busy=false,blocked=false,repaired=false,signingOut=false,lastTouch=0;
   let request:AbortController|undefined;
   let expiryTimer:ReturnType<typeof setTimeout>|undefined;
   setIssue('');
@@ -33,7 +33,7 @@ export function ConnectedSessionActivity(){
      method:touch?'POST':'GET',cache:'no-store',signal:controller.signal,
     });
     let data=await response.json();
-    if(stopped)return;
+    if(stopped||signingOut)return;
 
     if(response.status===401&&data.code==='WORKSPACE_SESSION_REQUIRED'){
      if(!repaired){
@@ -46,7 +46,7 @@ export function ConnectedSessionActivity(){
       if(destination!=='/dashboard')throw new Error('Workspace reconnect was not accepted.');
       response=await fetch('/api/account/activity',{cache:'no-store',signal:controller.signal});
       data=await response.json();
-      if(stopped)return;
+      if(stopped||signingOut)return;
      }
      if(response.status===401){
       blocked=true;
@@ -68,7 +68,7 @@ export function ConnectedSessionActivity(){
      }
     }
    }catch{
-    if(!stopped&&repaired){
+    if(!stopped&&!signingOut&&repaired){
      blocked=true;
      setIssue('Your school session needs to reconnect.');
     }
@@ -81,6 +81,14 @@ export function ConnectedSessionActivity(){
 
   function activity(event:Event){if(event.isTrusted)void check(true);}
   function visible(){void check(true);}
+  function pause(){
+   signingOut=true;blocked=true;
+   request?.abort();
+   clearTimeout(expiryTimer);
+  }
+  function resume(){signingOut=false;blocked=false;lastTouch=0;void check(true);}
+  window.addEventListener('academyos-signout-started',pause);
+  window.addEventListener('academyos-signout-failed',resume);
   void check(true);
   for(const event of ['pointerdown','keydown','wheel','touchstart'])window.addEventListener(event,activity,{passive:true});
   window.addEventListener('focus',visible);
@@ -93,6 +101,8 @@ export function ConnectedSessionActivity(){
    clearTimeout(expiryTimer);
    clearInterval(interval);
    for(const event of ['pointerdown','keydown','wheel','touchstart'])window.removeEventListener(event,activity);
+   window.removeEventListener('academyos-signout-started',pause);
+   window.removeEventListener('academyos-signout-failed',resume);
    window.removeEventListener('focus',visible);
    window.removeEventListener('online',visible);
    document.removeEventListener('visibilitychange',visible);

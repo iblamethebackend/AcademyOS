@@ -1,6 +1,8 @@
 import 'server-only';
 import {createHash,createHmac,timingSafeEqual} from 'node:crypto';
 import {clerkClient} from '@clerk/nextjs/server';
+import {isClerkAPIResponseError} from '@clerk/nextjs/errors';
+import {clerkSessionCookieNames} from '@/lib/clerk-session-cookies';
 import {createClient,type SupabaseClient,type User} from '@supabase/supabase-js';
 import {cookies} from 'next/headers';
 import {publicOrInvitedSignup} from './invite-codes';
@@ -44,7 +46,26 @@ export async function validClerkWorkspaceSession(client:SupabaseClient,user:User
 }
 
 export async function revokeClerkWorkspaceSession(clerkSessionId?:string|null) {
- if(clerkSessionId)await (await clerkClient()).sessions.revokeSession(clerkSessionId);
+ if(!clerkSessionId)return;
+ try{
+  const client=await clerkClient();
+  const session=await client.sessions.getSession(clerkSessionId);
+  if(session.status==='active'||session.status==='pending')await client.sessions.revokeSession(clerkSessionId);
+ }catch(error){
+  if(!isClerkAPIResponseError(error)||error.status!==404)throw error;
+ }
+}
+
+export async function clearClerkWorkspaceCookies(){
+ const store=await cookies();
+ for(const name of clerkSessionCookieNames(store.getAll().map(cookie=>cookie.name))){
+  if(name.startsWith('__client_uat'))store.set(name,'0',{
+   path:'/',sameSite:'lax',secure:process.env.NODE_ENV==='production',maxAge:604800,
+  });
+  else store.delete(name);
+ }
+ store.delete(clerkWorkspaceCookie);
+ store.delete('academyos-clerk-invitation');
 }
 
 type ClerkIdentity={id:string;externalId:string|null;email:string;name:string};
