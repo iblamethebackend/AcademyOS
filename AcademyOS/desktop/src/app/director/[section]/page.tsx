@@ -1,5 +1,6 @@
 import {StorePurchases} from '@/components/store-purchases';
 import {StaffLeave} from '@/components/staff-hr';
+import {Recruitment} from '@/components/hr-recruitment';
 import {DirectorStores} from '@/components/facilities-stores';
 import {notFound,permanentRedirect} from 'next/navigation';
 import {DirectorToday} from '@/components/director-today';
@@ -51,7 +52,8 @@ export default async function Page({params,searchParams}:Props) {
     return <DirectorToday key={[section,campus,teacher,view].join(':')} workspaceId={workspaceId} section={section} campus={campus} teacher={teacher} filter={view}/>;
   }
   const panels = {
-    'approvals-inbox': <><DirectorApprovals workspaceId={workspaceId}/><StaffLeave workspaceId={workspaceId} view="director"/></>,
+    'approvals-inbox': <><DirectorApprovals workspaceId={workspaceId}/><StaffLeave workspaceId={workspaceId} view="director"/>
+      <Recruitment workspaceId={workspaceId} approvals/></>,
     'my-leave': <StaffLeave workspaceId={workspaceId}/>,
     'admissions-pipeline': <AdmissionsOverview workspaceId={workspaceId}/>,
     'fee-collection': <DirectorFeeOverview workspaceId={workspaceId}/>,

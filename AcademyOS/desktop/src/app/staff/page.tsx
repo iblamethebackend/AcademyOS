@@ -36,6 +36,7 @@ import {TransportRegister} from '@/components/transport-register';
 import {TransportIncidentAlerts,TransportIncidentInbox} from '@/components/transport-incidents';
 import {transportRole} from '@/lib/transport';
 import {HrRegister,StaffLeave} from '@/components/staff-hr';
+import {Recruitment} from '@/components/hr-recruitment';
 import {StaffAttendance} from '@/components/staff-attendance';
 import {hrRole} from '@/lib/hr';
 import './staff.css';
@@ -83,6 +84,7 @@ export default async function Page(){
   ...(transport?[{id:'transport',label:'Transport registers',href:'#transport-register',icon:'building'}]:[]),
   ...(account.member.role===hrRole?[{id:'hr-register',label:'Staff register',href:'#hr-register',icon:'people'},
     {id:'hr-documents',label:'Staff documents',href:'#hr-documents',icon:'file'},
+    {id:'hr-recruitment',label:'Recruitment',href:'#hr-recruitment',icon:'addperson'},
     {id:'hr-leave',label:'Staff leave',href:'#hr-leave',icon:'calendar'}]:[]),
   ...(principal?[{id:'leave-approvals',label:'Leave approvals',href:'#leave-approvals',icon:'check'}]:[]),
   ...(principal||account.member.role===hrRole?[{id:'staff-attendance',label:'Staff attendance',href:'#staff-attendance',icon:'calendar'}]:[]),
@@ -124,6 +126,7 @@ export default async function Page(){
   </div>}
   {transport&&<TransportRegister key={account.workspaceId} workspaceId={account.workspaceId}/>}
   {account.member.role===hrRole&&<><HrRegister key={account.workspaceId} workspaceId={account.workspaceId}/>
+    <Recruitment key={account.workspaceId+'-recruitment'} workspaceId={account.workspaceId}/>
     <StaffLeave key={account.workspaceId+'-hr'} workspaceId={account.workspaceId} view="hr_history"/></>}
   {principal&&<StaffLeave key={account.workspaceId+'-review'} workspaceId={account.workspaceId} view="principal"/>}
   {(principal||account.member.role===hrRole)&&<StaffAttendance key={account.workspaceId+account.member.role}
