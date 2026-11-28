@@ -82,6 +82,7 @@ export default async function Page(){
     {id:'sports-equipment',label:'Sports equipment',href:'#sports-equipment',icon:'grid'}]:[]),
   ...(transport?[{id:'transport',label:'Transport registers',href:'#transport-register',icon:'building'}]:[]),
   ...(account.member.role===hrRole?[{id:'hr-register',label:'Staff register',href:'#hr-register',icon:'people'},
+    {id:'hr-documents',label:'Staff documents',href:'#hr-documents',icon:'file'},
     {id:'hr-leave',label:'Staff leave',href:'#hr-leave',icon:'calendar'}]:[]),
   ...(principal?[{id:'leave-approvals',label:'Leave approvals',href:'#leave-approvals',icon:'check'}]:[]),
   ...(principal||account.member.role===hrRole?[{id:'staff-attendance',label:'Staff attendance',href:'#staff-attendance',icon:'calendar'}]:[]),

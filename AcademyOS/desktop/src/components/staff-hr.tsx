@@ -3,6 +3,7 @@
 import {useDeferredValue,useState,type FormEvent} from 'react';
 import {leaveKinds,leaveStatuses,type HrPage,type HrStaffRecord,type LeaveBalance,type LeaveRequest} from '@/lib/hr';
 import {dateLabel} from '@/lib/teacher/model';
+import {HrDocuments} from './hr-documents';
 import {SportsPagination} from './sports-pe';
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
@@ -29,6 +30,7 @@ function HrFeedback({message,error,onRetry,loading}:{message:string;error?:strin
 }
 
 export function HrRegister({workspaceId}:{workspaceId:string}) {
+  const [documentStaff,setDocumentStaff]=useState<Pick<HrStaffRecord,'id'|'name'>>();
   const [query,setQuery]=useState('');
   const search=useDeferredValue(query.trim());
   const [page,setPage]=useState(0);
@@ -38,7 +40,10 @@ export function HrRegister({workspaceId}:{workspaceId:string}) {
     endpoint+'?'+new URLSearchParams({workspaceId,view:'register',q:search,page:String(page)}),true,
   );
   const {data}=resource;
-  return <section id="hr-register" className="arts-assets" aria-labelledby="hr-register-title">
+  return <>
+    <HrDocuments key={documentStaff?'staff:'+documentStaff.id:'all'} workspaceId={workspaceId}
+      staff={documentStaff} onClearSelection={()=>setDocumentStaff(undefined)}/>
+    <section id="hr-register" className="arts-assets" aria-labelledby="hr-register-title">
     <header className="arts-assets-heading">
       <div><h2 id="hr-register-title">Staff register</h2><p>Manage work details and leave entitlements at your assigned campuses.</p></div>
     </header>
@@ -69,13 +74,16 @@ export function HrRegister({workspaceId}:{workspaceId:string}) {
           <Badge tone={staff.status==='Active'?'sage':'neutral'}>{staff.status}</Badge>
           <button type="button" className="button" aria-label={'Edit staff profile for '+staff.name}
             onClick={()=>setEditor({action:'profile',staff})}>Edit profile</button>
+          <a href="#hr-documents" className="button" aria-label={'Documents for '+staff.name}
+            onClick={()=>setDocumentStaff({id:staff.id,name:staff.name})}>Documents</a>
         </div>
       </li>)}
     </ul>}
     <SportsPagination page={page} hasMore={data?.hasMore} loading={resource.loading} onChange={setPage}/>
     {editor&&<HrEditor workspaceId={workspaceId} editor={editor} onClose={()=>setEditor(undefined)}
       onSaved={()=>{setEditor(undefined);setMessage('Staff record saved.');resource.reload()}}/>}
-  </section>;
+    </section>
+  </>;
 }
 
 export function StaffLeave({workspaceId,view='mine'}:{workspaceId:string;view?:View}) {

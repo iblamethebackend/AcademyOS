@@ -23,3 +23,14 @@ export type StaffAttendanceDay={
   campuses:{id:string;name:string}[];campusId:string|null;date:string;today:string;
   counts:Record<StaffAttendanceStatus,number>;records:StaffAttendanceRow[];hasMore:boolean;
 };
+
+export const hrDocumentKinds={contract:'Contract',verification:'Police verification',certification:'Certification'} as const;
+export const hrDocumentViews={reminders:'Due soon and overdue',active:'All tracked documents',archived:'Archived'} as const;
+export type HrDocumentView=keyof typeof hrDocumentViews;
+export type HrDocument={
+  id:string;staffId:string;staffName:string;campuses:string[];kind:keyof typeof hrDocumentKinds;
+  title:string;expiresOn:string;daysLeft:number;archived:boolean;revision:number;
+};
+export type HrDocumentPage={
+  assigned:boolean;overdue:number;dueSoon:number;records:HrDocument[];hasMore:boolean;
+};
