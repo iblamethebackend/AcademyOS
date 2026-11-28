@@ -1,4 +1,5 @@
 import 'server-only';
+import {quoteCsvText as quote} from './csv';
 
 export type PayrollExport={
   campus:string;
@@ -9,13 +10,7 @@ export type PayrollExport={
 };
 
 const columns=['Payroll month','Campus','Staff ID','Staff name','Role','Net pay (INR)','Payout status','Payment date','Payment reference'];
-const formulaLike=/^[\t\r\n]|^[\s\u0000-\u001f\u007f-\u009f\u200b-\u200f]*[=+@＝＋－＠-]/u;
 
-function quote(value:string) {
-  // Keep formula-like names and references as text when opened in a spreadsheet.
-  const text=formulaLike.test(value)?"'"+value:value;
-  return '"'+text.replaceAll('"','""')+'"';
-}
 
 export function formatPayrollCsv(month:string,{campus,records}:PayrollExport) {
   const rows=records.map(record=>[

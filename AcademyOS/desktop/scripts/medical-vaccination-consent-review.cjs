@@ -52,7 +52,7 @@ async function main() {
       '20261130170000_medical_health_profiles.sql','20261130200000_medical_camps.sql',
       '20261130210000_medical_camp_attendance.sql','20261130220000_medical_camp_guardian_history.sql',
       '20261130230000_medical_vaccination_notifications.sql','20261201000000_medical_vaccination_consent.sql',
-      '20261201010000_medical_camp_consent_register.sql',
+      '20261201010000_medical_camp_consent_register.sql','20261201020000_medical_camp_consent_csv.sql',
     ]) await db.exec(migration(name));
     const camp=key(60), southCamp=key(61), healthCamp=key(62), secondGuardian=key(63), secondLink=key(64);
     for(const [id,campus,kind] of [[camp,'north','vaccination'],[southCamp,'south','vaccination'],[healthCamp,'north','health']]){
@@ -67,13 +67,17 @@ async function main() {
     const attendance=(status,revision=0,id=camp)=>call('write_medical_camp_attendance',[school,1,north,'north','north',id,'ami',revision,status,'','']);
     const register=(status='all',page=0,campus='north',id=camp,actor=north,member='north',workspace=school)=>
       call('medical_camp_consent_register',[workspace,1,actor,member,campus,id,status,page]);
+    const exportCsv=(campus='north',id=camp,actor=north,member='north',workspace=school)=>
+      call('export_medical_camp_consent',[workspace,1,actor,member,campus,id]);
     const alert=()=>call('read_guardian_vaccination_alert',first);
 
     for(const role of ['anon','authenticated','service_role']){
       await db.exec('set role '+role);
       await assert.rejects(db.exec('select * from public.academyos_vaccination_consents'),{code:'42501'});
       await assert.rejects(db.exec('select * from public.academyos_vaccination_consent_audit'),{code:'42501'});
+      await assert.rejects(db.exec('select * from public.academyos_vaccination_consent_exports'),{code:'42501'});
       if(role!=='service_role'){
+        await assert.rejects(exportCsv(),{code:'42501'});
         await assert.rejects(list(),{code:'42501'});
         await assert.rejects(register(),{code:'42501'});
       }
@@ -97,12 +101,18 @@ async function main() {
     await assert.rejects(register('all',0,'north',southCamp),{code:'42501'});
     await assert.rejects(register('all',0,'north',camp,teacher,'teacher'),{code:'42501'});
     await assert.rejects(register('all',0,'north',camp,north,'north',other),{code:'42501'});
+    await assert.rejects(exportCsv('south',southCamp),{code:'42501'});
+    await assert.rejects(exportCsv('north',southCamp),{code:'42501'});
+    await assert.rejects(exportCsv('north',camp,teacher,'teacher'),{code:'42501'});
+    await assert.rejects(exportCsv('north',camp,north,'north',other),{code:'42501'});
+    await assert.rejects(exportCsv('north',healthCamp),{code:'40001'});
     assert.equal(await decide('approved'),true);
     assert.equal((await register('approved')).records[0].status,'approved');
     assert.deepEqual(await staff(),{status:'approved'});
     await assert.rejects(decide('declined',0),{code:'40001'});
     await decide('declined',0,second);
     assert.deepEqual(await staff(),{status:'declined'});
+    assert.deepEqual(await exportCsv(),[{name:'Ami Test',reference:'NT-01',status:'declined'}]);
     assert.equal((await register('declined')).records[0].status,'declined');
     assert.equal((await list()).records[0].decision,'approved');
     await db.exec('reset role');
@@ -144,12 +154,36 @@ async function main() {
     assert.equal(new Set(ids).size,21);
     const disclosed=await db.query("select student_id from public.academyos_vaccination_consent_audit where id>$1 and camp_id=$2 and camp_revision=2 and actor_id=$3 and purpose='staff_read' and status='pending' order by student_id",[auditId,camp,north]);
     assert.deepEqual(disclosed.rows.map(row=>row.student_id),ids);
+    await db.exec('set role service_role');
+    const exported=await exportCsv();
+    assert.equal(exported.length,22);
+    assert.deepEqual(exported[0],{name:'Ami Test',reference:'NT-01',status:'approved'});
+    assert(exported.slice(1).every(row=>row.status==='pending'));
+    await db.exec('reset role');
+    const events=()=>db.query("select * from public.academyos_vaccination_consent_exports order by exported_at");
+    const eventRows=(await events()).rows;
+    assert.equal(eventRows.length,2);
+    const event=eventRows[1];
+    assert.deepEqual([event.workspace_id,event.campus_id,event.camp_id,event.camp_revision,event.actor_id,event.member_id],
+      [school,'north',camp,2,north,'north']);
+    const logged=await db.query('select student_id,status from public.academyos_vaccination_consent_audit where export_id=$1 order by student_id',[event.id]);
+    assert.deepEqual(logged.rows,[{student_id:'ami',status:'approved'},...ids.map(id=>({student_id:id,status:'pending'}))]);
+    // Even a header-only CSV has its own export event.
+    await db.query("update public.academyos_workspaces set configuration=jsonb_set(configuration,'{students}','[]') where id=$1",[school]);
+    assert.deepEqual(await exportCsv(),[]);
+    assert.equal((await events()).rows.length,3);
+    await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,config]);
     const purposes=(await db.query('select distinct purpose from public.academyos_vaccination_consent_audit')).rows.map(r=>r.purpose).sort();
     assert.deepEqual(purposes,['guardian_decision','guardian_read','staff_read','vaccination_record']);
     await db.exec("alter table public.academyos_vaccination_consent_audit add constraint simulated_failure check(false) not valid");
     await assert.rejects(list(),{code:'23514'});
     await assert.rejects(staff(),{code:'23514'});
     await assert.rejects(register(),{code:'23514'});
+    await assert.rejects(exportCsv(),{code:'23514'});
+    assert.equal((await events()).rows.length,3);
+    await db.exec('alter table public.academyos_vaccination_consent_audit drop constraint simulated_failure');
+    await db.exec('alter table public.academyos_vaccination_consent_exports add constraint simulated_export_failure check(false) not valid');
+    await assert.rejects(exportCsv(),{code:'23514'});
     console.log('PASS guardian and campus scope, consent conflicts, schedule changes, vaccination enforcement, notifications, audit and privileges.');
   } finally {await db.close()}
 }

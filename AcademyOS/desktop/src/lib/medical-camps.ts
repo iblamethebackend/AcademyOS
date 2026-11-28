@@ -38,6 +38,8 @@ export type GuardianVaccinationAlert={id:string;campId:string};
 
 export const consentLabels={pending:'Awaiting response',approved:'Approved',declined:'Declined'} as const;
 export type ConsentStatus=keyof typeof consentLabels;
+export const registerConsentLabels={approved:'Approved',declined:'Declined',pending:'Pending'} satisfies Record<ConsentStatus,string>;
+export const consentCsvFilename=(camp:string)=>'vaccination-consent-'+camp+'.csv';
 export type ConsentDecision=Exclude<ConsentStatus,'pending'>;
 export type GuardianConsentCamp=Pick<MedicalCamp,'id'|'revision'|'title'|'venue'|'date'|'startsAt'|'endsAt'> &
   {decision:ConsentStatus;responseRevision:number;recorded:boolean};
