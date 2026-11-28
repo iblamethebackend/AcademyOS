@@ -18,6 +18,20 @@
   background: var(--ah-paper);
 }
 
+.ah-hero-copy::before {
+  content: '';
+  position: absolute;
+  inset: -48px 0 12%;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse 46% 47% at 54% 47%,
+    color-mix(in srgb, var(--ah-violet) 20%, transparent),
+    color-mix(in srgb, var(--ah-violet) 8%, transparent) 50%,
+    transparent
+  );
+  pointer-events: none;
+}
+
 .ah-live-preview {
   background: radial-gradient(ellipse at 50% 12%, var(--ah-lilac), transparent min(65%, 660px));
 }
