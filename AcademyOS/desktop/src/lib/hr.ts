@@ -1,0 +1,16 @@
+export const hrRole = 'HR';
+export const leaveKinds = {casual:'Casual leave',sick:'Sick leave',earned:'Earned leave'} as const;
+export type LeaveKind = keyof typeof leaveKinds;
+export const leaveStatuses = {pending:'Awaiting approval',approved:'Approved',declined:'Declined',withdrawn:'Withdrawn'} as const;
+export type LeaveBalance = {kind:LeaveKind;entitled:number;pending:number;used:number;revision:number};
+export type HrStaffRecord = {
+ id:string;name:string;email:string;role:string;status:'Active'|'Invited'|'Revoked';campuses:string[];
+ department:string|null;designation:string;workPhone:string;joinedOn:string|null;revision:number;balances:LeaveBalance[];
+};
+export type LeaveRequest = {
+ id:string;staffName:string;campus:string;kind:LeaveKind;startsOn:string;endsOn:string;days:number;reason:string;
+ status:keyof typeof leaveStatuses;decisionNote:string;revision:number;reviewer:'principal'|'director';
+};
+export type HrPage<T> = {
+ records:T[];hasMore:boolean;campuses:{id:string;name:string}[];periodStart:string|null;periodEnd:string|null;balances:LeaveBalance[];
+};

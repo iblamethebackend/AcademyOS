@@ -15,6 +15,7 @@ const descriptions:Record<AdditionalWorkspaceRole,string> = {
   'Performing Arts':'Manage instruments, costumes and loans at assigned campuses',
   'Sports & Physical Education':'Manage teams, fixtures and equipment at assigned campuses',
   Transport:'Manage vehicles, drivers, and routes at assigned campuses',
+  HR:'Manage staff records and leave entitlements at assigned campuses',
   'Facilities & Stores':'Manage maintenance work orders at assigned campuses',
 };
 

@@ -2,10 +2,11 @@ import type { Member, State } from './model';
 import {facilitiesRole} from './facilities';
 import {sportsRole} from './sports-pe';
 import {transportRole} from './transport';
+import {hrRole} from './hr';
 
 export const schoolAdminRole = 'School Admin';
 export const workspaceIdPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-export const additionalWorkspaceRoles = ['Teacher', 'Director', 'Science Labs', 'Performing Arts', sportsRole, facilitiesRole, transportRole] as const;
+export const additionalWorkspaceRoles = ['Teacher', 'Director', 'Science Labs', 'Performing Arts', sportsRole, facilitiesRole, transportRole, hrRole] as const;
 export type AdditionalWorkspaceRole = (typeof additionalWorkspaceRoles)[number];
 
 type RoleAssignment = {

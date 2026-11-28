@@ -34,6 +34,7 @@ export const directorGroups = [
   ]},
   {items:[
     {id:'approvals-inbox',label:'Approvals inbox',href:'/director/approvals-inbox',icon:Inbox,legacy:['approvals-inbox','approvals']},
+    {id:'my-leave',label:'My leave',href:'/director/my-leave',icon:CalendarDays,legacy:[]},
   ]},
 ] as const satisfies readonly DirectorGroup[];
 
