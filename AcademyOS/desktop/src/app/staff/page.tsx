@@ -86,6 +86,7 @@ export default async function Page(){
     {id:'hr-documents',label:'Staff documents',href:'#hr-documents',icon:'file'},
     {id:'hr-recruitment',label:'Recruitment',href:'#hr-recruitment',icon:'addperson'},
     {id:'hr-onboarding',label:'Onboarding',href:'#hr-onboarding',icon:'check'},
+    {id:'hr-probation',label:'Probation reviews',href:'#hr-probation',icon:'calendar'},
     {id:'hr-leave',label:'Staff leave',href:'#hr-leave',icon:'calendar'}]:[]),
   ...(principal?[{id:'leave-approvals',label:'Leave approvals',href:'#leave-approvals',icon:'check'}]:[]),
   ...(principal||account.member.role===hrRole?[{id:'staff-attendance',label:'Staff attendance',href:'#staff-attendance',icon:'calendar'}]:[]),

@@ -5,6 +5,7 @@ import {
   onboardingAccessLabels,onboardingChecks,onboardingFilters,type OnboardingFilter,type OnboardingPage,type OnboardingRecord,
 } from '@/lib/hr-onboarding';
 import {dateLabel} from '@/lib/teacher/model';
+import {HrProbation} from './hr-probation';
 import {Recruitment} from './hr-recruitment';
 import {SportsPagination} from './sports-pe';
 import {Badge,Field,Modal} from './ui';
@@ -15,13 +16,15 @@ const endpoint='/api/staff/hr/onboarding';
 
 export function HrRecruitmentAndOnboarding({workspaceId}:{workspaceId:string}) {
   const [refresh,setRefresh]=useState(0);
+  const [probationRefresh,setProbationRefresh]=useState(0);
   return <>
     <Recruitment workspaceId={workspaceId} onHire={()=>setRefresh(value=>value+1)}/>
-    <HrOnboarding workspaceId={workspaceId} refresh={refresh}/>
+    <HrOnboarding workspaceId={workspaceId} refresh={refresh} onSaved={()=>setProbationRefresh(value=>value+1)}/>
+    <HrProbation workspaceId={workspaceId} refresh={probationRefresh}/>
   </>;
 }
 
-function HrOnboarding({workspaceId,refresh}:{workspaceId:string;refresh:number}) {
+function HrOnboarding({workspaceId,refresh,onSaved}:{workspaceId:string;refresh:number;onSaved:()=>void}) {
   const [filter,setFilter]=useState<OnboardingFilter>('in_progress');
   const [campus,setCampus]=useState('');
   const [page,setPage]=useState(0);
@@ -87,7 +90,8 @@ function HrOnboarding({workspaceId,refresh}:{workspaceId:string;refresh:number})
     <SportsPagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
     {editing&&<OnboardingEditor workspaceId={workspaceId} record={editing} onClose={()=>setEditing(undefined)}
       onReload={()=>{setEditing(undefined);reload()}} onSaved={complete=>{
-        setEditing(undefined);setPage(0);setMessage(complete?'Onboarding checklist completed.':'Onboarding checklist saved.');reload();
+        setEditing(undefined);setPage(0);setMessage(complete?'Onboarding checklist completed.':'Onboarding checklist saved.');
+        reload();onSaved();
       }}/>}
   </section>;
 }
