@@ -1,16 +1,14 @@
 'use client';
 
 import {useEffect, useRef, useState} from 'react';
-import type {MedicalCamp} from '@/lib/medical-camps';
+import {consentDownloadLogCsvFilename, type ConsentDownloadRecord, type MedicalCamp} from '@/lib/medical-camps';
+import {download} from '@/lib/model';
 import {dateLabel} from '@/lib/teacher/model';
 import {Field} from './ui';
 import {useAcademicResource} from './use-academic-resource';
 
-type DownloadRecord = {
-  id:string; downloadedBy:string; downloadedAt:string; from:string|null; through:string|null;
-  exporter:string|null; exports:number;
-};
-type DownloadPage = {records:DownloadRecord[]; hasMore:boolean; downloaders:{id:string;label:string}[]};
+const endpoint = '/api/staff/medical-room/camps/consent-register/export-history/downloads';
+type DownloadPage = {records:ConsentDownloadRecord[]; hasMore:boolean; downloaders:{id:string;label:string}[]};
 const emptyFilters = {from:'',through:'',downloader:''};
 
 function dateRange(from:string|null, through:string|null) {
@@ -28,19 +26,49 @@ export function MedicalConsentDownloadLog({workspaceId,camp,timezone}:{
   const [draft,setDraft] = useState(emptyFilters);
   const [filters,setFilters] = useState(emptyFilters);
   const filtered = Boolean(filters.from || filters.through || filters.downloader);
-  const params = new URLSearchParams({workspaceId,campus:camp.campusId,camp:camp.id,page:String(page)});
+  const filtersChanged = draft.from !== filters.from || draft.through !== filters.through || draft.downloader !== filters.downloader;
+  const params = new URLSearchParams({workspaceId,campus:camp.campusId,camp:camp.id});
   if (filters.from) params.set('from',filters.from);
   if (filters.through) params.set('through',filters.through);
   if (filters.downloader) params.set('downloader',filters.downloader);
   const {data,loading,error,reload} = useAcademicResource<DownloadPage>(
-    '/api/staff/medical-room/camps/consent-register/export-history/downloads?'+params
+    endpoint+'?'+params+'&page='+page
   );
   const timestamp = new Intl.DateTimeFormat('en-IN',{
     day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:timezone,timeZoneName:'short',
   });
   const id = 'camp-download-log-'+camp.id;
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(()=>{ heading.current?.focus(); },[]);
+  const [exporting,setExporting] = useState(false);
+  const [exportError,setExportError] = useState('');
+  const pending = useRef<AbortController|null>(null);
+
+  async function downloadCsv() {
+    if (pending.current || !data || filtersChanged) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    setExporting(true);
+    setExportError('');
+    try {
+      const response = await fetch(endpoint+'?'+params,{method:'POST',cache:'no-store',signal:controller.signal});
+      if (!response.ok || !response.headers.get('content-type')?.startsWith('text/csv')) {
+        const problem = await response.json().catch(()=>null);
+        throw new Error(problem?.error || 'The CSV could not be downloaded.');
+      }
+      const file = await response.blob();
+      if (!controller.signal.aborted) download(consentDownloadLogCsvFilename(camp.id),file,file.type);
+    } catch (caught) {
+      if (!controller.signal.aborted) setExportError(caught instanceof Error ? caught.message : 'The CSV could not be downloaded.');
+    } finally {
+      pending.current = null;
+      if (!controller.signal.aborted) setExporting(false);
+    }
+  }
+
+  useEffect(()=>{
+    heading.current?.focus();
+    return ()=>pending.current?.abort();
+  },[]);
 
   return <section id={id} aria-labelledby={id+'-heading'} className="medical-camp-register" data-ph-no-capture data-ph-no-record>
     <h4 id={id+'-heading'} ref={heading} tabIndex={-1}>Export history CSV downloads</h4>
@@ -60,7 +88,12 @@ export function MedicalConsentDownloadLog({workspaceId,camp,timezone}:{
       {(filtered || draft.from || draft.through || draft.downloader) && <button type="button" className="button"
         onClick={()=>{setDraft(emptyFilters);setFilters(emptyFilters);setPage(0);}}>Clear filters</button>}
       <button type="button" className="button" onClick={reload} disabled={loading}>Refresh download log</button>
+      <button type="button" className="button" onClick={downloadCsv} disabled={!data || exporting || filtersChanged}
+        title={filtersChanged ? 'Apply your filter changes before downloading.' : undefined}>
+        {exporting ? 'Downloading…' : 'Download filtered log (CSV)'}
+      </button>
     </form>
+    {exportError && <p role="alert" className="error">{exportError}</p>}
     <p className="medical-visit-meta">Download dates use the school time zone ({timezone.replaceAll('_',' ')}).</p>
     {loading && <p role="status">Loading CSV downloads…</p>}
     {error && <p role="alert" className="error">{error}</p>}

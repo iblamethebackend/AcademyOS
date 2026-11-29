@@ -106,7 +106,7 @@ const request=(body={},requestOrigin=origin)=>POST({
     assert.equal(denied.status,status);
     assert.equal(denied.headers.get('content-disposition'),null);
   }
-  const {GET:readDownloads}=load('src/app/api/staff/medical-room/camps/consent-register/export-history/downloads/route.ts',mocks);
+  const {GET:readDownloads,POST:exportDownloads}=load('src/app/api/staff/medical-room/camps/consent-register/export-history/downloads/route.ts',mocks);
   const logRequest=(extra={})=>readDownloads({nextUrl:new URL(origin+'/?'+new URLSearchParams({camp,workspaceId,campus:'north',...extra}))});
   allowed=false;
   const callsBeforeLog=calls;
@@ -134,6 +134,48 @@ const request=(body={},requestOrigin=origin)=>POST({
     assert.equal(problem.records,undefined);
     assert.equal(problem.downloaders,undefined);
   }
+  const logCsvRequest=(filters={},requestOrigin=origin)=>exportDownloads({
+    method:'POST',nextUrl:new URL(origin+'/?'+new URLSearchParams({camp,workspaceId,campus:'north',...filters})),
+    headers:new Headers({origin:requestOrigin}),
+  });
+  allowed=false;
+  const beforeLogCsv=calls;
+  assert.equal((await logCsvRequest({},'https://other.example')).status,403);
+  assert.equal((await logCsvRequest({downloader:'bad'})).status,400);
+  assert.equal((await logCsvRequest({from:'2026-11-30',through:'2026-11-01'})).status,400);
+  assert.equal((await logCsvRequest()).status,401);
+  assert.equal(calls,beforeLogCsv);
+  allowed=true;
+  dbResult={data:[
+    {id:'private-log-id',downloadedBy:'=Nurse, "रवि"',downloadedAt:'2026-11-01T00:00:00+05:30',
+      from:'2026-10-02',through:null,exporter:'+Example, RN',exports:0},
+    {id:'private-log-id-2',downloadedBy:'Nurse Shah',downloadedAt:'2026-10-31T18:27:00Z',
+      from:null,through:'2026-10-31',exporter:null,exports:17},
+  ]};
+  const logCsv=await logCsvRequest({from:'2026-11-01',through:'2026-11-07',downloader:exporter,page:'2',p_actor:'spoofed'});
+  assert.deepEqual(received,{name:'academyos_medical_camp_download_log',args:{
+    p_workspace:workspaceId,p_campus:'north',p_camp:camp,p_actor:'staff-user',p_member:'medical',p_revision:2,p_page:null,
+    p_from:'2026-11-01',p_through:'2026-11-07',p_downloader:exporter,p_csv:true,
+  }});
+  assert.equal(logCsv.status,200);
+  assert.equal(logCsv.headers.get('cache-control'),'private, no-store');
+  assert.equal(logCsv.headers.get('x-content-type-options'),'nosniff');
+  assert.equal(logCsv.headers.get('content-type'),'text/csv; charset=utf-8');
+  assert.equal(logCsv.headers.get('content-disposition'),'attachment; filename="vaccination-consent-download-log-'+camp+'.csv"');
+  const logHeader='"Downloaded by","Downloaded at (UTC)","Original filter: export date from","Original filter: export date through","Original filter: exported by","Exports included"\r\n';
+  assert.equal(Buffer.from(await logCsv.arrayBuffer()).toString('utf8'),'\ufeff'+logHeader+
+    '"\'=Nurse, ""रवि""","2026-10-31T18:30:00.000Z","2026-10-02","","\'+Example, RN","0"\r\n'+
+    '"Nurse Shah","2026-10-31T18:27:00.000Z","","2026-10-31","All exporters","17"\r\n');
+  dbResult={data:[]};
+  assert.equal(await (await logCsvRequest()).text(),logHeader);
+  for(const [code,status] of [['42501',403],['40001',409],['23514',503]]){
+    dbResult={data:[{downloadedBy:'Undisclosed staff'}],error:{code,message:'Fixture error'}};
+    const response=await logCsvRequest();
+    assert.equal(response.status,status);
+    assert.equal(response.headers.get('content-disposition'),null);
+    assert(!(await response.text()).includes('Undisclosed staff'));
+  }
+  console.log('PASS filtered download log CSV headers, original filters, UTC timestamps, UTF-8 and audit failure.');
   console.log('PASS download log route validation, trusted viewer identity and fail-closed responses.');
   console.log('PASS filtered history CSV route, server identity, applied range, UTC timestamps and failed audit responses.');
   console.log('PASS scoped CSV route, full roster, UTF-8, quoted fields, formula protection, audit errors and empty exports.');

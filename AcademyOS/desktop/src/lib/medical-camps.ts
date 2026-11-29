@@ -51,6 +51,24 @@ export function consentHistoryCsv(records:ConsentExportRecord[]) {
   return '\ufeff'+rows.map(row=>row.map(quoteCsvText).join(',')).join('\r\n')+'\r\n';
 }
 
+export type ConsentDownloadRecord = {
+  id:string; downloadedBy:string; downloadedAt:string; from:string|null; through:string|null;
+  exporter:string|null; exports:number;
+};
+
+export const consentDownloadLogCsvFilename = (camp:string) => 'vaccination-consent-download-log-'+camp+'.csv';
+
+export function consentDownloadLogCsv(records:ConsentDownloadRecord[]) {
+  const rows = [
+    ['Downloaded by','Downloaded at (UTC)','Original filter: export date from','Original filter: export date through','Original filter: exported by','Exports included'],
+    ...records.map(record=>[
+      record.downloadedBy, new Date(record.downloadedAt).toISOString(), record.from ?? '', record.through ?? '',
+      record.exporter ?? 'All exporters', String(record.exports),
+    ]),
+  ];
+  return '\ufeff'+rows.map(row=>row.map(quoteCsvText).join(',')).join('\r\n')+'\r\n';
+}
+
 export type ConsentDecision=Exclude<ConsentStatus,'pending'>;
 export type GuardianConsentCamp=Pick<MedicalCamp,'id'|'revision'|'title'|'venue'|'date'|'startsAt'|'endsAt'> &
   {decision:ConsentStatus;responseRevision:number;recorded:boolean};
