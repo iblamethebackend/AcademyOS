@@ -4,6 +4,7 @@ import {useDeferredValue,useEffect,useRef,useState,type FormEvent} from 'react';
 import {
   hostelBedFilters,type HostelBed,type HostelBedFilter,type HostelCampus,type HostelPage,type HostelRegister,type HostelRoom,type HostelStudent,
 } from '@/lib/hostel';
+import {HostelLeave} from './hostel-leave';
 import {TransportPagination} from './transport-pagination';
 import {Badge,Field,Modal} from './ui';
 import {WorkspaceHeader} from './ui/application-shell';
@@ -154,6 +155,7 @@ export function HostelBoard({workspaceId}:{workspaceId:string}) {
         <TransportPagination page={page} hasMore={rooms.data.hasMore} loading={rooms.loading} onChange={setPage}/>
       </>}
     </section>
+    <HostelLeave key={campus||'all'} workspaceId={workspaceId} campus={campus}/>
     {editor && <HostelEditor key={editor.action+editor.id} workspaceId={workspaceId} editor={editor}
       campuses={campus?(campuses??[]).filter(item=>item.id===campus):campuses??[]}
       onClose={()=>{setEditor(undefined);beds.reload();rooms.reload()}} onSaved={saved}/>}

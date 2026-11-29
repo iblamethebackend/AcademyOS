@@ -55,6 +55,7 @@ async function main() {
       await db.exec(sql.slice(start,end+3));
     }
     await db.exec(fs.readFileSync('supabase/migrations/20261202050000_hostel_room_bed_register.sql','utf8'));
+    await db.exec(fs.readFileSync('supabase/migrations/20261202060000_hostel_leave_approvals.sql','utf8'));
     await db.query('insert into public.academyos_workspaces values($1,$3,1,$4),($2,$3,1,$4)',[school,otherSchool,owner,configuration]);
     for (const member of members.filter(member=>member.id!=='owner')) {
       await db.query("insert into public.academyos_invitations values($1,$3,$4,$5,'accepted'),($2,$3,$4,$5,'accepted')",
@@ -112,7 +113,70 @@ async function main() {
     assert.equal((await read('north-warden',{view:'students',room:northRoom,query:'asha'})).records[0].assigned,true);
     await deny(write('south-warden','release',firstAssignment,northRoom,northBed,{}));
 
+    const timezone='Asia/Kolkata',leaveId=uuid(50),conflictId=uuid(51),tonightId=uuid(52),morningId=uuid(53),secondNightId=uuid(54);
+    const readLeave=(member,{view='pending',campus=null,page=0,query='',...scope}={})=>
+      rpc('read_hostel_leave',member,[campus,view,page,query,timezone],scope);
+    const leave=(member,action,id,values={},scope)=>
+      rpc('write_hostel_leave',member,[action,id,timezone,values],scope);
+    const {rows:[clock]}=await db.query(`
+      select to_char((now() at time zone $1)-interval '15 minutes','YYYY-MM-DD"T"HH24:MI') as earlier,
+       to_char((now() at time zone $1)+interval '45 minutes','YYYY-MM-DD"T"HH24:MI') as later,
+       to_char(date_trunc('day',now() at time zone $1)+interval '20 hours','YYYY-MM-DD"T"HH24:MI') as tonight,
+       to_char(date_trunc('day',now() at time zone $1)+interval '1 day 2 hours','YYYY-MM-DD"T"HH24:MI') as split_night,
+       to_char(date_trunc('day',now() at time zone $1)+interval '1 day 6 hours','YYYY-MM-DD"T"HH24:MI') as morning,
+       to_char(date_trunc('day',now() at time zone $1)+interval '1 day 7 hours','YYYY-MM-DD"T"HH24:MI') as after_night
+    `,[timezone]);
+    const trip={assignmentId:firstAssignment,reason:'Family visit',startsAt:clock.earlier,expectedReturnAt:clock.later};
+    assert.deepEqual((await readLeave('north-warden',{view:'students',query:'Patel'})).records.map(row=>row.assignmentId),[firstAssignment]);
+    assert.deepEqual((await readLeave('south-warden',{view:'students',query:'Patel'})).records,[]);
+    await deny(readLeave('north-warden',{campus:'south'}));
+    await deny(readLeave('teacher'));
+    await deny(leave('south-warden','request',leaveId,trip));
+    await deny(leave('north-warden','request',leaveId,{...trip,expectedReturnAt:clock.earlier}),'22023');
+    await leave('north-warden','request',leaveId,trip);
+    await leave('north-warden','request',leaveId,trip);
+    await leave('north-warden','request',conflictId,{...trip,reason:'Overlapping request'});
+    assert.equal((await readLeave('north-warden')).counts.pending,2);
+    assert.deepEqual((await readLeave('south-warden')).records,[]);
+    await deny(leave('south-warden','approve',leaveId));
+    await deny(leave('north-warden','depart',leaveId),'40001');
+    await deny(leave('north-warden','return',leaveId),'40001');
+    await leave('north-warden','approve',leaveId);
+    await leave('north-warden','approve',leaveId);
+    await deny(leave('north-warden','approve',conflictId),'40001');
+    await leave('north-warden','decline',conflictId,{reason:'Student already has leave'});
+    assert.equal((await readLeave('north-warden')).counts.pending,0);
+    assert.equal((await readLeave('north-warden',{view:'history'})).records.find(row=>row.id===conflictId).declineReason,'Student already has leave');
+    await leave('north-warden','depart',leaveId);
+    await leave('north-warden','depart',leaveId);
+    assert.equal((await readLeave('north-warden',{view:'out'})).records[0].id,leaveId);
+    assert.equal((await readLeave('north-warden',{view:'out'})).records[0].overdue,false);
+    await db.exec('reset role');
+    await db.query("update public.academyos_hostel_leave set expected_return_at=now()-interval '1 minute' where id=$1",[leaveId]);
+    await db.exec('set role service_role');
+    assert.equal((await readLeave('north-warden',{view:'tonight'})).records[0].overdue,true);
+    await deny(leave('south-warden','return',leaveId));
+    await leave('north-warden','return',leaveId);
+    await leave('north-warden','return',leaveId);
+    assert.equal((await readLeave('north-warden',{view:'out'})).counts.out,0);
+    assert.ok((await readLeave('north-warden',{view:'history'})).records.find(row=>row.id===leaveId).returnedAt);
+
+    await leave('north-warden','request',tonightId,{...trip,startsAt:clock.tonight,expectedReturnAt:clock.split_night});
+    await leave('north-warden','request',secondNightId,{...trip,startsAt:clock.split_night,expectedReturnAt:clock.morning});
+    await leave('north-warden','request',morningId,{...trip,startsAt:clock.morning,expectedReturnAt:clock.after_night});
+    await leave('north-warden','approve',tonightId);
+    await leave('north-warden','approve',morningId);
+    await leave('north-warden','approve',secondNightId);
+    const overnight=await readLeave('north-warden',{view:'tonight'});
+    assert.equal(overnight.counts.tonight,1);
+    assert.deepEqual(overnight.records.map(row=>row.id),[tonightId]);
+    assert.deepEqual((await readLeave('north-warden',{view:'tonight',page:1})).records,[]);
+    assert.deepEqual((await readLeave('additional-warden',{view:'tonight',campus:'south'})).records,[]);
+    await deny(leave('north-warden','depart',morningId),'40001');
+
     await write('north-warden','release',firstAssignment,northRoom,northBed,{});
+    assert.equal((await readLeave('north-warden',{view:'tonight'})).counts.tonight,0);
+    await deny(leave('north-warden','depart',tonightId),'40001');
     await write('north-warden','assign',secondAssignment,northRoom,northBed,{studentId:'b'});
     await write('north-warden','release',firstAssignment,northRoom,northBed,{});
     await write('north-warden','assign',thirdAssignment,northRoom,northBedTwo,{studentId:'a'});
@@ -136,8 +200,10 @@ async function main() {
 
     await db.exec('set role authenticated');
     await deny(read('owner',{revision:2}));
-    for (const table of ['rooms','beds','assignments']) await deny(db.query('select * from public.academyos_hostel_'+table));
-    console.log('PASS: hostel campus and role scope, room and bed register, occupancy filters, student lookup, duplicate assignments, release, and transfer privacy.');
+    await deny(readLeave('owner',{revision:2}));
+    await deny(leave('owner','approve',tonightId,{}, {revision:2}));
+    for (const table of ['rooms','beds','assignments','leave']) await deny(db.query('select * from public.academyos_hostel_'+table));
+    console.log('PASS: hostel campus and role scope, room and bed register, occupancy filters, student lookup, duplicate assignments, release, transfer privacy, leave review, departure and return, and overnight boundaries.');
   } finally {await db.close()}
 }
 
