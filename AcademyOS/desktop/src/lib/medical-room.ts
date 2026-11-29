@@ -23,6 +23,15 @@ export type MedicalSummary = {
   counts:{today:number;callbacks:number};
   today:string;
 };
+export type MedicalVisitWeek = {from:string;through:string;visits:number};
+export type MedicalCampusMetrics = {
+  campusId:string;
+  campusName:string;
+  students:number;
+  vaccinated:number;
+  visitWeeks:MedicalVisitWeek[];
+};
+export type MedicalLeadershipSummary = MedicalSummary & {campusMetrics?:MedicalCampusMetrics[]};
 export type StaffMedicalPage = MedicalSummary & {
   records:StaffMedicalVisit[];
   hasMore:boolean;

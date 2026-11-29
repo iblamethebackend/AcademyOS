@@ -31,6 +31,29 @@
 .medical-student-results .button { width: 100%; justify-content: start; text-align: start; overflow-wrap: anywhere; }
 #family-medical-history { margin-top: 12px; }
 
+.medical-leadership-activity { display: grid; gap: 12px; margin-top: 12px; }
+.medical-leadership-activity > p { max-width: 78ch; }
+.medical-campus-metrics { border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.medical-campus-metrics h3 { margin: 0 0 12px; font-size: 1rem; }
+.medical-campus-metrics h4 { margin: 0 0 8px; font-size: .875rem; font-weight: 600; }
+.medical-campus-metrics-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px 32px; }
+.medical-visit-trend { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
+.medical-visit-trend li { display: grid; justify-items: center; gap: 4px; font-size: .75rem; color: var(--muted); }
+.medical-visit-trend strong,.medical-vaccination-coverage strong { color: var(--fg, currentColor); font-variant-numeric: tabular-nums; }
+.medical-visit-trend-track { height: 44px; width: 70%; max-width: 40px; display: flex; align-items: end; border-bottom: 1px solid var(--line); }
+.medical-visit-trend-track span,.medical-vaccination-track span { display: block; background: var(--app-accent, var(--action)); border-radius: 3px; }
+.medical-visit-trend-track span { width: 100%; }
+.medical-vaccination-coverage { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 6px 10px; align-items: baseline; }
+.medical-vaccination-coverage strong { font-size: 1.3rem; }
+.medical-vaccination-coverage > span { font-size: .8rem; color: var(--muted); }
+.medical-vaccination-track { grid-column: 1 / -1; height: 7px; border-radius: 4px; background: var(--line); }
+.medical-vaccination-track span { height: 100%; }
+.medical-trend-detail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 600px) {
+  .medical-campus-metrics-grid { grid-template-columns: minmax(0,1fr); }
+}
+
 @media (max-width: 600px) {
   .medical-room { --app-control: 44px; }
   .medical-room :is(.button, .field input, .field select, .medical-student .text-button) { min-height: 44px; }

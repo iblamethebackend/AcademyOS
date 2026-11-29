@@ -10,10 +10,11 @@ import {workspaceIdPattern} from '@/lib/workspace-roles';
 const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const staffRoles={medical:medicalRole,principal:'Principal',director:'Director'} as const;
 
-function medicalError(error:unknown) {
+function medicalError(error:unknown,summary=false) {
   const {code,message}=(error??{}) as {code?:string;message?:string};
   if (code==='42501') return academicReply({error:'This Medical Room record is outside your assigned access.'},403);
   if (code==='40001'&&message) return academicReply({error:message},409);
+  if (summary&&code==='23514') return academicReply({error:'Medical Room activity could not be loaded. Try again shortly.'},503);
   if (code==='22023'||code==='23514') return academicReply({error:message&&code==='22023'?message:'Check the visit details.'},400);
   if (familyStorageMissing(error)) return academicReply({error:'The Medical Room is waiting for the school database update.'},503);
   return academicReply({error:'Medical Room records could not be reached. Try again shortly.'},503);
@@ -43,8 +44,8 @@ export async function GET(request:NextRequest) {
       p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
       p_role:staffRoles[audience as keyof typeof staffRoles],p_view:view,p_campus:campus,p_on:on,p_query:query,p_page:page,
     });
-    return error?medicalError(error):academicReply(data);
-  } catch(error) {return medicalError(error)}
+    return error?medicalError(error,view==='summary'):academicReply(data);
+  } catch(error) {return medicalError(error,view==='summary')}
 }
 
 export async function POST(request:NextRequest) {

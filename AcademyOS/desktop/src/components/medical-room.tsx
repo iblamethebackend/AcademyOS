@@ -4,8 +4,9 @@
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {
   medicalCallbacks,medicalViews,type GuardianMedicalPage,type MedicalCampus,type MedicalStudent,
-  type MedicalSummary,type MedicalVisit,type StaffMedicalPage,
+  type MedicalSummary,type MedicalVisit,type StaffMedicalPage,type MedicalLeadershipSummary,type MedicalCampusMetrics,
 } from '@/lib/medical-room';
+import {dateLabel} from '@/lib/teacher/model';
 import type {MedicalStudentHealthSummary} from '@/lib/medical-health-profile';
 import {Badge,Field} from './ui';
 import {StaffHealthProfiles} from './medical-health-profile';
@@ -246,16 +247,51 @@ function VisitEditor({workspaceId,id,campuses,campusFilter,onClose,onSaved}:{
   </form>;
 }
 
+function LeadershipCampusMetrics({campuses}:{campuses:MedicalCampusMetrics[]}) {
+  const maxVisits=Math.max(1,...campuses.flatMap(campus=>campus.visitWeeks.map(week=>week.visits)));
+  return <div className="medical-leadership-activity">
+    <p className="medical-visit-meta">Visit trends cover the last four weeks, including today. Vaccination coverage is the share of current students with a recorded camp vaccination at their campus.</p>
+    {campuses.map(campus=>{
+      const rate=campus.students?campus.vaccinated/campus.students:0;
+      return <article key={campus.campusId} className="medical-campus-metrics" aria-labelledby={'medical-metrics-'+campus.campusId}>
+        <h3 id={'medical-metrics-'+campus.campusId}>{campus.campusName}</h3>
+        <div className="medical-campus-metrics-grid">
+          <section aria-label="Weekly infirmary visits">
+            <h4>Weekly infirmary visits</h4>
+            <ul className="medical-visit-trend" aria-label="Infirmary visits by week">
+              {campus.visitWeeks.map(week=><li key={week.from}>
+                <strong>{week.visits}<span className="medical-trend-detail"> visits</span></strong>
+                <div className="medical-visit-trend-track" aria-hidden="true">
+                  <span style={{height:(week.visits/maxVisits*100)+'%'}}/>
+                </div>
+                <span>{dateLabel(week.from)}<span className="medical-trend-detail"> through {dateLabel(week.through)}</span></span>
+              </li>)}
+            </ul>
+          </section>
+          <section aria-label="Vaccination coverage">
+            <h4>Vaccination coverage</h4>
+            {campus.students?<div className="medical-vaccination-coverage">
+              <strong>{new Intl.NumberFormat('en-IN',{style:'percent',maximumFractionDigits:1}).format(rate)}</strong>
+              <span>{campus.vaccinated} of {campus.students} students</span>
+              <div className="medical-vaccination-track" aria-hidden="true"><span style={{width:(rate*100)+'%'}}/></div>
+            </div>:<p className="medical-visit-meta">No students assigned to this campus.</p>}
+          </section>
+        </div>
+      </article>;
+    })}
+  </div>;
+}
+
 export function MedicalRoomSummary({workspaceId,audience}:{workspaceId:string;audience:'director'|'principal'}) {
   const [campus,setCampus]=useState('');
-  const resource=useAcademicResource<MedicalSummary>(visitUrl(workspaceId,{
+  const resource=useAcademicResource<MedicalLeadershipSummary>(visitUrl(workspaceId,{
     view:'summary',audience,...(campus?{campus}:{}),
-  }),true);
+  }));
   const [campuses,setCampuses]=useState<MedicalCampus[]>([]);
   useEffect(()=>{if(resource.data)setCampuses(resource.data.campuses)},[resource.data]);
-  return <section className="arts-assets medical-room" id="medical-room-summary" aria-labelledby="medical-summary-title">
+  return <section className="arts-assets medical-room" id="medical-room-summary" aria-labelledby="medical-summary-title" data-ph-no-capture data-ph-no-record>
     <header className="arts-assets-heading"><div><h2 id="medical-summary-title">Medical Room activity</h2>
-      <p>Infirmary visits and parent callbacks by campus.</p></div>
+      <p>Infirmary visits, pending callbacks, and vaccination coverage by campus.</p></div>
       <button type="button" className="button" disabled={resource.loading} onClick={resource.reload}>Refresh</button>
     </header>
     <div className="arts-assets-filters medical-filters">
@@ -264,7 +300,10 @@ export function MedicalRoomSummary({workspaceId,audience}:{workspaceId:string;au
     <MedicalError error={resource.error} onRetry={resource.reload}/>
     {resource.loading&&<p className="arts-assets-message" role="status">Loading Medical Room activity…</p>}
     {resource.data&&(resource.data.campuses.length
-      ?<MedicalCounts data={resource.data}/>
+      ?<>
+        <MedicalCounts data={resource.data}/>
+        {!!resource.data.campusMetrics?.length&&<LeadershipCampusMetrics campuses={resource.data.campusMetrics}/>}
+      </>
       :<p className="arts-assets-message">No campuses are assigned to this view.</p>)}
   </section>;
 }
