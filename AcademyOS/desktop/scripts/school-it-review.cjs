@@ -43,6 +43,7 @@ const deny = (promise,code='42501') => assert.rejects(promise,error=>error.code=
     const campusHelper = approvals.match(/create function public\.academyos_approval_campuses\([\s\S]*?\$\$;/)[0];
     await db.exec(campusHelper);
     await db.exec(fs.readFileSync(migrations+'20261202000000_it_helpdesk_device_register.sql','utf8'));
+    await db.exec(fs.readFileSync(migrations+'20261202010000_it_software_licences.sql','utf8'));
     await db.query('insert into public.academyos_workspaces values ($1,$3,1,$4),($2,$3,1,$4)',[school,otherSchool,owner,configuration]);
     for (const member of members.filter(member=>member.id!=='owner')) {
       await db.query("insert into public.academyos_invitations values($1,$3,$4,$5,'accepted'),($2,$3,$4,$5,'accepted')",
@@ -104,13 +105,57 @@ const deny = (promise,code='42501') => assert.rejects(promise,error=>error.code=
     assert.equal(repair.counts.needsRepair,1);
     assert.equal(repair.records[0].warrantyUntil,device.warrantyUntil);
 
+    const today='2027-01-10';
+    const readLicences=(member,{campus=null,filter='active',page=0,...context}={})=>
+      rpc('read_it_software_licences',member,[campus,today,filter,page],context);
+    const saveLicence=(member,id,campus,expected,values,context)=>
+      rpc('save_it_software_licence',member,[id,campus,expected,values],context);
+    const licence={software:'Classroom design suite',vendor:'Example software',seats:20,expiresOn:'2027-02-09'};
+    const [within30,within31,expiresToday,expired,southLicence,otherLicence]=[40,41,42,43,44,45].map(uuid);
+    await saveLicence('north-tech',within30,'north',null,licence);
+    await saveLicence('north-tech',within30,'north',null,licence);
+    await saveLicence('north-tech',within31,'north',null,{...licence,expiresOn:'2027-02-10'});
+    await saveLicence('north-tech',expiresToday,'north',null,{...licence,expiresOn:today});
+    await saveLicence('north-tech',expired,'north',null,{...licence,expiresOn:'2027-01-09'});
+    await saveLicence('south-tech',southLicence,'south',null,licence);
+    await saveLicence('north-tech',otherLicence,'north',null,licence,{workspace:otherSchool});
+    const notice=await readLicences('north-tech',{filter:'summary'});
+    assert.deepEqual(notice,{expiring:2,expired:1,records:[],hasMore:false});
+    const attention=await readLicences('north-tech',{filter:'attention'});
+    assert.deepEqual(attention.records.map(({id,daysLeft})=>[id,daysLeft]),[[expired,-1],[expiresToday,0],[within30,30]]);
+    assert.equal(attention.records.find(record=>record.id===within30).revision,1);
+    assert.equal((await readLicences('both-tech')).expiring,3);
+    assert.deepEqual((await readLicences('both-tech',{campus:'south'})).records.map(record=>record.id),[southLicence]);
+    assert.deepEqual((await readLicences('north-tech',{workspace:otherSchool})).records.map(record=>record.id),[otherLicence]);
+    assert.deepEqual((await readLicences('unassigned')).records,[]);
+    assert.equal((await readLicences('unassigned')).expiring,0);
+    await deny(readLicences('north-tech',{campus:'south'}));
+    await deny(readLicences('teacher'));
+    await deny(readLicences('owner'));
+    await deny(readLicences('north-tech',{actor:uuid(5)}));
+    await deny(saveLicence('north-tech',uuid(46),'south',null,licence));
+    await deny(saveLicence('north-tech',southLicence,'north',1,licence));
+    await deny(saveLicence('north-tech',otherLicence,'north',1,licence));
+    await deny(saveLicence('north-tech',within30,'north',null,{...licence,software:'Conflicting retry'}),'23505');
+    await saveLicence('north-tech',within30,null,1,{...licence,expiresOn:'2028-02-09'});
+    await deny(saveLicence('north-tech',within30,null,1,{...licence,seats:15}),'40001');
+    await saveLicence('north-tech',expired,null,1,{...licence,expiresOn:'2027-01-09',archived:true});
+    assert.deepEqual((await readLicences('north-tech',{filter:'archived'})).records.map(record=>record.id),[expired]);
+    assert.deepEqual(await readLicences('north-tech',{filter:'summary'}),{expiring:1,expired:0,records:[],hasMore:false});
+    await saveLicence('north-tech',expired,null,2,{...licence,expiresOn:'2027-01-09',archived:false});
+    assert.equal((await readLicences('north-tech',{filter:'summary'})).expired,1);
+
     await db.exec('set role authenticated');
+    await deny(db.query('select * from public.academyos_it_software_licences'));
+    await deny(readLicences('north-tech'));
+    await deny(saveLicence('north-tech',uuid(46),'north',null,licence));
     await deny(db.query('select * from public.academyos_it_tickets'));
     await deny(db.query('insert into public.academyos_it_devices(id) values ($1)',[uuid(30)]));
     await deny(read('north-tech'));
     await db.exec('set role service_role');
     await db.query("update public.academyos_invitations set status='revoked' where workspace_id=$1 and member_id='north-tech'",[school]);
     await deny(read('north-tech'));
+    await deny(readLicences('north-tech'));
     const revised = structuredClone(configuration);
     revised.campuses[0].staffIds = revised.campuses[0].staffIds.filter(id=>id!=='both-tech');
     revised.roleAssignments.push({memberId:'owner',userId:owner,roles:['School IT']});
@@ -118,6 +163,7 @@ const deny = (promise,code='42501') => assert.rejects(promise,error=>error.code=
     await deny(read('both-tech'),'40001');
     assert.deepEqual((await read('both-tech',{revision:2})).campuses.map(item=>item.id),['south']);
     assert.equal((await read('owner',{revision:2})).counts.needsRepair,1);
-    console.log('PASS: campus-scoped IT records and metrics, active role checks, technician assignment, updates, and client grants.');
+    assert.deepEqual((await readLicences('both-tech',{revision:2})).records.map(record=>record.id),[southLicence]);
+    console.log('PASS: campus-scoped IT records and licence reminders, 30-day boundary, renewals, archiving, revocation, stale writes, and client grants.');
   } finally {await db.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

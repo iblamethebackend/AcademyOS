@@ -84,7 +84,7 @@ export default async function Page(){
     {id:'transport-incidents',label:'Transport incidents',href:'#transport-incident-inbox',icon:'shield'},
     {id:'medical-room-summary',label:'Medical Room activity',href:'#medical-room-summary',icon:'shield'},
     {id:'counselling-trends',label:'Counselling trends',href:'#counselling-leadership-trends',icon:'chat'}]:[]),
-  ...(it?[{id:'it-register',label:'Helpdesk & devices',href:'#it-register',icon:'settings'}]:[]),
+  ...(it?[{id:'it-register',label:'Helpdesk, devices & licences',href:'#it-register',icon:'settings'}]:[]),
   ...(counsellor?[{id:'counselling',label:'Counselling',href:'#counselling',icon:'chat'}]:[]),
   ...(safeguardingLead?[{id:'safeguarding',label:'Safeguarding inbox',href:'#safeguarding',icon:'shield'}]:[]),
   ...(medical?[{id:'medical-room',label:'Medical Room',href:'#medical-room',icon:'shield'},

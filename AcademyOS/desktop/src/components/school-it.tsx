@@ -5,6 +5,7 @@ import {
   deviceStatuses,ticketPriorities,ticketStatuses,type ItCampus,type ItDashboard,type ItDevice,type ItTicket,type ItView,
 } from '@/lib/school-it';
 import {dateLabel} from '@/lib/teacher/model';
+import {SchoolItLicences} from './school-it-licences';
 import {SportsPagination} from './sports-pe';
 import {Badge,Field,Modal} from './ui';
 import {WorkspaceHeader} from './ui/application-shell';
@@ -26,6 +27,7 @@ function Options({values}:{values:Readonly<Record<string,string>>}) {
 
 export function SchoolIt({workspaceId}:{workspaceId:string}) {
   const [view,setView]=useState<ItView>('tickets');
+  const [licencesOpen,setLicencesOpen]=useState(false);
   const [campus,setCampus]=useState<ItCampus>();
   const [status,setStatus]=useState<string>(defaultFilter.tickets);
   const [query,setQuery]=useState('');
@@ -41,12 +43,12 @@ export function SchoolIt({workspaceId}:{workspaceId:string}) {
   const ticketView=view==='tickets';
 
   function chooseView(next:ItView) {
-    setView(next);setStatus(defaultFilter[next]);setQuery('');setPage(0);setNotice('');
+    setLicencesOpen(false);setView(next);setStatus(defaultFilter[next]);setQuery('');setPage(0);setNotice('');
   }
 
   return <section className="app-data-stack school-it" aria-label="IT and Systems">
     <div className="app-summary">
-      <WorkspaceHeader title="IT and Systems" description="Track tech support and devices at your campuses." actions={
+      <WorkspaceHeader title="IT and Systems" description="Track tech support, devices and software at your campuses." actions={
         <Field label="Campus">
           <select value={campus?.id??''} onChange={event=>{
             setCampus(campuses.find(item=>item.id===event.target.value));setPage(0);setNotice('');
@@ -63,18 +65,21 @@ export function SchoolIt({workspaceId}:{workspaceId:string}) {
         {label:'Out of service',value:counts?.outOfService??'—',note:counts?.retired?counts.retired+' retired':undefined},
       ]}/>
     </div>
-    <section className="arts-assets" id="it-register" aria-labelledby="it-register-title">
-      <header className="arts-assets-heading">
-        <h2 id="it-register-title">{viewLabels[view]}</h2>
+    <section className="arts-assets" id="it-register" aria-label="IT registers">
+      {!licencesOpen && <header className="arts-assets-heading">
+        <h2>{viewLabels[view]}</h2>
         {data && campuses.length>0 && <button type="button" className="button primary" onClick={()=>{
           setEditor({kind:ticketView?'ticket':'device',id:crypto.randomUUID()});
         }}>{ticketView?'New ticket':'Register device'}</button>}
-      </header>
+      </header>}
       <nav className="arts-assets-tabs" aria-label="IT work areas">
         {(Object.keys(viewLabels) as ItView[]).map(item=><button type="button" className="button" key={item}
-          aria-pressed={view===item} onClick={()=>chooseView(item)}>{viewLabels[item]}</button>)}
+          aria-pressed={!licencesOpen&&view===item} onClick={()=>chooseView(item)}>{viewLabels[item]}</button>)}
+        <button type="button" className="button" aria-pressed={licencesOpen} onClick={()=>setLicencesOpen(true)}>Software licences</button>
       </nav>
-      <div className="arts-assets-filters">
+      <SchoolItLicences workspaceId={workspaceId} campuses={campuses} campusId={campus?.id}
+        active={licencesOpen} onReview={()=>setLicencesOpen(true)}/>
+      {!licencesOpen && <><div className="arts-assets-filters">
         <input type="search" aria-label={ticketView?'Search tickets':'Search devices'} maxLength={100} value={query}
           placeholder={ticketView?'Search ticket titles or descriptions':'Search name, asset ID, serial or location'}
           onChange={event=>{setQuery(event.target.value);setPage(0);setNotice('')}}/>
@@ -98,7 +103,7 @@ export function SchoolIt({workspaceId}:{workspaceId:string}) {
         })}
       </ul>:<p className="arts-assets-message">{!campuses.length?'Ask School Admin to assign you to a campus.'
         :ticketView?'No tickets match these filters.':'No devices match these filters.'}</p>)}
-      <SportsPagination page={page} hasMore={data?.hasMore} onChange={setPage} loading={loading}/>
+      <SportsPagination page={page} hasMore={data?.hasMore} onChange={setPage} loading={loading}/></>}
     </section>
     {editor && data && <ItEditor key={editor.id} workspaceId={workspaceId} editor={editor} campuses={data.campuses}
       selectedCampus={campus?.id} onClose={()=>setEditor(undefined)} onSaved={(savedCampus,savedStatus)=>{

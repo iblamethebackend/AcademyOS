@@ -7,6 +7,25 @@
 .school-it-row { align-items: flex-start; }
 .school-it-row .arts-asset-controls { align-self: center; }
 .school-it-note { white-space: pre-wrap; }
+.school-it-licence-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--line), #ad8027 42%);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface), #ad8027 10%);
+}
+.school-it-licence-alert[data-expired=true] {
+  border-color: color-mix(in srgb, var(--line), #b35844 45%);
+  background: color-mix(in srgb, var(--surface), #b35844 10%);
+}
+.school-it-licence-alert p { margin: 3px 0 0; color: var(--muted); }
+.school-it-licence-register { margin-top: 16px; }
+.school-it-licence-archive { display: flex; align-items: center; gap: 8px; font-size: .875rem; }
 .school-it-editor .field :is(select,input,textarea) { max-width: 100%; }
 .school-it-editor .arts-asset-form-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 @media (max-width: 600px) {
