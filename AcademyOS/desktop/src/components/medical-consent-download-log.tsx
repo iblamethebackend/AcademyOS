@@ -1,18 +1,17 @@
 'use client';
 
 import {useEffect, useRef, useState} from 'react';
-import {consentDownloadLogCsvFilename, type ConsentDownloadRecord, type MedicalCamp} from '@/lib/medical-camps';
+import {
+  consentDownloadLogCsvFilename, consentDownloadLogExportCsvFilename,
+  type ConsentDownloadLogExport, type ConsentDownloadRecord, type MedicalCamp,
+} from '@/lib/medical-camps';
 import {download} from '@/lib/model';
 import {dateLabel} from '@/lib/teacher/model';
 import {Field} from './ui';
 import {useAcademicResource} from './use-academic-resource';
 
 const endpoint = '/api/staff/medical-room/camps/consent-register/export-history/downloads';
-type LogExport = {
-  id:string; exportedBy:string; exportedAt:string; from:string|null; through:string|null;
-  downloader:string|null; entries:number;
-};
-type LogExportPage = {records:LogExport[]; hasMore:boolean; exporters:{id:string;label:string}[]};
+type LogExportPage = {records:ConsentDownloadLogExport[]; hasMore:boolean; exporters:{id:string;label:string}[]};
 const emptyExportFilters = {from:'',through:'',exporter:''};
 type DownloadPage = {records:ConsentDownloadRecord[]; hasMore:boolean; downloaders:{id:string;label:string}[]};
 const emptyFilters = {from:'',through:'',downloader:''};
@@ -23,6 +22,37 @@ function dateRange(from:string|null, through:string|null) {
   if (from) return 'From '+fullDate(from);
   if (through) return 'Through '+fullDate(through);
   return 'All dates';
+}
+
+function useMedicalCsvDownload(url:string,filename:string,ready:boolean) {
+  const [exporting,setExporting] = useState(false);
+  const [exportError,setExportError] = useState('');
+  const pending = useRef<AbortController|null>(null);
+
+  async function downloadCsv() {
+    if (pending.current || !ready) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    setExporting(true);
+    setExportError('');
+    try {
+      const response = await fetch(url,{method:'POST',cache:'no-store',signal:controller.signal});
+      if (!response.ok || !response.headers.get('content-type')?.startsWith('text/csv')) {
+        const problem = await response.json().catch(()=>null);
+        throw new Error(problem?.error || 'The CSV could not be downloaded.');
+      }
+      const file = await response.blob();
+      if (!controller.signal.aborted) download(filename,file,file.type);
+    } catch (caught) {
+      if (!controller.signal.aborted) setExportError(caught instanceof Error ? caught.message : 'The CSV could not be downloaded.');
+    } finally {
+      pending.current = null;
+      if (!controller.signal.aborted) setExporting(false);
+    }
+  }
+
+  useEffect(()=>()=>pending.current?.abort(),[]);
+  return {exporting,exportError,downloadCsv};
 }
 
 export function MedicalConsentDownloadLog({workspaceId,camp,timezone}:{
@@ -47,36 +77,10 @@ export function MedicalConsentDownloadLog({workspaceId,camp,timezone}:{
   });
   const id = 'camp-download-log-'+camp.id;
   const heading = useRef<HTMLHeadingElement>(null);
-  const [exporting,setExporting] = useState(false);
-  const [exportError,setExportError] = useState('');
-  const pending = useRef<AbortController|null>(null);
-
-  async function downloadCsv() {
-    if (pending.current || !data || filtersChanged) return;
-    const controller = new AbortController();
-    pending.current = controller;
-    setExporting(true);
-    setExportError('');
-    try {
-      const response = await fetch(endpoint+'?'+params,{method:'POST',cache:'no-store',signal:controller.signal});
-      if (!response.ok || !response.headers.get('content-type')?.startsWith('text/csv')) {
-        const problem = await response.json().catch(()=>null);
-        throw new Error(problem?.error || 'The CSV could not be downloaded.');
-      }
-      const file = await response.blob();
-      if (!controller.signal.aborted) download(consentDownloadLogCsvFilename(camp.id),file,file.type);
-    } catch (caught) {
-      if (!controller.signal.aborted) setExportError(caught instanceof Error ? caught.message : 'The CSV could not be downloaded.');
-    } finally {
-      pending.current = null;
-      if (!controller.signal.aborted) setExporting(false);
-    }
-  }
-
-  useEffect(()=>{
-    heading.current?.focus();
-    return ()=>pending.current?.abort();
-  },[]);
+  const {exporting,exportError,downloadCsv} = useMedicalCsvDownload(
+    endpoint+'?'+params,consentDownloadLogCsvFilename(camp.id),Boolean(data) && !filtersChanged
+  );
+  useEffect(()=>{ heading.current?.focus(); },[]);
 
   return <section id={id} aria-labelledby={id+'-heading'} className="medical-camp-register" data-ph-no-capture data-ph-no-record>
     <h4 id={id+'-heading'} ref={heading} tabIndex={-1}>Export history CSV downloads</h4>
@@ -125,22 +129,28 @@ export function MedicalConsentDownloadLog({workspaceId,camp,timezone}:{
       <span>Page {page+1}</span>
       <button type="button" className="button" disabled={!data?.hasMore || loading || page>=10000} onClick={()=>setPage(page+1)}>Next</button>
     </nav>}
-    {showExports && <DownloadLogExportHistory id={id+'-exports'} query={scopeParams.toString()} timestamp={timestamp}/>}
+    {showExports && <DownloadLogExportHistory id={id+'-exports'} campId={camp.id} query={scopeParams.toString()} timestamp={timestamp}/>}
   </section>;
 }
 
-function DownloadLogExportHistory({id,query,timestamp}:{id:string;query:string;timestamp:Intl.DateTimeFormat}) {
+function DownloadLogExportHistory({id,campId,query,timestamp}:{
+  id:string;campId:string;query:string;timestamp:Intl.DateTimeFormat;
+}) {
   const [page,setPage] = useState(0);
   const [draft,setDraft] = useState(emptyExportFilters);
   const [filters,setFilters] = useState(emptyExportFilters);
   const filtered = Boolean(filters.from || filters.through || filters.exporter);
   const heading = useRef<HTMLHeadingElement>(null);
+  const filtersChanged = draft.from !== filters.from || draft.through !== filters.through || draft.exporter !== filters.exporter;
   const params = new URLSearchParams(query);
-  params.set('page',String(page));
   if (filters.from) params.set('from',filters.from);
   if (filters.through) params.set('through',filters.through);
   if (filters.exporter) params.set('exporter',filters.exporter);
-  const {data,loading,error,reload} = useAcademicResource<LogExportPage>(endpoint+'/exports?'+params);
+  const historyUrl = endpoint+'/exports?'+params;
+  const {data,loading,error,reload} = useAcademicResource<LogExportPage>(historyUrl+'&page='+page);
+  const {exporting,exportError,downloadCsv} = useMedicalCsvDownload(
+    historyUrl,consentDownloadLogExportCsvFilename(campId),Boolean(data) && !filtersChanged
+  );
   useEffect(()=>{ heading.current?.focus(); },[]);
 
   return <section id={id} aria-labelledby={id+'-heading'} className="medical-camp-register" data-ph-no-capture data-ph-no-record>
@@ -162,7 +172,12 @@ function DownloadLogExportHistory({id,query,timestamp}:{id:string;query:string;t
       {(filtered || draft.from || draft.through || draft.exporter) && <button type="button" className="button"
         onClick={()=>{setDraft(emptyExportFilters);setFilters(emptyExportFilters);setPage(0);}}>Clear filters</button>}
       <button type="button" className="button" onClick={reload} disabled={loading}>Refresh log export history</button>
+      <button type="button" className="button" onClick={downloadCsv} disabled={!data || exporting || filtersChanged}
+        title={filtersChanged ? 'Apply your filter changes before downloading.' : undefined}>
+        {exporting ? 'Downloading…' : 'Download filtered log export history (CSV)'}
+      </button>
     </form>
+    {exportError && <p role="alert" className="error">{exportError}</p>}
     <p className="medical-visit-meta">Export dates use the school time zone ({timestamp.resolvedOptions().timeZone.replaceAll('_',' ')}).</p>
     {loading && <p role="status">Loading download log exports…</p>}
     {error && <p role="alert" className="error">{error}</p>}

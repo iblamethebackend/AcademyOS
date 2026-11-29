@@ -596,7 +596,52 @@ async function main() {
     assert.deepEqual([emptyLogExportRead.from_day,emptyLogExportRead.through_day,emptyLogExportRead.export_ids],['2100-01-01',null,[]]);
     await db.exec('rollback');
 
+    const originalReadCount=await auditCount();
+    await db.exec(migration('20261201110000_medical_download_log_export_history_csv.sql'));
+    assert.equal((await db.query("select count(*)::int as total from public.academyos_vaccination_download_log_export_reads where action='view' and page is not null")).rows[0].total,
+      originalReadCount);
+    const logExportHistoryCsv=({from=null,through=null,exporter=null,campus='north',id=camp,actor=north,member='north',workspace=school,page=null}={}) =>
+      call('medical_camp_download_log_exports',[workspace,1,actor,member,campus,id,page,from,through,exporter,true]);
+    for(const role of ['anon','authenticated']){
+      await db.exec('set role '+role);
+      await assert.rejects(logExportHistoryCsv(),{code:'42501'});
+    }
+    await db.exec('set role service_role');
+    for(const scope of [{campus:'south',id:southCamp},{id:southCamp},{actor:director,member:'director'},{workspace:other}]){
+      await assert.rejects(logExportHistoryCsv(scope),{code:'42501'});
+    }
+    await assert.rejects(logExportHistoryCsv({id:healthCamp}),{code:'40001'});
+    await assert.rejects(logExportHistoryCsv({page:2}),{code:'22023'});
+    await assert.rejects(logExportHistoryCsv({from:'2026-11-02',through:'2026-11-01'}),{code:'22023'});
+    const wideStart='2000-01-01',wideEnd='2099-01-01';
+    const northPageOne=await filterLogExports(wideStart,wideEnd,oldExport.id);
+    const northPageTwo=await filterLogExports(wideStart,wideEnd,oldExport.id,1);
+    const exportedHistory=await logExportHistoryCsv({from:wideStart,through:wideEnd,exporter:oldExport.id,actor:addRole,member:'add'});
+    assert(northPageOne.hasMore);
+    assert(exportedHistory.length>20);
+    assert.deepEqual(exportedHistory,[...northPageOne.records,...northPageTwo.records]);
+    assert.deepEqual(await logExportHistoryCsv({exporter:southExporter}),[]);
+    assert.deepEqual(await logExportHistoryCsv({from:'2100-01-01',exporter:oldExport.id}),[]);
+    const afterExport=await filterLogExports(wideStart,wideEnd,oldExport.id);
+    assert.deepEqual(afterExport,northPageOne);
+    await db.exec('reset role');
+    const csvDisclosures=(await db.query(`select page,workspace_id,campus_id,camp_id,actor_id,member_id,export_ids,
+      filter_from::text as from_day,filter_through::text as through_day,filter_exporter,exporter_options
+      from public.academyos_vaccination_download_log_export_reads where action='csv_export' order by read_at desc,id desc`)).rows;
+    const [emptyHistoryExport,foreignChoiceExport,fullHistoryExport]=csvDisclosures;
+    assert.equal(csvDisclosures.length,3);
+    for(const audit of csvDisclosures){
+      assert.deepEqual([audit.page,audit.workspace_id,audit.campus_id,audit.camp_id,audit.exporter_options],[null,school,'north',camp,{}]);
+    }
+    assert.deepEqual([fullHistoryExport.actor_id,fullHistoryExport.member_id,fullHistoryExport.from_day,fullHistoryExport.through_day,
+      fullHistoryExport.filter_exporter,fullHistoryExport.export_ids],[addRole,'add',wideStart,wideEnd,oldExport.id,exportedHistory.map(row=>row.id)]);
+    assert.deepEqual([foreignChoiceExport.filter_exporter,foreignChoiceExport.export_ids],[southExporter,[]]);
+    assert.deepEqual([emptyHistoryExport.from_day,emptyHistoryExport.filter_exporter,emptyHistoryExport.export_ids],['2100-01-01',oldExport.id,[]]);
+
     await db.exec('alter table public.academyos_vaccination_download_log_export_reads add constraint simulated_export_history_read_failure check(false) not valid');
+    await assert.rejects(logExportHistoryCsv(),{code:'23514'});
+    await assert.rejects(logExportHistoryCsv({from:'2100-01-01'}),{code:'23514'});
+    console.log('PASS filtered export history CSV, all pages, assigned campuses, empty files and mandatory export audit.');
     await assert.rejects(filterLogExports('2100-01-01',null,null),{code:'23514'});
     await assert.rejects(filterLogExports(null,null,oldExport.id),{code:'23514'});
     console.log('PASS export date and exporter filters, camp scope, DST, paged disclosures, historical compatibility and complete audit.');

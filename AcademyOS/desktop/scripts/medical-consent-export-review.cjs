@@ -175,7 +175,7 @@ const request=(body={},requestOrigin=origin)=>POST({
     assert.equal(response.headers.get('content-disposition'),null);
     assert(!(await response.text()).includes('Undisclosed staff'));
   }
-  const {GET:readLogExports}=load('src/app/api/staff/medical-room/camps/consent-register/export-history/downloads/exports/route.ts',mocks);
+  const {GET:readLogExports,POST:exportLogExports}=load('src/app/api/staff/medical-room/camps/consent-register/export-history/downloads/exports/route.ts',mocks);
   const logExportRequest=(extra={})=>readLogExports({
     nextUrl:new URL(origin+'/?'+new URLSearchParams({camp,workspaceId,campus:'north',...extra})),
   });
@@ -207,6 +207,48 @@ const request=(body={},requestOrigin=origin)=>POST({
     assert.equal(problem.records,undefined);
     assert.equal(problem.exporters,undefined);
   }
+  const logExportCsvRequest=(extra={},requestOrigin=origin)=>exportLogExports({
+    method:'POST',nextUrl:new URL(origin+'/?'+new URLSearchParams({camp,workspaceId,campus:'north',...extra})),
+    headers:new Headers({origin:requestOrigin}),
+  });
+  allowed=false;
+  const beforeHistoryCsv=calls;
+  assert.equal((await logExportCsvRequest(filters,'https://other.example')).status,403);
+  assert.equal((await logExportCsvRequest({from:'2026-02-30'})).status,400);
+  assert.equal((await logExportCsvRequest({exporter:'bad'})).status,400);
+  assert.equal((await logExportCsvRequest(filters)).status,401);
+  assert.equal(calls,beforeHistoryCsv);
+  allowed=true;
+  dbResult={data:[
+    {id:'hidden-id',exportedBy:'=Nurse, "रवि"',exportedAt:'2026-11-01T00:00:00+05:30',
+      from:'2026-10-02',through:null,downloader:'@Nurse P',entries:0},
+    {id:'another-hidden-id',exportedBy:'Staff ID retired',exportedAt:'2026-11-01T01:00:00Z',
+      from:null,through:'2026-10-31',downloader:null,entries:14},
+  ]};
+  const logExportCsv=await logExportCsvRequest({...filters,page:'4',p_actor:'spoofed'});
+  assert.deepEqual(received,{name:'academyos_medical_camp_download_log_exports',args:{
+    p_workspace:workspaceId,p_campus:'north',p_camp:camp,p_actor:'staff-user',p_member:'medical',p_revision:2,p_page:null,
+    p_from:filters.from,p_through:filters.through,p_exporter:filters.exporter,p_csv:true,
+  }});
+  assert.equal(logExportCsv.status,200);
+  assert.equal(logExportCsv.headers.get('content-type'),'text/csv; charset=utf-8');
+  assert.equal(logExportCsv.headers.get('cache-control'),'private, no-store');
+  assert.equal(logExportCsv.headers.get('x-content-type-options'),'nosniff');
+  assert.equal(logExportCsv.headers.get('content-disposition'),'attachment; filename="vaccination-consent-download-log-export-history-'+camp+'.csv"');
+  const logExportHeader='"Exported by","Exported at (UTC)","Original filter: download date from","Original filter: download date through","Original filter: downloaded by","Entries included"\r\n';
+  assert.equal(Buffer.from(await logExportCsv.arrayBuffer()).toString('utf8'),'\ufeff'+logExportHeader+
+    '"\'=Nurse, ""रवि""","2026-10-31T18:30:00.000Z","2026-10-02","","\'@Nurse P","0"\r\n'+
+    '"Staff ID retired","2026-11-01T01:00:00.000Z","","2026-10-31","All downloaders","14"\r\n');
+  dbResult={data:[]};
+  assert.equal(await (await logExportCsvRequest()).text(),logExportHeader);
+  for(const [code,status] of [['42501',403],['40001',409],['23514',503]]){
+    dbResult={data:[{exportedBy:'Undisclosed staff'}],error:{code,message:'Fixture error'}};
+    const response=await logExportCsvRequest();
+    assert.equal(response.status,status);
+    assert.equal(response.headers.get('content-disposition'),null);
+    assert(!(await response.text()).includes('Undisclosed staff'));
+  }
+  console.log('PASS log export history CSV identity, headers, original filters, UTF-8 and audit failure.');
   console.log('PASS download log export history validation, trusted identity and fail-closed responses.');
   console.log('PASS filtered download log CSV headers, original filters, UTC timestamps, UTF-8 and audit failure.');
   console.log('PASS download log route validation, trusted viewer identity and fail-closed responses.');
