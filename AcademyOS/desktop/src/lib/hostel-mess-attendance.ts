@@ -1,7 +1,5 @@
-import type {HostelCampus} from './hostel';
+import type {HostelCampus,HostelMeal} from './hostel';
 
-export const hostelMeals={breakfast:'Breakfast',lunch:'Lunch',dinner:'Dinner'} as const;
-export type HostelMeal=keyof typeof hostelMeals;
 export type MessStatus='present'|'absent';
 export type MessCounts={present:number;absent:number;unmarked:number};
 export type MessStudent={

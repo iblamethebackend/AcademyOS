@@ -6,6 +6,7 @@ import {
 } from '@/lib/hostel';
 import {HostelLeave} from './hostel-leave';
 import {HostelMessAttendance} from './hostel-mess-attendance';
+import {HostelMessPlanning} from './hostel-mess-planning';
 import {TransportPagination} from './transport-pagination';
 import {Badge,Field,Modal} from './ui';
 import {WorkspaceHeader} from './ui/application-shell';
@@ -157,6 +158,7 @@ export function HostelBoard({workspaceId}:{workspaceId:string}) {
       </>}
     </section>
     <HostelLeave key={'leave:'+campus} workspaceId={workspaceId} campus={campus}/>
+    <HostelMessPlanning key={'menu:'+campus} workspaceId={workspaceId} campus={campus}/>
     <HostelMessAttendance key={'mess:'+campus} workspaceId={workspaceId} campus={campus}/>
     {editor && <HostelEditor key={editor.action+editor.id} workspaceId={workspaceId} editor={editor}
       campuses={campus?(campuses??[]).filter(item=>item.id===campus):campuses??[]}

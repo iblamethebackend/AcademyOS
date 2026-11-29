@@ -1,7 +1,8 @@
 'use client';
 
 import {useEffect,useState} from 'react';
-import {hostelMeals,type HostelMeal,type MessAttendancePage,type MessStatus,type MessStudent} from '@/lib/hostel-mess-attendance';
+import {hostelMeals,type HostelMeal} from '@/lib/hostel';
+import type {MessAttendancePage,MessStatus,MessStudent} from '@/lib/hostel-mess-attendance';
 import {dateLabel} from '@/lib/teacher/model';
 import {TransportPagination} from './transport-pagination';
 import {Badge} from './ui';

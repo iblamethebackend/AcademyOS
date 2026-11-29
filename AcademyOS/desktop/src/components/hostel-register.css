@@ -30,6 +30,29 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.hostel-mess-plan-date { align-items: end; }
+.hostel-mess-plan-date .field { margin: 0; }
+.hostel-menu-campus { margin-top: 18px; }
+.hostel-menu-campus > h3 { margin-bottom: 8px; }
+.hostel-menu-meals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block: 1px solid var(--line);
+}
+.hostel-menu-meal { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px; }
+.hostel-menu-meal:first-child { padding-inline-start: 0; }
+.hostel-menu-meal + .hostel-menu-meal { border-inline-start: 1px solid var(--line); }
+.hostel-menu-meal h4 { margin: 0; font-size: .95rem; }
+.hostel-menu-meal > .button { align-self: flex-start; margin-top: auto; }
+.hostel-menu-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .hostel-menu-meals { grid-template-columns: 1fr; }
+  .hostel-menu-meal { padding-inline: 0; }
+  .hostel-menu-meal + .hostel-menu-meal { border-inline-start: 0; border-top: 1px solid var(--line); }
+}
 @media (max-width: 850px) {
   .hostel-workspace .app-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

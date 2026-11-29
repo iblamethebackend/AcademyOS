@@ -1,4 +1,9 @@
 export const hostelRole='Hostel & meals';
+export const hostelMeals={breakfast:'Breakfast',lunch:'Lunch',dinner:'Dinner'} as const;
+export type HostelMeal=keyof typeof hostelMeals;
+export function isHostelMeal(value:unknown):value is HostelMeal {
+  return typeof value==='string' && Object.hasOwn(hostelMeals,value);
+}
 export const hostelBedFilters={all:'All beds',occupied:'Occupied',free:'Free'} as const;
 export type HostelBedFilter=keyof typeof hostelBedFilters;
 
