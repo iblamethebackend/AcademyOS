@@ -12,6 +12,24 @@
 .hostel-room-occupancy meter { width: 100%; accent-color: var(--app-accent, var(--action)); }
 .hostel-student-results { max-height: min(18rem, 32dvh); overflow-y: auto; }
 .hostel-editor .arts-asset-form-actions { margin-top: 4px; }
+.hostel-workspace section.hostel-mess .app-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-block: 14px;
+}
+.hostel-mess-mark[aria-pressed=true] {
+  background: var(--action-soft);
+  color: var(--ink);
+  border-color: var(--app-accent, var(--action));
+}
+.hostel-mess-mark[aria-disabled=true] { cursor: default; }
+.hostel-mess-feedback {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 @media (max-width: 850px) {
   .hostel-workspace .app-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

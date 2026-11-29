@@ -56,6 +56,7 @@ async function main() {
     }
     await db.exec(fs.readFileSync('supabase/migrations/20261202050000_hostel_room_bed_register.sql','utf8'));
     await db.exec(fs.readFileSync('supabase/migrations/20261202060000_hostel_leave_approvals.sql','utf8'));
+    await db.exec(fs.readFileSync('supabase/migrations/20261202070000_hostel_mess_attendance.sql','utf8'));
     await db.query('insert into public.academyos_workspaces values($1,$3,1,$4),($2,$3,1,$4)',[school,otherSchool,owner,configuration]);
     for (const member of members.filter(member=>member.id!=='owner')) {
       await db.query("insert into public.academyos_invitations values($1,$3,$4,$5,'accepted'),($2,$3,$4,$5,'accepted')",
@@ -174,7 +175,45 @@ async function main() {
     assert.deepEqual((await readLeave('additional-warden',{view:'tonight',campus:'south'})).records,[]);
     await deny(leave('north-warden','depart',morningId),'40001');
 
+    const schoolDate='2026-11-29',previousDate='2026-11-28',southAssignment=uuid(60);
+    const readMess=(member,{campus=null,meal='breakfast',date=schoolDate,page=0,...scope}={})=>
+      rpc('read_hostel_mess_attendance',member,[campus,date,meal,page],scope);
+    const mark=(member,assignment,meal,status,expected,{date=schoolDate,...scope}={})=>
+      rpc('mark_hostel_mess_attendance',member,[assignment,date,meal,status,expected],scope);
+    await write('south-warden','assign',southAssignment,southRoom,southBed,{studentId:'c'});
+    const blank={present:0,absent:0,unmarked:1};
+    const roster=await readMess('north-warden');
+    assert.equal(roster.date,schoolDate);
+    assert.deepEqual(roster.counts,{breakfast:blank,lunch:blank,dinner:blank});
+    assert.equal(roster.records[0].status,null);
+    assert.equal(roster.records[0].revision,0);
+    assert.deepEqual((await readMess('additional-warden',{campus:'south'})).records.map(row=>row.studentId),['c']);
+    assert.deepEqual((await readMess('unassigned')).records,[]);
+    await deny(readMess('north-warden',{campus:'south'}));
+    await deny(readMess('teacher'));
+    await deny(mark('north-warden',southAssignment,'lunch','present',0));
+    await deny(mark('north-warden',firstAssignment,'lunch','present',0,{workspace:otherSchool}));
+    await deny(mark('north-warden',firstAssignment,'snack','present',0),'22023');
+    await mark('north-warden',firstAssignment,'breakfast','present',0);
+    await mark('north-warden',firstAssignment,'breakfast','present',0);
+    await deny(mark('north-warden',firstAssignment,'breakfast','absent',0),'40001');
+    await mark('north-warden',firstAssignment,'breakfast','absent',1);
+    await mark('north-warden',firstAssignment,'breakfast','absent',1);
+    await deny(mark('north-warden',firstAssignment,'breakfast','present',1),'40001');
+    await mark('north-warden',firstAssignment,'dinner','present',0,{date:previousDate});
+    await mark('south-warden',southAssignment,'lunch','present',0);
+    assert.deepEqual((await readMess('north-warden')).counts,{breakfast:{present:0,absent:1,unmarked:0},lunch:blank,dinner:blank});
+    assert.deepEqual((await readMess('additional-warden')).counts.lunch,{present:1,absent:0,unmarked:1});
+    assert.equal((await readMess('north-warden',{meal:'dinner',date:previousDate})).records[0].status,'present');
+    assert.deepEqual((await readMess('north-warden',{page:1})).records,[]);
+
     await write('north-warden','release',firstAssignment,northRoom,northBed,{});
+    const releasedMeal=(await readMess('north-warden')).records[0];
+    assert.equal(releasedMeal.assignmentId,null);
+    assert.equal(releasedMeal.status,'absent');
+    assert.equal(releasedMeal.revision,2);
+    assert.deepEqual((await readMess('north-warden',{meal:'lunch'})).records,[]);
+    await deny(mark('north-warden',firstAssignment,'breakfast','present',2));
     assert.equal((await readLeave('north-warden',{view:'tonight'})).counts.tonight,0);
     await deny(leave('north-warden','depart',tonightId),'40001');
     await write('north-warden','assign',secondAssignment,northRoom,northBed,{studentId:'b'});
@@ -193,6 +232,7 @@ async function main() {
     assert.equal(transferred.assignmentId,thirdAssignment);
     assert.equal(transferred.studentName,null);
     assert.equal(transferred.reference,null);
+    assert.deepEqual((await readMess('north-warden',{revision:2})).records.map(row=>row.studentId),['b']);
     assert.equal((await read('owner',{revision:2})).counts.rooms,1);
     await db.query("update public.academyos_invitations set status='revoked' where workspace_id=$1 and member_id='north-warden'",[school]);
     await deny(read('north-warden',{revision:2}));
@@ -202,8 +242,10 @@ async function main() {
     await deny(read('owner',{revision:2}));
     await deny(readLeave('owner',{revision:2}));
     await deny(leave('owner','approve',tonightId,{}, {revision:2}));
-    for (const table of ['rooms','beds','assignments','leave']) await deny(db.query('select * from public.academyos_hostel_'+table));
-    console.log('PASS: hostel campus and role scope, room and bed register, occupancy filters, student lookup, duplicate assignments, release, transfer privacy, leave review, departure and return, and overnight boundaries.');
+    await deny(readMess('owner',{revision:2}));
+    await deny(mark('owner',secondAssignment,'lunch','present',0,{revision:2}));
+    for (const table of ['rooms','beds','assignments','leave','mess_attendance']) await deny(db.query('select * from public.academyos_hostel_'+table));
+    console.log('PASS: hostel campus and role scope, room and bed register, occupancy filters, student lookup, duplicate assignments, release, transfer privacy, leave review, overnight boundaries, and campus-scoped per-meal attendance.');
   } finally {await db.close()}
 }
 
