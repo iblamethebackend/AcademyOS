@@ -19,6 +19,7 @@ const configuration = {
     {id:'north',name:'North campus',staffIds:['north-tech','teacher','both-tech','owner']},
     {id:'south',name:'South campus',staffIds:['south-tech'],inChargeId:'both-tech'},
   ],
+  classes:[{id:'class-north',campusId:'north',classTeacherId:'teacher'},{id:'class-south',campusId:'south',subjectTeachers:[{memberId:'teacher'}]}],
   roleAssignments:[{memberId:'both-tech',userId:uuid(7),roles:['School IT']}],
 };
 const ticket = {title:'Library Wi-Fi',description:'Access point offline',priority:'urgent',status:'open'};
@@ -42,8 +43,11 @@ const deny = (promise,code='42501') => assert.rejects(promise,error=>error.code=
     const approvals = fs.readFileSync(migrations+'20261126021900_shared_approvals.sql','utf8');
     const campusHelper = approvals.match(/create function public\.academyos_approval_campuses\([\s\S]*?\$\$;/)[0];
     await db.exec(campusHelper);
+    const facilities = fs.readFileSync(migrations+'20261128174000_facilities_work_orders.sql','utf8');
+    await db.exec(facilities.match(/create function public\.academyos_facilities_campuses\([\s\S]*?\$\$;/)[0]);
     await db.exec(fs.readFileSync(migrations+'20261202000000_it_helpdesk_device_register.sql','utf8'));
     await db.exec(fs.readFileSync(migrations+'20261202010000_it_software_licences.sql','utf8'));
+    await db.exec(fs.readFileSync(migrations+'20261202020000_it_password_reset_requests.sql','utf8'));
     await db.query('insert into public.academyos_workspaces values ($1,$3,1,$4),($2,$3,1,$4)',[school,otherSchool,owner,configuration]);
     for (const member of members.filter(member=>member.id!=='owner')) {
       await db.query("insert into public.academyos_invitations values($1,$3,$4,$5,'accepted'),($2,$3,$4,$5,'accepted')",
@@ -145,7 +149,59 @@ const deny = (promise,code='42501') => assert.rejects(promise,error=>error.code=
     await saveLicence('north-tech',expired,null,2,{...licence,expiresOn:'2027-01-09',archived:false});
     assert.equal((await readLicences('north-tech',{filter:'summary'})).expired,1);
 
+    const resetList=(member,{view='mine',campus=null,filter='open',...context}={})=>
+      rpc('read_it_password_reset_requests',member,[view,campus,filter,0],context);
+    const requestReset=(member,id,campus,reason='forgot_password',context)=>
+      rpc('submit_it_password_reset_request',member,[id,campus,reason],context);
+    const reviewReset=(member,id,action='review',outcome=null,context)=>
+      rpc('review_it_password_reset_request',member,[id,action,outcome],context);
+    const [teacherReset,southReset,otherReset,teacherNext]=[51,52,53,54].map(uuid);
+    assert.deepEqual((await resetList('teacher')).campuses.map(campus=>campus.id),['north','south']);
+    await requestReset('teacher',teacherReset,'north');
+    await requestReset('teacher',teacherReset,'north');
+    await requestReset('south-tech',southReset,'south','reset_email_missing');
+    await requestReset('teacher',otherReset,'south','other',{workspace:otherSchool});
+    await deny(requestReset('teacher',teacherNext,'south'),'23505');
+    await deny(requestReset('teacher',teacherNext,'elsewhere'));
+    await deny(requestReset('unassigned',teacherNext,'north'));
+    await deny(requestReset('teacher',teacherNext,'north','other',{actor:uuid(5)}));
+    await deny(resetList('owner'));
+    const mine=await resetList('teacher');
+    assert.equal(mine.pending,1);
+    assert.deepEqual(mine.records.map(record=>record.id),[teacherReset]);
+    assert.equal(Object.hasOwn(mine.records[0],'requesterEmail'),false);
+    assert.deepEqual((await resetList('teacher',{workspace:otherSchool})).records.map(record=>record.id),[otherReset]);
+
+    const queue=await resetList('north-tech',{view:'queue'});
+    assert.equal(queue.pending,1);
+    assert.deepEqual(queue.records.map(record=>[record.id,record.requesterEmail]),[[teacherReset,'teacher@example.test']]);
+    assert.deepEqual((await resetList('both-tech',{view:'queue',campus:'south'})).records.map(record=>record.id),[southReset]);
+    assert.equal((await resetList('unassigned',{view:'queue'})).pending,0);
+    await deny(resetList('teacher',{view:'queue'}));
+    await deny(resetList('north-tech',{view:'queue',campus:'south'}));
+    await deny(reviewReset('north-tech',southReset));
+    await deny(reviewReset('north-tech',otherReset));
+    await deny(reviewReset('teacher',teacherReset));
+    await deny(reviewReset('north-tech',teacherReset,'resolve','instructions_provided'),'40001');
+    await reviewReset('north-tech',teacherReset);
+    await reviewReset('north-tech',teacherReset);
+    assert((await resetList('teacher')).records[0].reviewedAt);
+    await deny(reviewReset('both-tech',teacherReset),'40001');
+    await deny(reviewReset('north-tech',teacherReset,'resolve','password_value'),'22023');
+    await reviewReset('both-tech',teacherReset,'resolve','instructions_provided');
+    await reviewReset('both-tech',teacherReset,'resolve','instructions_provided');
+    assert.equal((await resetList('teacher')).records[0].outcome,'instructions_provided');
+    assert.equal((await resetList('north-tech',{view:'queue'})).pending,0);
+    assert.equal((await resetList('north-tech',{view:'queue',filter:'resolved'})).records[0].id,teacherReset);
+    const {rows:[audit]}=await db.query('select reviewed_by,resolved_by from public.academyos_it_password_reset_requests where id=$1',[teacherReset]);
+    assert.deepEqual(audit,{reviewed_by:uuid(4),resolved_by:uuid(7)});
+    await requestReset('teacher',teacherNext,'north');
+
     await db.exec('set role authenticated');
+    await deny(db.query('select * from public.academyos_it_password_reset_requests'));
+    await deny(resetList('teacher'));
+    await deny(requestReset('teacher',uuid(55),'north'));
+    await deny(reviewReset('north-tech',teacherNext));
     await deny(db.query('select * from public.academyos_it_software_licences'));
     await deny(readLicences('north-tech'));
     await deny(saveLicence('north-tech',uuid(46),'north',null,licence));
@@ -156,6 +212,7 @@ const deny = (promise,code='42501') => assert.rejects(promise,error=>error.code=
     await db.query("update public.academyos_invitations set status='revoked' where workspace_id=$1 and member_id='north-tech'",[school]);
     await deny(read('north-tech'));
     await deny(readLicences('north-tech'));
+    await deny(resetList('north-tech',{view:'queue'}));
     const revised = structuredClone(configuration);
     revised.campuses[0].staffIds = revised.campuses[0].staffIds.filter(id=>id!=='both-tech');
     revised.roleAssignments.push({memberId:'owner',userId:owner,roles:['School IT']});
@@ -164,6 +221,8 @@ const deny = (promise,code='42501') => assert.rejects(promise,error=>error.code=
     assert.deepEqual((await read('both-tech',{revision:2})).campuses.map(item=>item.id),['south']);
     assert.equal((await read('owner',{revision:2})).counts.needsRepair,1);
     assert.deepEqual((await readLicences('both-tech',{revision:2})).records.map(record=>record.id),[southLicence]);
-    console.log('PASS: campus-scoped IT records and licence reminders, 30-day boundary, renewals, archiving, revocation, stale writes, and client grants.');
+    assert.deepEqual((await resetList('both-tech',{view:'queue',revision:2})).records.map(record=>record.id),[southReset]);
+    await deny(reviewReset('both-tech',teacherNext,'review',null,{revision:2}));
+    console.log('PASS: campus-scoped IT records, expiry boundaries, private reset requests, review and resolution, revocation, and client grants.');
   } finally {await db.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

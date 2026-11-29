@@ -7,6 +7,7 @@ import {teacherPhotoBucket,teacherPhotoExtensions,teacherPhotoLimit} from '@/lib
 import {Modal} from '../ui';
 import {DashIcon as Icon} from '../dashboard-icons';
 import {DemoSignOut} from '../demo-session-gate';
+import {PasswordResetHelp} from '../it-password-reset-requests';
 import {ProfilePhoto} from '../workspace-navigation';
 import {useTeacher,type TeacherAccount} from './teacher-context';
 
@@ -130,6 +131,7 @@ export function TeacherProfile({account,onClose}:{account:TeacherAccount;onClose
    </details>
    {error&&<p role="alert">{error}</p>}
   </form>
+  <PasswordResetHelp workspaceId={account.workspaceId}/>
   </div>
   <div className="tr-profile-actions">
    <DemoSignOut className="button tr-profile-signout"/>

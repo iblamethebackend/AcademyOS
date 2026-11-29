@@ -7,6 +7,7 @@ import { DashIcon as Icon } from './dashboard-icons';
 import { GooeySearch, SearchTrigger } from './ui/gooey-search';
 import { Modal } from './ui';
 import { WorkspaceRoleSwitcher } from './workspace-role-switcher';
+import { PasswordResetHelp } from './it-password-reset-requests';
 
 export function StaffWorkspaceFrame({ workspaceId, school, session, name, role, children, anchors, overviewLabel = 'Overview' }: {
   workspaceId: string;
@@ -39,6 +40,7 @@ export function StaffWorkspaceFrame({ workspaceId, school, session, name, role, 
     overlays={<>
       {dialog === 'account' && <Modal title="Your account" eyebrow="" onClose={() => setDialog(null)}><div className="modal-body"><p>{name} · {role}</p><p>{school}</p>
         <WorkspaceRoleSwitcher workspaceId={workspaceId} currentRole={role}/>
+        <PasswordResetHelp workspaceId={workspaceId}/>
         <DemoSignOut/></div></Modal>}
       {dialog === 'search' && <Modal title="Search school pages" eyebrow="" className="app-search-dialog" onClose={() => setDialog(null)}>
         <div className="modal-body"><GooeySearch aria-label="Find a page" placeholder="Find a page" value={query} onChange={event => setQuery(event.target.value)}/>

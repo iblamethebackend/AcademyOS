@@ -5,6 +5,7 @@ import {createContext,useContext,useEffect,type ReactNode} from 'react';
 import type {ApprovalQueue} from '@/lib/approvals';
 import {ApprovalsInbox} from '../approvals-inbox';
 import {DemoSignOut} from '../demo-session-gate';
+import {PasswordResetHelp} from '../it-password-reset-requests';
 import {useTheme} from '../theme-toggle';
 import {TransportIncidentAlerts} from '../transport-incidents';
 import {useAcademicResource} from '../use-academic-resource';
@@ -47,6 +48,7 @@ export function DirectorFrame({workspaceId,school,year,name,children}:{
       account={<div className="modal-body director-account">
         <div><strong>{name}</strong><p>{school} · Director</p></div>
         <WorkspaceRoleSwitcher workspaceId={workspaceId} currentRole="Director"/>
+        <PasswordResetHelp workspaceId={workspaceId}/>
         <button type="button" className="button" role="switch" aria-checked={theme==='dark'} onClick={toggleTheme}>Dark mode</button>
         <DemoSignOut showProgress/>
       </div>}>

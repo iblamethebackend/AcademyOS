@@ -6,6 +6,7 @@ import {
 } from '@/lib/school-it';
 import {dateLabel} from '@/lib/teacher/model';
 import {SchoolItLicences} from './school-it-licences';
+import {ItPasswordResetQueue} from './it-password-reset-requests';
 import {SportsPagination} from './sports-pe';
 import {Badge,Field,Modal} from './ui';
 import {WorkspaceHeader} from './ui/application-shell';
@@ -105,6 +106,7 @@ export function SchoolIt({workspaceId}:{workspaceId:string}) {
         :ticketView?'No tickets match these filters.':'No devices match these filters.'}</p>)}
       <SportsPagination page={page} hasMore={data?.hasMore} onChange={setPage} loading={loading}/></>}
     </section>
+    <ItPasswordResetQueue workspaceId={workspaceId}/>
     {editor && data && <ItEditor key={editor.id} workspaceId={workspaceId} editor={editor} campuses={data.campuses}
       selectedCampus={campus?.id} onClose={()=>setEditor(undefined)} onSaved={(savedCampus,savedStatus)=>{
         setEditor(undefined);
