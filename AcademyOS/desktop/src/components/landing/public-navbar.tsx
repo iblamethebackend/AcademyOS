@@ -165,11 +165,12 @@ export function PublicNavbar({ theme, toggleTheme, account, initialAccount }: {
     if (resourcesOpen && resourceFocus) focusResource(resourceFocus);
   }, [resourcesOpen, resourceFocus]);
 
-  const cta = !signedIn && !loading && <Link href="/signup" className="public-navbar-cta" aria-current={path === '/signup' ? 'page' : undefined}>
+  const showGuestActions = !signedIn && !loading;
+  const cta = showGuestActions && <Link href="/signup" className="public-navbar-cta" aria-current={path === '/signup' ? 'page' : undefined}>
     <span>Get Started</span><Icon name="arrow" size={15}/>
   </Link>;
   const bookDemo = <Link className="public-navbar-link public-navbar-demo" href="/book-a-demo" aria-current={path === '/book-a-demo' ? 'page' : undefined}><Icon name="calendar" size={16}/>Book a Demo</Link>;
-  const login = !signedIn && !loading && <Link className="public-navbar-link public-navbar-login" href="/login" aria-current={path === '/login' ? 'page' : undefined}>Log in</Link>;
+  const login = <Link className="public-navbar-link public-navbar-login" href="/login" aria-current={path === '/login' ? 'page' : undefined}>Log in</Link>;
 
   return <header className="public-navbar" data-theme={theme} ref={header} data-menu-open={menuOpen} data-resources-open={resourcesOpen} data-account-open={accountOpen} onBlur={event => {
     if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) dismiss();
@@ -242,11 +243,11 @@ export function PublicNavbar({ theme, toggleTheme, account, initialAccount }: {
           </div>
           <div className="public-navbar-theme"><span aria-hidden="true">Dark mode</span><ThemeToggle theme={theme} onToggle={toggleTheme}/></div>
         </div>
-        <div className="public-navbar-mobile-actions">{bookDemo}{login}{cta}</div>
+        {showGuestActions && <div className="public-navbar-mobile-actions">{bookDemo}{login}{cta}</div>}
       </nav>
       <div className="public-navbar-brand"><Brand compact href="/"/></div>
       <div className="public-navbar-actions">
-        <div className="public-navbar-desktop-actions">{bookDemo}{login && <><span className="public-navbar-divider" aria-hidden="true"/>{login}</>}</div>
+        {showGuestActions && <div className="public-navbar-desktop-actions">{bookDemo}<span className="public-navbar-divider" aria-hidden="true"/>{login}</div>}
         {loading && <span className="public-navbar-account-placeholder" aria-hidden="true"/>}
         {signedIn && destination ? <div className="public-navbar-account" ref={accountMenu} onBlur={event => {
           if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setAccountOpen(false);
