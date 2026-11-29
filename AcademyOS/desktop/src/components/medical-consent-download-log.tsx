@@ -16,7 +16,7 @@ type ExportHistoryDownload = {
   id:string; downloadedBy:string; downloadedAt:string; from:string|null; through:string|null;
   exporter:string|null; rows:number;
 };
-type ExportHistoryDownloadPage = {records:ExportHistoryDownload[]; hasMore:boolean};
+type ExportHistoryDownloadPage = {records:ExportHistoryDownload[]; hasMore:boolean; downloaders:{id:string;label:string}[]};
 const emptyExportFilters = {from:'',through:'',exporter:''};
 type DownloadPage = {records:ConsentDownloadRecord[]; hasMore:boolean; downloaders:{id:string;label:string}[]};
 const emptyFilters = {from:'',through:'',downloader:''};
@@ -214,20 +214,43 @@ function DownloadLogExportHistory({id,campId,query,timestamp}:{
 
 function ExportHistoryDownloads({id,query,timestamp}:{id:string;query:string;timestamp:Intl.DateTimeFormat}) {
   const [page,setPage] = useState(0);
+  const [draft,setDraft] = useState(emptyFilters);
+  const [filters,setFilters] = useState(emptyFilters);
+  const filtered = Boolean(filters.from || filters.through || filters.downloader);
   const heading = useRef<HTMLHeadingElement>(null);
-  const {data,loading,error,reload} = useAcademicResource<ExportHistoryDownloadPage>(
-    endpoint+'/exports/downloads?'+query+'&page='+page
-  );
+  const params = new URLSearchParams(query);
+  params.set('page',String(page));
+  if (filters.from) params.set('from',filters.from);
+  if (filters.through) params.set('through',filters.through);
+  if (filters.downloader) params.set('downloader',filters.downloader);
+  const {data,loading,error,reload} = useAcademicResource<ExportHistoryDownloadPage>(endpoint+'/exports/downloads?'+params);
   useEffect(()=>{ heading.current?.focus(); },[]);
 
   return <section id={id} aria-labelledby={id+'-heading'} className="medical-camp-register" data-ph-no-capture data-ph-no-record>
     <h5 id={id+'-heading'} ref={heading} tabIndex={-1}>Log export history CSV downloads</h5>
-    <div className="arts-assets-filters">
+    <form className="arts-assets-filters medical-filters medical-export-filters" aria-label="Filter history CSV downloads"
+      onSubmit={event=>{event.preventDefault();setFilters(draft);setPage(0);}}>
+      <Field label="Downloaded from"><input type="date" min="0001-01-01" max={draft.through || '9999-12-31'}
+        value={draft.from} onChange={event=>setDraft({...draft,from:event.target.value})}/></Field>
+      <Field label="Downloaded through"><input type="date" min={draft.from || '0001-01-01'} max="9999-12-31"
+        value={draft.through} onChange={event=>setDraft({...draft,through:event.target.value})}/></Field>
+      <Field label="Downloaded by"><select value={draft.downloader} disabled={!data}
+        onChange={event=>setDraft({...draft,downloader:event.target.value})}>
+        <option value="">All downloaders</option>
+        {draft.downloader && !data?.downloaders?.some(person=>person.id===draft.downloader) &&
+          <option value={draft.downloader}>Selected downloader</option>}
+        {data?.downloaders?.map(person=><option key={person.id} value={person.id}>{person.label}</option>)}
+      </select></Field>
+      <button type="submit" className="button" disabled={loading}>Apply filters</button>
+      {(filtered || draft.from || draft.through || draft.downloader) && <button type="button" className="button"
+        onClick={()=>{setDraft(emptyFilters);setFilters(emptyFilters);setPage(0);}}>Clear filters</button>}
       <button type="button" className="button" onClick={reload} disabled={loading}>Refresh history CSV downloads</button>
-    </div>
+    </form>
+    <p className="medical-visit-meta">Download dates use the school time zone ({timestamp.resolvedOptions().timeZone.replaceAll('_',' ')}).</p>
     {loading && <p role="status">Loading history CSV downloads…</p>}
     {error && <p role="alert" className="error">{error}</p>}
-    {data && !data.records.length && <p>{page ? 'No history CSV downloads on this page.' : 'No one has downloaded this camp’s log export history CSV yet.'}</p>}
+    {data && !data.records.length && <p>{page ? 'No history CSV downloads on this page.' :
+      filtered ? 'No history CSV downloads match these filters.' : 'No one has downloaded this camp’s log export history CSV yet.'}</p>}
     {!!data?.records.length && <ul aria-label="Log export history CSV downloads" className="arts-assets-list">
       {data.records.map(entry=><li key={entry.id} className="arts-asset-row">
         <div className="arts-asset-main">
