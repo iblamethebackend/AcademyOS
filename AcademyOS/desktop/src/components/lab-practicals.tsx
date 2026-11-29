@@ -51,9 +51,11 @@ export function LabPracticalChoice({endpoint,workspaceId,roomId,classId,title,se
   </div>;
 }
 
-export function SessionTitle({title,setTitle}:{title:string;setTitle:(value:string)=>void}) {
+export function SessionTitle({title,setTitle,placeholder='e.g. Light and lenses'}:{
+  title:string;setTitle:(value:string)=>void;placeholder?:string;
+}) {
   return <Field label="Session title"><input name="title" maxLength={120} required value={title}
-    onChange={event=>setTitle(event.target.value)} placeholder="e.g. Light and lenses"/></Field>;
+    onChange={event=>setTitle(event.target.value)} placeholder={placeholder}/></Field>;
 }
 
 export function LabPracticalFields({data,practical,endpoint,workspaceId}:{

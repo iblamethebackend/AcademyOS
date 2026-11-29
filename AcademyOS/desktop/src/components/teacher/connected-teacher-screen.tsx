@@ -51,7 +51,8 @@ export function ConnectedTeacherScreen({account,screen}:{account:TeacherAccount;
    <TeacherCounsellingReferrals key={account.workspaceId} workspaceId={account.workspaceId} classes={account.classes}/>
   </TeacherPanel>
   :screen==='timetable'?<><ConnectedAcademicTimetable workspaceId={account.workspaceId}/>
-   <ScienceLabs key={account.workspaceId} workspaceId={account.workspaceId} teacher/></>
+   <ScienceLabs key={account.workspaceId+'-science'} workspaceId={account.workspaceId} teacher/>
+   <ScienceLabs key={account.workspaceId+'-computer'} workspaceId={account.workspaceId} teacher computer/></>
   :screen==='attendance'?<Suspense fallback={<p role="status">Loading attendance…</p>}><ConnectedAttendance workspaceId={account.workspaceId}/></Suspense>
   :screen==='assignments'?<ConnectedHomework key={account.workspaceId} workspaceId={account.workspaceId}/>
   :screen==='assessments'?<ConnectedGradebook key={account.workspaceId} workspaceId={account.workspaceId}/>

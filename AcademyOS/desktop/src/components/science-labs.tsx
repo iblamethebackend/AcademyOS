@@ -28,8 +28,15 @@ const statusLabels:Record<LabBooking['status'],string> = {
 
 type Editor = {id:string;action:LabAction;booking?:LabBooking;equipment?:LabEquipment;issue?:LabIssue;practical?:LabPractical};
 
-export function ScienceLabs({workspaceId,teacher=false}:{workspaceId:string;teacher?:boolean}) {
-  const endpoint=teacher?'/api/teacher/labs':'/api/staff/labs';
+export function ScienceLabs({workspaceId,teacher=false,computer=false,campusId}:{
+  workspaceId:string;teacher?:boolean;computer?:boolean;campusId?:string;
+}) {
+  const endpoint=computer
+    ? teacher?'/api/teacher/computer-labs':'/api/staff/it/computer-labs'
+    : teacher?'/api/teacher/labs':'/api/staff/labs';
+  const sectionId=computer?teacher?'teacher-computer-labs':'it-computer-labs':teacher?'teacher-lab-bookings':'science-labs';
+  const heading=computer?'Computer-lab bookings':teacher?'Lab bookings':'Science labs';
+  const [pendingOnly,setPendingOnly]=useState(false);
   const [tab,setTab]=useState<LabView>('bookings');
   const [selectedDate,setDate]=useState('');
   const [page,setPage]=useState(0);
@@ -38,8 +45,9 @@ export function ScienceLabs({workspaceId,teacher=false}:{workspaceId:string;teac
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
   const [error,setError]=useState('');
-  const params=new URLSearchParams({workspaceId,view:tab,page:String(page)});
-  if (selectedDate && tab==='bookings') params.set('date',selectedDate);
+  const params=new URLSearchParams({workspaceId,view:pendingOnly?'pending':tab,page:String(page)});
+  if (selectedDate && tab==='bookings' && !pendingOnly) params.set('date',selectedDate);
+  if (campusId) params.set('campus',campusId);
   if (query && (tab==='equipment'||tab==='practicals')) params.set('q',query);
   const resource=useAcademicResource<LabPage>(endpoint+'?'+params,true);
   const data=resource.data;
@@ -77,6 +85,7 @@ export function ScienceLabs({workspaceId,teacher=false}:{workspaceId:string;teac
         equipmentId:editor.equipment?.id ?? fields.equipmentId,
       })});
       if (editor.action==='request_booking') goToDate(String(fields.date));
+      if (pendingOnly && data?.bookings.length===1 && page>0) setPage(page-1);
       setMessage(actionCopy[editor.action][2]);setEditor(undefined);resource.reload();
     } catch (caught) {
       setError(caught instanceof Error?caught.message:'The lab change could not be saved.');
@@ -87,23 +96,34 @@ export function ScienceLabs({workspaceId,teacher=false}:{workspaceId:string;teac
   const emptyMessage=tab==='equipment'?(query?'No equipment matches that search.':'Register equipment to start tracking stock.')
     :tab==='practicals'?(query?'No practicals match that search.':'Create a practical to reuse its equipment list in bookings.')
     :tab==='issues'?'Issued equipment and returns will appear here.'
+    :pendingOnly?'No computer-lab requests are pending.'
     :teacher?'You have no lab bookings for this date.':'No lab bookings for this date.';
 
-  return <section id={teacher?'teacher-lab-bookings':'science-labs'} className="science-labs" aria-labelledby={teacher?'teacher-lab-title':'staff-lab-title'}>
+  return <section id={sectionId} className="science-labs" aria-labelledby={sectionId+'-title'}>
     <header className="science-lab-heading">
       <div>
-        <h2 id={teacher?'teacher-lab-title':'staff-lab-title'}>{teacher?'Lab bookings':'Science labs'}</h2>
-        <p>{teacher?'Request a slot for one of your assigned classes.':'Review practical sessions and track equipment across your assigned campuses.'}</p>
+        <h2 id={sectionId+'-title'}>{heading}</h2>
+        <p>{teacher?'Request a slot for one of your assigned classes.'
+          :computer?'Review requests and see what’s booked at your campuses.'
+          :'Review practical sessions and track equipment across your assigned campuses.'}</p>
       </div>
       {data && (teacher
-        ? haveRoomForClass && <button className="button primary" type="button" onClick={()=>open('request_booking')}>Request lab slot</button>
+        ? haveRoomForClass && <button className="button primary" type="button" onClick={()=>open('request_booking')}>{computer?'Request computer-lab slot':'Request lab slot'}</button>
         : tab==='bookings' && data.campuses.length>0
-          ? <button className="button" type="button" onClick={()=>open('add_room')}>Add lab</button>
+          ? <button className="button" type="button" onClick={()=>open('add_room')}>{computer?'Add computer lab':'Add lab'}</button>
           : data.rooms.length>0 && (tab==='equipment'
             ? <button className="button primary" type="button" onClick={()=>open('add_equipment')}>Add equipment</button>
             : tab==='practicals' && <button className="button primary" type="button" onClick={()=>open('save_practical')}>New practical</button>))}
     </header>
-    {!teacher && <nav className="science-lab-tabs" aria-label="Science labs views">
+    {!teacher && computer && <nav className="science-lab-tabs" aria-label="Computer-lab views">
+      <button className="button" type="button" aria-pressed={!pendingOnly} onClick={()=>{
+        setPendingOnly(false);goToDate('');
+      }}>Schedule{data?.computerSummary && ' · '+data.computerSummary.todayBookings+' booked today'}</button>
+      <button className="button" type="button" aria-pressed={pendingOnly} onClick={()=>{
+        setPendingOnly(true);setPage(0);setMessage('');
+      }}>Pending requests{data?.computerSummary && ' · '+data.computerSummary.pending}</button>
+    </nav>}
+    {!teacher && !computer && <nav className="science-lab-tabs" aria-label="Science labs views">
       {(Object.keys(staffLabViews) as LabView[]).map(view=><button key={view} type="button" className="button" aria-pressed={tab===view}
         onClick={()=>{if (view!==tab) {setTab(view);setPage(0);setMessage('');setQuery('')}}}>{staffLabViews[view]}</button>)}
     </nav>}
@@ -120,7 +140,7 @@ export function ScienceLabs({workspaceId,teacher=false}:{workspaceId:string;teac
         <summary>Labs at your campuses ({data.rooms.length})</summary>
         <ul>{data.rooms.map(room=><li key={room.id}>{roomLabel(room.id)}</li>)}</ul>
       </details>}
-      {tab==='bookings' && <div className="science-lab-toolbar">
+      {tab==='bookings' && !pendingOnly && <div className="science-lab-toolbar">
         <button type="button" className="button" aria-label="Previous day" data-direction="previous" onClick={()=>goToDate(shiftSchoolDate(date,-1))}><Icon name="chevron" size={16}/></button>
         <label className="science-lab-date"><span>Schedule date</span><input type="date" value={date} onChange={event=>goToDate(event.target.value)}/></label>
         <button type="button" className="button" aria-label="Next day" onClick={()=>goToDate(shiftSchoolDate(date,1))}><Icon name="chevron" size={16}/></button>
@@ -133,6 +153,7 @@ export function ScienceLabs({workspaceId,teacher=false}:{workspaceId:string;teac
           <div className="science-lab-time"><strong>{booking.startsAt}</strong><span>{booking.endsAt}</span></div>
           <div className="science-lab-record">
             <h3>{booking.title}</h3>
+            {pendingOnly && <p><time dateTime={booking.date}>{dateLabel(booking.date,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</time></p>}
             <p>{booking.className} · {roomById.has(booking.roomId)?roomLabel(booking.roomId):booking.roomName}{!teacher && ' · '+booking.teacherName}</p>
             {booking.declineReason && <p>{booking.declineReason}</p>}
             {booking.practical && <details className="science-lab-booking-plan">
@@ -142,14 +163,14 @@ export function ScienceLabs({workspaceId,teacher=false}:{workspaceId:string;teac
             </details>}
           </div>
           <div className="science-lab-controls">
-            <Badge tone={booking.status==='approved'?'sage':'neutral'}>{statusLabels[booking.status]}</Badge>
+            <Badge tone={booking.status==='approved'?'sage':computer && booking.status==='pending'?'sand':'neutral'}>{statusLabels[booking.status]}</Badge>
             {teacher && booking.date>=data.today && booking.canCancel &&
               <button type="button" className="text-button" onClick={()=>open('cancel_booking',{booking})}>Cancel booking</button>}
             {!teacher && booking.status==='pending' && <>
               <button type="button" className="text-button" onClick={()=>open('decline_booking',{booking})}>Decline</button>
               {booking.date>=data.today && <button type="button" className="button" onClick={()=>open('approve_booking',{booking})}>Approve</button>}
             </>}
-            {!teacher && booking.status==='approved' && <button type="button" className="button" onClick={()=>open('issue',{booking})}>Issue equipment</button>}
+            {!teacher && !computer && booking.status==='approved' && <button type="button" className="button" onClick={()=>open('issue',{booking})}>Issue equipment</button>}
           </div>
         </li>)}
         {tab==='equipment' && data.equipment.map(equipment=><li className="science-lab-row" key={equipment.id}>
@@ -192,6 +213,7 @@ export function ScienceLabs({workspaceId,teacher=false}:{workspaceId:string;teac
       </div>}
     </>}
     {editor && data && <LabEditor key={editor.id+editor.action} editor={editor} data={data} date={date} endpoint={endpoint} workspaceId={workspaceId}
+      computer={computer}
       busy={busy} error={error} onSave={save} onClose={()=>{if (!busy) setEditor(undefined)}}/>}
   </section>;
 }
@@ -206,8 +228,8 @@ function LabSearch({search,onSearch,practicals=false}:{search:string;onSearch:(v
   </form>;
 }
 
-function LabEditor({editor,data,date,endpoint,workspaceId,busy,error,onSave,onClose}:{
-  editor:Editor;data:LabPage;date:string;endpoint:string;workspaceId:string;busy:boolean;error:string;
+function LabEditor({editor,data,date,endpoint,workspaceId,computer,busy,error,onSave,onClose}:{
+  editor:Editor;data:LabPage;date:string;endpoint:string;workspaceId:string;computer:boolean;busy:boolean;error:string;
   onSave:(event:FormEvent<HTMLFormElement>)=>void;onClose:()=>void;
 }) {
   const {action,booking,equipment,issue,practical}=editor;
@@ -228,7 +250,10 @@ function LabEditor({editor,data,date,endpoint,workspaceId,busy,error,onSave,onCl
     Math.min(selectedEquipment.available,requirement.quantity-(requirement.issued ?? 0)):0;
   const maxDate=shiftSchoolDate(data.today,90);
   const bookingDate=date>=data.today && date<=maxDate?date:data.today;
-  return <Modal title={practical?'Edit practical':actionCopy[action][0]} eyebrow="" onClose={onClose} closeOnBackdrop={!busy} className="science-lab-dialog">
+  const editorTitle=computer && action==='add_room'?'Add a computer lab'
+    :computer && action==='request_booking'?'Request a computer-lab slot'
+    :practical?'Edit practical':actionCopy[action][0];
+  return <Modal title={editorTitle} eyebrow="" onClose={onClose} closeOnBackdrop={!busy} className="science-lab-dialog">
     <div className="modal-body">
       {booking && <p className="science-lab-context"><strong>{booking.title}</strong> · {booking.className} · {booking.roomName} · {dateLabel(booking.date)} · {booking.startsAt}–{booking.endsAt}</p>}
       {equipment && <p className="science-lab-context"><strong>{equipment.name}</strong> · {equipment.quantity} in stock</p>}
@@ -247,8 +272,9 @@ function LabEditor({editor,data,date,endpoint,workspaceId,busy,error,onSave,onCl
               {data.rooms.filter(room=>room.campusId===classes.find(schoolClass=>schoolClass.id===classId)?.campusId)
                 .map(room=><option key={room.id} value={room.id}>{room.name}</option>)}
             </select></Field>
-            {roomId ? <LabPracticalChoice key={classId+':'+roomId} endpoint={endpoint} workspaceId={workspaceId} roomId={roomId} classId={classId}
-              title={title} setTitle={setTitle}/> : <SessionTitle title={title} setTitle={setTitle}/>}
+            {!computer && roomId ? <LabPracticalChoice key={classId+':'+roomId} endpoint={endpoint} workspaceId={workspaceId} roomId={roomId} classId={classId}
+              title={title} setTitle={setTitle}/> : <SessionTitle title={title} setTitle={setTitle}
+                placeholder={computer?'e.g. Spreadsheet practice':undefined}/>}
             <Field label="Date"><input type="date" name="date" defaultValue={bookingDate} min={data.today} max={maxDate} required/></Field>
             <div className="science-lab-field-row">
               <Field label="Start time"><input type="time" name="startsAt" required/></Field>
@@ -257,7 +283,7 @@ function LabEditor({editor,data,date,endpoint,workspaceId,busy,error,onSave,onCl
           </>}
           {action==='save_practical' && <LabPracticalFields data={data} practical={practical} endpoint={endpoint} workspaceId={workspaceId}/>}
           {action==='add_room' && <>
-            <Field label="Lab name"><input name="name" maxLength={80} required placeholder="e.g. Physics lab"/></Field>
+            <Field label="Lab name"><input name="name" maxLength={80} required placeholder={computer?'e.g. Computer lab 1':'e.g. Physics lab'}/></Field>
             <Field label="Campus"><select name="campusId" required defaultValue={data.campuses.length===1?data.campuses[0].id:''}>
               <option value="">Select a campus</option>{data.campuses.map(campus=><option key={campus.id} value={campus.id}>{campus.name}</option>)}
             </select></Field>

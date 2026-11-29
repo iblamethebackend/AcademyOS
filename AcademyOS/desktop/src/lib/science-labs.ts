@@ -2,6 +2,7 @@ export const staffLabViews = {bookings:'Schedule',equipment:'Equipment',practica
 export type LabView = keyof typeof staffLabViews;
 export const teacherLabActions = ['request_booking','cancel_booking'] as const;
 export const staffLabActions = ['add_room','approve_booking','decline_booking','add_equipment','save_practical','restock','issue','record_return'] as const;
+export const computerLabActions = ['add_room','approve_booking','decline_booking'] as const;
 export type LabAction = typeof teacherLabActions[number] | typeof staffLabActions[number];
 
 export type LabRoom = {id:string;name:string;campusId:string};
@@ -24,4 +25,5 @@ export type LabIssue = {
 export type LabPage = {
   rooms:LabRoom[];campuses:LabCampus[];classes:LabClass[];grades:string[];today:string;
   bookings:LabBooking[];equipment:LabEquipment[];issues:LabIssue[];practicals:LabPractical[];hasMore:boolean;
+  computerSummary?:{todayBookings:number;pending:number}|null;
 };

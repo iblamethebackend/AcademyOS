@@ -7,6 +7,7 @@ import {
 import {dateLabel} from '@/lib/teacher/model';
 import {SchoolItLicences} from './school-it-licences';
 import {SchoolItNetworkBackups} from './school-it-network-backups';
+import {ScienceLabs} from './science-labs';
 import {ItPasswordResetQueue} from './it-password-reset-requests';
 import {SportsPagination} from './sports-pe';
 import {Badge,Field,Modal} from './ui';
@@ -108,6 +109,7 @@ export function SchoolIt({workspaceId}:{workspaceId:string}) {
       <SportsPagination page={page} hasMore={data?.hasMore} onChange={setPage} loading={loading}/></>}
     </section>
     <SchoolItNetworkBackups key={campus?.id??'assigned'} workspaceId={workspaceId} campusId={campus?.id}/>
+    <ScienceLabs key={'computer-'+(campus?.id??'assigned')} workspaceId={workspaceId} campusId={campus?.id} computer/>
     <ItPasswordResetQueue workspaceId={workspaceId}/>
     {editor && data && <ItEditor key={editor.id} workspaceId={workspaceId} editor={editor} campuses={data.campuses}
       selectedCampus={campus?.id} onClose={()=>setEditor(undefined)} onSaved={(savedCampus,savedStatus)=>{

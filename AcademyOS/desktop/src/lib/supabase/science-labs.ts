@@ -2,7 +2,7 @@ import 'server-only';
 import type {NextRequest} from 'next/server';
 import {academicToday,shiftSchoolDate} from '@/lib/academic-timetable';
 import {schoolClassName} from '@/lib/classes';
-import {staffLabActions,staffLabViews,teacherLabActions,type LabAction} from '@/lib/science-labs';
+import {computerLabActions,staffLabActions,staffLabViews,teacherLabActions,type LabAction} from '@/lib/science-labs';
 import {validTaskDate} from '@/lib/staff-tasks';
 import {isSameOrigin} from '@/lib/request-origin';
 import {workspaceIdPattern} from '@/lib/workspace-roles';
@@ -10,16 +10,19 @@ import {academicReply,academicScope,type AcademicScope} from './academic-timetab
 import {familyStorageMissing} from './family-access';
 import {staffCampuses} from './staff';
 
-type LabAccess = 'teacher' | 'labs';
+type LabAccess = 'teacher' | 'labs' | 'school_it';
+type LabKind = 'science' | 'computer';
 
-function labError(error:unknown) {
+function labError(error:unknown,kind:LabKind) {
   const {code,message} = (error ?? {}) as {code?:string;message?:string};
+  if (code==='42501') return academicReply({error:message||'This lab is outside your school assignments.'},403);
   if (code==='40001' && message) return academicReply({error:message},409);
   if (code==='22023' && message) return academicReply({error:message},400);
   if (code==='23505') return academicReply({error:'That lab name or equipment code is already in use.'},409);
   if (code==='23514' || code==='23502') return academicReply({error:'Check the lab details and try again.'},400);
-  if (familyStorageMissing(error)) return academicReply({error:'Science labs is waiting for the school database update.'},503);
-  return academicReply({error:'Science labs could not be reached. Try again shortly.'},503);
+  const label=kind==='computer'?'Computer-lab bookings':'Science labs';
+  if (familyStorageMissing(error)) return academicReply({error:label+' will be available after the school database update.'},503);
+  return academicReply({error:label+' could not be reached. Try again shortly.'},503);
 }
 
 function teacherClasses(scope:AcademicScope) {
@@ -30,7 +33,7 @@ function teacherClasses(scope:AcademicScope) {
   });
 }
 
-export async function readLabs(request:NextRequest,access:LabAccess) {
+export async function readLabs(request:NextRequest,access:LabAccess,kind:LabKind='science') {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId') ?? '';
   const view=params.get('view') ?? 'bookings';
@@ -39,10 +42,16 @@ export async function readLabs(request:NextRequest,access:LabAccess) {
   const room=params.get('room');
   const query=(params.get('q') ?? '').trim();
   const classId=params.get('class');
+  const campus=params.get('campus');
+  const computer=kind==='computer';
+  const teacher=access==='teacher';
   const teacherPractical=access==='teacher' && view==='practicals';
   const roomView=['equipment','practical_equipment','practicals'].includes(view);
-  if (!workspaceIdPattern.test(workspaceId) || (!Object.hasOwn(staffLabViews,view) && view!=='practical_equipment') ||
-      (access==='teacher' && view!=='bookings' && !teacherPractical) || (date!==null && !validTaskDate(date)) ||
+  const validView=computer ? view==='bookings' || (!teacher && view==='pending')
+    : (Object.hasOwn(staffLabViews,view) || view==='practical_equipment') && (!teacher || view==='bookings' || teacherPractical);
+  if (!workspaceIdPattern.test(workspaceId) || !validView ||
+      (computer && campus!==null && (teacher || !cleanText(campus,64))) ||
+      (date!==null && (!validTaskDate(date) || date.startsWith('0000-'))) ||
       (room!==null && (!roomView || !uuid(room))) || (query && !roomView) ||
       (teacherPractical && (!room || !cleanText(classId,64))) || (view==='practical_equipment' && !room) ||
       query.length>100 || query.includes('\0') || !Number.isInteger(page) || page<0 || page>10000)
@@ -51,7 +60,14 @@ export async function readLabs(request:NextRequest,access:LabAccess) {
     const scope=await academicScope(workspaceId,access);
     if (scope.failure) return scope.failure;
     const today=academicToday(scope.state);
-    const classes=access==='teacher'?teacherClasses(scope):[];
+    const classes=teacher?teacherClasses(scope):[];
+    if (computer) {
+      const {data,error}=await scope.admin.rpc('academyos_read_computer_labs',{
+        p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
+        p_teacher:teacher,p_campus:campus,p_view:view,p_today:today,p_date:date??today,p_page:page,
+      });
+      return error?labError(error,kind):academicReply({equipment:[],issues:[],practicals:[],grades:[],...data,classes,today});
+    }
     const chosenClass=teacherPractical?classes.find(schoolClass=>schoolClass.id===classId):undefined;
     if (teacherPractical && !chosenClass) return academicReply({error:'Choose one of your assigned classes.'},403);
     const campuses=(access==='teacher'
@@ -61,9 +77,9 @@ export async function readLabs(request:NextRequest,access:LabAccess) {
       p_workspace:workspaceId,p_campuses:campuses.map(campus=>campus.id),p_view:view,
       p_date:date ?? today,p_page:page,p_requester:access==='teacher'?scope.userId:null,p_room:room,p_query:query,p_grade:chosenClass?.grade ?? null,
     });
-    return error?labError(error):academicReply({practicals:[],...data,campuses,classes,grades:access==='labs'?scope.state.academic.grades:[],today});
+    return error?labError(error,kind):academicReply({practicals:[],...data,campuses,classes,grades:access==='labs'?scope.state.academic.grades:[],today});
   } catch (error) {
-    return labError(error);
+    return labError(error,kind);
   }
 }
 
@@ -168,11 +184,12 @@ function actionValues(action:LabAction,body:Record<string,unknown>,today:string)
   }
 }
 
-export async function writeLabs(request:NextRequest,access:LabAccess) {
+export async function writeLabs(request:NextRequest,access:LabAccess,kind:LabKind='science') {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,id,action}=body ?? {};
-  const allowed:readonly string[]=access==='teacher'?teacherLabActions:staffLabActions;
+  const teacher=access==='teacher';
+  const allowed:readonly string[]=teacher?teacherLabActions:kind==='computer'?computerLabActions:staffLabActions;
   if (!uuid(workspaceId) || !uuid(id) || !allowed.includes(action))
     return academicReply({error:'Choose a valid lab action.'},400);
   try {
@@ -180,16 +197,22 @@ export async function writeLabs(request:NextRequest,access:LabAccess) {
     if (scope.failure) return scope.failure;
     const today=academicToday(scope.state);
     let values;
-    try { values=actionValues(action,body,today); }
-    catch (error) {
+    try {
+      values=actionValues(action,body,today);
+      if (kind==='computer' && action==='request_booking' && body.practicalId)
+        return academicReply({error:'Enter a session title for this computer-lab booking.'},400);
+    } catch (error) {
       return academicReply({error:error instanceof Error?error.message:'Check the lab details.'},400);
     }
-    const {error}=await scope.admin.rpc('academyos_write_labs_with_practicals',{
+    const args={
       p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
       p_action:action,p_id:id,p_today:today,p_values:values,
-    });
-    return error?labError(error):academicReply({saved:true});
+    };
+    const {error}=kind==='computer'
+      ? await scope.admin.rpc('academyos_write_computer_labs',{...args,p_teacher:teacher})
+      : await scope.admin.rpc('academyos_write_labs_with_practicals',args);
+    return error?labError(error,kind):academicReply({saved:true});
   } catch (error) {
-    return labError(error);
+    return labError(error,kind);
   }
 }

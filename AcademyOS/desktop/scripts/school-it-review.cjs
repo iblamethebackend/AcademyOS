@@ -12,14 +12,21 @@ const members = [
   {id:'both-tech',name:'IT and library',role:'Library',actor:uuid(7)},
   {id:'owner',name:'School Admin',role:'School IT',actor:owner},
   {id:'unassigned',name:'Unassigned technician',role:'School IT',actor:uuid(8)},
+  {id:'teacher-two',name:'Another teacher',role:'Teacher',actor:uuid(9)},
+  {id:'science-tech',name:'Science lab assistant',role:'Science Labs',actor:uuid(10)},
 ].map(member=>({...member,status:'Active',email:member.id+'@example.test'}));
 const configuration = {
   members:members.map(({actor,...member})=>member),
   campuses:[
-    {id:'north',name:'North campus',staffIds:['north-tech','teacher','both-tech','owner']},
+    {id:'north',name:'North campus',staffIds:['north-tech','teacher','both-tech','owner','science-tech']},
     {id:'south',name:'South campus',staffIds:['south-tech'],inChargeId:'both-tech'},
   ],
-  classes:[{id:'class-north',campusId:'north',classTeacherId:'teacher'},{id:'class-south',campusId:'south',subjectTeachers:[{memberId:'teacher'}]}],
+  classes:[
+    {id:'class-north',grade:'9',section:'A',campusId:'north',classTeacherId:'teacher',subjectTeachers:[{memberId:'teacher-two'}]},
+    {id:'class-south',grade:'9',section:'B',campusId:'south',subjectTeachers:[{memberId:'teacher'}]},
+    {id:'class-third',grade:'10',section:'A',campusId:'north',classTeacherId:'teacher-two'},
+    {id:'class-fourth',grade:'10',section:'B',campusId:'north',classTeacherId:'teacher'},
+  ],
   roleAssignments:[{memberId:'both-tech',userId:uuid(7),roles:['School IT']}],
 };
 const ticket = {title:'Library Wi-Fi',description:'Access point offline',priority:'urgent',status:'open'};
@@ -36,6 +43,8 @@ const deny = (promise,code='42501') => assert.rejects(promise,error=>error.code=
       create role anon;
       create role authenticated;
       create role service_role bypassrls;
+      create schema auth;
+      create table auth.users(id uuid primary key);
       create table public.academyos_workspaces(id uuid primary key,owner_id uuid,revision integer,configuration jsonb);
       create table public.academyos_invitations(workspace_id uuid,user_id uuid,member_id text,email text,status text);
       grant select,update on public.academyos_workspaces,public.academyos_invitations to service_role;
@@ -49,11 +58,20 @@ const deny = (promise,code='42501') => assert.rejects(promise,error=>error.code=
     await db.exec(fs.readFileSync(migrations+'20261202010000_it_software_licences.sql','utf8'));
     await db.exec(fs.readFileSync(migrations+'20261202020000_it_password_reset_requests.sql','utf8'));
     await db.exec(fs.readFileSync(migrations+'20261202030000_it_network_backup_status.sql','utf8'));
+    await db.exec(fs.readFileSync(migrations+'20261126043000_science_labs.sql','utf8'));
+    await db.exec(fs.readFileSync(migrations+'20261126053000_lab_practical_templates.sql','utf8'));
     await db.query('insert into public.academyos_workspaces values ($1,$3,1,$4),($2,$3,1,$4)',[school,otherSchool,owner,configuration]);
+    for (const member of members) {
+      await db.query('insert into auth.users values($1)',[member.actor]);
+    }
     for (const member of members.filter(member=>member.id!=='owner')) {
       await db.query("insert into public.academyos_invitations values($1,$3,$4,$5,'accepted'),($2,$3,$4,$5,'accepted')",
         [school,otherSchool,member.actor,member.id,member.email]);
     }
+    // Seed a pre-existing science room before the new room-kind column is added.
+    const scienceRoom=uuid(79);
+    await db.query("insert into public.academyos_lab_rooms(id,workspace_id,campus_id,name) values($1,$2,'north','Science lab')",[scienceRoom,school]);
+    await db.exec(fs.readFileSync(migrations+'20261202040000_it_computer_lab_bookings.sql','utf8'));
     await db.exec('set role service_role');
 
     async function rpc(name,member,args,{workspace=school,actor=members.find(person=>person.id===member)?.actor,revision=1}={}) {
@@ -266,7 +284,87 @@ const deny = (promise,code='42501') => assert.rejects(promise,error=>error.code=
     assert.equal(updated.intervalHours,1);
     assert.equal(updated.overdue,true);
 
+    const labToday='2026-11-29',tomorrow='2026-11-30';
+    const northLab=uuid(80),northLabTwo=uuid(81),southLab=uuid(82);
+    const booking=uuid(83),conflictingRoom=uuid(84),conflictingClass=uuid(85),conflictingTeacher=uuid(86),nextBooking=uuid(87);
+    const scienceRead=async (teacher=false)=>{
+      const {rows:[row]}=await db.query(
+        "select public.academyos_read_labs_with_practicals($1,array['north'],'bookings',$2,0,$3,null,'',null) as result",
+        [school,labToday,teacher?uuid(6):null]
+      );
+      return row.result;
+    };
+    const labs=(member,{teacher=false,campus=null,view='bookings',date=labToday,page=0,...context}={})=>
+      rpc('read_computer_labs',member,[teacher,campus,view,labToday,date,page],context);
+    const labWrite=(member,teacher,action,id,values,context)=>
+      rpc('write_computer_labs',member,[teacher,action,id,labToday,values],context);
+    const scienceWrite=(member,action,id,values)=>
+      rpc('write_labs_with_practicals',member,[action,id,labToday,values]);
+    const northSlot={roomId:northLab,classId:'class-north',title:'Spreadsheets',date:labToday,startsAt:'09:00',endsAt:'10:00'};
+    const addLab=(member,id,campusId,name)=>labWrite(member,false,'add_room',id,{campusId,name});
+    await addLab('north-tech',northLab,'north','Computer lab 1');
+    await addLab('north-tech',northLab,'north','Computer lab 1');
+    await addLab('north-tech',northLabTwo,'north','Computer lab 2');
+    await addLab('south-tech',southLab,'south','South computer lab');
+    await deny(addLab('north-tech',uuid(89),'south','Outside campus'),'22023');
+    await deny(labs('north-tech',{campus:'south'}));
+    await deny(labs('science-tech'));
+    await deny(labs('north-tech',{teacher:true}));
+    await deny(labs('teacher',{teacher:true,view:'pending'}),'22023');
+    await deny(labWrite('teacher',true,'approve_booking',booking,{}));
+    await deny(labWrite('north-tech',false,'request_booking',booking,northSlot));
+    await deny(labWrite('teacher',true,'request_booking',booking,{...northSlot,roomId:southLab}),'22023');
+    await deny(labWrite('teacher-two',true,'request_booking',booking,{...northSlot,classId:'class-fourth'}),'22023');
+    await deny(labWrite('teacher',true,'request_booking',booking,{...northSlot,roomId:scienceRoom}),'22023');
+    await deny(scienceWrite('teacher','request_booking',booking,{...northSlot,labKind:'computer'}),'22023');
+
+    await labWrite('teacher',true,'request_booking',booking,northSlot);
+    await labWrite('teacher',true,'request_booking',booking,northSlot);
+    await labWrite('teacher-two',true,'request_booking',conflictingRoom,{...northSlot,classId:'class-third',title:'Typing'});
+    await labWrite('teacher-two',true,'request_booking',conflictingClass,{...northSlot,roomId:northLabTwo});
+    await labWrite('teacher',true,'request_booking',conflictingTeacher,{...northSlot,roomId:northLabTwo,classId:'class-fourth'});
+    await labWrite('teacher',true,'request_booking',nextBooking,{...northSlot,date:tomorrow});
+    assert.deepEqual((await labs('teacher',{teacher:true})).bookings.map(row=>row.id),[booking,conflictingTeacher]);
+    assert.deepEqual((await labs('north-tech')).computerSummary,{todayBookings:0,pending:5});
+    assert.deepEqual((await labs('north-tech',{view:'pending'})).bookings.map(row=>row.id),
+      [booking,conflictingRoom,conflictingClass,conflictingTeacher,nextBooking]);
+    assert.equal((await labs('north-tech',{view:'pending',page:1})).bookings.length,0);
+    assert.deepEqual((await labs('south-tech',{view:'pending'})).bookings,[]);
+    assert.deepEqual((await labs('both-tech',{campus:'south'})).rooms.map(row=>row.id),[southLab]);
+    assert.deepEqual((await labs('north-tech',{workspace:otherSchool})).rooms,[]);
+    await deny(labWrite('south-tech',false,'approve_booking',booking,{}),'22023');
+    await deny(labWrite('south-tech',false,'decline_booking',booking,{reason:'Outside campus'}),'22023');
+    await deny(scienceWrite('science-tech','approve_booking',booking,{}),'22023');
+    await deny(scienceWrite('science-tech','save_practical',uuid(90),{roomId:northLab,title:'Computer practice',equipment:[],practicalRevision:0}),'22023');
+    await deny(labWrite('teacher-two',true,'cancel_booking',booking,{}),'22023');
+
+    await labWrite('north-tech',false,'approve_booking',booking,{});
+    await labWrite('north-tech',false,'approve_booking',booking,{});
+    for (const conflict of [conflictingRoom,conflictingClass,conflictingTeacher]) {
+      await deny(labWrite('north-tech',false,'approve_booking',conflict,{}),'40001');
+    }
+    assert.deepEqual((await labs('north-tech')).computerSummary,{todayBookings:1,pending:4});
+    await labWrite('north-tech',false,'decline_booking',conflictingRoom,{reason:'Room is booked'});
+    assert.equal((await labs('teacher-two',{teacher:true})).bookings[0].declineReason,'Room is booked');
+    const adjacent=uuid(88);
+    await labWrite('teacher-two',true,'request_booking',adjacent,{...northSlot,classId:'class-third',startsAt:'10:00',endsAt:'11:00'});
+    await labWrite('north-tech',false,'approve_booking',adjacent,{});
+    assert.deepEqual((await labs('north-tech')).computerSummary,{todayBookings:2,pending:3});
+    await deny(scienceWrite('teacher','request_booking',uuid(91),{...northSlot,roomId:scienceRoom}),'40001');
+    await scienceWrite('teacher','request_booking',uuid(91),{...northSlot,roomId:scienceRoom,startsAt:'10:00',endsAt:'11:00'});
+    await scienceWrite('science-tech','approve_booking',uuid(91),{});
+    assert.deepEqual((await scienceRead()).rooms.map(row=>row.id),[scienceRoom]);
+    assert.deepEqual((await scienceRead(true)).bookings.map(row=>row.id),[uuid(91)]);
+    assert.deepEqual((await labs('north-tech')).rooms.map(row=>row.id),[northLab,northLabTwo]);
+    await labWrite('teacher',true,'cancel_booking',booking,{});
+    await labWrite('north-tech',false,'approve_booking',conflictingClass,{});
+    assert.deepEqual((await labs('north-tech')).computerSummary,{todayBookings:2,pending:2});
+    assert.equal((await labs('teacher',{teacher:true})).bookings[0].status,'cancelled');
+
     await db.exec('set role authenticated');
+    await deny(labs('teacher',{teacher:true}));
+    await deny(labWrite('north-tech',false,'approve_booking',nextBooking,{}));
+    await deny(db.query('select * from public.academyos_lab_bookings'));
     for (const table of ['network_outages','backup_jobs','backup_runs']) {
       await deny(db.query('select * from public.academyos_it_'+table));
     }
@@ -289,6 +387,8 @@ const deny = (promise,code='42501') => assert.rejects(promise,error=>error.code=
     await deny(resetList('north-tech',{view:'queue'}));
     await deny(infrastructure('north-tech'));
     await deny(writeStatus('north-tech','add_job',uuid(70),'north',jobSpec));
+    await deny(labs('north-tech'));
+    await deny(labWrite('north-tech',false,'approve_booking',nextBooking,{}));
     const revised = structuredClone(configuration);
     revised.campuses[0].staffIds = revised.campuses[0].staffIds.filter(id=>id!=='both-tech');
     revised.roleAssignments.push({memberId:'owner',userId:owner,roles:['School IT']});
@@ -300,6 +400,6 @@ const deny = (promise,code='42501') => assert.rejects(promise,error=>error.code=
     assert.deepEqual((await resetList('both-tech',{view:'queue',revision:2})).records.map(record=>record.id),[southReset]);
     await deny(reviewReset('both-tech',teacherNext,'review',null,{revision:2}));
     await deny(infrastructure('both-tech',{revision:2,view:'runs',job:northJob}));
-    console.log('PASS: campus-scoped IT records, licence expiry, password resets, outage lifecycle, backup health and history, revocation, and client grants.');
+    console.log('PASS: campus-scoped IT records, licence expiry, password resets, outage lifecycle, backup health and history, scoped computer-lab bookings, conflicts with science labs, revocation, and client grants.');
   } finally {await db.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
