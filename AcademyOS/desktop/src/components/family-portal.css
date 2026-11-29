@@ -124,9 +124,22 @@
   .family-switch select, .family-admin :is(select,input,textarea) { font-size: 16px; }
 }
 
-.family-transport-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 12px; }
-.family-panel .family-transport-heading h2 { margin: 0; }
-.family-transport-heading button { min-height: 44px; }
+.family-transport-heading, .family-boarding-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 12px; }
+.family-panel :is(.family-transport-heading,.family-boarding-heading) h2 { margin: 0; }
+.family-transport-heading button, .family-boarding-heading button { min-height: 44px; }
+.family-boarding-summary {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 12px 20px;
+  margin: 0;
+}
+.family-boarding-summary > div { min-width: 0; border-top: 1px solid var(--line); padding-top: 8px; }
+.family-boarding-summary dt { color: var(--muted); font-size: .8125rem; }
+.family-boarding-summary dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.family-boarding-summary dd p { margin-top: 4px; }
+@media (max-width: 660px) {
+  .family-boarding-summary { grid-template-columns: minmax(0,1fr); }
+}
 .family-transport-body { display: grid; gap: 16px; }
 .family-transport-body h3 small { margin-inline-start: 6px; font-weight: 500; }
 .family-transport-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 20px; margin: 8px 0 0; }

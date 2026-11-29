@@ -14,6 +14,7 @@ const members=[
   {id:'unassigned',name:'Unassigned warden',role:'Hostel & meals',actor:uuid(8)},
 ].map(member=>({...member,status:'Active',email:member.id+'@example.test'}));
 const configuration={
+  brand:{parentPortal:true},
   members:members.map(({actor,...member})=>member),
   campuses:[
     {id:'north',name:'North campus',staffIds:['north-warden','teacher','additional-warden','owner']},
@@ -42,6 +43,9 @@ async function main() {
       create table public.academyos_workspaces(id uuid primary key,owner_id uuid,revision integer,configuration jsonb);
       create table public.academyos_invitations(workspace_id uuid,user_id uuid,member_id text,email text,status text);
       grant select,update on public.academyos_workspaces,public.academyos_invitations to service_role;
+      create table public.academyos_family_links(id uuid primary key,workspace_id uuid,student_id text,role text,
+       email text,user_id uuid,accepted_at timestamptz,revoked_at timestamptz);
+      grant select,insert,update on public.academyos_family_links to service_role;
     `);
     for (const [file,helper] of [
       ['20261126021900_shared_approvals.sql','academyos_approval_campuses'],
@@ -60,6 +64,7 @@ async function main() {
     await db.exec(fs.readFileSync('supabase/migrations/20261202080000_hostel_mess_planning.sql','utf8'));
     await db.exec(fs.readFileSync('supabase/migrations/20261202090000_hostel_incident_reporting.sql','utf8'));
     await db.exec(fs.readFileSync('supabase/migrations/20261202100000_hostel_night_roll_call.sql','utf8'));
+    await db.exec(fs.readFileSync('supabase/migrations/20261202110000_family_hostel_boarding.sql','utf8'));
     await db.query('insert into public.academyos_workspaces values($1,$3,1,$4),($2,$3,1,$4)',[school,otherSchool,owner,configuration]);
     for (const member of members.filter(member=>member.id!=='owner')) {
       await db.query("insert into public.academyos_invitations values($1,$3,$4,$5,'accepted'),($2,$3,$4,$5,'accepted')",
@@ -356,11 +361,67 @@ const tomorrow='2026-11-30',porridge='Oat porridge\nBananas',changedBreakfast='I
     assert.deepEqual((await readRoll('north-warden')).counts,{present:1,absent:1,onLeave:0,unaccounted:1});
     assert.deepEqual((await readRoll('north-warden',{view:'unaccounted'})).records.map(row=>[row.studentId,row.status]),[['a','absent']]);
 
-    await leave('north-warden','request',rollLeaveId,{...trip,assignmentId:secondAssignment});
+    const guardian=uuid(100),anotherGuardian=uuid(101),email='guardian@example.test',otherEmail='other@example.test';
+    const childLink=uuid(102),siblingLink=uuid(103),otherLink=uuid(104),pendingLink=uuid(105),
+      revokedLink=uuid(106),studentLink=uuid(107),differentSchoolLink=uuid(108),removedLink=uuid(109);
+    await db.query(`
+      insert into public.academyos_family_links values
+       ($1,$9,'b','guardian',$12,$11,now(),null),
+       ($2,$9,'a','guardian',$12,$11,now(),null),
+       ($3,$9,'c','guardian',$13,$14,now(),null),
+       ($4,$9,'b','guardian',$12,null,null,null),
+       ($5,$9,'b','guardian',$12,$11,now(),now()),
+       ($6,$9,'b','student',$12,$11,now(),null),
+       ($7,$10,'b','guardian',$12,$11,now(),null),
+       ($8,$9,'removed-student','guardian',$12,$11,now(),null)
+    `,[childLink,siblingLink,otherLink,pendingLink,revokedLink,studentLink,differentSchoolLink,removedLink,
+      school,otherSchool,guardian,email,otherEmail,anotherGuardian]);
+    async function parentBoarding(link=childLink,{actor=guardian,address=email,revision=1}={}) {
+      return (await db.query('select public.academyos_family_hostel_boarding($1,$2,$3,$4,$5) result',
+        [link,actor,address,revision,timezone])).rows[0].result;
+    }
+
+    assert.deepEqual(await parentBoarding(),{
+      assignment:{campusName:'North campus',roomName:'Room 12',bedLabel:'Bed A'},
+      leave:null,rollCall:{date:night,status:'present'},
+    });
+    assert.deepEqual((await parentBoarding(siblingLink)).rollCall,{date:night,status:'absent'});
+    assert.equal((await parentBoarding(siblingLink)).assignment.bedLabel,'Bed B');
+    assert.equal(await parentBoarding(otherLink),null);
+    assert.equal(await parentBoarding(childLink,{actor:anotherGuardian}),null);
+    assert.equal(await parentBoarding(childLink,{address:otherEmail}),null);
+    assert.equal(await parentBoarding(childLink,{revision:2}),null);
+    for (const link of [pendingLink,revokedLink,studentLink,removedLink]) assert.equal(await parentBoarding(link),null);
+
+    await db.query(`
+      insert into public.academyos_hostel_roll_call(workspace_id,campus_id,student_id,assignment_id,night_date,status,marked_by,marked_at)
+      values($1,'south','c',$2,$3::date-1,'present',$4,now()-interval '1 day')
+    `,[school,southAssignment,night,uuid(5)]);
+    const {rows:[priorNight]}=await db.query("select ($1::date-1)::text as date",[night]);
+    assert.deepEqual(await parentBoarding(otherLink,{actor:anotherGuardian,address:otherEmail}),{
+      assignment:{campusName:'South campus',roomName:'Room 12',bedLabel:'Bed A'},
+      leave:null,rollCall:{date:priorNight.date,status:'present'},
+    });
+    const emptyBoarding={assignment:null,leave:null,rollCall:null};
+    assert.deepEqual(await parentBoarding(differentSchoolLink),emptyBoarding);
+    await db.query("update public.academyos_workspaces set revision=2,configuration=jsonb_set(configuration,'{brand,parentPortal}','false') where id=$1",
+      [otherSchool]);
+    assert.equal(await parentBoarding(differentSchoolLink,{revision:2}),null);
+
+    await leave('north-warden','request',rollLeaveId,{...trip,assignmentId:secondAssignment,reason:'PRIVATE LEAVE NOTE'});
+    assert.equal((await parentBoarding()).leave.status,'pending');
     await leave('north-warden','approve',rollLeaveId);
+    assert.equal((await parentBoarding()).leave.status,'approved');
+    assert.equal((await parentBoarding()).rollCall.status,'present');
     assert.deepEqual((await readRoll('north-warden',{view:'leave'})).records,[]);
     assert.equal((await readRoll('north-warden')).counts.present,1);
     await leave('north-warden','depart',rollLeaveId);
+    const {leave:parentLeave,rollCall:parentRoll}=await parentBoarding();
+    assert.equal(parentLeave.status,'on_leave');
+    assert.ok(parentLeave.expectedReturnAt);
+    assert.deepEqual(Object.keys(parentLeave).sort(),['expectedReturnAt','returnedAt','startsAt','status']);
+    assert.deepEqual(parentRoll,{date:night,status:'on_leave'});
+    assert.doesNotMatch(JSON.stringify(await parentBoarding()),/PRIVATE LEAVE NOTE|Ira Patel|Asha Patel|markedBy/);
     let outTonight=(await readRoll('north-warden',{view:'leave'})).records[0];
     assert.equal(outTonight.status,'on_leave');
     assert.equal(outTonight.overdue,false);
@@ -373,7 +434,10 @@ const tomorrow='2026-11-30',porridge='Oat porridge\nBananas',changedBreakfast='I
     outTonight=(await readRoll('north-warden',{view:'unaccounted'})).records.find(row=>row.studentId==='b');
     assert.equal(outTonight.status,'on_leave');
     assert.equal(outTonight.overdue,true);
+    assert.equal((await parentBoarding()).leave.status,'overdue');
     await leave('north-warden','return',rollLeaveId);
+    assert.equal((await parentBoarding()).leave.status,'returned');
+    assert.deepEqual((await parentBoarding()).rollCall,{date:night,status:'awaiting_recheck'});
     const recheck=(await readRoll('north-warden',{view:'unaccounted'})).records.find(row=>row.studentId==='b');
     assert.equal(recheck.status,'unmarked');
     assert.equal(recheck.expectedReturnAt,null);
@@ -381,6 +445,7 @@ const tomorrow='2026-11-30',porridge='Oat porridge\nBananas',changedBreakfast='I
     await rollMark('north-warden',secondAssignment,'present',1);
     assert.deepEqual((await readRoll('north-warden')).records.map(row=>[row.status,row.revision]),[['absent',1],['present',2]]);
     assert.equal((await readRoll('north-warden')).counts.unaccounted,1);
+    assert.deepEqual((await parentBoarding()).rollCall,{date:night,status:'present'});
     assert.deepEqual((await readRoll('north-warden',{page:1})).records,[]);
 
     const {rows:history}=await db.query('select assigned_by,released_by from public.academyos_hostel_assignments where id=$1',[firstAssignment]);
@@ -397,6 +462,10 @@ const tomorrow='2026-11-30',porridge='Oat porridge\nBananas',changedBreakfast='I
     assert.equal(transferred.reference,null);
     assert.deepEqual((await readMess('north-warden',{revision:2})).records.map(row=>row.studentId),['b']);
     assert.equal((await read('owner',{revision:2})).counts.rooms,1);
+    assert.deepEqual(await parentBoarding(siblingLink,{revision:2}),emptyBoarding);
+    assert.equal((await parentBoarding(childLink,{revision:2})).leave.status,'returned');
+    await db.query('update public.academyos_family_links set revoked_at=now() where id=$1',[childLink]);
+    assert.equal(await parentBoarding(childLink,{revision:2}),null);
     assert.deepEqual((await readRoll('north-warden',{revision:2})).records.map(row=>row.studentId),['b']);
     await deny(rollMark('north-warden',thirdAssignment,'present',1,{revision:2}));
     assert.equal((await incidents('north-warden',{revision:2,incident:northIncident})).boarders[0].name,'Asha Patel');
@@ -421,10 +490,11 @@ const tomorrow='2026-11-30',porridge='Oat porridge\nBananas',changedBreakfast='I
     await deny(incidents('owner',{revision:2}));
     await deny(incidentWrite('owner','report',invalidIncident,null,report,{revision:2}));
     await deny(readRoll('owner',{revision:2}));
+    await deny(parentBoarding(siblingLink,{revision:2}));
     await deny(rollMark('owner',secondAssignment,'absent',2,{revision:2}));
     await deny(db.query("select public.academyos_hostel_roll_call_leave($1,'north','a',now())",[school]));
     for (const table of ['rooms','beds','assignments','leave','mess_attendance','mess_menus','incidents','incident_boarders','incident_followups','roll_call']) await deny(db.query('select * from public.academyos_hostel_'+table));
-    console.log('PASS: hostel campus and role scope, room and bed register, occupancy filters, student lookup, duplicate assignments, release, transfer privacy, leave review, overnight boundaries, campus-scoped per-meal attendance, dated meal menus with revision checks, campus-scoped incident reporting and follow-ups, and night roll call with approved leave, overdue returns and the morning rollover.');
+    console.log('PASS: hostel campus and role scope, room and bed register, occupancy filters, student lookup, duplicate assignments, release, transfer privacy, leave review, overnight boundaries, campus-scoped per-meal attendance, dated meal menus with revision checks, campus-scoped incident reporting and follow-ups, night roll call and campus-scoped boarding details for linked parents.');
   } finally {await db.close()}
 }
 
