@@ -58,6 +58,7 @@ async function main() {
     await db.exec(fs.readFileSync('supabase/migrations/20261202060000_hostel_leave_approvals.sql','utf8'));
     await db.exec(fs.readFileSync('supabase/migrations/20261202070000_hostel_mess_attendance.sql','utf8'));
     await db.exec(fs.readFileSync('supabase/migrations/20261202080000_hostel_mess_planning.sql','utf8'));
+    await db.exec(fs.readFileSync('supabase/migrations/20261202090000_hostel_incident_reporting.sql','utf8'));
     await db.query('insert into public.academyos_workspaces values($1,$3,1,$4),($2,$3,1,$4)',[school,otherSchool,owner,configuration]);
     for (const member of members.filter(member=>member.id!=='owner')) {
       await db.query("insert into public.academyos_invitations values($1,$3,$4,$5,'accepted'),($2,$3,$4,$5,'accepted')",
@@ -264,6 +265,61 @@ const tomorrow='2026-11-30',porridge='Oat porridge\nBananas',changedBreakfast='I
     await write('north-warden','release',firstAssignment,northRoom,northBed,{});
     await write('north-warden','assign',thirdAssignment,northRoom,northBedTwo,{studentId:'a'});
     assert.equal((await read('north-warden')).counts.occupied,2);
+    const northIncident=uuid(70),southIncident=uuid(71),invalidIncident=uuid(72),firstFollowup=uuid(73),secondFollowup=uuid(74);
+    const incidents=(member,{campus=null,incident=null,view='all',page=0,...scope}={})=>
+      rpc('read_hostel_incidents',member,[campus,incident,view,page,timezone],scope);
+    const incidentWrite=(member,action,id,incident,values,scope)=>
+      rpc('write_hostel_incident',member,[action,id,incident,timezone,values],scope);
+    const report={campusId:'north',assignmentIds:[secondAssignment,thirdAssignment],occurredAt:'2026-10-01T21:15',
+      title:'Quiet hours dispute',details:'Separated the two boarders.\nBoth returned to their rooms.'};
+    const followup={task:'Check in with the boarders',dueOn:'2026-10-02'};
+    await deny(incidents('teacher'));
+    await deny(incidents('north-warden',{campus:'south'}));
+    assert.deepEqual((await incidents('unassigned')).records,[]);
+    await deny(incidentWrite('unassigned','report',invalidIncident,null,report));
+    await deny(incidentWrite('north-warden','report',invalidIncident,null,{...report,assignmentIds:[southAssignment]}));
+    await deny(incidentWrite('north-warden','report',invalidIncident,null,{...report,assignmentIds:[firstAssignment]}));
+    await deny(incidentWrite('north-warden','report',invalidIncident,null,{...report,assignmentIds:[thirdAssignment,thirdAssignment]}),'22023');
+    await deny(incidentWrite('north-warden','report',invalidIncident,null,{...report,occurredAt:'2099-01-01T00:10'}),'22023');
+    await deny(incidents('north-warden',{incident:invalidIncident})); // A failed student check rolls back the report.
+
+    await incidentWrite('north-warden','report',northIncident,null,report);
+    await incidentWrite('north-warden','report',northIncident,null,{...report,assignmentIds:[thirdAssignment,secondAssignment]});
+    await deny(incidentWrite('north-warden','report',northIncident,null,{...report,title:'Different report'}),'40001');
+    await incidentWrite('south-warden','report',southIncident,null,{...report,campusId:'south',assignmentIds:[southAssignment],title:'South campus incident'});
+    await deny(incidents('north-warden',{incident:southIncident}));
+    await deny(incidents('north-warden',{incident:northIncident,workspace:otherSchool}));
+    assert.deepEqual((await incidents('north-warden')).records.map(item=>item.id),[northIncident]);
+    assert.equal((await incidents('additional-warden')).records.length,2);
+    assert.equal((await incidents('north-warden')).records[0].details,undefined);
+    const northDetail=await incidents('north-warden',{incident:northIncident});
+    assert.equal(new Date(northDetail.occurredAt).toISOString(),'2026-10-01T15:45:00.000Z');
+    assert.equal(northDetail.details,report.details);
+    assert.deepEqual(northDetail.boarders.map(item=>item.name),['Asha Patel','Ishaan Patel']);
+
+    await deny(incidentWrite('south-warden','add_followup',firstFollowup,northIncident,followup));
+    await deny(incidentWrite('north-warden','add_followup',firstFollowup,northIncident,{...followup,dueOn:'2026-09-30'}),'22023');
+    await incidentWrite('north-warden','add_followup',firstFollowup,northIncident,followup);
+    await incidentWrite('north-warden','add_followup',firstFollowup,northIncident,followup);
+    await deny(incidentWrite('north-warden','add_followup',firstFollowup,northIncident,{...followup,task:'Different task'}),'40001');
+    await incidentWrite('south-warden','add_followup',secondFollowup,southIncident,{...followup,dueOn:'2026-10-01'});
+    const queue=await incidents('additional-warden',{view:'pending'});
+    assert.equal(queue.pendingCount,2);
+    assert.deepEqual(queue.records.map(({id,openCount,overdueCount,nextDue})=>[id,openCount,overdueCount,nextDue]),[
+      [southIncident,1,1,'2026-10-01'],[northIncident,1,1,'2026-10-02'],
+    ]);
+    await deny(incidentWrite('north-warden','complete_followup',secondFollowup,northIncident,{outcome:'Wrong incident'}));
+    await deny(incidentWrite('north-warden','complete_followup',firstFollowup,northIncident,{outcome:' \n '}),'22023');
+    const completion={outcome:'Both reported the issue resolved.'};
+    await incidentWrite('north-warden','complete_followup',firstFollowup,northIncident,completion);
+    await incidentWrite('north-warden','complete_followup',firstFollowup,northIncident,completion);
+    await deny(incidentWrite('additional-warden','complete_followup',firstFollowup,northIncident,{outcome:'Conflicting result'}),'40001');
+    assert.equal((await incidents('north-warden',{view:'pending'})).pendingCount,0);
+    const [completed]= (await incidents('north-warden',{incident:northIncident})).followups;
+    assert.ok(completed.completedAt);
+    assert.equal(completed.outcome,completion.outcome);
+    assert.deepEqual((await incidents('additional-warden',{page:1})).records,[]);
+
     const {rows:history}=await db.query('select assigned_by,released_by from public.academyos_hostel_assignments where id=$1',[firstAssignment]);
     assert.deepEqual(history,[{assigned_by:uuid(4),released_by:uuid(4)}]);
 
@@ -278,9 +334,13 @@ const tomorrow='2026-11-30',porridge='Oat porridge\nBananas',changedBreakfast='I
     assert.equal(transferred.reference,null);
     assert.deepEqual((await readMess('north-warden',{revision:2})).records.map(row=>row.studentId),['b']);
     assert.equal((await read('owner',{revision:2})).counts.rooms,1);
+    assert.equal((await incidents('north-warden',{revision:2,incident:northIncident})).boarders[0].name,'Asha Patel');
+    await deny(incidents('south-warden',{revision:2,incident:northIncident}));
     await db.query("update public.academyos_invitations set status='revoked' where workspace_id=$1 and member_id='north-warden'",[school]);
     await deny(read('north-warden',{revision:2}));
     await deny(readMenus('north-warden',{revision:2}));
+    await deny(incidents('north-warden',{revision:2,incident:northIncident}));
+    await deny(incidentWrite('north-warden','add_followup',uuid(75),northIncident,followup,{revision:2}));
     await deny(saveMenu('north-warden','north','dinner','Soup',0,{revision:2}));
     await deny(write('north-warden','release',thirdAssignment,northRoom,northBedTwo,{},{revision:2}));
 
@@ -292,8 +352,10 @@ const tomorrow='2026-11-30',porridge='Oat porridge\nBananas',changedBreakfast='I
     await deny(mark('owner',secondAssignment,'lunch','present',0,{revision:2}));
     await deny(readMenus('owner',{revision:2}));
     await deny(saveMenu('owner','north','dinner','Soup',0,{revision:2}));
-    for (const table of ['rooms','beds','assignments','leave','mess_attendance','mess_menus']) await deny(db.query('select * from public.academyos_hostel_'+table));
-    console.log('PASS: hostel campus and role scope, room and bed register, occupancy filters, student lookup, duplicate assignments, release, transfer privacy, leave review, overnight boundaries, campus-scoped per-meal attendance, and dated meal menus with revision checks.');
+    await deny(incidents('owner',{revision:2}));
+    await deny(incidentWrite('owner','report',invalidIncident,null,report,{revision:2}));
+    for (const table of ['rooms','beds','assignments','leave','mess_attendance','mess_menus','incidents','incident_boarders','incident_followups']) await deny(db.query('select * from public.academyos_hostel_'+table));
+    console.log('PASS: hostel campus and role scope, room and bed register, occupancy filters, student lookup, duplicate assignments, release, transfer privacy, leave review, overnight boundaries, campus-scoped per-meal attendance, dated meal menus with revision checks, and campus-scoped incident reporting and follow-ups.');
   } finally {await db.close()}
 }
 

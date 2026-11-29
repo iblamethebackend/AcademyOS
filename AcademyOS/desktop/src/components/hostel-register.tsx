@@ -4,6 +4,7 @@ import {useDeferredValue,useEffect,useRef,useState,type FormEvent} from 'react';
 import {
   hostelBedFilters,type HostelBed,type HostelBedFilter,type HostelCampus,type HostelPage,type HostelRegister,type HostelRoom,type HostelStudent,
 } from '@/lib/hostel';
+import {HostelIncidents} from './hostel-incidents';
 import {HostelLeave} from './hostel-leave';
 import {HostelMessAttendance} from './hostel-mess-attendance';
 import {HostelMessPlanning} from './hostel-mess-planning';
@@ -158,6 +159,7 @@ export function HostelBoard({workspaceId}:{workspaceId:string}) {
       </>}
     </section>
     <HostelLeave key={'leave:'+campus} workspaceId={workspaceId} campus={campus}/>
+    <HostelIncidents key={'incidents:'+campus} workspaceId={workspaceId} campus={campus}/>
     <HostelMessPlanning key={'menu:'+campus} workspaceId={workspaceId} campus={campus}/>
     <HostelMessAttendance key={'mess:'+campus} workspaceId={workspaceId} campus={campus}/>
     {editor && <HostelEditor key={editor.action+editor.id} workspaceId={workspaceId} editor={editor}
