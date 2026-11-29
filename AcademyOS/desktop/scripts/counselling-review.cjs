@@ -167,6 +167,8 @@ async function main() {
     await checkWellbeing(db,rpc);
     await db.exec('drop trigger blocking_audit on public.academyos_counselling_audit');
     await checkParentSummaries(db,rpc);
+    await db.exec('drop trigger blocking_audit on public.academyos_counselling_audit');
+    await checkLeadershipTrends(db,rpc);
   } finally {
     await db.close();
   }
@@ -603,6 +605,118 @@ async function checkParentSummaries(db,rpc) {
   await deny(()=>db.query('select * from public.academyos_counselling_summary_recipients'));
   await db.exec('reset role');
   console.log('PASS counselling parent summary scope, distinct recipient links, withdrawal, and fail-closed audits.');
+}
+
+async function checkLeadershipTrends(db,rpc) {
+  await db.exec(migration('20261201230000_counselling_leadership_trends.sql'));
+  const setup=structuredClone(configuration);
+  setup.campuses[0].name='North Campus';
+  setup.campuses[0].staffIds.push('director');
+  setup.campuses[1].name='South Campus';
+  setup.campuses[1].staffIds=setup.campuses[1].staffIds.filter(id=>id!=='director');
+  const principal=key(120);
+  setup.members.push({id:'principal',role:'Principal',name:'Fixture Principal',email:'principal@example.test',status:'Active'});
+  setup.campuses[1].inChargeId='principal';
+  await db.query("insert into public.academyos_invitations values($1,'principal',$2,'principal@example.test','accepted')",[school,principal]);
+  const northIds=Array.from({length:9},(_,i)=>'north-case-'+i);
+  const southIds=Array.from({length:3},(_,i)=>'south-case-'+i);
+  const [months]=(await db.query("select (date_trunc('month',statement_timestamp() at time zone 'Asia/Kolkata')-interval '1 month'+interval '10 hours')::timestamp at time zone 'Asia/Kolkata' last, "
+    +"(date_trunc('month',statement_timestamp() at time zone 'Asia/Kolkata')-interval '2 months'+interval '10 hours')::timestamp at time zone 'Asia/Kolkata' previous")).rows;
+
+  let sequence=200;
+  async function referral(id,when,workspace) {
+    await db.query("insert into public.academyos_counselling_referrals(id,workspace_id,student_id,class_id,teacher_member_id,teacher_actor_id,reason,created_at) values($1,$2,$3,'red','teacher',$4,'Sensitive referral reason',$5)",
+      [key(sequence++),workspace,id,people.teacher.actor,when]);
+  }
+  for(const [ids,classIndex,member] of [[northIds,0,'north'],[southIds,1,'south']]) {
+    const campus=setup.campuses[classIndex].id;
+    for(const [i,id] of ids.entries()) {
+      setup.students.push({id,name:'Sensitive fixture '+id});
+      setup.classes[classIndex].studentIds.push(id);
+      const theme=i<5?'academic_pressure':'peer_relationships';
+      const workspaceIds= i===0 && classIndex===0?[school,otherSchool]:[school];
+      for (const workspace of workspaceIds) {
+        await db.query('insert into public.academyos_counselling_cases(workspace_id,student_id,campus_id,counsellor_member_id,counsellor_actor_id,reporting_theme) values($1,$2,$3,$4,$5,$6)',
+          [workspace,id,campus,member,people[member].actor,theme]);
+        await referral(id,i<5?months.last:months.previous,workspace);
+        if (i===5) await referral(id,months.last,workspace);
+      }
+    }
+  }
+  await db.query('update public.academyos_workspaces set configuration=$2 where id in ($1,$3)',[school,setup,otherSchool]);
+
+  const leadership=(member='director',role='Director',options) => rpc('counselling_leadership_trends',member,[role],options);
+  const themes=(member='north')=>rpc('counselling_case_themes',member,[0]);
+  const setTheme=(id,theme,old,member='north')=>rpc('set_counselling_case_theme',member,[id,theme,old]);
+  const summary=await leadership();
+  assert.deepEqual(Object.keys(summary),['campuses']);
+  assert.equal(summary.campuses.length,1);
+  const [northCampus]=summary.campuses;
+  assert.deepEqual(Object.keys(northCampus).sort(),['campusId','campusName','caseCount','months','themes']);
+  assert.equal(northCampus.campusName,'North Campus');
+  assert.equal(northCampus.caseCount,11); // Nine fixtures plus the existing cases for ami and sam.
+  assert.deepEqual(northCampus.months.map(month=>month.count),[null,null,null,5]);
+  assert.deepEqual(northCampus.themes,['academic_pressure']);
+  assert(!JSON.stringify(summary).match(/Sensitive|north-case-|studentId|notes|peer_relationships/));
+  assert.equal((await leadership('principal','Principal',{actor:principal})).campuses[0].campusName,'South Campus');
+  const [southern]=(await leadership('principal','Principal',{actor:principal})).campuses;
+  assert.equal(southern.caseCount,null);
+  assert(southern.months.every(month=>month.count===null));
+  assert.deepEqual(southern.themes,[]);
+  assert.equal((await leadership('director','Director',{workspace:otherSchool})).campuses[0].caseCount,null);
+  await deny(()=>leadership('teacher'));
+  await deny(()=>leadership('north','Counsellor'));
+  await deny(()=>leadership('director','Principal'));
+  await deny(()=>leadership('director','Director',{revision:0}),'40001');
+  await deny(()=>themes('director'));
+  await deny(()=>setTheme(northIds[0],'other','academic_pressure','alternate'));
+  await deny(()=>setTheme(northIds[0],'unknown','academic_pressure'),'22023');
+  await deny(()=>setTheme(northIds[0],'wellbeing','peer_relationships'),'40001');
+
+  assert.equal((await themes()).records.find(item=>item.id===northIds[0]).theme,'academic_pressure');
+  await setTheme(northIds[0],null,'academic_pressure');
+  await setTheme(northIds[0],null,'academic_pressure');
+  assert.deepEqual((await leadership()).campuses[0].themes,[]);
+  await setTheme(northIds[0],'peer_relationships',null);
+  assert.deepEqual((await leadership()).campuses[0].themes,['peer_relationships']);
+  // A total of nine minus five published openings would disclose the remaining four cases.
+  const smallRemainder=structuredClone(setup);
+  smallRemainder.classes[0].studentIds=smallRemainder.classes[0].studentIds.filter(id=>!northIds.slice(7).includes(id));
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,smallRemainder]);
+  const [hiddenTotal]=(await leadership()).campuses;
+  assert.equal(hiddenTotal.caseCount,null);
+  assert.equal(hiddenTotal.months.at(-1).count,5);
+
+  const moved=structuredClone(setup);
+  moved.classes[0].studentIds=moved.classes[0].studentIds.filter(id=>id!==northIds[0]);
+  moved.classes[1].studentIds.push(northIds[0]);
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,moved]);
+  assert.equal((await leadership()).campuses[0].caseCount,10);
+  await deny(()=>setTheme(northIds[0],null,'peer_relationships'));
+  moved.campuses[0].staffIds=moved.campuses[0].staffIds.filter(id=>id!=='director');
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,moved]);
+  assert.deepEqual((await leadership()).campuses,[]);
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,setup]);
+
+  const audit=(await db.query("select actor_id,purpose,disclosed from public.academyos_counselling_audit where purpose in ('leadership.trends','case_theme.list','case_theme.update')")).rows;
+  assert(audit.some(row=>row.purpose==='leadership.trends'&&row.actor_id===people.director.actor&&
+    JSON.stringify(row.disclosed.summary)===JSON.stringify(summary)));
+  assert(audit.filter(row=>row.purpose==='leadership.trends').every(row=>!JSON.stringify(row.disclosed).match(/Sensitive|north-case-|studentId|notes/)));
+  assert(audit.some(row=>row.purpose==='case_theme.list'&&row.disclosed.rows.includes(northIds[0])));
+  assert.equal(audit.filter(row=>row.purpose==='case_theme.update').length,2);
+
+  await db.exec('create trigger blocking_audit before insert on public.academyos_counselling_audit for each row execute function suppress_counselling_audit()');
+  await deny(()=>leadership(),'55000');
+  await deny(()=>themes(),'55000');
+  await deny(()=>setTheme(northIds[0],'other','peer_relationships'),'55000');
+  assert.equal((await db.query('select reporting_theme from public.academyos_counselling_cases where workspace_id=$1 and student_id=$2',
+    [school,northIds[0]])).rows[0].reporting_theme,'peer_relationships');
+  await db.exec('set role authenticated');
+  await deny(()=>leadership());
+  await db.exec('reset role; set role service_role');
+  await deny(()=>db.query('select reporting_theme from public.academyos_counselling_cases'));
+  await db.exec('reset role');
+  console.log('PASS audited leadership aggregates, campus isolation, first-referral counts, small-group suppression, and scoped theme edits.');
 }
 
 main().catch(error=>{console.error(error);process.exitCode=1});

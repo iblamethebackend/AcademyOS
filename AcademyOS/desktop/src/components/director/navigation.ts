@@ -1,6 +1,6 @@
 import {
   Activity, ArrowLeftRight, Award, CalendarDays, ClipboardCheck, FileChartColumn, FileText, House,
-  Inbox, Megaphone, NotebookPen, Trophy, TriangleAlert, UserRoundPlus, UsersRound, WalletCards, Wrench,
+  Inbox, Megaphone, MessageCircle, NotebookPen, Trophy, TriangleAlert, UserRoundPlus, UsersRound, WalletCards, Wrench,
 } from 'lucide-react';
 import type {NavigationGroup,NavigationItem} from '../ui/workspace-navigation-shell';
 
@@ -32,6 +32,7 @@ export const directorGroups = [
     {id:'facilities',label:'Facilities & Stores',href:'/director/facilities',icon:Wrench,legacy:[]},
     {id:'transport-incidents',label:'Transport incidents',href:'/director/transport-incidents',icon:TriangleAlert,legacy:[]},
     {id:'medical-room',label:'Medical Room',href:'/director/medical-room',icon:Activity,legacy:[]},
+    {id:'counselling-trends',label:'Counselling trends',href:'/director/counselling-trends',icon:MessageCircle,legacy:[]},
   ]},
   {items:[
     {id:'approvals-inbox',label:'Approvals inbox',href:'/director/approvals-inbox',icon:Inbox,legacy:['approvals-inbox','approvals']},

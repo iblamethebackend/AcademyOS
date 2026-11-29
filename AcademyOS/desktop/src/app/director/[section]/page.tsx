@@ -18,6 +18,7 @@ import {SportsFitness} from '@/components/sports-fitness';
 import {SportsBookings} from '@/components/sports-bookings';
 import {TransportIncidentInbox} from '@/components/transport-incidents';
 import {MedicalRoomSummary} from '@/components/medical-room';
+import {CounsellingLeadershipTrends} from '@/components/counselling-leadership-trends';
 import {DirectorSportsSummary} from '@/components/sports-pe';
 import {DirectorMarks} from '@/components/director-marks';
 import {DirectorFamilyNotices} from '@/components/director-family-notices';
@@ -70,6 +71,7 @@ export default async function Page({params,searchParams}:Props) {
     facilities: <><DirectorFacilities workspaceId={workspaceId}/><DirectorSafetyAudits workspaceId={workspaceId}/><SportsBookings workspaceId={workspaceId} facilities readOnly/><DirectorFacilitiesAssets workspaceId={workspaceId}/><DirectorStores workspaceId={workspaceId}/><StorePurchases workspaceId={workspaceId} view="director"/></>,
     'transport-incidents': <TransportIncidentInbox workspaceId={workspaceId} audience="director"/>,
     'medical-room': <MedicalRoomSummary workspaceId={workspaceId} audience="director"/>,
+    'counselling-trends': <CounsellingLeadershipTrends workspaceId={workspaceId} audience="director"/>,
     'family-notices': <DirectorFamilyNotices workspaceId={workspaceId}/>,
   };
   return <div className="director-page">

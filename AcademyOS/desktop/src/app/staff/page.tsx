@@ -42,6 +42,7 @@ import {StaffAttendance} from '@/components/staff-attendance';
 import {HrPayroll} from '@/components/hr-payroll';
 import {hrRole} from '@/lib/hr';
 import {MedicalRoom,MedicalRoomSummary} from '@/components/medical-room';
+import {CounsellingLeadershipTrends} from '@/components/counselling-leadership-trends';
 import {medicalRole} from '@/lib/medical-room';
 import {CounsellingDashboard} from '@/components/counselling-dashboard';
 import {counsellorRole} from '@/lib/counselling';
@@ -78,7 +79,8 @@ export default async function Page(){
  return <StaffWorkspaceFrame workspaceId={account.workspaceId} school={account.school} session={account.academicYear} name={account.member.name} role={account.member.role} anchors={[
   ...(principal?[{id:'approvals',label:'Approvals inbox',href:'#approvals-inbox',icon:'check'},
     {id:'transport-incidents',label:'Transport incidents',href:'#transport-incident-inbox',icon:'shield'},
-    {id:'medical-room-summary',label:'Medical Room activity',href:'#medical-room-summary',icon:'shield'}]:[]),
+    {id:'medical-room-summary',label:'Medical Room activity',href:'#medical-room-summary',icon:'shield'},
+    {id:'counselling-trends',label:'Counselling trends',href:'#counselling-leadership-trends',icon:'chat'}]:[]),
   ...(counsellor?[{id:'counselling',label:'Counselling',href:'#counselling',icon:'chat'}]:[]),
   ...(safeguardingLead?[{id:'safeguarding',label:'Safeguarding inbox',href:'#safeguarding',icon:'shield'}]:[]),
   ...(medical?[{id:'medical-room',label:'Medical Room',href:'#medical-room',icon:'shield'},
@@ -129,7 +131,7 @@ export default async function Page(){
  {label:'Assigned classes',value:account.classes.length,note:account.department},
  {label:'Open tasks',value:account.tasks.filter(t=>t.status!=='Completed').length,note:'Work awaiting completion'},
  ]}/>}
-  {principal&&<><MedicalRoomSummary workspaceId={account.workspaceId} audience="principal"/><TransportIncidentAlerts workspaceId={account.workspaceId} audience="principal"/><TransportIncidentInbox workspaceId={account.workspaceId} audience="principal"/><ApprovalsInbox workspaceId={account.workspaceId} view="principal"/><StorePurchases workspaceId={account.workspaceId} view="principal"/></>}
+  {principal&&<><MedicalRoomSummary workspaceId={account.workspaceId} audience="principal"/><CounsellingLeadershipTrends workspaceId={account.workspaceId} audience="principal"/><TransportIncidentAlerts workspaceId={account.workspaceId} audience="principal"/><TransportIncidentInbox workspaceId={account.workspaceId} audience="principal"/><ApprovalsInbox workspaceId={account.workspaceId} view="principal"/><StorePurchases workspaceId={account.workspaceId} view="principal"/></>}
   {admissions&&<AdmissionsBoard workspaceId={account.workspaceId}/>}
   {finance&&<><FinanceLedger workspaceId={account.workspaceId}/><StorePurchases workspaceId={account.workspaceId} view="finance"/></>}
   {library&&<LibraryCirculation workspaceId={account.workspaceId}/>}
