@@ -17,6 +17,7 @@ import {FamilyCampConsent,FamilyConsentReminders} from './family-camp-consent';
 import {FamilyCampHistory} from './family-camp-history';
 import {FamilyVaccinationAlert} from './family-vaccination-alert';
 import {FamilyHealthProfile} from './medical-health-profile';
+import {StudentWellbeingCheckIn} from './student-wellbeing-check-in';
 
 const endpoint = '/api/family';
 const homeworkStatus = {not_received:'Not received',received:'Received',graded:'Graded'};
@@ -108,12 +109,14 @@ function StudentDay({link,guardian,child,review}:{link:string;guardian:boolean;c
       <a href="#family-attendance">Attendance</a><a href="#family-timetable">Timetable</a>
       <a href="#family-homework">Homework</a><a href="#family-notices">Notices</a>
       <a href="#family-report-cards">Report cards</a><a href="#family-library">Library</a>
+      {!guardian&&<a href="#family-wellbeing">Wellbeing check-in</a>}
       {guardian && <><a href="#family-ride-alerts">Ride alerts</a><a href="#family-transport">Transport</a><a href="#family-medical-visits">Medical Room</a><a href="#family-camp-consent">Vaccination consent</a><a href="#family-camp-history">Camp history</a><a href="#family-health-profile">Health profile</a><a href="#family-fees">Fees</a><a href="#family-certificates">Certificates</a></>}
     </nav>
     {guardian && <><FamilyVaccinationAlert link={link} onView={camp=>{
       setCampHistory({open:true,camp});
       requestAnimationFrame(()=>document.getElementById('family-camp-history-title')?.focus());
     }}/><FamilyTransportAlerts link={link}/></>}
+    {!guardian&&<StudentWellbeingCheckIn link={link}/>}
     <div className="family-day-grid">
       <section className="family-panel" id="family-attendance" aria-labelledby="family-attendance-title">
         <h2 id="family-attendance-title">Attendance</h2>

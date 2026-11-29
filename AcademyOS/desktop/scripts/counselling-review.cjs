@@ -163,6 +163,8 @@ async function main() {
     await checkCareerGuidance(db,rpc,refer,dates);
     await db.exec('drop trigger blocking_audit on public.academyos_counselling_audit');
     await checkSafeguarding(db,rpc);
+    await db.exec('drop trigger blocking_audit on public.academyos_counselling_audit');
+    await checkWellbeing(db,rpc);
   } finally {
     await db.close();
   }
@@ -376,6 +378,110 @@ async function checkSafeguarding(db,rpc) {
   await deny(()=>read('extra',role,caseId,why),'55000');
   await db.exec('reset role');
   console.log('PASS safeguarding caseload and recipient isolation, break-glass justification and audit, role revocation, and status transitions.');
+}
+
+async function checkWellbeing(db,rpc) {
+  await db.exec('create table public.academyos_family_links(id uuid primary key,workspace_id uuid,student_id text,role text,email text,user_id uuid,accepted_at timestamptz,revoked_at timestamptz)');
+  await db.exec(migration('20261201210000_counselling_wellbeing_checkins.sql'));
+  const setup=structuredClone(configuration);
+  setup.brand={studentPortal:true,studentPortalMinGrade:8};
+  for (const student of setup.students) student.grade='Grade 9';
+  setup.students.push({id:'young',name:'Too young',grade:'Grade 7'});
+  const students=['ami','w1','w2','w3','w4','w5','w6'];
+  for (const id of students.slice(1)) {
+    setup.students.push({id,name:'Fixture '+id,grade:'Class 9'});
+    setup.classes[0].studentIds.push(id);
+    await db.query('insert into public.academyos_counselling_cases(workspace_id,student_id,campus_id,counsellor_member_id,counsellor_actor_id) values($1,$2,$3,$4,$5)',
+      [school,id,'north-campus',id==='w6'?'alternate':'north',id==='w6'?people.alternate.actor:people.north.actor]);
+  }
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,setup]);
+
+  const link=key(81),guardianLink=key(82),pendingLink=key(83),youngLink=key(84),otherLink=key(85);
+  const actor=key(91),guardian=key(92),other=key(93);
+  async function addLink(id,student,role,user,email,accepted=true) {
+    await db.query('insert into public.academyos_family_links values($1,$2,$3,$4,$5,$6,case when $7 then now() end,null)',
+      [id,school,student,role,email,user,accepted]);
+  }
+  await addLink(link,'ami','student',actor,'student@example.test');
+  await addLink(guardianLink,'ami','guardian',guardian,'guardian@example.test');
+  await addLink(pendingLink,'sam','student',actor,'student@example.test',false);
+  await addLink(youngLink,'young','student',actor,'student@example.test');
+  await addLink(otherLink,'w1','student',other,'other@example.test');
+  const result = async (...args) => (await db.query('select public.academyos_student_wellbeing($1,$2,$3,$4,$5,$6) as result',args)).rows[0].result;
+  const checkIn = (week=null,mood=null,work=null) => result(link,actor,'student@example.test',week,mood,work);
+  const readTrends = (member='north',options) => rpc('wellbeing_trends',member,[],options);
+  const receipt=await checkIn();
+  assert.deepEqual(Object.keys(receipt).sort(),['submitted','weekOf']);
+  assert.equal(receipt.submitted,false);
+  await deny(()=>result(guardianLink,guardian,'guardian@example.test',receipt.weekOf,4,4));
+  await deny(()=>result(link,guardian,'guardian@example.test',null,null,null));
+  await deny(()=>result(link,actor,'different@example.test',null,null,null));
+  await deny(()=>result(pendingLink,actor,'student@example.test',null,null,null));
+  await deny(()=>result(youngLink,actor,'student@example.test',null,null,null));
+  await deny(()=>checkIn(receipt.weekOf,9,4),'22023');
+  const [dates]=(await db.query('select ($1::date-7)::text last,($1::date-14)::text earlier,($1::date-63)::text old',[receipt.weekOf])).rows;
+  await deny(()=>checkIn(dates.last,4,4),'40001');
+
+  const disabled=structuredClone(setup);
+  disabled.brand.studentPortal=false;
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,disabled]);
+  await deny(()=>checkIn());
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,setup]);
+  assert.deepEqual(await checkIn(receipt.weekOf,3,4),{weekOf:receipt.weekOf,submitted:true});
+  assert.equal((await checkIn(receipt.weekOf,5,1)).submitted,true);
+  assert.equal((await checkIn()).submitted,true);
+  const saved=(await db.query('select mood,schoolwork from public.academyos_wellbeing_checkins')).rows;
+  assert.deepEqual(saved,[{mood:3,schoolwork:4}]);
+
+  async function seed(ids,week,workspace=school) {
+    for(const [i,id] of ids.entries()) {
+      await db.query('insert into public.academyos_wellbeing_checkins values($1,$2,$3,$4,$5) on conflict do nothing',
+        [workspace,id,week,i===0?1:4,i===0?1:5]);
+    }
+  }
+  await seed(students.slice(0,5),dates.last);
+  await seed(students.slice(0,4),dates.earlier);
+  await seed(['w6'],dates.earlier);
+  await seed(students.slice(0,5),dates.earlier,otherSchool);
+  await seed(students.slice(0,5),dates.old);
+  await seed(students.slice(0,5),receipt.weekOf);
+  const trends=await readTrends();
+  assert.equal(trends.weeks.length,8);
+  assert.deepEqual(trends.weeks[0],{weekOf:dates.last,mood:3.5,schoolwork:4});
+  assert.deepEqual(trends.weeks[1],{weekOf:dates.earlier,mood:null,schoolwork:null});
+  assert(trends.weeks.slice(2).every(week=>week.mood===null&&week.schoolwork===null));
+  assert((await readTrends('alternate')).weeks.every(week=>week.mood===null));
+  assert((await readTrends('north',{workspace:otherSchool})).weeks.every(week=>week.mood===null));
+  await deny(()=>readTrends('teacher'));
+  await deny(()=>readTrends('director'));
+  await deny(()=>readTrends('north',{revision:0}),'40001');
+  const reassigned=structuredClone(setup);
+  reassigned.classes[0].studentIds=reassigned.classes[0].studentIds.filter(id=>id!=='w4');
+  reassigned.classes[1].studentIds.push('w4');
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,reassigned]);
+  assert.equal((await readTrends()).weeks[0].mood,null);
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,setup]);
+  await db.query('update public.academyos_family_links set revoked_at=now() where id=$1',[link]);
+  await deny(()=>checkIn());
+
+  const audit=(await db.query("select actor_id,purpose,disclosed from public.academyos_counselling_audit where purpose like 'wellbeing.%'")).rows;
+  assert(audit.some(row=>row.actor_id===actor && row.purpose==='wellbeing.student_receipt' && row.disclosed.weekOf===receipt.weekOf));
+  assert(audit.some(row=>row.actor_id===people.north.actor && row.purpose==='wellbeing.trends' && row.disclosed.releasedWeeks.includes(dates.last)));
+  assert(!JSON.stringify(audit).match(/mood|schoolwork|studentId/));
+  await db.exec('create trigger blocking_audit before insert on public.academyos_counselling_audit for each row execute function suppress_counselling_audit()');
+  await deny(()=>readTrends(),'55000');
+  await deny(()=>result(otherLink,other,'other@example.test',null,null,null),'55000');
+  const newLink=key(87);
+  await addLink(newLink,'w5','student',other,'other@example.test');
+  await deny(()=>result(newLink,other,'other@example.test',receipt.weekOf,2,2),'55000');
+  assert.equal((await db.query('select 1 from public.academyos_wellbeing_checkins where student_id=$1 and week_of=$2',['w5',receipt.weekOf])).rows.length,0);
+  await db.exec('set role authenticated');
+  await deny(()=>readTrends());
+  await deny(()=>result(otherLink,other,'other@example.test',null,null,null));
+  await db.exec('reset role; set role service_role');
+  await deny(()=>db.query('select * from public.academyos_wellbeing_checkins'));
+  await db.exec('reset role');
+  console.log('PASS student-only check-ins, immutable weekly submissions, aggregate suppression and scoping, and audit enforcement.');
 }
 
 main().catch(error=>{console.error(error);process.exitCode=1});

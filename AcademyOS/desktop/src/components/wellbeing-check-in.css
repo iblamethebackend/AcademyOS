@@ -1,0 +1,35 @@
+.wellbeing-panel { display: grid; gap: 1rem; }
+.wellbeing-heading h2 { margin: 0; }
+.wellbeing-heading p { margin: .3rem 0 0; color: var(--muted); }
+.wellbeing-form { display: grid; gap: 1rem; margin: 0; }
+.wellbeing-form > p { margin: 0; }
+.wellbeing-questions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr));
+  gap: 1rem;
+}
+.wellbeing-choices { min-width: 0; padding: 0; margin: 0; border: 0; }
+.wellbeing-choices legend { margin-block-end: .45rem; padding: 0; font-weight: 650; }
+.wellbeing-choices label {
+  display: flex; align-items: center; gap: .6rem; min-height: 2.55rem;
+  margin: .25rem 0; padding: .4rem .75rem; cursor: pointer;
+  border: 1px solid var(--line); border-radius: .55rem;
+}
+.wellbeing-choices label:has(input:checked) {
+  border-color: var(--app-accent, var(--action, #146a81));
+  background: var(--action-soft, transparent);
+}
+.wellbeing-choices input { margin: 0; accent-color: var(--app-accent, var(--action, #146a81)); }
+.wellbeing-trend-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.wellbeing-trend-table :is(th,td) {
+  padding: .65rem .35rem;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.wellbeing-trend-table thead th, .wellbeing-suppressed, .wellbeing-score { color: var(--muted); }
+.wellbeing-score { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wellbeing-score strong { color: var(--ink); }
+@media (max-width: 420px) {
+  .wellbeing-trend-table { font-size: .82rem; }
+}

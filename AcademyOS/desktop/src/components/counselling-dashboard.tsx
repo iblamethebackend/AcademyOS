@@ -8,14 +8,15 @@ import type {
 import {CounsellingError,CounsellingPages,counsellingDateLabel as dateLabel,counsellingUrl,saveCounselling} from './counselling-controls';
 import {CounsellingCareerGuidance} from './counselling-career-guidance';
 import {CounsellingSafeguarding} from './counselling-safeguarding';
+import {CounsellingWellbeingTrends} from './counselling-wellbeing-trends';
 import {Modal} from './ui';
 import {useAcademicResource} from './use-academic-resource';
 
 const endpoint = '/api/staff/counselling';
-type ExtraView = 'career'|'safeguarding';
+type ExtraView = 'career'|'safeguarding'|'wellbeing';
 const views: Record<Exclude<CounsellingView,'caseload'>|ExtraView,string> = {
   today:'Today’s sessions',followups:'Pending follow-ups',referrals:'Teacher referrals',
-  upcoming:'Upcoming sessions',past:'Session history',career:'Career guidance',safeguarding:'Safeguarding',
+  upcoming:'Upcoming sessions',past:'Session history',career:'Career guidance',safeguarding:'Safeguarding',wellbeing:'Wellbeing',
 };
 const empty: Record<Exclude<keyof typeof views,ExtraView>,string> = {
   today:'No sessions today.',followups:'No follow-ups are pending.',referrals:'No teacher referrals in your caseload.',
@@ -31,7 +32,7 @@ export function CounsellingDashboard({workspaceId}:{workspaceId:string}) {
   const [record,setRecord] = useState<RecordSelection>();
   const [message,setMessage] = useState('');
   const opener = useRef<HTMLButtonElement>(null);
-  const standardView = view!=='career' && view!=='safeguarding';
+  const standardView = view!=='career' && view!=='safeguarding' && view!=='wellbeing';
   const resource = useAcademicResource<DashboardData<CounsellingSession|CounsellingReferral>>(
     standardView?counsellingUrl(endpoint,workspaceId,{view,page:String(page)}):undefined);
   const data = resource.data;
@@ -63,6 +64,7 @@ export function CounsellingDashboard({workspaceId}:{workspaceId:string}) {
     </nav>
     {view==='career'&&<CounsellingCareerGuidance workspaceId={workspaceId}/>}
     {view==='safeguarding'&&<CounsellingSafeguarding workspaceId={workspaceId} audience="counsellor"/>}
+    {view==='wellbeing'&&<CounsellingWellbeingTrends workspaceId={workspaceId}/>}
     {standardView&&<>
     <CounsellingError error={resource.error} retry={resource.reload}/>
     {message&&<p role="status" className="counselling-message">{message}</p>}
