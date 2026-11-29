@@ -14,6 +14,7 @@ import {counsellorRole} from '@/lib/counselling';
 import {safeguardingLeadRole} from '@/lib/safeguarding';
 import {schoolItRole} from '@/lib/school-it';
 import {hostelRole} from '@/lib/hostel';
+import {canteenRole} from '@/lib/canteen';
 
 export const academicReply = (body: unknown, status = 200) => NextResponse.json(body, {status,headers:{'Cache-Control':'private, no-store'}});
 const periodFields = 'id,class_id,teacher_member_id,cover_teacher_member_id,subject,school_date,starts_at,ends_at,room,revision';
@@ -31,7 +32,7 @@ export function academicDatabaseError(error: unknown) {
   return academicReply({error:'School timetable and attendance could not be reached. Try again shortly.'},503);
 }
 
-export async function academicScope(workspaceId: string, role: 'owner' | 'teacher' | 'office' | 'coverage' | 'principal' | 'director' | 'admissions' | 'finance' | 'library' | 'labs' | 'performing_arts' | 'sports' | 'facilities' | 'transport' | 'hr' | 'medical' | 'counsellor' | 'safeguarding' | 'school_it' | 'hostel' | 'staff') {
+export async function academicScope(workspaceId: string, role: 'owner' | 'teacher' | 'office' | 'coverage' | 'principal' | 'director' | 'admissions' | 'finance' | 'library' | 'labs' | 'performing_arts' | 'sports' | 'facilities' | 'transport' | 'hr' | 'medical' | 'counsellor' | 'safeguarding' | 'school_it' | 'hostel' | 'canteen' | 'staff') {
   const client = await serverSupabase();
   const {data:{user},error:authError} = await client.auth.getUser();
   if (authError || !user?.email_confirmed_at)
@@ -44,7 +45,7 @@ export async function academicScope(workspaceId: string, role: 'owner' | 'teache
     if (!data) return {failure:academicReply({error:'School Admin access is required.'},403)};
     return {admin,userId:user.id,ownerId:user.id,revision:data.revision as number,state:data.configuration as WorkspaceRoleConfiguration,memberId:undefined,teacherId:undefined};
   }
-  const allowedRoles = role === 'staff' ? undefined : role === 'school_it' ? [schoolItRole] : role === 'hostel' ? [hostelRole] : role === 'hr' ? [hrRole] : role === 'medical' ? [medicalRole] : role === 'counsellor' ? [counsellorRole] : role === 'safeguarding' ? [safeguardingLeadRole] : role === 'teacher' ? ['Teacher'] : role === 'office' ? ['Front office']
+  const allowedRoles = role === 'staff' ? undefined : role === 'school_it' ? [schoolItRole] : role === 'hostel' ? [hostelRole] : role === 'canteen' ? [canteenRole] : role === 'hr' ? [hrRole] : role === 'medical' ? [medicalRole] : role === 'counsellor' ? [counsellorRole] : role === 'safeguarding' ? [safeguardingLeadRole] : role === 'teacher' ? ['Teacher'] : role === 'office' ? ['Front office']
     : role === 'principal' ? ['Principal'] : role === 'director' ? ['Director'] : role === 'admissions' ? ['Admissions','Front office']
     : role === 'finance' ? ['Finance'] : role === 'library' ? ['Library'] : role === 'labs' ? ['Science Labs']
     : role === 'performing_arts' ? ['Performing Arts'] : role === 'sports' ? [sportsRole] : role === 'facilities' ? [facilitiesRole] : role === 'transport' ? [transportRole] : ['Front office','Director'];
@@ -66,6 +67,7 @@ export async function academicScope(workspaceId: string, role: 'owner' | 'teache
     : role === 'medical' ? 'An active Medical Room assignment in this school is required.'
     : role === 'school_it' ? 'An active School IT assignment in this school is required.'
     : role === 'hostel' ? 'An active Hostel & meals assignment in this school is required.'
+    : role === 'canteen' ? 'An active Canteen assignment in this school is required.'
     : role === 'staff' ? 'An active staff assignment in this school is required.'
     : role === 'facilities' ? 'An active Facilities & Stores assignment in this school is required.'
     : 'An active Front office or Director assignment in this school is required.'},403)};

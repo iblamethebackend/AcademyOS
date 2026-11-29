@@ -1,0 +1,72 @@
+.canteen { min-width: 0; }
+.canteen .app-summary .app-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.canteen .app-summary .field { width: min(100%, 15rem); margin: 0; }
+.canteen-date { align-items: end; }
+.canteen-date .field { margin: 0; }
+.canteen-feedback { margin-block: 0; overflow-wrap: anywhere; }
+.canteen-feedback p { margin: 0 0 6px; }
+.canteen-feedback button + button { margin-inline-start: 12px; }
+
+.canteen-meals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+.canteen-meal {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.canteen-meal > header, .canteen-dishes li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.canteen-meal h3 { margin: 0; font-size: 1rem; }
+.canteen-meal > p { margin: 12px 0 2px; }
+.canteen-dishes, .canteen-stock { list-style: none; margin: 0; padding: 0; }
+.canteen-dishes { margin-top: 10px; }
+.canteen-dishes li, .canteen-stock li { padding-block: 10px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.canteen-labels { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; font-size: .8rem; }
+.canteen-labels .badge { white-space: normal; }
+
+.canteen-stock { margin: 12px 0; }
+.canteen-stock li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) repeat(2, minmax(0, 1fr)) auto;
+  align-items: center;
+  gap: 8px 16px;
+}
+.canteen-stock li > div { display: grid; gap: 4px; justify-items: start; }
+.canteen-stock li > div > span:not(.badge) { font-size: .8rem; color: var(--muted); }
+.canteen-stock li > div:not(.canteen-stock-name) strong { font-variant-numeric: tabular-nums; }
+
+.canteen-editor .field { margin: 0; }
+.canteen-editor .canteen-allergen-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.canteen-editor fieldset[hidden] { display: none; }
+.canteen-allergen-options legend { padding-inline: 4px; font-size: .875rem; }
+.canteen-check { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: .875rem; }
+.canteen-editor .canteen-check input[type=checkbox] { min-height: 0; margin: 0; flex-shrink: 0; }
+.canteen-remove { margin-inline-end: auto; }
+@media (max-width: 1120px) {
+  .canteen .app-summary .app-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .canteen-meals { grid-template-columns: 1fr; }
+  .canteen-stock li { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .canteen-stock-name { grid-column: 1 / -1; }
+  .canteen-stock li > button { grid-column: 1 / -1; justify-self: start; }
+  .canteen-check { min-height: 44px; }
+}
+@media (max-width: 320px) {
+  .canteen-editor .canteen-allergen-options { grid-template-columns: 1fr; }
+}
