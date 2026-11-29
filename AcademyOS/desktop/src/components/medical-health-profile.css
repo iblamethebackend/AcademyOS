@@ -31,6 +31,13 @@
 }
 .health-profile-contacts small { display: block; margin-top: 2px; }
 .health-profile-contacts a { min-height: 44px; }
+.health-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-width: 0;
+}
 .health-profile-emergency { display: grid; gap: 12px; margin-top: 6px; }
 .health-profile .health-contact-fields { border-top: 1px solid var(--line); padding-top: 10px; }
 .health-contact-fields legend { font-size: .875rem; font-weight: 600; padding-inline-end: 8px; }

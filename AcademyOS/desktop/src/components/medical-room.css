@@ -10,6 +10,7 @@
 .medical-counts div { display: flex; align-items: baseline; gap: 10px; }
 .medical-counts dt { color: var(--muted); }
 .medical-counts dd { margin: 0; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.medical-counts dd small { display: block; font-size: .75rem; font-weight: 400; color: var(--muted); }
 .medical-filters fieldset { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; border: 0; margin: 0; padding: 0; min-width: 0; }
 .medical-filters { align-items: end; }
 .medical-filters:empty { display: none; }

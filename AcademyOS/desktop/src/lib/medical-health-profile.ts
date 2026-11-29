@@ -3,6 +3,9 @@ export const healthFields={
   conditions:'Chronic conditions',
   medications:'Medications',
 } as const;
+export const bloodGroups=['A+','A-','B+','B-','AB+','AB-','O+','O-'] as const;
+export type BloodGroup=typeof bloodGroups[number];
+export const familyDoctorLimit=200;
 export const healthNoteLimit=1000;
 export const emergencyContactLimit=5;
 export const emergencyContactFields={
@@ -13,8 +16,17 @@ export const emergencyContactFields={
 
 export type HealthField=keyof typeof healthFields;
 export type EmergencyContact=Record<keyof typeof emergencyContactFields,string>;
-export type HealthProfileDetails=Record<HealthField,string> & {contacts:EmergencyContact[]};
-export type HealthProfile=HealthProfileDetails & {revision:number;updatedAt:string};
+export type HealthProfileDetails=Record<HealthField,string> & {
+  contacts:EmergencyContact[];
+  bloodGroup?:BloodGroup|'';
+  familyDoctor?:string;
+};
+export type HealthProfile=Omit<HealthProfileDetails,'contacts'> & {
+  contacts:(EmergencyContact & {verifiedAt?:string})[];
+  revision:number;
+  updatedAt:string;
+};
+export type EmergencyContactSummary={studentCount:number;verifiedCount:number};
 export type HealthProfileResponse={profile:HealthProfile|null};
 
 const invalidNote=/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
@@ -31,7 +43,10 @@ export function emergencyPhoneValid(phone:string) {
 export function healthProfileInput(value:unknown):HealthProfileDetails|null {
   if(!value||typeof value!=='object')return null;
   const record=value as Record<string,unknown>;
-  const contacts=record.contacts;
+  const {contacts,bloodGroup,familyDoctor}=record;
+  if(bloodGroup!==undefined && bloodGroup!=='' && !bloodGroups.some(group=>group===bloodGroup))return null;
+  if(familyDoctor!==undefined &&
+    (typeof familyDoctor!=='string'||familyDoctor.trim().length>familyDoctorLimit||invalidContact.test(familyDoctor)))return null;
   if(!Array.isArray(contacts)||contacts.length>emergencyContactLimit)return null;
   const fields={} as Record<HealthField,string>;
   for(const key of notes) {
@@ -52,5 +67,9 @@ export function healthProfileInput(value:unknown):HealthProfileDetails|null {
     if(!emergencyPhoneValid(row.phone))return null;
     clean.push(row);
   }
-  return {...fields,contacts:clean};
+  return {
+    ...fields,contacts:clean,
+    ...(bloodGroup!==undefined?{bloodGroup:bloodGroup as BloodGroup|''}:{}),
+    ...(typeof familyDoctor==='string'?{familyDoctor:familyDoctor.trim()}:{}),
+  };
 }

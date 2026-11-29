@@ -36,6 +36,8 @@ async function guardianProfile(link:string,update?:{profile:HealthProfileDetails
     const {data,error}=update?await admin.rpc('academyos_guardian_update_health_profile',{
       ...identity,p_expected:update.revision,p_allergies:update.profile.allergies,p_conditions:update.profile.conditions,
       p_medications:update.profile.medications,p_contacts:update.profile.contacts,
+      ...(update.profile.bloodGroup!==undefined?{p_blood_group:update.profile.bloodGroup}:{}),
+      ...(update.profile.familyDoctor!==undefined?{p_family_doctor:update.profile.familyDoctor}:{}),
     }):await admin.rpc('academyos_guardian_read_health_profile',identity);
     if(error)throw error;
     if(!data)return academicReply({error:'This health profile is unavailable.'},404);

@@ -3,19 +3,20 @@
 
 import {useId,useRef,useState,type FormEvent} from 'react';
 import {
-  emergencyContactFields,emergencyContactLimit,emergencyPhoneValid,healthFields,healthNoteLimit,
+  bloodGroups,emergencyContactFields,emergencyContactLimit,emergencyPhoneValid,familyDoctorLimit,healthFields,healthNoteLimit,
   type EmergencyContact,type HealthField,type HealthProfile,type HealthProfileResponse,
 } from '@/lib/medical-health-profile';
 import type {MedicalCampus,MedicalStudent} from '@/lib/medical-room';
 import {MedicalStudentSearch} from './medical-student-search';
 import {StaffCareAlerts} from './medical-care-alerts';
-import {Field} from './ui';
+import {Badge,Field} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 import './medical-room.css';
 import './medical-health-profile.css';
 
 const familyEndpoint='/api/family/medical-room/profile';
+const staffEndpoint='/api/staff/medical-room/profile';
 const healthKeys=Object.keys(healthFields) as HealthField[];
 const contactKeys=Object.keys(emergencyContactFields) as (keyof EmergencyContact)[];
 
@@ -24,17 +25,28 @@ function ProfileError({error,onRetry}:{error?:string;onRetry:()=>void}) {
     <button type="button" className="text-button" onClick={onRetry}>Retry</button></p>;
 }
 
-function ProfileDetails({profile}:{profile:HealthProfile}) {
+function ProfileDetails({profile,onVerify,saving}:{profile:HealthProfile;onVerify?:(contact:number,verified:boolean)=>void;saving?:boolean}) {
   const timestamp=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(profile.updatedAt));
   return <div className="health-profile-details">
     <dl className="medical-visit-notes health-profile-notes">
+      <div><dt>Blood group</dt><dd>{profile.bloodGroup||'Not provided'}</dd></div>
+      <div><dt>Family doctor</dt><dd>{profile.familyDoctor||'Not provided'}</dd></div>
       {healthKeys.map(key=><div key={key}><dt>{healthFields[key]}</dt><dd>{profile[key]||'Not provided'}</dd></div>)}
     </dl>
     <h3>Emergency contacts</h3>
+    {onVerify&&profile.contacts.length>0&&<p className="medical-visit-meta">Mark a contact verified after reaching them at the listed number.</p>}
     {profile.contacts.length?<ul className="health-profile-contacts">
       {profile.contacts.map((contact,index)=><li key={index}>
         <div><strong>{contact.name}</strong><small>{contact.relationship}</small></div>
-        <a className="text-button" href={'tel:'+contact.phone.replace(/[^+0-9]/g,'')}>{contact.phone}</a>
+        <div className="health-contact-actions">
+          <a className="text-button" href={'tel:'+contact.phone.replace(/[^+0-9]/g,'')}>{contact.phone}</a>
+          <Badge tone={contact.verifiedAt?'sage':'neutral'}>{contact.verifiedAt?'Verified':'Unverified'}</Badge>
+          {onVerify&&<button type="button" className="button" disabled={saving}
+            aria-label={'Mark '+contact.name+(contact.verifiedAt?' unverified':' verified')}
+            onClick={()=>onVerify(index,!contact.verifiedAt)}>
+            {contact.verifiedAt?'Mark unverified':'Mark verified'}
+          </button>}
+        </div>
       </li>)}
     </ul>:<p>No emergency contacts provided.</p>}
     <p className="medical-visit-meta">Updated <time dateTime={profile.updatedAt}>{timestamp}</time></p>
@@ -45,7 +57,7 @@ export function FamilyHealthProfile({link}:{link:string}) {
   const [open,setOpen]=useState(false);
   const contentId=useId();
   return <section className="family-panel medical-room health-profile" id="family-health-profile"
-    aria-labelledby="family-health-profile-title" data-ph-no-capture>
+    aria-labelledby="family-health-profile-title" data-ph-no-capture data-ph-no-record>
     <header className="arts-assets-heading">
       <h2 id="family-health-profile-title">Health profile</h2>
       <button type="button" className="button" aria-controls={contentId} aria-expanded={open} onClick={()=>setOpen(!open)}>
@@ -122,6 +134,15 @@ function ProfileEditor({link,profile,onCancel,onSaved}:{
     <p>Linked guardians and assigned Medical Room staff can view this information.</p>
     <fieldset disabled={saving}>
       <div className="health-profile-fields">
+        <Field label="Blood group">
+          <select name="bloodGroup" defaultValue={profile?.bloodGroup??''}>
+            <option value="">Not provided</option>
+            {bloodGroups.map(group=><option key={group} value={group}>{group}</option>)}
+          </select>
+        </Field>
+        <Field label="Family doctor">
+          <input name="familyDoctor" maxLength={familyDoctorLimit} defaultValue={profile?.familyDoctor}/>
+        </Field>
         {healthKeys.map(key=><Field label={healthFields[key]} key={key}>
           <textarea name={key} rows={3} maxLength={healthNoteLimit} defaultValue={profile?.[key]}/>
         </Field>)}
@@ -132,6 +153,7 @@ function ProfileEditor({link,profile,onCancel,onSaved}:{
           <button type="button" className="button" ref={addButton} disabled={contacts.length>=emergencyContactLimit}
             onClick={addContact}>Add emergency contact</button>
         </div>
+        {contacts.some(contact=>contact.verifiedAt)&&<p className="medical-visit-meta">Changing a verified contact’s details resets its verification.</p>}
         {contacts.map((contact,index)=><fieldset key={contact.id} className="health-contact-fields">
           <legend>Contact {index+1}</legend>
           <div className="health-contact-inputs">
@@ -157,8 +179,8 @@ function ProfileEditor({link,profile,onCancel,onSaved}:{
   </form>;
 }
 
-export function StaffHealthProfiles({workspaceId,campuses,loading,error,onRetry}:{
-  workspaceId:string;campuses:MedicalCampus[];loading:boolean;error?:string;onRetry:()=>void;
+export function StaffHealthProfiles({workspaceId,campuses,loading,error,onRetry,onVerificationChanged}:{
+  workspaceId:string;campuses:MedicalCampus[];loading:boolean;error?:string;onRetry:()=>void;onVerificationChanged:()=>void;
 }) {
   const [selection,setSelection]=useState<{campus:string;student:MedicalStudent}>();
   const [selectedCampus,setSelectedCampus]=useState('');
@@ -166,7 +188,7 @@ export function StaffHealthProfiles({workspaceId,campuses,loading,error,onRetry}
   const student=selection?.campus===campus?selection?.student:undefined;
   const searchInput=useRef<HTMLInputElement>(null);
   return <section className="arts-assets medical-room health-profile" id="medical-health-profiles"
-    aria-labelledby="medical-health-profiles-title" data-ph-no-capture>
+    aria-labelledby="medical-health-profiles-title" data-ph-no-capture data-ph-no-record>
     <header className="arts-assets-heading"><div>
       <h2 id="medical-health-profiles-title">Health profiles</h2>
       <p>Look up guardian-provided health details and manage alerts for teachers.</p>
@@ -189,31 +211,66 @@ export function StaffHealthProfiles({workspaceId,campuses,loading,error,onRetry}
       </div>:loading?<p role="status">Loading campuses…</p>
         :error?<ProfileError error={error} onRetry={onRetry}/>
         :<p>Ask your School Admin to assign you to a campus.</p>}
-      {student&&<StaffStudentCare key={campus+':'+student.id} workspaceId={workspaceId} campus={campus} student={student.id}/>}
+      {student&&<StaffStudentCare key={campus+':'+student.id} workspaceId={workspaceId} campus={campus} student={student.id}
+        onVerificationChanged={onVerificationChanged}/>}
     </div>
   </section>;
 }
 
-function StaffStudentCare({workspaceId,campus,student}:{workspaceId:string;campus:string;student:string}) {
+function StaffStudentCare({workspaceId,campus,student,onVerificationChanged}:{
+  workspaceId:string;campus:string;student:string;onVerificationChanged:()=>void;
+}) {
   const [view,setView]=useState<'profile'|'alerts'>('profile');
   return <>
     <nav className="arts-assets-tabs health-profile-tabs" aria-label="Student health views">
       <button type="button" className="button" aria-pressed={view==='profile'} onClick={()=>setView('profile')}>Health profile</button>
       <button type="button" className="button" aria-pressed={view==='alerts'} onClick={()=>setView('alerts')}>Care alerts</button>
     </nav>
-    {view==='profile'?<StaffProfileContent workspaceId={workspaceId} campus={campus} student={student}/>
+    {view==='profile'?<StaffProfileContent workspaceId={workspaceId} campus={campus} student={student} onVerificationChanged={onVerificationChanged}/>
       :<StaffCareAlerts workspaceId={workspaceId} campus={campus} student={student}/>}
   </>;
 }
 
-function StaffProfileContent({workspaceId,campus,student}:{workspaceId:string;campus:string;student:string}) {
+function StaffProfileContent({workspaceId,campus,student,onVerificationChanged}:{
+  workspaceId:string;campus:string;student:string;onVerificationChanged:()=>void;
+}) {
   const resource=useAcademicResource<HealthProfileResponse>(
-    '/api/staff/medical-room/profile?'+new URLSearchParams({workspaceId,campus,student}),
+    staffEndpoint+'?'+new URLSearchParams({workspaceId,campus,student}),
   );
+  const [saving,setSaving]=useState(false);
+  const [saveError,setSaveError]=useState('');
+  const [message,setMessage]=useState('');
+  const profile=resource.data?.profile;
+
+  async function verifyContact(contact:number,verified:boolean) {
+    if(saving||!profile)return;
+    setSaving(true);
+    setSaveError('');
+    setMessage('');
+    try {
+      await academicRequest(staffEndpoint,{
+        method:'PATCH',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({workspaceId,campus,student,revision:profile.revision,contact,verified}),
+      });
+      setMessage(verified?'Emergency contact verified.':'Emergency contact marked unverified.');
+      resource.reload();
+      onVerificationChanged();
+    } catch(error) {
+      setSaveError(error instanceof Error?error.message:'The contact verification could not be saved.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return <>
     <ProfileError error={resource.error} onRetry={resource.reload}/>
+    {saveError&&<p role="alert" className="error">{saveError}</p>}
+    {message&&<p role="status">{message}</p>}
     {resource.loading&&<p role="status">Loading health profile…</p>}
-    {resource.data&&(resource.data.profile?<ProfileDetails profile={resource.data.profile}/>:<p>No health profile has been submitted for this child.</p>)}
-    {resource.data&&<button type="button" className="button" onClick={resource.reload}>Refresh profile</button>}
+    {resource.data&&(profile?<ProfileDetails profile={profile} onVerify={verifyContact} saving={saving}/>
+      :<p>No health profile has been submitted for this child.</p>)}
+    {resource.data&&<button type="button" className="button" disabled={saving} onClick={()=>{
+      setSaveError('');setMessage('');resource.reload();
+    }}>Refresh profile</button>}
   </>;
 }
