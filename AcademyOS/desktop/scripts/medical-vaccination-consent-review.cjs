@@ -533,7 +533,73 @@ async function main() {
     await db.query("update public.academyos_workspaces set configuration=jsonb_set(configuration,'{campuses,0,staffIds}','[]') where id=$1",[school]);
     await assert.rejects(logExportHistory(),{code:'42501'});
     await db.exec('rollback');
+    const auditCount = async () => (await db.query('select count(*)::int as total from public.academyos_vaccination_download_log_export_reads')).rows[0].total;
+    const beforeFilterRollout = await auditCount();
+    await db.exec(migration('20261201100000_medical_download_log_export_filters.sql'));
+    assert.equal((await db.query('select count(*)::int as total from public.academyos_vaccination_download_log_export_reads where exporter_options is null')).rows[0].total,
+      beforeFilterRollout);
+    const filterLogExports = (from,through,exporter,page=0,campus='north',id=camp,actor=north,member='north') =>
+      call('medical_camp_download_log_exports',[school,1,actor,member,campus,id,page,from,through,exporter]);
+    const northOptions=(await logExportHistory()).exporters;
+    assert(northOptions.some(person=>person.id===oldExport.id));
+    const northFirstPage=await filterLogExports(null,null,oldExport.id);
+    const northSecondPage=await filterLogExports(null,null,oldExport.id,1);
+    assert.deepEqual([northFirstPage.hasMore,northSecondPage.hasMore],[true,false]);
+    assert.deepEqual([...northFirstPage.records,...northSecondPage.records].map(row=>row.id),
+      (await logReads()).filter(event=>event.action==='csv_export'&&event.camp_id===camp&&event.actor_id===north).map(event=>event.id));
+
+    await downloadLogCsv({campus:'south',id:southCamp,actor:south,member:'south'});
+    const southExporter=(await logExportHistory(0,'south',southCamp,south,'south')).exporters[0].id;
+    assert.deepEqual(await filterLogExports(null,null,southExporter),{records:[],hasMore:false,exporters:northOptions});
+    await assert.rejects(filterLogExports(null,null,southExporter,0,'south',southCamp),{code:'42501'});
+    await assert.rejects(filterLogExports('2026-11-02','2026-11-01',null),{code:'22023'});
+    for(const role of ['anon','authenticated']){
+      await db.exec('set role '+role);
+      await assert.rejects(filterLogExports(null,null,oldExport.id),{code:'42501'});
+    }
+    await db.exec('reset role');
+    await db.exec('begin');
+    await db.query("update public.academyos_workspaces set configuration=jsonb_set(configuration,'{school,timezone}',to_jsonb('America/New_York'::text)) where id=$1",[school]);
+    const [beforeOpen,atOpen,beforeClose,atClose]=[key(501),key(502),key(503),key(504)];
+    for(const [id,actor,member,at] of [
+      [beforeOpen,north,'north','2026-11-01T03:59:59.999Z'],[atOpen,addRole,'add','2026-11-01T04:00:00Z'],
+      [beforeClose,north,'north','2026-11-02T04:59:59.999Z'],[atClose,addRole,'add','2026-11-02T05:00:00Z'],
+    ]){
+      await db.query(`insert into public.academyos_vaccination_download_log_reads
+        (id,workspace_id,campus_id,camp_id,actor_id,member_id,action,download_ids,exporter_name,read_at,filter_from)
+        values($1,$2,'north',$3,$4,$5,'csv_export','{}','Same name',$6,'2099-01-01')`,[id,school,camp,actor,member,at]);
+    }
+    const dayFilter='2026-11-01';
+    await db.exec('set local role service_role');
+    assert.deepEqual((await filterLogExports(dayFilter,dayFilter,null)).records.map(row=>row.id),[beforeClose,atOpen]);
+    assert.deepEqual((await filterLogExports(null,dayFilter,null)).records.map(row=>row.id),[beforeClose,atOpen,beforeOpen]);
+    assert.deepEqual((await filterLogExports(dayFilter,null,atOpen)).records.slice(-2).map(row=>row.id),[atClose,atOpen]);
+    const combinedExportHistory=await filterLogExports(dayFilter,dayFilter,atOpen);
+    assert.deepEqual(combinedExportHistory.records.map(row=>[row.id,row.from,row.entries]),[[atOpen,'2099-01-01',0]]);
+    assert.deepEqual(combinedExportHistory.exporters.map(person=>person.id).sort(),[beforeOpen,atOpen].sort());
+    assert.deepEqual((await filterLogExports('2100-01-01',null,atOpen)).records,[]);
+    await db.exec('reset role');
+    const [emptyLogExportRead,combinedLogExportRead]=(await db.query(`select *,filter_from::text as from_day,filter_through::text as through_day
+      from public.academyos_vaccination_download_log_export_reads order by read_at desc,id desc limit 2`)).rows;
+    const campExports=(await logReads()).filter(event=>event.action==='csv_export'&&event.camp_id===camp);
+    const expectedChoiceSources={
+      [beforeOpen]:campExports.find(event=>event.actor_id===north).id,
+      [atOpen]:campExports.find(event=>event.actor_id===addRole).id,
+    };
+    for(const read of [emptyLogExportRead,combinedLogExportRead]){
+      assert.deepEqual([read.workspace_id,read.campus_id,read.camp_id,read.actor_id,read.member_id,read.page,read.filter_exporter],
+        [school,'north',camp,north,'north',0,atOpen]);
+      // Each option points to the row that supplied its display name.
+      assert.deepEqual(read.exporter_options,expectedChoiceSources);
+    }
+    assert.deepEqual([combinedLogExportRead.from_day,combinedLogExportRead.through_day,combinedLogExportRead.export_ids],[dayFilter,dayFilter,[atOpen]]);
+    assert.deepEqual([emptyLogExportRead.from_day,emptyLogExportRead.through_day,emptyLogExportRead.export_ids],['2100-01-01',null,[]]);
+    await db.exec('rollback');
+
     await db.exec('alter table public.academyos_vaccination_download_log_export_reads add constraint simulated_export_history_read_failure check(false) not valid');
+    await assert.rejects(filterLogExports('2100-01-01',null,null),{code:'23514'});
+    await assert.rejects(filterLogExports(null,null,oldExport.id),{code:'23514'});
+    console.log('PASS export date and exporter filters, camp scope, DST, paged disclosures, historical compatibility and complete audit.');
     await assert.rejects(logExportHistory(),{code:'23514'});
     await assert.rejects(logExportHistory(0,'south',southCamp,south,'south'),{code:'23514'});
     console.log('PASS log export history, saved filters, historical actor labels, pager, campus privileges and audit enforcement.');

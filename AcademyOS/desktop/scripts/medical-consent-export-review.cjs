@@ -183,20 +183,29 @@ const request=(body={},requestOrigin=origin)=>POST({
   const beforeLogExports=calls;
   assert.equal((await logExportRequest({page:'10001'})).status,400);
   assert.equal((await logExportRequest({camp:'bad'})).status,400);
+  for(const filters of [{from:'2026-02-30'},{through:'0000-12-31'},{from:'2026-11-30',through:'2026-11-01'},{exporter:'bad'}]){
+    assert.equal((await logExportRequest(filters)).status,400);
+  }
   assert.equal((await logExportRequest()).status,401);
   assert.equal(calls,beforeLogExports);
   allowed=true;
   dbResult={data:{records:[{id:exporter,exportedBy:'Nurse A',exportedAt:'2026-11-01T09:00:00Z',
-    from:'2026-10-01',through:null,downloader:'Nurse B',entries:3}],hasMore:false}};
-  assert.deepEqual(await (await logExportRequest({page:'1',p_actor:'spoofed'})).json(),dbResult.data);
+    from:'2026-10-01',through:null,downloader:'Nurse B',entries:3}],hasMore:false,exporters:[{id:exporter,label:'Nurse A'}]}};
+  assert.deepEqual(await (await logExportRequest()).json(),dbResult.data);
+  assert.deepEqual([received.args.p_from,received.args.p_through,received.args.p_exporter],[null,null,null]);
+  const filters={from:'2026-11-01',through:'2026-11-07',exporter};
+  assert.deepEqual(await (await logExportRequest({...filters,page:'1',p_actor:'spoofed'})).json(),dbResult.data);
   assert.deepEqual(received,{name:'academyos_medical_camp_download_log_exports',args:{
     p_workspace:workspaceId,p_campus:'north',p_camp:camp,p_actor:'staff-user',p_member:'medical',p_revision:2,p_page:1,
+    p_from:filters.from,p_through:filters.through,p_exporter:filters.exporter,
   }});
   for(const [code,status] of [['42501',403],['40001',409],['23514',503]]){
-    dbResult={data:{records:['Undisclosed file']},error:{code,message:'Fixture error'}};
-    const response=await logExportRequest();
+    dbResult={data:{records:['Undisclosed file'],exporters:['Undisclosed name']},error:{code,message:'Fixture error'}};
+    const response=await logExportRequest(filters);
     assert.equal(response.status,status);
-    assert(!(await response.text()).includes('Undisclosed file'));
+    const problem=await response.json();
+    assert.equal(problem.records,undefined);
+    assert.equal(problem.exporters,undefined);
   }
   console.log('PASS download log export history validation, trusted identity and fail-closed responses.');
   console.log('PASS filtered download log CSV headers, original filters, UTC timestamps, UTF-8 and audit failure.');

@@ -12,7 +12,8 @@ type LogExport = {
   id:string; exportedBy:string; exportedAt:string; from:string|null; through:string|null;
   downloader:string|null; entries:number;
 };
-type LogExportPage = {records:LogExport[]; hasMore:boolean};
+type LogExportPage = {records:LogExport[]; hasMore:boolean; exporters:{id:string;label:string}[]};
+const emptyExportFilters = {from:'',through:'',exporter:''};
 type DownloadPage = {records:ConsentDownloadRecord[]; hasMore:boolean; downloaders:{id:string;label:string}[]};
 const emptyFilters = {from:'',through:'',downloader:''};
 
@@ -130,20 +131,43 @@ export function MedicalConsentDownloadLog({workspaceId,camp,timezone}:{
 
 function DownloadLogExportHistory({id,query,timestamp}:{id:string;query:string;timestamp:Intl.DateTimeFormat}) {
   const [page,setPage] = useState(0);
+  const [draft,setDraft] = useState(emptyExportFilters);
+  const [filters,setFilters] = useState(emptyExportFilters);
+  const filtered = Boolean(filters.from || filters.through || filters.exporter);
   const heading = useRef<HTMLHeadingElement>(null);
-  const {data,loading,error,reload} = useAcademicResource<LogExportPage>(
-    endpoint+'/exports?'+query+'&page='+page
-  );
+  const params = new URLSearchParams(query);
+  params.set('page',String(page));
+  if (filters.from) params.set('from',filters.from);
+  if (filters.through) params.set('through',filters.through);
+  if (filters.exporter) params.set('exporter',filters.exporter);
+  const {data,loading,error,reload} = useAcademicResource<LogExportPage>(endpoint+'/exports?'+params);
   useEffect(()=>{ heading.current?.focus(); },[]);
 
   return <section id={id} aria-labelledby={id+'-heading'} className="medical-camp-register" data-ph-no-capture data-ph-no-record>
     <h5 id={id+'-heading'} ref={heading} tabIndex={-1}>Download log export history</h5>
-    <div className="arts-assets-filters">
+    <form className="arts-assets-filters medical-filters medical-export-filters" aria-label="Filter log exports"
+      onSubmit={event=>{event.preventDefault();setFilters(draft);setPage(0);}}>
+      <Field label="Exported from"><input type="date" min="0001-01-01" max={draft.through || '9999-12-31'}
+        value={draft.from} onChange={event=>setDraft({...draft,from:event.target.value})}/></Field>
+      <Field label="Exported through"><input type="date" min={draft.from || '0001-01-01'} max="9999-12-31"
+        value={draft.through} onChange={event=>setDraft({...draft,through:event.target.value})}/></Field>
+      <Field label="Exported by"><select value={draft.exporter} disabled={!data}
+        onChange={event=>setDraft({...draft,exporter:event.target.value})}>
+        <option value="">All exporters</option>
+        {draft.exporter && !data?.exporters?.some(person=>person.id===draft.exporter) &&
+          <option value={draft.exporter}>Selected exporter</option>}
+        {data?.exporters?.map(person=><option key={person.id} value={person.id}>{person.label}</option>)}
+      </select></Field>
+      <button type="submit" className="button" disabled={loading}>Apply filters</button>
+      {(filtered || draft.from || draft.through || draft.exporter) && <button type="button" className="button"
+        onClick={()=>{setDraft(emptyExportFilters);setFilters(emptyExportFilters);setPage(0);}}>Clear filters</button>}
       <button type="button" className="button" onClick={reload} disabled={loading}>Refresh log export history</button>
-    </div>
+    </form>
+    <p className="medical-visit-meta">Export dates use the school time zone ({timestamp.resolvedOptions().timeZone.replaceAll('_',' ')}).</p>
     {loading && <p role="status">Loading download log exports…</p>}
     {error && <p role="alert" className="error">{error}</p>}
-    {data && !data.records.length && <p>{page ? 'No log exports on this page.' : 'No one has exported this camp’s download log yet.'}</p>}
+    {data && !data.records.length && <p>{page ? 'No log exports on this page.' :
+      filtered ? 'No log exports match these filters.' : 'No one has exported this camp’s download log yet.'}</p>}
     {!!data?.records.length && <ul aria-label="Download log exports" className="arts-assets-list">
       {data.records.map(entry=><li key={entry.id} className="arts-asset-row">
         <div className="arts-asset-main">
