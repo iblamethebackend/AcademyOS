@@ -6,6 +6,7 @@ import {
 } from '@/lib/school-it';
 import {dateLabel} from '@/lib/teacher/model';
 import {SchoolItLicences} from './school-it-licences';
+import {SchoolItNetworkBackups} from './school-it-network-backups';
 import {ItPasswordResetQueue} from './it-password-reset-requests';
 import {SportsPagination} from './sports-pe';
 import {Badge,Field,Modal} from './ui';
@@ -49,7 +50,7 @@ export function SchoolIt({workspaceId}:{workspaceId:string}) {
 
   return <section className="app-data-stack school-it" aria-label="IT and Systems">
     <div className="app-summary">
-      <WorkspaceHeader title="IT and Systems" description="Track tech support, devices and software at your campuses." actions={
+      <WorkspaceHeader title="IT and Systems" description="Track tech support, devices, software, network outages and backups at your campuses." actions={
         <Field label="Campus">
           <select value={campus?.id??''} onChange={event=>{
             setCampus(campuses.find(item=>item.id===event.target.value));setPage(0);setNotice('');
@@ -106,6 +107,7 @@ export function SchoolIt({workspaceId}:{workspaceId:string}) {
         :ticketView?'No tickets match these filters.':'No devices match these filters.'}</p>)}
       <SportsPagination page={page} hasMore={data?.hasMore} onChange={setPage} loading={loading}/></>}
     </section>
+    <SchoolItNetworkBackups key={campus?.id??'assigned'} workspaceId={workspaceId} campusId={campus?.id}/>
     <ItPasswordResetQueue workspaceId={workspaceId}/>
     {editor && data && <ItEditor key={editor.id} workspaceId={workspaceId} editor={editor} campuses={data.campuses}
       selectedCampus={campus?.id} onClose={()=>setEditor(undefined)} onSaved={(savedCampus,savedStatus)=>{

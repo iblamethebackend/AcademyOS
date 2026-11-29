@@ -85,6 +85,7 @@ export default async function Page(){
     {id:'medical-room-summary',label:'Medical Room activity',href:'#medical-room-summary',icon:'shield'},
     {id:'counselling-trends',label:'Counselling trends',href:'#counselling-leadership-trends',icon:'chat'}]:[]),
   ...(it?[{id:'it-register',label:'Helpdesk, devices & licences',href:'#it-register',icon:'settings'},
+    {id:'it-network-backups',label:'Network and backups',href:'#it-network-backups',icon:'shield'},
     {id:'it-password-reset-requests',label:'Password reset requests',href:'#it-password-reset-requests',icon:'shield'}]:[]),
   ...(counsellor?[{id:'counselling',label:'Counselling',href:'#counselling',icon:'chat'}]:[]),
   ...(safeguardingLead?[{id:'safeguarding',label:'Safeguarding inbox',href:'#safeguarding',icon:'shield'}]:[]),

@@ -48,6 +48,7 @@ const deny = (promise,code='42501') => assert.rejects(promise,error=>error.code=
     await db.exec(fs.readFileSync(migrations+'20261202000000_it_helpdesk_device_register.sql','utf8'));
     await db.exec(fs.readFileSync(migrations+'20261202010000_it_software_licences.sql','utf8'));
     await db.exec(fs.readFileSync(migrations+'20261202020000_it_password_reset_requests.sql','utf8'));
+    await db.exec(fs.readFileSync(migrations+'20261202030000_it_network_backup_status.sql','utf8'));
     await db.query('insert into public.academyos_workspaces values ($1,$3,1,$4),($2,$3,1,$4)',[school,otherSchool,owner,configuration]);
     for (const member of members.filter(member=>member.id!=='owner')) {
       await db.query("insert into public.academyos_invitations values($1,$3,$4,$5,'accepted'),($2,$3,$4,$5,'accepted')",
@@ -197,7 +198,80 @@ const deny = (promise,code='42501') => assert.rejects(promise,error=>error.code=
     assert.deepEqual(audit,{reviewed_by:uuid(4),resolved_by:uuid(7)});
     await requestReset('teacher',teacherNext,'north');
 
+    const infrastructure = (member,{campus=null,view='backups',filter='open',job=null,page=0,...context}={}) =>
+      rpc('read_it_network_backups',member,[campus,view,filter,job,page],context);
+    const writeStatus = (member,action,id,campus,values,context) =>
+      rpc('write_it_network_backups',member,[action,id,campus,values],context);
+    const northOutage=uuid(60),southOutage=uuid(61),northJob=uuid(62),southJob=uuid(63),neverRun=uuid(64);
+    const outage={service:'Wi-Fi',summary:'Access point offline'};
+    const jobSpec={name:'Nightly school backup',intervalHours:24};
+    const {rows:[{now}]}=await db.query('select now()');
+    const hoursAgo=hours=>new Date(new Date(now).getTime()-hours*3600000).toISOString();
+    await writeStatus('north-tech','report',northOutage,'north',{...outage,actualAt:hoursAgo(2)});
+    await writeStatus('north-tech','report',northOutage,'north',{...outage,actualAt:hoursAgo(2)});
+    await writeStatus('south-tech','report',southOutage,'south',outage);
+    await deny(writeStatus('north-tech','report',uuid(65),'north',{...outage,actualAt:hoursAgo(-1)}),'22023');
+    await deny(writeStatus('north-tech','restore',southOutage,null,{resolution:'Replaced the access point.'}));
+    await deny(writeStatus('north-tech','report',uuid(65),'south',outage));
+    await deny(writeStatus('north-tech','report',northOutage,'north',{...outage,service:'Firewall'}),'23505');
+    assert.deepEqual((await infrastructure('north-tech',{view:'outages'})).records.map(row=>row.id),[northOutage]);
+    assert.equal((await infrastructure('both-tech',{view:'outages'})).counts.openOutages,2);
+    await writeStatus('north-tech','restore',northOutage,null,{resolution:'Replaced the access point.'});
+    await writeStatus('north-tech','restore',northOutage,null,{resolution:'Replaced the access point.'});
+    assert.equal((await infrastructure('north-tech')).counts.openOutages,0);
+    assert.equal((await infrastructure('north-tech',{view:'outages',filter:'restored'})).records[0].resolution,'Replaced the access point.');
+
+    await writeStatus('north-tech','add_job',northJob,'north',jobSpec);
+    await writeStatus('north-tech','add_job',northJob,'north',jobSpec);
+    await writeStatus('south-tech','add_job',southJob,'south',jobSpec);
+    await writeStatus('north-tech','add_job',neverRun,'north',{...jobSpec,name:'First backup pending'});
+    const newJobs=await infrastructure('north-tech');
+    assert.deepEqual(newJobs.counts,{openOutages:0,failedBackups:0,overdueBackups:0});
+    assert.equal(newJobs.records.find(row=>row.id===neverRun).lastSuccessAt,null);
+    await db.exec('reset role');
+    await db.query("update public.academyos_it_backup_jobs set created_at=now()-interval '25 hours' where id=$1",[neverRun]);
+    await db.exec('set role service_role');
+
+    const recordRun=(id,outcome,hours,jobId=northJob,member='north-tech') =>
+      writeStatus(member,'record_run',uuid(id),null,{jobId,outcome,actualAt:hoursAgo(hours)});
+    await recordRun(66,'failed',2);
+    await recordRun(67,'succeeded',30);
+    await recordRun(67,'succeeded',30);
+    const overdue=await infrastructure('north-tech');
+    assert.deepEqual(overdue.counts,{openOutages:0,failedBackups:1,overdueBackups:2});
+    assert.equal(overdue.records.find(row=>row.id===neverRun).lastOutcome,null);
+    const failed=overdue.records.find(row=>row.id===northJob);
+    assert.equal(failed.lastOutcome,'failed');
+    assert.equal(failed.overdue,true);
+    assert.equal(Date.parse(failed.lastSuccessAt),Date.parse(hoursAgo(30)));
+    assert.equal(Date.parse(failed.nextDueAt),Date.parse(hoursAgo(6)));
+    assert.deepEqual((await infrastructure('north-tech',{view:'runs',job:northJob})).records.map(row=>row.outcome),['failed','succeeded']);
+    await deny(recordRun(69,'succeeded',-1),'22023');
+    await deny(recordRun(69,'failed',1,southJob));
+    await deny(infrastructure('north-tech',{view:'runs',job:southJob}));
+    await deny(infrastructure('north-tech',{campus:'south'}));
+    await deny(infrastructure('north-tech',{view:'runs',job:northJob,workspace:otherSchool}));
+    await deny(infrastructure('teacher'));
+    await deny(infrastructure('owner'));
+    assert.deepEqual((await infrastructure('unassigned')).records,[]);
+    assert.deepEqual((await infrastructure('both-tech',{campus:'south'})).records.map(row=>row.id),[southJob]);
+
+    await recordRun(68,'succeeded',1);
+    assert.deepEqual((await infrastructure('north-tech')).counts,{openOutages:0,failedBackups:0,overdueBackups:1});
+    const changed={...jobSpec,intervalHours:1,expectedRevision:1};
+    await writeStatus('north-tech','edit_job',northJob,null,changed);
+    await writeStatus('north-tech','edit_job',northJob,null,changed);
+    await deny(writeStatus('north-tech','edit_job',northJob,null,{...changed,intervalHours:2}),'40001');
+    const updated=(await infrastructure('north-tech')).records.find(row=>row.id===northJob);
+    assert.equal(updated.intervalHours,1);
+    assert.equal(updated.overdue,true);
+
     await db.exec('set role authenticated');
+    for (const table of ['network_outages','backup_jobs','backup_runs']) {
+      await deny(db.query('select * from public.academyos_it_'+table));
+    }
+    await deny(infrastructure('north-tech'));
+    await deny(writeStatus('north-tech','restore',northOutage,null,{resolution:'Client write'}));
     await deny(db.query('select * from public.academyos_it_password_reset_requests'));
     await deny(resetList('teacher'));
     await deny(requestReset('teacher',uuid(55),'north'));
@@ -213,6 +287,8 @@ const deny = (promise,code='42501') => assert.rejects(promise,error=>error.code=
     await deny(read('north-tech'));
     await deny(readLicences('north-tech'));
     await deny(resetList('north-tech',{view:'queue'}));
+    await deny(infrastructure('north-tech'));
+    await deny(writeStatus('north-tech','add_job',uuid(70),'north',jobSpec));
     const revised = structuredClone(configuration);
     revised.campuses[0].staffIds = revised.campuses[0].staffIds.filter(id=>id!=='both-tech');
     revised.roleAssignments.push({memberId:'owner',userId:owner,roles:['School IT']});
@@ -223,6 +299,7 @@ const deny = (promise,code='42501') => assert.rejects(promise,error=>error.code=
     assert.deepEqual((await readLicences('both-tech',{revision:2})).records.map(record=>record.id),[southLicence]);
     assert.deepEqual((await resetList('both-tech',{view:'queue',revision:2})).records.map(record=>record.id),[southReset]);
     await deny(reviewReset('both-tech',teacherNext,'review',null,{revision:2}));
-    console.log('PASS: campus-scoped IT records, expiry boundaries, private reset requests, review and resolution, revocation, and client grants.');
+    await deny(infrastructure('both-tech',{revision:2,view:'runs',job:northJob}));
+    console.log('PASS: campus-scoped IT records, licence expiry, password resets, outage lifecycle, backup health and history, revocation, and client grants.');
   } finally {await db.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

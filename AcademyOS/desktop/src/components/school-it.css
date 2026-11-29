@@ -3,6 +3,13 @@
 @media (max-width: 900px) {
   .school-it .app-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.school-it-network-backups .app-metrics { margin-top: 12px; }
+@media (min-width: 901px) {
+  .school-it .school-it-network-backups .app-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .school-it .school-it-network-backups .app-metrics { grid-template-columns: 1fr; }
+}
 .school-it .app-summary .field { min-width: min(100%, 13rem); margin: 0; }
 .school-it-row { align-items: flex-start; }
 .school-it-row .arts-asset-controls { align-self: center; }
