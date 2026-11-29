@@ -16,7 +16,7 @@ export async function POST(request:NextRequest) {
  const host=request.headers.get('host');
  if(!host||request.headers.get('origin')!==request.nextUrl.protocol+'//'+host)return new Response(null,{status:403});
  const {userId,sessionId}=await auth();
- if(!userId||!sessionId)return go(request,clerkAccount.signIn);
+ if(!userId||!sessionId)return go(request,clerkAccount.recover);
  let stage='verify-clerk-session';
  try {
   const clerk=await clerkClient();
@@ -28,7 +28,7 @@ export async function POST(request:NextRequest) {
   const session=sessionResult.value;
   if(session.status!=='active'||session.userId!==userId){
    await clearClerkWorkspaceCookies();
-   return go(request,clerkAccount.signIn);
+   return go(request,clerkAccount.recover);
   }
   stage='load-clerk-account';
   if(accountResult.status==='rejected')throw accountResult.reason;

@@ -5,6 +5,7 @@ import {ClerkWorkspaceHandoff} from '@/components/clerk-workspace-handoff';
 import {Brand} from '@/components/brand';
 import './handoff.css';
 import {clerkAccount,clerkAccountConfigured,clerkAccountMode} from '@/lib/clerk-account';
+import {clerkSessionEndedStatus} from '@/lib/clerk-account-routes';
 
 const messages={
  'verify-email':'Verify your primary email in Clerk, then try signing in again.',
@@ -17,9 +18,21 @@ const messages={
 export default async function Page({searchParams}:{searchParams:Promise<{status?:string}>}) {
  const mode=clerkAccountMode();
  if(!mode||!clerkAccountConfigured())notFound();
- const {userId}=await auth();
- if(!userId)redirect(clerkAccount.signIn);
  const {status}=await searchParams;
+ if(mode==='connected'&&status===clerkSessionEndedStatus)return <main className="clerk-handoff-shell">
+  <Brand href="/" compact/>
+  <section className="clerk-handoff" aria-labelledby="clerk-handoff-title">
+   <h1 id="clerk-handoff-title">We couldn’t finish signing you in</h1>
+   <p role="alert">Sign out to clear this session, then sign in again.</p>
+   <div className="clerk-handoff-actions">
+    <ClerkAccountSignOut/>
+   </div>
+  </section>
+ </main>;
+
+ const {userId,sessionId}=await auth();
+ if(mode==='connected'&&(!userId||!sessionId))redirect(clerkAccount.recover);
+ if(!userId)redirect(clerkAccount.signIn);
  const error=status&&(Object.hasOwn(messages,status)?messages[status as keyof typeof messages]:messages.unavailable);
 
  if(mode==='connected'&&!error)return <ClerkWorkspaceHandoff/>;

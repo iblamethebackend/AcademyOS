@@ -4,6 +4,7 @@ import {NextResponse,type NextFetchEvent,type NextRequest} from 'next/server';
 import type {User} from '@supabase/supabase-js';
 import {clerkPreview,clerkPreviewEnabled} from '@/lib/clerk-preview';
 import {clerkAccount,clerkAccountConfigured,clerkAccountMode} from '@/lib/clerk-account';
+import {clerkSessionEndedStatus} from '@/lib/clerk-account-routes';
 import {clerkWorkspaceCookie,revokeClerkWorkspaceSession,validClerkWorkspaceSession} from '@/lib/supabase/clerk-session';
 import {signupsPaused} from '@/lib/signup-availability';
 import {checkSessionActivity} from '@/lib/supabase/session-activity';
@@ -35,6 +36,11 @@ export async function proxy(request:NextRequest,event:NextFetchEvent){
   return clerkPreviewEnabled()?withoutClerkSelfRewrite(request,await clerkPreviewMiddleware(request,event)):NextResponse.next();
  }
  const mode=clerkAccountMode();
+ // Recovery must render even when Clerk cannot resolve the browser's session.
+ const statuses=request.nextUrl.searchParams.getAll('status');
+ if(mode==='connected'&&path===clerkAccount.complete&&statuses.length===1&&statuses[0]===clerkSessionEndedStatus){
+  return NextResponse.next({headers:{'Cache-Control':'private, no-store'}});
+ }
  if(mode==='connected'||mode==='preview'&&(clerkEntryPath(path)||path==='/api/account/entry'||path==='/auth/callback')){
   if(clerkAccountConfigured())return withoutClerkSelfRewrite(request,await clerkAccountMiddleware(request,event));
   return clerkEntryPath(path)?NextResponse.next():new NextResponse('Account access is temporarily unavailable.',{status:503});

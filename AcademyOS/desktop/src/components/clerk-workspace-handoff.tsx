@@ -29,8 +29,9 @@ export function ClerkWorkspaceHandoff() {
       destination!=='/dashboard'&&destination!==clerkAccount.signIn&&
       !destination.startsWith(clerkAccount.complete+'?status='))throw new Error('Invalid handoff destination.');
     if(!disposed){
-     if(destination===clerkAccount.signIn)clearBrowserClerkSessionCookies();
-     window.location.replace(destination);
+     const target=destination===clerkAccount.signIn?clerkAccount.recover:destination;
+     if(target===clerkAccount.recover)clearBrowserClerkSessionCookies();
+     window.location.replace(target);
     }
    }catch{
     if(!disposed)setError(controller.signal.aborted
