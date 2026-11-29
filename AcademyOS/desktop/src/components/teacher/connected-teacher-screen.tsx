@@ -19,6 +19,7 @@ import {ConnectedMyClass} from './connected-my-class';
 import {ScienceLabs} from '../science-labs';
 import {TeacherParticipation} from '../arts-participation';
 import {TeacherCareAlerts} from '../medical-care-alerts';
+import {TeacherCounsellingReferrals} from '../teacher-counselling-referrals';
 const connectionStatus = 'School messaging is not yet connected.';
 
 export function ConnectedTeacherScreen({account,screen}:{account:TeacherAccount;screen:ConnectedTeacherPageId}){
@@ -45,6 +46,9 @@ export function ConnectedTeacherScreen({account,screen}:{account:TeacherAccount;
   :screen==='my-class'?<ConnectedMyClass key={account.workspaceId} account={account}/>
   :screen==='care-alerts'?<TeacherPanel title="Active alerts" description="Care instructions for students in your assigned classes.">
    <TeacherCareAlerts key={account.workspaceId} workspaceId={account.workspaceId} classes={account.classes}/>
+  </TeacherPanel>
+  :screen==='counselling-referrals'?<TeacherPanel title="Refer a student" description="Send a private referral for a student in your assigned classes.">
+   <TeacherCounsellingReferrals key={account.workspaceId} workspaceId={account.workspaceId} classes={account.classes}/>
   </TeacherPanel>
   :screen==='timetable'?<><ConnectedAcademicTimetable workspaceId={account.workspaceId}/>
    <ScienceLabs key={account.workspaceId} workspaceId={account.workspaceId} teacher/></>

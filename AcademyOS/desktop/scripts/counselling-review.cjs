@@ -1,0 +1,167 @@
+// Run from the desktop directory with @electric-sql/pglite installed or PGLITE_MODULE set.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const {PGlite} = require(process.env.PGLITE_MODULE || '@electric-sql/pglite');
+const migration = name => fs.readFileSync('supabase/migrations/'+name,'utf8');
+const key = n => '00000000-0000-4000-8000-'+String(n).padStart(12,'0');
+const school = key(1), otherSchool = key(2), admin = key(3);
+const people = {
+  teacher:{actor:key(4),role:'Teacher'}, secondTeacher:{actor:key(5),role:'Teacher'},
+  north:{actor:key(6),role:'Counsellor'}, alternate:{actor:key(7),role:'Counsellor'},
+  south:{actor:key(8),role:'Counsellor'}, director:{actor:key(9),role:'Director'},
+  wellbeing:{actor:key(10),role:'Health & wellbeing'},
+  extra:{actor:key(11),role:'School leader'},
+};
+const configuration = {
+  school:{timezone:'Asia/Kolkata'},
+  members:Object.entries(people).map(([id,{role}])=>({id,role,name:'Fixture '+id,email:id.toLowerCase()+'@example.test',status:'Active'})),
+  campuses:[
+    {id:'north-campus',staffIds:['north','alternate','teacher','wellbeing','extra']},
+    {id:'south-campus',staffIds:['south','director']},
+  ],
+  classes:[
+    {id:'red',campusId:'north-campus',classTeacherId:'teacher',subjectTeachers:[{memberId:'secondTeacher'}],studentIds:['ami','sam']},
+    {id:'blue',campusId:'south-campus',classTeacherId:'secondTeacher',studentIds:['lee']},
+  ],
+  students:['ami','sam','lee'].map(id=>({id,name:'Student '+id,admissionNo:id.toUpperCase()})),
+  roleAssignments:[{memberId:'extra',userId:people.extra.actor,roles:['Counsellor']}],
+};
+const deny = (run,code='42501') => assert.rejects(run,error=>error.code===code);
+function definition(file,name) {
+  const source = migration(file), start = source.indexOf('create function public.'+name+'(');
+  assert(start>=0,name);
+  return source.slice(start,source.indexOf('$$;',start)+3);
+}
+
+async function main() {
+  const db = new PGlite();
+  try {
+    await db.exec("create role anon; create role authenticated; create role service_role bypassrls;"
+      +"create table public.academyos_workspaces(id uuid primary key,owner_id uuid,revision integer,configuration jsonb);"
+      +"create table public.academyos_invitations(workspace_id uuid,member_id text,user_id uuid,email text,status text);");
+    await db.exec(definition('20261126021900_shared_approvals.sql','academyos_approval_campuses'));
+    await db.exec(definition('20261126012000_school_certificates.sql','academyos_certificate_campus'));
+    await db.exec(migration('20261201180000_counselling_sessions_referrals.sql'));
+    await db.query('insert into public.academyos_workspaces values($1,$3,1,$4),($2,$3,1,$4)',[school,otherSchool,admin,configuration]);
+    for (const person of configuration.members) {
+      await db.query("insert into public.academyos_invitations values($1,$3,$4,$5,'accepted'),($2,$3,$4,$5,'accepted')",
+        [school,otherSchool,person.id,people[person.id].actor,person.email]);
+    }
+    const [dates] = (await db.query("select ((now() at time zone 'Asia/Kolkata')::date)::text today, "
+      +"((now() at time zone 'Asia/Kolkata')::date+1)::text tomorrow")).rows;
+
+    const rpc = async (name,member,args,{workspace=school,revision=1,actor=people[member]?.actor}={})=>{
+      const parameters = [workspace,revision,actor,member,...args];
+      const {rows} = await db.query('select public.academyos_'+name+'('
+        +parameters.map((_,i)=>'$'+(i+1)).join(',')+') as result',parameters);
+      return rows[0].result;
+    };
+    const dashboard = (member,view,options) => rpc('read_counselling_dashboard',member,[view,0],options);
+    const detail = (member,kind,id,options) => rpc('read_counselling_record',member,[kind,id],options);
+    const statuses = (member,student=null,classId=null) => rpc('read_teacher_referrals',member,[classId,student,0]);
+    const refer = (id,teacher='teacher',student='ami',classId='red',recipient='north') =>
+      rpc('submit_counselling_referral',teacher,[id,classId,student,recipient,'Private referral concern']);
+    const change = (member,id,action,values={}) => rpc('change_counselling_record',member,[id,action,values]);
+    const [referral,repeatReferral,session,tomorrowSession] = [20,21,22,23].map(key);
+    assert.deepEqual((await dashboard('north','today')).counts,{today:0,followups:0,referrals:0});
+    assert.deepEqual((await statuses('teacher','ami','red')).counsellors.map(row=>row.id),['alternate','extra','north']);
+    await deny(()=>statuses('teacher','lee','blue'));
+    await deny(()=>refer(key(30),'teacher','lee','red'));
+    await deny(()=>refer(key(31),'teacher','ami','red','south'),'22023');
+    await deny(()=>refer(key(32),'teacher','ami','red','wellbeing'),'22023');
+    await refer(referral);
+    await refer(referral);
+    await refer(repeatReferral,'secondTeacher','ami','red','alternate');
+    const original = await statuses('teacher');
+    assert.equal(original.records.length,1);
+    assert.deepEqual(Object.keys(original.records[0]).sort(),['createdAt','id','status','studentName']);
+    assert.equal((await statuses('secondTeacher')).records[0].id,repeatReferral);
+    assert.equal((await dashboard('alternate','referrals')).records.length,0);
+    assert.equal((await dashboard('north','referrals')).counts.referrals,2);
+    assert.equal((await dashboard('north','referrals')).records.some(row=>'reason' in row),false);
+    assert.equal((await detail('north','referral',referral)).reason,'Private referral concern');
+
+    for (const member of ['alternate','south','teacher','director','wellbeing','extra']) {
+      await deny(()=>detail(member,'referral',referral));
+    }
+    await deny(()=>detail('north','referral',referral,{workspace:otherSchool}));
+    await deny(()=>detail('north','referral',referral,{actor:people.alternate.actor}));
+    await deny(()=>dashboard('north','today',{revision:0}),'40001');
+    await deny(()=>change('alternate',referral,'accept_referral'),'40001');
+    await change('north',referral,'accept_referral');
+    assert.equal((await statuses('teacher')).records[0].status,'accepted');
+    await change('north',referral,'close_referral');
+    assert.equal((await statuses('teacher')).records[0].status,'closed');
+    assert.deepEqual((await dashboard('north','caseload')).records,
+      [{id:'ami',studentName:'Student ami',campusId:'north-campus',reference:'AMI'}]);
+    await deny(()=>change('alternate',session,'schedule',{studentId:'ami',sessionOn:dates.today,startsAt:'10:00'}),'40001');
+    await change('north',session,'schedule',{studentId:'ami',sessionOn:dates.today,startsAt:'10:00'});
+    await change('north',session,'schedule',{studentId:'ami',sessionOn:dates.today,startsAt:'10:00'});
+    await change('north',tomorrowSession,'schedule',{studentId:'ami',sessionOn:dates.tomorrow,startsAt:'09:00'});
+    assert.equal((await dashboard('north','today')).counts.today,1);
+    assert.equal((await dashboard('north','upcoming')).records[0].id,tomorrowSession);
+    await deny(()=>change('north',tomorrowSession,'complete',{revision:1,notes:'Future notes'}),'40001');
+    await change('north',tomorrowSession,'cancel',{revision:1});
+    assert.equal((await dashboard('north','upcoming')).records.length,0);
+    assert.equal((await dashboard('north','past')).records[0].status,'cancelled');
+
+    await change('north',session,'complete',{revision:1,notes:'Private session notes',followUpOn:dates.tomorrow});
+    assert.equal((await detail('north','session',session)).notes,'Private session notes');
+    const pending = await dashboard('north','followups');
+    assert.equal(pending.counts.followups,1);
+    assert.equal(pending.records[0].id,session);
+    assert.equal('notes' in pending.records[0],false);
+    await deny(()=>detail('teacher','session',session));
+    await deny(()=>detail('alternate','session',session));
+    await deny(()=>change('north',session,'finish_followup',{revision:1}),'40001');
+    await change('north',session,'finish_followup',{revision:2});
+    assert.equal((await dashboard('north','followups')).counts.followups,0);
+
+    // Revoking the actor's current campus or relinking the staff record removes access to the case.
+    const withoutCampus = structuredClone(configuration);
+    withoutCampus.campuses[0].staffIds = withoutCampus.campuses[0].staffIds.filter(id=>id!=='north');
+    withoutCampus.classes[0].classTeacherId = 'secondTeacher';
+    await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,withoutCampus]);
+    assert.equal((await dashboard('north','today')).counts.today,0);
+    await deny(()=>detail('north','session',session));
+    assert.deepEqual((await statuses('teacher')).records,[]);
+    await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,configuration]);
+    await db.query("update public.academyos_invitations set user_id=$2 where workspace_id=$1 and member_id='north'",[school,key(33)]);
+    await deny(()=>detail('north','session',session,{actor:key(33)}));
+    await deny(()=>detail('north','session',session));
+    await deny(()=>refer(key(34),'teacher','ami','red','alternate'),'40001');
+    await db.query("update public.academyos_invitations set user_id=$2 where workspace_id=$1 and member_id='north'",[school,people.north.actor]);
+
+    const audit = (await db.query('select purpose,disclosed from public.academyos_counselling_audit')).rows;
+    assert(audit.some(row=>row.purpose==='read.session' && row.disclosed[0]===session));
+    assert(audit.some(row=>row.purpose==='read.referral' && row.disclosed[0]===referral));
+    assert(audit.some(row=>row.purpose==='dashboard.followups' && row.disclosed.rows.includes(session)));
+    assert(audit.some(row=>row.purpose==='teacher.status' && row.disclosed.rows.includes(referral)));
+    assert(!JSON.stringify(audit).includes('Private'));
+    assert.equal(audit.filter(row=>row.purpose==='referral.sent').length,2);
+    assert.equal(audit.filter(row=>row.purpose==='change.schedule').length,2);
+    await db.exec('create function suppress_counselling_audit() returns trigger language plpgsql as $$begin return null; end$$;'
+      +'create trigger blocking_audit before insert on public.academyos_counselling_audit for each row execute function suppress_counselling_audit()');
+    await deny(()=>detail('north','session',session),'55000');
+    await deny(()=>dashboard('north','today'),'55000');
+    await deny(()=>statuses('teacher'),'55000');
+    await deny(()=>refer(key(35),'teacher','sam','red','alternate'),'55000');
+    assert.equal((await db.query("select 1 from public.academyos_counselling_cases where student_id='sam'")).rows.length,0);
+
+    await db.exec('set role authenticated');
+    await deny(()=>db.query('select * from public.academyos_counselling_sessions'));
+    await deny(()=>dashboard('north','today'));
+    await db.exec('reset role; set role service_role');
+    await deny(()=>db.query('select * from public.academyos_counselling_referrals'));
+    await deny(()=>db.query('select * from public.academyos_counselling_audit'));
+    await deny(()=>db.query('select public.academyos_counselling_log($1,$2,$3,$4,$5)',[school,people.north.actor,'north','private','[]']));
+    await deny(()=>detail('north','session',session),'55000');
+    await db.exec('reset role');
+
+    console.log('PASS Counselling lifecycle, teacher status projection, caseload and campus isolation, audit enforcement, and role permissions.');
+  } finally {
+    await db.close();
+  }
+}
+
+main().catch(error=>{console.error(error);process.exitCode=1});
