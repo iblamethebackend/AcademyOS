@@ -6,6 +6,7 @@ import type {MedicalCampus} from '@/lib/medical-room';
 import {dateLabel} from '@/lib/teacher/model';
 import {Badge,Field} from './ui';
 import {MedicalCampConsentRegister} from './medical-camp-consent-register';
+import {MedicalConsentExportHistory} from './medical-consent-export-history';
 import {MedicalCampAttendance} from './medical-camp-attendance';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './medical-camps.css';
@@ -117,6 +118,13 @@ export function MedicalCamps({workspaceId,campuses,loading,error,onRetry}:{
             onClick={()=>setRegister(register==='consent-'+camp.id?'':'consent-'+camp.id)}>
             {register==='consent-'+camp.id?'Hide consent register':'Consent register'}
           </button>}
+          {camp.kind==='vaccination'&&<button type="button" className="button" disabled={controlsDisabled}
+            aria-expanded={register==='exports-'+camp.id}
+            aria-controls={register==='exports-'+camp.id?'camp-export-history-'+camp.id:undefined}
+            aria-label={(register==='exports-'+camp.id?'Hide export history for ':'View export history for ')+camp.title}
+            onClick={()=>setRegister(register==='exports-'+camp.id?'':'exports-'+camp.id)}>
+            {register==='exports-'+camp.id?'Hide export history':'Export history'}
+          </button>}
           {view==='history'?<Badge tone={camp.status==='cancelled'?'rose':'neutral'}>
             {camp.status==='cancelled'?'Cancelled':'Past'}
           </Badge>:<>
@@ -130,6 +138,9 @@ export function MedicalCamps({workspaceId,campuses,loading,error,onRetry}:{
         </div>
         {register==='consent-'+camp.id&&camp.kind==='vaccination'&&camp.status==='scheduled'&&<div className="medical-camp-row-editor">
           <MedicalCampConsentRegister key={camp.id+':'+camp.revision} workspaceId={workspaceId} camp={camp}/>
+        </div>}
+        {camp.kind==='vaccination'&&register==='exports-'+camp.id&&<div className="medical-camp-row-editor">
+          <MedicalConsentExportHistory key={camp.id} workspaceId={workspaceId} camp={camp} timezone={data.timezone}/>
         </div>}
         {register===camp.id&&<div className="medical-camp-row-editor">
           <MedicalCampAttendance workspaceId={workspaceId} camp={camp} id={'camp-attendance-'+camp.id}/>
