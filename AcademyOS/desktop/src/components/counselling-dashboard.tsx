@@ -9,14 +9,15 @@ import {CounsellingError,CounsellingPages,counsellingDateLabel as dateLabel,coun
 import {CounsellingCareerGuidance} from './counselling-career-guidance';
 import {CounsellingSafeguarding} from './counselling-safeguarding';
 import {CounsellingWellbeingTrends} from './counselling-wellbeing-trends';
+import {CounsellingParentSummaries} from './counselling-parent-summaries';
 import {Modal} from './ui';
 import {useAcademicResource} from './use-academic-resource';
 
 const endpoint = '/api/staff/counselling';
-type ExtraView = 'career'|'safeguarding'|'wellbeing';
+type ExtraView = 'career'|'safeguarding'|'wellbeing'|'parent-summaries';
 const views: Record<Exclude<CounsellingView,'caseload'>|ExtraView,string> = {
   today:'Today’s sessions',followups:'Pending follow-ups',referrals:'Teacher referrals',
-  upcoming:'Upcoming sessions',past:'Session history',career:'Career guidance',safeguarding:'Safeguarding',wellbeing:'Wellbeing',
+  upcoming:'Upcoming sessions',past:'Session history',career:'Career guidance',safeguarding:'Safeguarding',wellbeing:'Wellbeing','parent-summaries':'Parent summaries',
 };
 const empty: Record<Exclude<keyof typeof views,ExtraView>,string> = {
   today:'No sessions today.',followups:'No follow-ups are pending.',referrals:'No teacher referrals in your caseload.',
@@ -32,7 +33,7 @@ export function CounsellingDashboard({workspaceId}:{workspaceId:string}) {
   const [record,setRecord] = useState<RecordSelection>();
   const [message,setMessage] = useState('');
   const opener = useRef<HTMLButtonElement>(null);
-  const standardView = view!=='career' && view!=='safeguarding' && view!=='wellbeing';
+  const standardView = view!=='career' && view!=='safeguarding' && view!=='wellbeing' && view!=='parent-summaries';
   const resource = useAcademicResource<DashboardData<CounsellingSession|CounsellingReferral>>(
     standardView?counsellingUrl(endpoint,workspaceId,{view,page:String(page)}):undefined);
   const data = resource.data;
@@ -65,6 +66,7 @@ export function CounsellingDashboard({workspaceId}:{workspaceId:string}) {
     {view==='career'&&<CounsellingCareerGuidance workspaceId={workspaceId}/>}
     {view==='safeguarding'&&<CounsellingSafeguarding workspaceId={workspaceId} audience="counsellor"/>}
     {view==='wellbeing'&&<CounsellingWellbeingTrends workspaceId={workspaceId}/>}
+    {view==='parent-summaries'&&<CounsellingParentSummaries workspaceId={workspaceId}/>}
     {standardView&&<>
     <CounsellingError error={resource.error} retry={resource.reload}/>
     {message&&<p role="status" className="counselling-message">{message}</p>}

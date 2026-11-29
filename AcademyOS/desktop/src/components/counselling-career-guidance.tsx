@@ -119,9 +119,9 @@ function ScheduleCareerGuidance({workspaceId,id,onSaved}:{workspaceId:string;id:
       </fieldset>
       <CounsellingError error={students.error} retry={students.reload}/>
       {students.loading&&<p role="status">Loading students in your caseload…</p>}
-      {students.data&&<fieldset className="career-guidance-students" disabled={busy}>
+      {students.data&&<fieldset className="counselling-choice-group" disabled={busy}>
         <legend>Students in your caseload</legend>
-        <div className="career-guidance-options">
+        <div className="counselling-checkboxes">
           {students.data.records.map(student=>{
             const checked = selection.includes(student.id);
             return <label key={student.id}>

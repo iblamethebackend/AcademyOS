@@ -165,6 +165,8 @@ async function main() {
     await checkSafeguarding(db,rpc);
     await db.exec('drop trigger blocking_audit on public.academyos_counselling_audit');
     await checkWellbeing(db,rpc);
+    await db.exec('drop trigger blocking_audit on public.academyos_counselling_audit');
+    await checkParentSummaries(db,rpc);
   } finally {
     await db.close();
   }
@@ -482,6 +484,125 @@ async function checkWellbeing(db,rpc) {
   await deny(()=>db.query('select * from public.academyos_wellbeing_checkins'));
   await db.exec('reset role');
   console.log('PASS student-only check-ins, immutable weekly submissions, aggregate suppression and scoping, and audit enforcement.');
+}
+
+async function checkParentSummaries(db,rpc) {
+  await db.exec(definition('20261130170000_medical_health_profiles.sql','academyos_health_profile_guardian_scope'));
+  await db.exec(migration('20261201220000_counselling_parent_summaries.sql'));
+  const setup=structuredClone(configuration);
+  setup.brand={parentPortal:true,studentPortal:true};
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,setup]);
+  const [selected,selectedTwo,unselected,studentLink,pending,otherChild,foreign]=[100,101,102,103,104,105,106].map(key);
+  const [parent,parentTwo,replacement]=[110,111,112].map(key);
+  const summary=key(115), second=key(116);
+  const title='Support plan', body='Try a shorter homework routine this week.';
+  async function add(id,child,actor,address,role='guardian',accepted=true,workspace=school) {
+    await db.query('insert into public.academyos_family_links values($1,$2,$3,$4,$5,$6,case when $7 then now() end,null)',
+      [id,workspace,child,role,address,actor,accepted]);
+  }
+  await add(selected,'ami',parent,'parent@example.test');
+  await add(selectedTwo,'ami',parentTwo,'second@example.test');
+  await add(unselected,'ami',parent,'unselected@example.test');
+  await add(studentLink,'ami',parent,'student-ami@example.test','student');
+  await add(pending,'ami',null,'pending@example.test','guardian',false);
+  await add(otherChild,'sam',parent,'parent@example.test');
+  await add(foreign,'ami',parent,'parent@example.test','guardian',true,otherSchool);
+  const change = (id,action='share',recipients=[selected,selectedTwo],member='north',student='ami') =>
+    rpc('change_parent_summary',member,[action,id,student,title,body,recipients]);
+  const recipients = (member='north',student='ami') => rpc('list_counselling_summary_recipients',member,[student]);
+  const staff = (id=null,member='north',options) => rpc('read_staff_parent_summaries',member,[id,0],options);
+  const guardian = async (id=null,link=selected,actor=parent,email='parent@example.test') =>
+    (await db.query('select public.academyos_read_guardian_parent_summaries($1,$2,$3,$4,0) as result',[link,actor,email,id])).rows[0].result;
+
+  assert.deepEqual((await recipients()).map(link=>link.id),[key(82),selected,selectedTwo,unselected]);
+  await deny(()=>recipients('alternate'));
+  await deny(()=>recipients('teacher'));
+  await deny(()=>change(summary,'share',[selected,pending]),'40001');
+  await deny(()=>change(summary,'share',[studentLink]),'40001');
+  await deny(()=>change(summary,'share',[otherChild]),'40001');
+  await deny(()=>change(summary,'share',[foreign]),'40001');
+  await deny(()=>change(summary,'share',[selected],'alternate'));
+  await deny(()=>change(summary,'share',[selected],'north','sam'));
+  await change(summary);
+  await change(summary,'share',[selectedTwo,selectedTwo,selected]);
+  await deny(()=>change(summary,'share',[selected]),'40001');
+  assert.equal((await staff()).records.length,1);
+  assert(!('body' in (await staff()).records[0]));
+  const own=await staff(summary);
+  assert.equal(own.body,body);
+  assert.equal(own.recipientEmails,undefined);
+  assert.equal(own.recipients.length,2);
+  await deny(()=>staff(summary,'alternate'));
+  await deny(()=>staff(summary,'teacher'));
+  await deny(()=>staff(summary,'north',{workspace:otherSchool}));
+
+  const visible=(await guardian()).records;
+  assert.deepEqual(Object.keys(visible[0]).sort(),['id','publishedAt','title']);
+  assert.equal(visible[0].title,title);
+  const detail=await guardian(summary);
+  assert.deepEqual(Object.keys(detail).sort(),['body','id','publishedAt','title']);
+  assert.equal(detail.body,body);
+  assert.equal((await guardian(summary,selectedTwo,parentTwo,'second@example.test')).body,body);
+  assert.deepEqual((await guardian(null,otherChild)).records,[]);
+  await deny(()=>guardian(summary,otherChild));
+  await deny(()=>guardian(summary,foreign));
+  await deny(()=>guardian(summary,unselected,parent,'unselected@example.test'));
+  await deny(()=>guardian(summary,studentLink,parent,'student-ami@example.test'));
+  await deny(()=>guardian(summary,selected,parentTwo,'parent@example.test'));
+
+  const moved=structuredClone(setup);
+  moved.classes[0].studentIds=['sam'];
+  moved.classes[1].studentIds.push('ami');
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,moved]);
+  await deny(()=>staff(summary));
+  await deny(()=>change(second));
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,setup]);
+
+  await db.query('update public.academyos_family_links set revoked_at=now() where id=$1',[selectedTwo]);
+  await deny(()=>guardian(summary,selectedTwo,parentTwo,'second@example.test'));
+  assert.equal((await staff(summary)).recipients[1].active,false);
+  await db.query('update public.academyos_family_links set user_id=$2 where id=$1',[selected,replacement]);
+  await deny(()=>guardian(summary,selected,replacement));
+  await db.query('update public.academyos_family_links set user_id=$2 where id=$1',[selected,parent]);
+  const disabled=structuredClone(setup);
+  disabled.brand.parentPortal=false;
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,disabled]);
+  await deny(()=>guardian(summary));
+  assert.deepEqual(await recipients(),[]);
+  await deny(()=>change(second,'share',[selected]),'40001');
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,setup]);
+
+  await deny(()=>change(summary,'withdraw',null,'alternate'));
+  await change(summary,'withdraw',null);
+  await deny(()=>guardian(summary));
+  assert.deepEqual((await guardian()).records,[]);
+  assert.equal((await staff(summary)).withdrawn,true);
+  await change(second,'share',[selected]);
+  const audit=(await db.query("select actor_id,purpose,disclosed from public.academyos_counselling_audit where purpose like 'parent_summary.%'")).rows;
+  for(const purpose of ['recipients','staff_list','staff_detail','guardian_list','guardian_detail','withdraw']) {
+    assert(audit.some(entry=>entry.purpose==='parent_summary.'+purpose),purpose);
+  }
+  assert(audit.some(entry=>entry.purpose==='parent_summary.guardian_detail' && entry.actor_id===parent && entry.disclosed[0]===summary));
+  assert.equal(audit.filter(entry=>entry.purpose==='parent_summary.share').length,2);
+  assert(!JSON.stringify(audit).includes(body));
+  assert(!JSON.stringify(audit).includes('parent@example.test'));
+
+  await db.exec('create trigger blocking_audit before insert on public.academyos_counselling_audit for each row execute function suppress_counselling_audit()');
+  await deny(()=>recipients(),'55000');
+  await deny(()=>staff(),'55000');
+  await deny(()=>staff(second),'55000');
+  await deny(()=>guardian(),'55000');
+  await deny(()=>guardian(second),'55000');
+  await deny(()=>change(key(117),'share',[selected]),'55000');
+  assert.equal((await db.query('select count(*)::int as total from public.academyos_counselling_parent_summaries')).rows[0].total,2);
+  await db.exec('set role authenticated');
+  await deny(()=>guardian(second));
+  await deny(()=>db.query('select * from public.academyos_counselling_parent_summaries'));
+  await db.exec('reset role; set role service_role');
+  await deny(()=>db.query('select * from public.academyos_counselling_parent_summaries'));
+  await deny(()=>db.query('select * from public.academyos_counselling_summary_recipients'));
+  await db.exec('reset role');
+  console.log('PASS counselling parent summary scope, distinct recipient links, withdrawal, and fail-closed audits.');
 }
 
 main().catch(error=>{console.error(error);process.exitCode=1});
