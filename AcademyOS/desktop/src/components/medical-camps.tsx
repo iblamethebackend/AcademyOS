@@ -6,6 +6,7 @@ import type {MedicalCampus} from '@/lib/medical-room';
 import {dateLabel} from '@/lib/teacher/model';
 import {Badge,Field} from './ui';
 import {MedicalCampConsentRegister} from './medical-camp-consent-register';
+import {MedicalConsentDownloadLog} from './medical-consent-download-log';
 import {MedicalConsentExportHistory} from './medical-consent-export-history';
 import {MedicalCampAttendance} from './medical-camp-attendance';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
@@ -125,6 +126,13 @@ export function MedicalCamps({workspaceId,campuses,loading,error,onRetry}:{
             onClick={()=>setRegister(register==='exports-'+camp.id?'':'exports-'+camp.id)}>
             {register==='exports-'+camp.id?'Hide export history':'Export history'}
           </button>}
+          {camp.kind==='vaccination'&&<button type="button" className="button" disabled={controlsDisabled}
+            aria-expanded={register==='downloads-'+camp.id}
+            aria-controls={register==='downloads-'+camp.id?'camp-download-log-'+camp.id:undefined}
+            aria-label={(register==='downloads-'+camp.id?'Hide CSV download log for ':'View CSV download log for ')+camp.title}
+            onClick={()=>setRegister(register==='downloads-'+camp.id?'':'downloads-'+camp.id)}>
+            {register==='downloads-'+camp.id?'Hide CSV download log':'CSV download log'}
+          </button>}
           {view==='history'?<Badge tone={camp.status==='cancelled'?'rose':'neutral'}>
             {camp.status==='cancelled'?'Cancelled':'Past'}
           </Badge>:<>
@@ -141,6 +149,9 @@ export function MedicalCamps({workspaceId,campuses,loading,error,onRetry}:{
         </div>}
         {camp.kind==='vaccination'&&register==='exports-'+camp.id&&<div className="medical-camp-row-editor">
           <MedicalConsentExportHistory key={camp.id} workspaceId={workspaceId} camp={camp} timezone={data.timezone}/>
+        </div>}
+        {camp.kind==='vaccination'&&register==='downloads-'+camp.id&&<div className="medical-camp-row-editor">
+          <MedicalConsentDownloadLog key={camp.id} workspaceId={workspaceId} camp={camp} timezone={data.timezone}/>
         </div>}
         {register===camp.id&&<div className="medical-camp-row-editor">
           <MedicalCampAttendance workspaceId={workspaceId} camp={camp} id={'camp-attendance-'+camp.id}/>
