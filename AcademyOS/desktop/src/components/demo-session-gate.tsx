@@ -11,7 +11,9 @@ export function DemoSessionGate({children}:{children:ReactNode}){
  useEffect(()=>{if(liveSupabase)return;function check(){if(getDemoSession()){setAllowed(true)}else{setAllowed(false);router.replace('/login?next='+encodeURIComponent(path))}}function sync(e:StorageEvent){if(e.key===SESSION_KEY&&!e.newValue)clearDemoSession();check()}check();window.addEventListener('focus',check);window.addEventListener('storage',sync);const timer=setInterval(check,60000);return()=>{window.removeEventListener('focus',check);window.removeEventListener('storage',sync);clearInterval(timer)}},[path,router]);
  return (liveSupabase||allowed)?children:<WorkspaceLoading/>;
 }
-export function DemoSignOut({className='button',showProgress=false,clerkManaged=false}:{className?:string;showProgress?:boolean;clerkManaged?:boolean}){
+export function DemoSignOut({className='button',showProgress=false,clerkManaged=false,endClerkClientSession}:{
+ className?:string;showProgress?:boolean;clerkManaged?:boolean;endClerkClientSession?:()=>Promise<void>;
+}){
  const router=useRouter();
  const [signingOut,setSigningOut]=useState(false);
  const [error,setError]=useState('');
@@ -24,6 +26,7 @@ export function DemoSignOut({className='button',showProgress=false,clerkManaged=
   let navigated=false;
   try{
    if(clerkManaged||document.documentElement.dataset.clerkAuth==='connected'){
+    await endClerkClientSession?.().catch(()=>{});
     const response=await fetch('/api/account/entry',{method:'POST',headers:{'Content-Type':'application/json'},
      body:JSON.stringify({action:'sign-out'}),signal:AbortSignal.timeout(15000)});
     if(!response.ok)throw new Error('Sign-out failed. Try again.');

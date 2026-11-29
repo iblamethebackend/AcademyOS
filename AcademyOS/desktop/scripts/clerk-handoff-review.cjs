@@ -59,7 +59,9 @@ const {default: Page} = load('src/app/auth/clerk/complete/page.tsx', {
     redirect: path => { throw new Error(path); },
   },
   '@/components/brand': {Brand: () => null},
-  '@/components/clerk-account-screen': {ClerkAccountSignOut: () => createElement('button', null, 'Sign out')},
+  '@clerk/nextjs': {ClerkProvider: ({children}) => children},
+  '@/components/clerk-account-screen': {},
+  '@/components/clerk-recovery-sign-out': {ClerkRecoverySignOut: () => createElement('button', null, 'Sign out')},
   '@/components/clerk-workspace-handoff': {ClerkWorkspaceHandoff: () => createElement('div', null, 'Workspace handoff')},
   './handoff.css': {},
 });

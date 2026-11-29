@@ -58,12 +58,7 @@ export async function revokeClerkWorkspaceSession(clerkSessionId?:string|null) {
 
 export async function clearClerkWorkspaceCookies(){
  const store=await cookies();
- for(const name of clerkSessionCookieNames(store.getAll().map(cookie=>cookie.name))){
-  if(name.startsWith('__client_uat'))store.set(name,'0',{
-   path:'/',sameSite:'lax',secure:process.env.NODE_ENV==='production',maxAge:604800,
-  });
-  else store.delete(name);
- }
+ for(const name of clerkSessionCookieNames(store.getAll().map(cookie=>cookie.name)))store.delete(name);
  store.delete(clerkWorkspaceCookie);
  store.delete('academyos-clerk-invitation');
 }

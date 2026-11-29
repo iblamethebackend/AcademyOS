@@ -1,7 +1,9 @@
+import {ClerkProvider} from '@clerk/nextjs';
 import {auth} from '@clerk/nextjs/server';
 import {notFound,redirect} from 'next/navigation';
 import {ClerkAccountScreen,ClerkAccountSignOut} from '@/components/clerk-account-screen';
 import {ClerkWorkspaceHandoff} from '@/components/clerk-workspace-handoff';
+import {ClerkRecoverySignOut} from '@/components/clerk-recovery-sign-out';
 import {Brand} from '@/components/brand';
 import './handoff.css';
 import {clerkAccount,clerkAccountConfigured,clerkAccountMode} from '@/lib/clerk-account';
@@ -23,9 +25,11 @@ export default async function Page({searchParams}:{searchParams:Promise<{status?
   <Brand href="/" compact/>
   <section className="clerk-handoff" aria-labelledby="clerk-handoff-title">
    <h1 id="clerk-handoff-title">We couldn’t finish signing you in</h1>
-   <p role="alert">Sign out to clear this session, then sign in again.</p>
+   <p role="alert">Sign out to clear this session and return to sign-in.</p>
    <div className="clerk-handoff-actions">
-    <ClerkAccountSignOut/>
+    <ClerkProvider signInUrl={clerkAccount.signIn} signUpUrl={clerkAccount.signUp}>
+     <ClerkRecoverySignOut/>
+    </ClerkProvider>
    </div>
   </section>
  </main>;

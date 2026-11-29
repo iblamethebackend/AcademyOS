@@ -13,10 +13,8 @@ export function clearBrowserClerkSessionCookies(){
   for(let index=0;index<labels.length-1;index++)domains.push(labels.slice(index).join('.'));
  }
  for(const name of names){
-  const value=name.startsWith('__client_uat')?'0':'';
-  const age=value?'604800':'0';
   for(const domain of domains){
-   document.cookie=name+'='+value+'; Path=/; Max-Age='+age+'; SameSite=Lax'+
+   document.cookie=name+'=; Path=/; Max-Age=0; SameSite=Lax'+
     (domain?'; Domain='+domain:'')+(window.location.protocol==='https:'?'; Secure':'');
   }
  }
