@@ -26,7 +26,7 @@ export type HealthProfile=Omit<HealthProfileDetails,'contacts'> & {
   revision:number;
   updatedAt:string;
 };
-export type EmergencyContactSummary={studentCount:number;verifiedCount:number};
+export type MedicalStudentHealthSummary={studentCount:number;verifiedCount:number;activeCareStudentCount?:number};
 export type HealthProfileResponse={profile:HealthProfile|null};
 
 const invalidNote=/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;

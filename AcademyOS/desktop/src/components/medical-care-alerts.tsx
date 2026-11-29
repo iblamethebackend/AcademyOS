@@ -41,7 +41,9 @@ function AlertPages({page,hasMore,disabled,onChange}:{
   </nav>;
 }
 
-export function StaffCareAlerts({workspaceId,campus,student}:{workspaceId:string;campus:string;student:string}) {
+export function StaffCareAlerts({workspaceId,campus,student,onChanged}:{
+  workspaceId:string;campus:string;student:string;onChanged:()=>void;
+}) {
   const [page,setPage]=useState(0);
   const [draft,setDraft]=useState('');
   const [confirm,setConfirm]=useState('');
@@ -74,6 +76,7 @@ export function StaffCareAlerts({workspaceId,campus,student}:{workspaceId:string
       else if(page>0&&resource.data?.records.length===1)setPage(page-1);
       setConfirm('');
       resource.reload();
+      onChanged();
       setNotice(action==='publish'?'Care alert published.':'Care alert withdrawn.');
     } catch(caught) {
       setError(caught instanceof Error?caught.message:'The care alert could not be saved.');

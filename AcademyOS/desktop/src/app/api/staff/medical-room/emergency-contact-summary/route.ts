@@ -21,6 +21,6 @@ export async function GET(request:NextRequest) {
     const {code}=(error??{}) as {code?:string};
     if(code==='42501')return academicReply({error:'Choose one of your assigned campuses.'},403);
     if(code==='40001')return academicReply({error:'School setup changed. Refresh the Medical Room.'},409);
-    return academicReply({error:'Emergency contact verification counts could not be loaded.'},503);
+    return academicReply({error:'Student health counts could not be loaded.'},503);
   }
 }

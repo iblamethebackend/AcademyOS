@@ -123,6 +123,57 @@ async function main() {
     assert(aggregateAudit.some(row=>row.actor_id===north&&row.campus_ids.join(',')==='north,south'&&row.student_count===3&&row.verified_count===1));
     assert(aggregateAudit.some(row=>row.actor_id===south&&row.campus_ids.join(',')==='east'&&row.student_count===0&&row.verified_count===0));
 
+    await db.exec(migration('20261130180000_medical_care_alerts.sql'));
+    await db.exec(migration('20261201160000_medical_dashboard_active_care_alert_count.sql'));
+    assert.equal((await db.query('select count(*)::int as total from public.academyos_emergency_contact_summary_audit where active_care_student_count is null')).rows[0].total,
+      aggregateAudit.length);
+    const changeAlert=(id,action='publish',campus='north',student='first')=>call('change_care_alert',[
+      ...scoped(north,'north',campus,student),id,action,'Fixture alert','Fixture instructions',
+    ]);
+    const [firstAlert,secondAlert,otherCampusAlert,withdrawnAlert]=[key(30),key(31),key(32),key(33)];
+    // Neither an orphaned alert nor the same student ID in another workspace belongs in this count.
+    await db.query(`insert into public.academyos_care_alerts(id,workspace_id,campus_id,student_id,title,instructions,created_by)
+      values($1,$3,'north','missing','Fixture','Fixture',$5),($2,$4,'north','second','Fixture','Fixture',$5)`,
+      [key(34),key(35),school,other,north]);
+    await db.exec('set role service_role');
+    await changeAlert(firstAlert);
+    await changeAlert(secondAlert);
+    await changeAlert(withdrawnAlert,'publish','north','second');
+    await changeAlert(withdrawnAlert,'withdraw','north','second');
+    await changeAlert(otherCampusAlert,'publish','south','third');
+    assert.deepEqual(await stats('north'),{studentCount:2,verifiedCount:0,activeCareStudentCount:1});
+    assert.deepEqual(await stats('south'),{studentCount:1,verifiedCount:0,activeCareStudentCount:1});
+    assert.deepEqual(await stats(),{studentCount:3,verifiedCount:0,activeCareStudentCount:2});
+    assert.deepEqual(await stats(null,south,'south'),{studentCount:1,verifiedCount:0,activeCareStudentCount:1});
+    assert.deepEqual(await stats('east',south,'south'),{studentCount:0,verifiedCount:0,activeCareStudentCount:0});
+    await assert.rejects(stats('north',south,'south'),{code:'42501'});
+    await assert.rejects(stats(null,teacher,'teacher'),{code:'42501'});
+    await assert.rejects(stats(null,director,'director'),{code:'42501'});
+    await assert.rejects(stats(null,north,'north',other),{code:'42501'});
+    await changeAlert(firstAlert,'withdraw');
+    assert.equal((await stats('north')).activeCareStudentCount,1);
+    await changeAlert(secondAlert,'withdraw');
+    assert.equal((await stats('north')).activeCareStudentCount,0);
+    await db.exec('reset role');
+    for(const role of ['anon','authenticated']){
+      await db.exec('set role '+role);
+      await assert.rejects(stats(),{code:'42501'});
+    }
+    await db.exec('reset role');
+    const {rows:newSummaryAudits}=await db.query(`select actor_id,member_id,campus_ids,active_care_student_count
+      from public.academyos_emergency_contact_summary_audit where active_care_student_count is not null`);
+    const auditKey=({actor_id,member_id,campus_ids,active_care_student_count})=>[actor_id,member_id,...campus_ids,active_care_student_count].join('/');
+    assert.deepEqual(newSummaryAudits.map(auditKey).sort(),[
+      [north,'north','north',1],[north,'north','south',1],[north,'north','north','south',2],
+      [south,'south','east','south',1],[south,'south','east',0],[north,'north','north',1],[north,'north','north',0],
+    ].map(row=>row.join('/')).sort());
+
+    await db.exec('begin');
+    const transferred={...configuration,classes:[{campusId:'north',studentIds:['first','second','third']}]};
+    await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,transferred]);
+    assert.equal((await stats()).activeCareStudentCount,0);
+    await db.exec('rollback');
+
     await db.exec("alter table public.academyos_health_profile_audit add constraint test_health_audit_failure check(purpose='guardian_update') not valid");
     await db.exec('alter table public.academyos_emergency_contact_summary_audit add constraint test_summary_audit_failure check(false) not valid');
     await db.exec('set role service_role');
@@ -134,7 +185,7 @@ async function main() {
     const {rows:[saved]}=await db.query("select revision,emergency_contacts from public.academyos_health_profiles where workspace_id=$1 and student_id='first'",[school]);
     assert.equal(saved.revision,7);
     assert.equal(saved.emergency_contacts[1].verifiedAt,undefined);
-    console.log('PASS health profile upgrade, guardian edits, staff-only verification, campus aggregate and atomic audit enforcement.');
+    console.log('PASS health profile upgrade, guardian edits, scoped verification, distinct active-alert students and atomic summary audits.');
   } finally { await db.close(); }
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

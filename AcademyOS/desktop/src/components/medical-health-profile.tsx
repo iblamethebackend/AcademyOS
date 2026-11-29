@@ -179,8 +179,8 @@ function ProfileEditor({link,profile,onCancel,onSaved}:{
   </form>;
 }
 
-export function StaffHealthProfiles({workspaceId,campuses,loading,error,onRetry,onVerificationChanged}:{
-  workspaceId:string;campuses:MedicalCampus[];loading:boolean;error?:string;onRetry:()=>void;onVerificationChanged:()=>void;
+export function StaffHealthProfiles({workspaceId,campuses,loading,error,onRetry,onStudentHealthChanged}:{
+  workspaceId:string;campuses:MedicalCampus[];loading:boolean;error?:string;onRetry:()=>void;onStudentHealthChanged:()=>void;
 }) {
   const [selection,setSelection]=useState<{campus:string;student:MedicalStudent}>();
   const [selectedCampus,setSelectedCampus]=useState('');
@@ -212,13 +212,13 @@ export function StaffHealthProfiles({workspaceId,campuses,loading,error,onRetry,
         :error?<ProfileError error={error} onRetry={onRetry}/>
         :<p>Ask your School Admin to assign you to a campus.</p>}
       {student&&<StaffStudentCare key={campus+':'+student.id} workspaceId={workspaceId} campus={campus} student={student.id}
-        onVerificationChanged={onVerificationChanged}/>}
+        onStudentHealthChanged={onStudentHealthChanged}/>}
     </div>
   </section>;
 }
 
-function StaffStudentCare({workspaceId,campus,student,onVerificationChanged}:{
-  workspaceId:string;campus:string;student:string;onVerificationChanged:()=>void;
+function StaffStudentCare({workspaceId,campus,student,onStudentHealthChanged}:{
+  workspaceId:string;campus:string;student:string;onStudentHealthChanged:()=>void;
 }) {
   const [view,setView]=useState<'profile'|'alerts'>('profile');
   return <>
@@ -226,13 +226,13 @@ function StaffStudentCare({workspaceId,campus,student,onVerificationChanged}:{
       <button type="button" className="button" aria-pressed={view==='profile'} onClick={()=>setView('profile')}>Health profile</button>
       <button type="button" className="button" aria-pressed={view==='alerts'} onClick={()=>setView('alerts')}>Care alerts</button>
     </nav>
-    {view==='profile'?<StaffProfileContent workspaceId={workspaceId} campus={campus} student={student} onVerificationChanged={onVerificationChanged}/>
-      :<StaffCareAlerts workspaceId={workspaceId} campus={campus} student={student}/>}
+    {view==='profile'?<StaffProfileContent workspaceId={workspaceId} campus={campus} student={student} onStudentHealthChanged={onStudentHealthChanged}/>
+      :<StaffCareAlerts workspaceId={workspaceId} campus={campus} student={student} onChanged={onStudentHealthChanged}/>}
   </>;
 }
 
-function StaffProfileContent({workspaceId,campus,student,onVerificationChanged}:{
-  workspaceId:string;campus:string;student:string;onVerificationChanged:()=>void;
+function StaffProfileContent({workspaceId,campus,student,onStudentHealthChanged}:{
+  workspaceId:string;campus:string;student:string;onStudentHealthChanged:()=>void;
 }) {
   const resource=useAcademicResource<HealthProfileResponse>(
     staffEndpoint+'?'+new URLSearchParams({workspaceId,campus,student}),
@@ -254,7 +254,7 @@ function StaffProfileContent({workspaceId,campus,student,onVerificationChanged}:
       });
       setMessage(verified?'Emergency contact verified.':'Emergency contact marked unverified.');
       resource.reload();
-      onVerificationChanged();
+      onStudentHealthChanged();
     } catch(error) {
       setSaveError(error instanceof Error?error.message:'The contact verification could not be saved.');
     } finally {

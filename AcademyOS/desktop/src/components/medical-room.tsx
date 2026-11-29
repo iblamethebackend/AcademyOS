@@ -6,7 +6,7 @@ import {
   medicalCallbacks,medicalViews,type GuardianMedicalPage,type MedicalCampus,type MedicalStudent,
   type MedicalSummary,type MedicalVisit,type StaffMedicalPage,
 } from '@/lib/medical-room';
-import type {EmergencyContactSummary} from '@/lib/medical-health-profile';
+import type {MedicalStudentHealthSummary} from '@/lib/medical-health-profile';
 import {Badge,Field} from './ui';
 import {StaffHealthProfiles} from './medical-health-profile';
 import {MedicineStock} from './medicine-stock';
@@ -27,18 +27,22 @@ function dateTime(timezone:string,instant:string) {
   return new Intl.DateTimeFormat('en-IN',{timeZone:timezone,dateStyle:'medium',timeStyle:'short'}).format(new Date(instant));
 }
 
-function MedicalCounts({data,verification}:{data?:MedicalSummary;verification?:EmergencyContactSummary}) {
-  const percentage=verification?.studentCount
-    ?new Intl.NumberFormat('en-IN',{style:'percent',maximumFractionDigits:1}).format(verification.verifiedCount/verification.studentCount)
+function MedicalCounts({data,studentHealth}:{data?:MedicalSummary;studentHealth?:MedicalStudentHealthSummary}) {
+  const percentage=studentHealth?.studentCount
+    ?new Intl.NumberFormat('en-IN',{style:'percent',maximumFractionDigits:1}).format(studentHealth.verifiedCount/studentHealth.studentCount)
     :null;
   return <dl className="medical-counts">
     {data&&<>
       <div><dt>Visits today</dt><dd>{data.counts.today}</dd></div>
       <div><dt>Pending parent callbacks</dt><dd>{data.counts.callbacks}</dd></div>
     </>}
-    {verification&&<div>
+    {typeof studentHealth?.activeCareStudentCount==='number'&&<div>
+      <dt>Students with active care alerts</dt>
+      <dd>{studentHealth.activeCareStudentCount}</dd>
+    </div>}
+    {studentHealth&&<div>
       <dt>Students with a verified emergency contact</dt>
-      <dd>{percentage??'No students'}{percentage&&<small>{verification.verifiedCount} of {verification.studentCount} students</small>}</dd>
+      <dd>{percentage??'No students'}{percentage&&<small>{studentHealth.verifiedCount} of {studentHealth.studentCount} students</small>}</dd>
     </div>}
   </dl>;
 }
@@ -92,7 +96,7 @@ export function MedicalRoom({workspaceId}:{workspaceId:string}) {
     view,page:String(page),...(campus?{campus}:{}),...(on&&view==='log'?{on}:{}),
   }));
   const {data}=resource;
-  const verification=useAcademicResource<EmergencyContactSummary>(
+  const studentHealth=useAcademicResource<MedicalStudentHealthSummary>(
     endpoint+'/emergency-contact-summary?'+new URLSearchParams({workspaceId,...(campus?{campus}:{})}),
   );
   // Keep campus choices and today's date stable while a filter is loading, without retaining visit records.
@@ -128,8 +132,8 @@ export function MedicalRoom({workspaceId}:{workspaceId:string}) {
       onClose={closeEditor} onSaved={savedCampus=>{
         closeEditor();setCampus(campus?savedCampus:'');setView('log');setOn('');setPage(0);resource.reload();setMessage('Infirmary visit saved.');
       }}/>}
-    {(data||verification.data)&&<MedicalCounts data={data} verification={verification.data}/>}
-    <MedicalError error={verification.error} onRetry={verification.reload}/>
+    {(data||studentHealth.data)&&<MedicalCounts data={data} studentHealth={studentHealth.data}/>}
+    <MedicalError error={studentHealth.error} onRetry={studentHealth.reload}/>
     <nav className="arts-assets-tabs" aria-label="Medical Room views">
       {(Object.keys(medicalViews) as View[]).map(option=><button key={option} type="button" className="button"
         aria-pressed={view===option} disabled={!!callback} onClick={()=>{setView(option);setPage(0);setError('');setMessage('')}}>
@@ -142,8 +146,8 @@ export function MedicalRoom({workspaceId}:{workspaceId:string}) {
         {view==='log'&&(context.data||data)&&<Field label="Visit date"><input type="date" max={(data??context.data)?.today}
           value={on||(data??context.data)?.today||''} onChange={event=>{setOn(event.target.value);setPage(0)}}/></Field>}
       </fieldset>
-      <button className="button" type="button" onClick={()=>{resource.reload();verification.reload();}}
-        disabled={resource.loading||verification.loading||!!callback}>Refresh</button>
+      <button className="button" type="button" onClick={()=>{resource.reload();studentHealth.reload();}}
+        disabled={resource.loading||studentHealth.loading||!!callback}>Refresh</button>
     </div>
     {message&&<p className="arts-assets-message" role="status">{message}</p>}
     {error&&<p className="error" role="alert">{error}</p>}
@@ -171,7 +175,7 @@ export function MedicalRoom({workspaceId}:{workspaceId:string}) {
   </section>
     <MedicalCamps workspaceId={workspaceId} campuses={campuses} loading={context.loading&&!data} error={context.error} onRetry={context.reload}/>
     <StaffHealthProfiles workspaceId={workspaceId} campuses={campuses} loading={context.loading&&!data}
-      error={context.error} onRetry={context.reload} onVerificationChanged={verification.reload}/>
+      error={context.error} onRetry={context.reload} onStudentHealthChanged={studentHealth.reload}/>
     <MedicineStock workspaceId={workspaceId} campuses={campuses} loading={context.loading&&!data} error={context.error} onRetry={context.reload}/>
   </>;
 }
