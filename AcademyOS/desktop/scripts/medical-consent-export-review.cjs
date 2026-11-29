@@ -175,6 +175,30 @@ const request=(body={},requestOrigin=origin)=>POST({
     assert.equal(response.headers.get('content-disposition'),null);
     assert(!(await response.text()).includes('Undisclosed staff'));
   }
+  const {GET:readLogExports}=load('src/app/api/staff/medical-room/camps/consent-register/export-history/downloads/exports/route.ts',mocks);
+  const logExportRequest=(extra={})=>readLogExports({
+    nextUrl:new URL(origin+'/?'+new URLSearchParams({camp,workspaceId,campus:'north',...extra})),
+  });
+  allowed=false;
+  const beforeLogExports=calls;
+  assert.equal((await logExportRequest({page:'10001'})).status,400);
+  assert.equal((await logExportRequest({camp:'bad'})).status,400);
+  assert.equal((await logExportRequest()).status,401);
+  assert.equal(calls,beforeLogExports);
+  allowed=true;
+  dbResult={data:{records:[{id:exporter,exportedBy:'Nurse A',exportedAt:'2026-11-01T09:00:00Z',
+    from:'2026-10-01',through:null,downloader:'Nurse B',entries:3}],hasMore:false}};
+  assert.deepEqual(await (await logExportRequest({page:'1',p_actor:'spoofed'})).json(),dbResult.data);
+  assert.deepEqual(received,{name:'academyos_medical_camp_download_log_exports',args:{
+    p_workspace:workspaceId,p_campus:'north',p_camp:camp,p_actor:'staff-user',p_member:'medical',p_revision:2,p_page:1,
+  }});
+  for(const [code,status] of [['42501',403],['40001',409],['23514',503]]){
+    dbResult={data:{records:['Undisclosed file']},error:{code,message:'Fixture error'}};
+    const response=await logExportRequest();
+    assert.equal(response.status,status);
+    assert(!(await response.text()).includes('Undisclosed file'));
+  }
+  console.log('PASS download log export history validation, trusted identity and fail-closed responses.');
   console.log('PASS filtered download log CSV headers, original filters, UTC timestamps, UTF-8 and audit failure.');
   console.log('PASS download log route validation, trusted viewer identity and fail-closed responses.');
   console.log('PASS filtered history CSV route, server identity, applied range, UTC timestamps and failed audit responses.');

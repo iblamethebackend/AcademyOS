@@ -8,6 +8,11 @@ import {Field} from './ui';
 import {useAcademicResource} from './use-academic-resource';
 
 const endpoint = '/api/staff/medical-room/camps/consent-register/export-history/downloads';
+type LogExport = {
+  id:string; exportedBy:string; exportedAt:string; from:string|null; through:string|null;
+  downloader:string|null; entries:number;
+};
+type LogExportPage = {records:LogExport[]; hasMore:boolean};
 type DownloadPage = {records:ConsentDownloadRecord[]; hasMore:boolean; downloaders:{id:string;label:string}[]};
 const emptyFilters = {from:'',through:'',downloader:''};
 
@@ -24,10 +29,12 @@ export function MedicalConsentDownloadLog({workspaceId,camp,timezone}:{
 }) {
   const [page,setPage] = useState(0);
   const [draft,setDraft] = useState(emptyFilters);
+  const [showExports,setShowExports] = useState(false);
   const [filters,setFilters] = useState(emptyFilters);
   const filtered = Boolean(filters.from || filters.through || filters.downloader);
   const filtersChanged = draft.from !== filters.from || draft.through !== filters.through || draft.downloader !== filters.downloader;
-  const params = new URLSearchParams({workspaceId,campus:camp.campusId,camp:camp.id});
+  const scopeParams = new URLSearchParams({workspaceId,campus:camp.campusId,camp:camp.id});
+  const params = new URLSearchParams(scopeParams);
   if (filters.from) params.set('from',filters.from);
   if (filters.through) params.set('through',filters.through);
   if (filters.downloader) params.set('downloader',filters.downloader);
@@ -92,6 +99,10 @@ export function MedicalConsentDownloadLog({workspaceId,camp,timezone}:{
         title={filtersChanged ? 'Apply your filter changes before downloading.' : undefined}>
         {exporting ? 'Downloading…' : 'Download filtered log (CSV)'}
       </button>
+      <button type="button" className="button" aria-expanded={showExports}
+        aria-controls={showExports ? id+'-exports' : undefined} onClick={()=>setShowExports(open=>!open)}>
+        {showExports ? 'Hide log export history' : 'Log export history'}
+      </button>
     </form>
     {exportError && <p role="alert" className="error">{exportError}</p>}
     <p className="medical-visit-meta">Download dates use the school time zone ({timezone.replaceAll('_',' ')}).</p>
@@ -109,6 +120,41 @@ export function MedicalConsentDownloadLog({workspaceId,camp,timezone}:{
       </li>)}
     </ul>}
     {(page > 0 || data?.hasMore) && <nav className="arts-assets-pagination" aria-label="CSV download log pages">
+      <button type="button" className="button" disabled={!page || loading} onClick={()=>setPage(page-1)}>Previous</button>
+      <span>Page {page+1}</span>
+      <button type="button" className="button" disabled={!data?.hasMore || loading || page>=10000} onClick={()=>setPage(page+1)}>Next</button>
+    </nav>}
+    {showExports && <DownloadLogExportHistory id={id+'-exports'} query={scopeParams.toString()} timestamp={timestamp}/>}
+  </section>;
+}
+
+function DownloadLogExportHistory({id,query,timestamp}:{id:string;query:string;timestamp:Intl.DateTimeFormat}) {
+  const [page,setPage] = useState(0);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const {data,loading,error,reload} = useAcademicResource<LogExportPage>(
+    endpoint+'/exports?'+query+'&page='+page
+  );
+  useEffect(()=>{ heading.current?.focus(); },[]);
+
+  return <section id={id} aria-labelledby={id+'-heading'} className="medical-camp-register" data-ph-no-capture data-ph-no-record>
+    <h5 id={id+'-heading'} ref={heading} tabIndex={-1}>Download log export history</h5>
+    <div className="arts-assets-filters">
+      <button type="button" className="button" onClick={reload} disabled={loading}>Refresh log export history</button>
+    </div>
+    {loading && <p role="status">Loading download log exports…</p>}
+    {error && <p role="alert" className="error">{error}</p>}
+    {data && !data.records.length && <p>{page ? 'No log exports on this page.' : 'No one has exported this camp’s download log yet.'}</p>}
+    {!!data?.records.length && <ul aria-label="Download log exports" className="arts-assets-list">
+      {data.records.map(entry=><li key={entry.id} className="arts-asset-row">
+        <div className="arts-asset-main">
+          <strong>{entry.exportedBy}</strong>
+          <p><time dateTime={entry.exportedAt}>{timestamp.format(new Date(entry.exportedAt))}</time></p>
+          <p>{dateRange(entry.from,entry.through)} · {entry.downloader ? 'Downloaded by '+entry.downloader : 'All downloaders'}</p>
+        </div>
+        <span>{entry.entries} {entry.entries === 1 ? 'entry' : 'entries'} included</span>
+      </li>)}
+    </ul>}
+    {(page > 0 || data?.hasMore) && <nav className="arts-assets-pagination" aria-label="Download log export history pages">
       <button type="button" className="button" disabled={!page || loading} onClick={()=>setPage(page-1)}>Previous</button>
       <span>Page {page+1}</span>
       <button type="button" className="button" disabled={!data?.hasMore || loading || page>=10000} onClick={()=>setPage(page+1)}>Next</button>
