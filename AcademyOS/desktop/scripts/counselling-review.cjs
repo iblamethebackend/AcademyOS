@@ -161,6 +161,8 @@ async function main() {
     console.log('PASS Counselling lifecycle, teacher status projection, caseload and campus isolation, audit enforcement, and role permissions.');
     await db.exec('drop trigger blocking_audit on public.academyos_counselling_audit');
     await checkCareerGuidance(db,rpc,refer,dates);
+    await db.exec('drop trigger blocking_audit on public.academyos_counselling_audit');
+    await checkSafeguarding(db,rpc);
   } finally {
     await db.close();
   }
@@ -261,6 +263,119 @@ async function checkCareerGuidance(db,rpc,refer,dates) {
   await deny(()=>read('north','parts',null,null),'22023');
   await db.exec('reset role');
   console.log('PASS career guidance grade and caseload scope, private roster, scheduling and cancellation, and fail-closed auditing.');
+}
+
+async function checkSafeguarding(db,rpc) {
+  await db.exec(migration('20261201200000_counselling_safeguarding_escalations.sql'));
+  const setup = structuredClone(configuration);
+  for (const [member,campus] of [['extra',0],['director',1],['wellbeing',0],['north',0]]) {
+    setup.roleAssignments = setup.roleAssignments.filter(role=>role.memberId!==member);
+    setup.roleAssignments.push({memberId:member,userId:people[member].actor,roles:['Safeguarding Lead']});
+    if(!setup.campuses[campus].staffIds.includes(member)) setup.campuses[campus].staffIds.push(member);
+  }
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,setup]);
+
+  const caseId=key(70), otherCase=key(71), why='Review immediate safety and coordinate support.';
+  const text='Restricted case details for designated lead.';
+  const role='Safeguarding Lead';
+  const leads = (member,student) => rpc('list_safeguarding_leads',member,[student]);
+  const list = (member,as=role,options) => rpc('list_safeguarding',member,[as,0],options);
+  const read = (member,as,id=caseId,reason=null,options) => rpc('read_safeguarding',member,[as,id,reason],options);
+  const create = (id,student='ami',lead='extra',member='north',urgency='urgent') =>
+    rpc('change_safeguarding',member,['Counsellor','escalate',id,student,lead,urgency,text]);
+  const update = (member,action,id=caseId) =>
+    rpc('change_safeguarding',member,[role,action,id,null,null,null,null]);
+
+  assert.deepEqual((await leads('north','ami')).map(lead=>lead.id),['extra','wellbeing']);
+  await deny(()=>leads('alternate','ami'));
+  await deny(()=>create(key(72),'ami','director'),'22023');
+  await deny(()=>create(key(73),'ami','north'),'22023');
+  await deny(()=>create(key(74),'sam','extra'));
+  await deny(()=>create(key(75),'ami','extra','north','invalid'),'22023');
+  await create(caseId);
+  await create(caseId);
+  await create(otherCase,'ami','extra','north','standard');
+  const counsellorInbox=(await list('north','Counsellor')).records;
+  assert.deepEqual(counsellorInbox.map(row=>row.id),[caseId,otherCase]);
+  assert.equal(counsellorInbox[0].studentName,'Student ami');
+  assert.equal('details' in counsellorInbox[0],false);
+  const leadInbox=(await list('extra')).records;
+  assert.deepEqual(Object.keys(leadInbox[0]).sort(),['createdAt','id','status','urgency']);
+  assert.deepEqual((await list('wellbeing')).records,[]);
+  assert.deepEqual((await list('director')).records,[]);
+  await deny(()=>list('teacher'));
+  assert.equal((await read('north','Counsellor')).details,text);
+  await deny(()=>read('alternate','Counsellor'));
+  await deny(()=>read('north',role,caseId,why));
+  await deny(()=>read('extra',role,caseId,null),'22023');
+  await deny(()=>read('extra',role,caseId,'  short  '),'22023');
+  await deny(()=>read('wellbeing',role,caseId,why));
+  await deny(()=>read('extra',role,caseId,why,{workspace:otherSchool}));
+  await deny(()=>read('extra',role,caseId,why,{revision:0}),'40001');
+  const opened=await read('extra',role,caseId,'  '+why+'  ');
+  assert.equal(opened.studentName,'Student ami');
+  assert.equal(opened.details,text);
+  assert(!('notes' in opened)&&!('studentId' in opened));
+  await read('extra',role,caseId,why);
+  await deny(()=>read('extra',role,caseId,null),'22023');
+
+  await deny(()=>update('wellbeing','acknowledge'));
+  await deny(()=>update('extra','resolve'),'40001');
+  await update('extra','acknowledge');
+  await update('extra','acknowledge');
+  assert.equal((await list('north','Counsellor')).records[0].status,'acknowledged');
+  await update('extra','resolve');
+  assert.deepEqual((await list('extra')).records.map(row=>row.status),['new','resolved']);
+
+  const revoked=structuredClone(setup);
+  revoked.roleAssignments=revoked.roleAssignments.filter(assignment=>assignment.memberId!=='extra');
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,revoked]);
+  await deny(()=>read('extra',role,caseId,why));
+  await deny(()=>list('extra'));
+  const removed=structuredClone(setup);
+  removed.campuses[0].staffIds=removed.campuses[0].staffIds.filter(id=>id!=='extra');
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,removed]);
+  assert.deepEqual((await list('extra')).records,[]);
+  await deny(()=>read('extra',role,caseId,why));
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,setup]);
+
+  const moved=structuredClone(setup);
+  moved.classes[0].studentIds=moved.classes[0].studentIds.filter(id=>id!=='ami');
+  moved.classes[1].studentIds.push('ami');
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,moved]);
+  assert.deepEqual((await list('extra')).records,[]);
+  await deny(()=>read('extra',role,caseId,why));
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,setup]);
+
+  const audit=(await db.query("select actor_id,purpose,disclosed,accessed_at from public.academyos_counselling_audit where purpose like 'safeguarding.%'")).rows;
+  for(const purpose of ['recipients','inbox','detail','acknowledge','resolve']) {
+    assert(audit.some(entry=>entry.purpose==='safeguarding.'+purpose),purpose);
+  }
+  const emergency=audit.filter(entry=>entry.purpose==='safeguarding.break_glass');
+  assert.equal(emergency.length,2);
+  assert(emergency.every(entry=>entry.actor_id===people.extra.actor && entry.disclosed.reason===why &&
+    entry.disclosed.escalationId===caseId && entry.accessed_at));
+  assert.equal(audit.filter(entry=>entry.purpose==='safeguarding.escalate').length,2);
+  assert(!JSON.stringify(audit).includes(text));
+
+  await db.exec('create trigger blocking_audit before insert on public.academyos_counselling_audit for each row execute function suppress_counselling_audit()');
+  await deny(()=>list('extra'),'55000');
+  await deny(()=>leads('north','ami'),'55000');
+  await deny(()=>read('north','Counsellor'),'55000');
+  await deny(()=>read('extra',role,caseId,why),'55000');
+  await deny(()=>create(key(76)),'55000');
+  await deny(()=>update('extra','acknowledge',otherCase),'55000');
+  const stored=(await db.query('select status from public.academyos_safeguarding_escalations order by status')).rows;
+  assert.deepEqual(stored.map(row=>row.status),['new','resolved']);
+  await db.exec('set role authenticated');
+  await deny(()=>db.query('select * from public.academyos_safeguarding_escalations'));
+  await deny(()=>list('extra'));
+  await db.exec('reset role; set role service_role');
+  await deny(()=>db.query('select * from public.academyos_safeguarding_escalations'));
+  await deny(()=>db.query('select * from public.academyos_counselling_audit'));
+  await deny(()=>read('extra',role,caseId,why),'55000');
+  await db.exec('reset role');
+  console.log('PASS safeguarding caseload and recipient isolation, break-glass justification and audit, role revocation, and status transitions.');
 }
 
 main().catch(error=>{console.error(error);process.exitCode=1});

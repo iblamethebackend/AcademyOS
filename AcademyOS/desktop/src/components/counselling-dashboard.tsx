@@ -7,15 +7,17 @@ import type {
 } from '@/lib/counselling';
 import {CounsellingError,CounsellingPages,counsellingDateLabel as dateLabel,counsellingUrl,saveCounselling} from './counselling-controls';
 import {CounsellingCareerGuidance} from './counselling-career-guidance';
+import {CounsellingSafeguarding} from './counselling-safeguarding';
 import {Modal} from './ui';
 import {useAcademicResource} from './use-academic-resource';
 
 const endpoint = '/api/staff/counselling';
-const views: Record<Exclude<CounsellingView,'caseload'>|'career',string> = {
+type ExtraView = 'career'|'safeguarding';
+const views: Record<Exclude<CounsellingView,'caseload'>|ExtraView,string> = {
   today:'Today’s sessions',followups:'Pending follow-ups',referrals:'Teacher referrals',
-  upcoming:'Upcoming sessions',past:'Session history',career:'Career guidance',
+  upcoming:'Upcoming sessions',past:'Session history',career:'Career guidance',safeguarding:'Safeguarding',
 };
-const empty: Record<Exclude<keyof typeof views,'career'>,string> = {
+const empty: Record<Exclude<keyof typeof views,ExtraView>,string> = {
   today:'No sessions today.',followups:'No follow-ups are pending.',referrals:'No teacher referrals in your caseload.',
   upcoming:'No upcoming sessions.',past:'No past or cancelled sessions.',
 };
@@ -29,8 +31,9 @@ export function CounsellingDashboard({workspaceId}:{workspaceId:string}) {
   const [record,setRecord] = useState<RecordSelection>();
   const [message,setMessage] = useState('');
   const opener = useRef<HTMLButtonElement>(null);
+  const standardView = view!=='career' && view!=='safeguarding';
   const resource = useAcademicResource<DashboardData<CounsellingSession|CounsellingReferral>>(
-    view==='career'?undefined:counsellingUrl(endpoint,workspaceId,{view,page:String(page)}));
+    standardView?counsellingUrl(endpoint,workspaceId,{view,page:String(page)}):undefined);
   const data = resource.data;
   const target = record && counsellingUrl(endpoint,workspaceId,record);
 
@@ -45,7 +48,7 @@ export function CounsellingDashboard({workspaceId}:{workspaceId:string}) {
     <header className="counselling-heading">
       <div><h2 id="counselling-title">Counselling</h2>
         <p>{data ? dateLabel(data.date)+' · Your caseload' : 'Your caseload'}</p></div>
-      {view!=='career'&&<button type="button" className="button primary" disabled={!data} onClick={event=>{
+      {standardView&&<button type="button" className="button primary" disabled={!data} onClick={event=>{
         opener.current=event.currentTarget;setMessage('');setEditor(crypto.randomUUID());
       }}>Schedule a session</button>}
     </header>
@@ -58,7 +61,9 @@ export function CounsellingDashboard({workspaceId}:{workspaceId:string}) {
       {(Object.keys(views) as (keyof typeof views)[]).map(option=><button key={option} type="button" className="button" aria-pressed={view===option}
         onClick={()=>{setView(option);setPage(0);setMessage('')}}>{views[option]}</button>)}
     </nav>
-    {view==='career' ? <CounsellingCareerGuidance workspaceId={workspaceId}/> : <>
+    {view==='career'&&<CounsellingCareerGuidance workspaceId={workspaceId}/>}
+    {view==='safeguarding'&&<CounsellingSafeguarding workspaceId={workspaceId} audience="counsellor"/>}
+    {standardView&&<>
     <CounsellingError error={resource.error} retry={resource.reload}/>
     {message&&<p role="status" className="counselling-message">{message}</p>}
     {resource.loading&&<p role="status" className="counselling-message">Loading your caseload…</p>}
