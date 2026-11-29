@@ -89,6 +89,7 @@ export default async function Page(){
     {id:'counselling-trends',label:'Counselling trends',href:'#counselling-leadership-trends',icon:'chat'}]:[]),
   ...(hostel?[{id:'hostel-rooms',label:'Room and bed register',href:'#hostel-rooms',icon:'building'},
     {id:'hostel-leave',label:'Leave approvals',href:'#hostel-leave',icon:'calendar'},
+    {id:'hostel-roll-call',label:'Night roll call',href:'#hostel-roll-call',icon:'check'},
     {id:'hostel-incidents',label:'Boarding incidents',href:'#hostel-incidents',icon:'shield'},
     {id:'hostel-mess-planning',label:'Mess planning',href:'#hostel-mess-planning',icon:'calendar'},
     {id:'hostel-mess-attendance',label:'Mess attendance',href:'#hostel-mess-attendance',icon:'check'}]:[]),

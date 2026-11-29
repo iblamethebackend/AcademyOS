@@ -33,17 +33,18 @@
   border: 1px solid var(--line);
   border-radius: 12px;
 }
+.hostel-roll-call .app-metrics { margin-block: 14px; }
 .hostel-workspace section.hostel-mess .app-metrics {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-block: 14px;
 }
-.hostel-mess-mark[aria-pressed=true] {
+.hostel-attendance-mark[aria-pressed=true] {
   background: var(--action-soft);
   color: var(--ink);
   border-color: var(--app-accent, var(--action));
 }
-.hostel-mess-mark[aria-disabled=true] { cursor: default; }
-.hostel-mess-feedback {
+.hostel-attendance-mark[aria-disabled=true] { cursor: default; }
+.hostel-attendance-feedback {
   position: absolute;
   width: 1px;
   height: 1px;

@@ -91,12 +91,12 @@ function MessAttendanceRow({student,campusName,workspaceId,date,meal,refreshing,
       <h3>{student.name}{student.reference && <> <small>{student.reference}</small></>}</h3>
       <p>{[campusName,student.roomName??'Bed released'].filter(Boolean).join(' · ')}</p>
       {error && <p role="alert" className="error">{error}</p>}
-      <span className="hostel-mess-feedback" role="status">{busy?'Saving attendance…':notice}</span>
+      <span className="hostel-attendance-feedback" role="status">{busy?'Saving attendance…':notice}</span>
     </div>
     {student.assignmentId ? <div className="arts-asset-controls" role="group" aria-label={'Attendance for '+student.name}>
       {!student.status && <Badge tone="neutral">Unmarked</Badge>}
       {(Object.entries(statuses) as [MessStatus,string][]).map(([status,label])=>
-        <button key={status} className="button hostel-mess-mark" type="button" aria-pressed={student.status===status}
+        <button key={status} className="button hostel-attendance-mark" type="button" aria-pressed={student.status===status}
           aria-label={'Mark '+student.name+' '+status} aria-disabled={busy || refreshing || student.status===status}
           onClick={()=>mark(status)}>{label}</button>
       )}

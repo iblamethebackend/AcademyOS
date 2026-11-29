@@ -59,6 +59,7 @@ async function main() {
     await db.exec(fs.readFileSync('supabase/migrations/20261202070000_hostel_mess_attendance.sql','utf8'));
     await db.exec(fs.readFileSync('supabase/migrations/20261202080000_hostel_mess_planning.sql','utf8'));
     await db.exec(fs.readFileSync('supabase/migrations/20261202090000_hostel_incident_reporting.sql','utf8'));
+    await db.exec(fs.readFileSync('supabase/migrations/20261202100000_hostel_night_roll_call.sql','utf8'));
     await db.query('insert into public.academyos_workspaces values($1,$3,1,$4),($2,$3,1,$4)',[school,otherSchool,owner,configuration]);
     for (const member of members.filter(member=>member.id!=='owner')) {
       await db.query("insert into public.academyos_invitations values($1,$3,$4,$5,'accepted'),($2,$3,$4,$5,'accepted')",
@@ -320,6 +321,68 @@ const tomorrow='2026-11-30',porridge='Oat porridge\nBananas',changedBreakfast='I
     assert.equal(completed.outcome,completion.outcome);
     assert.deepEqual((await incidents('additional-warden',{page:1})).records,[]);
 
+    const {rows:[nightBoundaries]}=await db.query(`
+      select public.academyos_hostel_roll_call_night('2026-11-29 17:59+00',$1)::text as evening,
+       public.academyos_hostel_roll_call_night('2026-11-29 18:30+00',$1)::text as midnight,
+       public.academyos_hostel_roll_call_night('2026-11-30 00:29:59+00',$1)::text as before_six,
+       public.academyos_hostel_roll_call_night('2026-11-30 00:30:00+00',$1)::text as next_night,
+       public.academyos_hostel_roll_call_night('2026-11-29 00:30:00+00','UTC')::text as utc_night
+    `,[timezone]);
+    assert.deepEqual(nightBoundaries,{evening:'2026-11-29',midnight:'2026-11-29',
+      before_six:'2026-11-29',next_night:'2026-11-30',utc_night:'2026-11-28'});
+    const readRoll=(member,{campus=null,view='all',page=0,...scope}={})=>
+      rpc('read_hostel_roll_call',member,[campus,view,page,timezone],scope);
+    const initialRoll=await readRoll('north-warden');
+    const night=initialRoll.date,rollLeaveId=uuid(80);
+    const rollMark=(member,assignment,status,expected,{date=night,...scope}={})=>
+      rpc('mark_hostel_roll_call',member,[assignment,date,timezone,status,expected],scope);
+    assert.deepEqual(initialRoll.counts,{present:0,absent:0,onLeave:0,unaccounted:2});
+    assert.deepEqual(initialRoll.records.map(row=>row.studentId),['a','b']);
+    assert.equal((await readRoll('additional-warden')).counts.unaccounted,3);
+    assert.deepEqual((await readRoll('additional-warden',{campus:'south'})).records.map(row=>row.studentId),['c']);
+    assert.deepEqual((await readRoll('unassigned')).records,[]);
+    assert.deepEqual((await readRoll('north-warden',{workspace:otherSchool})).records,[]);
+    await deny(readRoll('teacher'));
+    await deny(readRoll('north-warden',{campus:'south'}));
+    await deny(rollMark('south-warden',secondAssignment,'present',0));
+    await deny(rollMark('north-warden',firstAssignment,'present',0));
+    await deny(rollMark('north-warden',secondAssignment,'on_leave',0),'22023');
+    await deny(rollMark('north-warden',secondAssignment,'present',0,{date:'2001-02-03'}),'40001');
+
+    await rollMark('north-warden',secondAssignment,'present',0);
+    await rollMark('north-warden',secondAssignment,'present',0);
+    await deny(rollMark('additional-warden',secondAssignment,'absent',0),'40001');
+    await rollMark('north-warden',thirdAssignment,'absent',0);
+    assert.deepEqual((await readRoll('north-warden')).counts,{present:1,absent:1,onLeave:0,unaccounted:1});
+    assert.deepEqual((await readRoll('north-warden',{view:'unaccounted'})).records.map(row=>[row.studentId,row.status]),[['a','absent']]);
+
+    await leave('north-warden','request',rollLeaveId,{...trip,assignmentId:secondAssignment});
+    await leave('north-warden','approve',rollLeaveId);
+    assert.deepEqual((await readRoll('north-warden',{view:'leave'})).records,[]);
+    assert.equal((await readRoll('north-warden')).counts.present,1);
+    await leave('north-warden','depart',rollLeaveId);
+    let outTonight=(await readRoll('north-warden',{view:'leave'})).records[0];
+    assert.equal(outTonight.status,'on_leave');
+    assert.equal(outTonight.overdue,false);
+    assert.ok(outTonight.expectedReturnAt);
+    await deny(rollMark('north-warden',secondAssignment,'absent',1),'40001');
+    assert.deepEqual((await readRoll('north-warden')).counts,{present:0,absent:1,onLeave:1,unaccounted:1});
+    await db.exec('reset role');
+    await db.query("update public.academyos_hostel_leave set expected_return_at=now()-interval '1 minute' where id=$1",[rollLeaveId]);
+    await db.exec('set role service_role');
+    outTonight=(await readRoll('north-warden',{view:'unaccounted'})).records.find(row=>row.studentId==='b');
+    assert.equal(outTonight.status,'on_leave');
+    assert.equal(outTonight.overdue,true);
+    await leave('north-warden','return',rollLeaveId);
+    const recheck=(await readRoll('north-warden',{view:'unaccounted'})).records.find(row=>row.studentId==='b');
+    assert.equal(recheck.status,'unmarked');
+    assert.equal(recheck.expectedReturnAt,null);
+    assert.equal(recheck.revision,1);
+    await rollMark('north-warden',secondAssignment,'present',1);
+    assert.deepEqual((await readRoll('north-warden')).records.map(row=>[row.status,row.revision]),[['absent',1],['present',2]]);
+    assert.equal((await readRoll('north-warden')).counts.unaccounted,1);
+    assert.deepEqual((await readRoll('north-warden',{page:1})).records,[]);
+
     const {rows:history}=await db.query('select assigned_by,released_by from public.academyos_hostel_assignments where id=$1',[firstAssignment]);
     assert.deepEqual(history,[{assigned_by:uuid(4),released_by:uuid(4)}]);
 
@@ -334,11 +397,14 @@ const tomorrow='2026-11-30',porridge='Oat porridge\nBananas',changedBreakfast='I
     assert.equal(transferred.reference,null);
     assert.deepEqual((await readMess('north-warden',{revision:2})).records.map(row=>row.studentId),['b']);
     assert.equal((await read('owner',{revision:2})).counts.rooms,1);
+    assert.deepEqual((await readRoll('north-warden',{revision:2})).records.map(row=>row.studentId),['b']);
+    await deny(rollMark('north-warden',thirdAssignment,'present',1,{revision:2}));
     assert.equal((await incidents('north-warden',{revision:2,incident:northIncident})).boarders[0].name,'Asha Patel');
     await deny(incidents('south-warden',{revision:2,incident:northIncident}));
     await db.query("update public.academyos_invitations set status='revoked' where workspace_id=$1 and member_id='north-warden'",[school]);
     await deny(read('north-warden',{revision:2}));
     await deny(readMenus('north-warden',{revision:2}));
+    await deny(readRoll('north-warden',{revision:2}));
     await deny(incidents('north-warden',{revision:2,incident:northIncident}));
     await deny(incidentWrite('north-warden','add_followup',uuid(75),northIncident,followup,{revision:2}));
     await deny(saveMenu('north-warden','north','dinner','Soup',0,{revision:2}));
@@ -354,8 +420,11 @@ const tomorrow='2026-11-30',porridge='Oat porridge\nBananas',changedBreakfast='I
     await deny(saveMenu('owner','north','dinner','Soup',0,{revision:2}));
     await deny(incidents('owner',{revision:2}));
     await deny(incidentWrite('owner','report',invalidIncident,null,report,{revision:2}));
-    for (const table of ['rooms','beds','assignments','leave','mess_attendance','mess_menus','incidents','incident_boarders','incident_followups']) await deny(db.query('select * from public.academyos_hostel_'+table));
-    console.log('PASS: hostel campus and role scope, room and bed register, occupancy filters, student lookup, duplicate assignments, release, transfer privacy, leave review, overnight boundaries, campus-scoped per-meal attendance, dated meal menus with revision checks, and campus-scoped incident reporting and follow-ups.');
+    await deny(readRoll('owner',{revision:2}));
+    await deny(rollMark('owner',secondAssignment,'absent',2,{revision:2}));
+    await deny(db.query("select public.academyos_hostel_roll_call_leave($1,'north','a',now())",[school]));
+    for (const table of ['rooms','beds','assignments','leave','mess_attendance','mess_menus','incidents','incident_boarders','incident_followups','roll_call']) await deny(db.query('select * from public.academyos_hostel_'+table));
+    console.log('PASS: hostel campus and role scope, room and bed register, occupancy filters, student lookup, duplicate assignments, release, transfer privacy, leave review, overnight boundaries, campus-scoped per-meal attendance, dated meal menus with revision checks, campus-scoped incident reporting and follow-ups, and night roll call with approved leave, overdue returns and the morning rollover.');
   } finally {await db.close()}
 }
 
