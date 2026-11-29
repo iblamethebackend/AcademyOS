@@ -1,0 +1,144 @@
+// Run from desktop with @electric-sql/pglite installed or PGLITE_MODULE set.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {PGlite}=require(process.env.PGLITE_MODULE||'@electric-sql/pglite');
+
+const uuid=id=>'00000000-0000-4000-8000-'+String(id).padStart(12,'0');
+const school=uuid(1),otherSchool=uuid(2),owner=uuid(3);
+const members=[
+  {id:'north-warden',name:'North warden',role:'Hostel & meals',actor:uuid(4)},
+  {id:'south-warden',name:'South warden',role:'Hostel & meals',actor:uuid(5)},
+  {id:'teacher',name:'Teacher',role:'Teacher',actor:uuid(6)},
+  {id:'additional-warden',name:'Two-campus warden',role:'Teacher',actor:uuid(7)},
+  {id:'owner',name:'School Admin',role:'School Admin',actor:owner},
+  {id:'unassigned',name:'Unassigned warden',role:'Hostel & meals',actor:uuid(8)},
+].map(member=>({...member,status:'Active',email:member.id+'@example.test'}));
+const configuration={
+  members:members.map(({actor,...member})=>member),
+  campuses:[
+    {id:'north',name:'North campus',staffIds:['north-warden','teacher','additional-warden','owner']},
+    {id:'south',name:'South campus',staffIds:['south-warden'],inChargeId:'additional-warden'},
+  ],
+  classes:[
+    {id:'class-north',campusId:'north',studentIds:['a','b']},
+    {id:'class-south',campusId:'south',studentIds:['c']},
+  ],
+  students:[
+    {id:'a',name:'Asha Patel',admissionNo:'N-01'},
+    {id:'b',name:'Ishaan Patel',admissionNo:'N-02'},
+    {id:'c',name:'Ira Patel',admissionNo:'S-01'},
+  ],
+  roleAssignments:[{memberId:'additional-warden',userId:uuid(7),roles:['Hostel & meals']}],
+};
+const deny=(promise,code='42501')=>assert.rejects(promise,error=>error.code===code);
+
+async function main() {
+  const db=new PGlite();
+  try {
+    await db.exec(`
+      create role anon;
+      create role authenticated;
+      create role service_role bypassrls;
+      create table public.academyos_workspaces(id uuid primary key,owner_id uuid,revision integer,configuration jsonb);
+      create table public.academyos_invitations(workspace_id uuid,user_id uuid,member_id text,email text,status text);
+      grant select,update on public.academyos_workspaces,public.academyos_invitations to service_role;
+    `);
+    for (const [file,helper] of [
+      ['20261126021900_shared_approvals.sql','academyos_approval_campuses'],
+      ['20261126012000_school_certificates.sql','academyos_certificate_campus'],
+      ['20261126060000_performing_arts_assets.sql','academyos_department_asset_borrowers'],
+    ]) {
+      const sql=fs.readFileSync('supabase/migrations/'+file,'utf8');
+      const start=sql.indexOf('create function public.'+helper+'(');
+      const end=sql.indexOf('$$;',sql.indexOf('$$',start)+2);
+      assert.ok(start>=0 && end>start);
+      await db.exec(sql.slice(start,end+3));
+    }
+    await db.exec(fs.readFileSync('supabase/migrations/20261202050000_hostel_room_bed_register.sql','utf8'));
+    await db.query('insert into public.academyos_workspaces values($1,$3,1,$4),($2,$3,1,$4)',[school,otherSchool,owner,configuration]);
+    for (const member of members.filter(member=>member.id!=='owner')) {
+      await db.query("insert into public.academyos_invitations values($1,$3,$4,$5,'accepted'),($2,$3,$4,$5,'accepted')",
+        [school,otherSchool,member.actor,member.id,member.email]);
+    }
+    await db.exec('set role service_role');
+    async function rpc(name,member,args,{workspace=school,actor=members.find(person=>person.id===member)?.actor,revision=1}={}) {
+      const params=[workspace,revision,actor,member,...args];
+      const {rows:[row]}=await db.query('select public.academyos_'+name+'('+params.map((_,i)=>'$'+(i+1)).join(',')+') as result',params);
+      return row.result;
+    }
+    const read=(member,{campus=null,room=null,view='rooms',filter='all',query='',page=0,...scope}={})=>
+      rpc('read_hostel_register',member,[campus,room,view,filter,query,page],scope);
+    const write=(member,action,id,room,bed,values,scope)=>
+      rpc('write_hostel_register',member,[action,id,room,bed,values],scope);
+
+    const northRoom=uuid(20),southRoom=uuid(21),northBed=uuid(22),northBedTwo=uuid(23),southBed=uuid(24);
+    const firstAssignment=uuid(25),secondAssignment=uuid(26),thirdAssignment=uuid(27);
+    await write('north-warden','add_room',northRoom,null,null,{campusId:'north',name:'Room 12'});
+    await write('north-warden','add_room',northRoom,null,null,{campusId:'north',name:'Room 12'});
+    await write('south-warden','add_room',southRoom,null,null,{campusId:'south',name:'Room 12'});
+    await deny(write('north-warden','add_room',uuid(30),null,null,{campusId:'north',name:'room 12'}),'23505');
+    await deny(write('north-warden','add_room',uuid(30),null,null,{campusId:'south',name:'Room 13'}));
+    await write('north-warden','add_bed',northBed,northRoom,null,{label:'Bed A'});
+    await write('north-warden','add_bed',northBed,northRoom,null,{label:'Bed A'});
+    await write('north-warden','add_bed',northBedTwo,northRoom,null,{label:'Bed B'});
+    await write('south-warden','add_bed',southBed,southRoom,null,{label:'Bed A'});
+    await deny(write('north-warden','add_bed',uuid(30),northRoom,null,{label:'bed a'}),'23505');
+    await deny(write('north-warden','add_bed',uuid(30),southRoom,null,{label:'Bed C'}));
+    assert.deepEqual((await read('north-warden')).counts,{rooms:1,beds:2,occupied:0,free:2});
+    assert.deepEqual((await read('additional-warden')).counts,{rooms:2,beds:3,occupied:0,free:3});
+    assert.deepEqual((await read('additional-warden',{campus:'south'})).records.map(row=>row.id),[southRoom]);
+    assert.deepEqual((await read('unassigned')).records,[]);
+    assert.deepEqual((await read('north-warden',{workspace:otherSchool})).records,[]);
+    await deny(read('north-warden',{campus:'south'}));
+    await deny(read('north-warden',{view:'beds',room:southRoom}));
+    await deny(read('north-warden',{view:'students',room:southRoom,query:'Patel'}));
+    await deny(read('teacher'));
+    await deny(read('owner'));
+
+    const lookup=await read('north-warden',{view:'students',room:northRoom,query:'patel'});
+    assert.deepEqual(lookup.records.map(s=>s.id),['a','b']);
+    assert.equal((await read('north-warden',{view:'students',room:northRoom,query:'N-02'})).records[0].id,'b');
+    assert.deepEqual((await read('north-warden',{view:'students',room:northRoom,query:'a'})).records,[]);
+    await deny(write('north-warden','assign',firstAssignment,northRoom,northBed,{studentId:'c'}),'22023');
+    await deny(write('north-warden','assign',firstAssignment,northRoom,southBed,{studentId:'a'}));
+    await write('north-warden','assign',firstAssignment,northRoom,northBed,{studentId:'a'});
+    await write('north-warden','assign',firstAssignment,northRoom,northBed,{studentId:'a'});
+    await deny(write('north-warden','assign',secondAssignment,northRoom,northBed,{studentId:'b'}),'40001');
+    await deny(write('north-warden','assign',secondAssignment,northRoom,northBedTwo,{studentId:'a'}),'40001');
+    assert.deepEqual((await read('north-warden')).counts,{rooms:1,beds:2,occupied:1,free:1});
+    assert.deepEqual((await read('north-warden',{view:'beds',room:northRoom,filter:'occupied'})).records,
+      [{id:northBed,label:'Bed A',assignmentId:firstAssignment,studentName:'Asha Patel',reference:'N-01'}]);
+    assert.deepEqual((await read('north-warden',{view:'beds',room:northRoom,filter:'free'})).records.map(row=>row.id),[northBedTwo]);
+    assert.equal((await read('north-warden',{view:'students',room:northRoom,query:'asha'})).records[0].assigned,true);
+    await deny(write('south-warden','release',firstAssignment,northRoom,northBed,{}));
+
+    await write('north-warden','release',firstAssignment,northRoom,northBed,{});
+    await write('north-warden','assign',secondAssignment,northRoom,northBed,{studentId:'b'});
+    await write('north-warden','release',firstAssignment,northRoom,northBed,{});
+    await write('north-warden','assign',thirdAssignment,northRoom,northBedTwo,{studentId:'a'});
+    assert.equal((await read('north-warden')).counts.occupied,2);
+    const {rows:history}=await db.query('select assigned_by,released_by from public.academyos_hostel_assignments where id=$1',[firstAssignment]);
+    assert.deepEqual(history,[{assigned_by:uuid(4),released_by:uuid(4)}]);
+
+    const changed=structuredClone(configuration);
+    changed.classes[0].studentIds=['b'];changed.classes[1].studentIds.push('a');
+    changed.roleAssignments.push({memberId:'owner',userId:owner,roles:['Hostel & meals']});
+    await db.query('update public.academyos_workspaces set revision=2,configuration=$2 where id=$1',[school,changed]);
+    await deny(read('north-warden'),'40001');
+    const transferred=(await read('north-warden',{view:'beds',room:northRoom,revision:2})).records.find(bed=>bed.id===northBedTwo);
+    assert.equal(transferred.assignmentId,thirdAssignment);
+    assert.equal(transferred.studentName,null);
+    assert.equal(transferred.reference,null);
+    assert.equal((await read('owner',{revision:2})).counts.rooms,1);
+    await db.query("update public.academyos_invitations set status='revoked' where workspace_id=$1 and member_id='north-warden'",[school]);
+    await deny(read('north-warden',{revision:2}));
+    await deny(write('north-warden','release',thirdAssignment,northRoom,northBedTwo,{},{revision:2}));
+
+    await db.exec('set role authenticated');
+    await deny(read('owner',{revision:2}));
+    for (const table of ['rooms','beds','assignments']) await deny(db.query('select * from public.academyos_hostel_'+table));
+    console.log('PASS: hostel campus and role scope, room and bed register, occupancy filters, student lookup, duplicate assignments, release, and transfer privacy.');
+  } finally {await db.close()}
+}
+
+main().catch(error=>{console.error(error);process.exitCode=1});

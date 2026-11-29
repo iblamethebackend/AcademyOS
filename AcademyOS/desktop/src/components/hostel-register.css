@@ -1,0 +1,17 @@
+.hostel-workspace { min-width: 0; }
+.hostel-workspace .app-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.hostel-workspace .app-summary .field { min-width: min(100%, 13rem); margin: 0; }
+.hostel-workspace .hostel-room-list { margin-top: 14px; }
+.hostel-room-occupancy {
+  display: grid;
+  gap: 4px;
+  width: min(11rem, 100%);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.hostel-room-occupancy meter { width: 100%; accent-color: var(--app-accent, var(--action)); }
+.hostel-student-results { max-height: min(18rem, 32dvh); overflow-y: auto; }
+.hostel-editor .arts-asset-form-actions { margin-top: 4px; }
+@media (max-width: 850px) {
+  .hostel-workspace .app-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
