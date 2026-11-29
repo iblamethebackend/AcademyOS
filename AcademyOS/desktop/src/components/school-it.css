@@ -1,0 +1,15 @@
+.school-it { min-width: 0; }
+.school-it .app-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) {
+  .school-it .app-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.school-it .app-summary .field { min-width: min(100%, 13rem); margin: 0; }
+.school-it-row { align-items: flex-start; }
+.school-it-row .arts-asset-controls { align-self: center; }
+.school-it-note { white-space: pre-wrap; }
+.school-it-editor .field :is(select,input,textarea) { max-width: 100%; }
+.school-it-editor .arts-asset-form-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+@media (max-width: 600px) {
+  .school-it-editor .arts-asset-fields { grid-template-columns: 1fr; }
+  .school-it .app-summary select { min-height: 44px; font-size: 16px; }
+}

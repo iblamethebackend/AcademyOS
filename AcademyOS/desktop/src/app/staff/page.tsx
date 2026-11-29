@@ -48,6 +48,8 @@ import {CounsellingDashboard} from '@/components/counselling-dashboard';
 import {counsellorRole} from '@/lib/counselling';
 import {CounsellingSafeguarding} from '@/components/counselling-safeguarding';
 import {safeguardingLeadRole} from '@/lib/safeguarding';
+import {SchoolIt} from '@/components/school-it';
+import {schoolItRole} from '@/lib/school-it';
 import './staff.css';
 export const metadata={title:'Your school dashboard · AcademyOS'};
 export default async function Page(){
@@ -74,6 +76,7 @@ export default async function Page(){
  const medical=account.member.role===medicalRole;
  const counsellor=account.member.role===counsellorRole;
  const safeguardingLead=account.member.role===safeguardingLeadRole;
+ const it=account.member.role===schoolItRole;
  const reports=account.member.role==='Examinations'?'exams':account.member.role==='Principal'?'principal':null;
  const certificates=office?'office':finance?'finance':library?'library':account.member.role==='Principal'?'principal':null;
  return <StaffWorkspaceFrame workspaceId={account.workspaceId} school={account.school} session={account.academicYear} name={account.member.name} role={account.member.role} anchors={[
@@ -81,6 +84,7 @@ export default async function Page(){
     {id:'transport-incidents',label:'Transport incidents',href:'#transport-incident-inbox',icon:'shield'},
     {id:'medical-room-summary',label:'Medical Room activity',href:'#medical-room-summary',icon:'shield'},
     {id:'counselling-trends',label:'Counselling trends',href:'#counselling-leadership-trends',icon:'chat'}]:[]),
+  ...(it?[{id:'it-register',label:'Helpdesk & devices',href:'#it-register',icon:'settings'}]:[]),
   ...(counsellor?[{id:'counselling',label:'Counselling',href:'#counselling',icon:'chat'}]:[]),
   ...(safeguardingLead?[{id:'safeguarding',label:'Safeguarding inbox',href:'#safeguarding',icon:'shield'}]:[]),
   ...(medical?[{id:'medical-room',label:'Medical Room',href:'#medical-room',icon:'shield'},
@@ -126,7 +130,7 @@ export default async function Page(){
   ...(office?[{id:'substitutions',label:'Substitutions',href:'#period-substitutions',icon:'calendar'}]:[]),
   {id:'work',label:'Assigned work',href:'#assigned-work',icon:'file'},
   {id:'directory',label:'School directory',href:'#school-directory',icon:'people'},
- ]}>{medical?<MedicalRoom key={account.workspaceId} workspaceId={account.workspaceId}/>:counsellor?<CounsellingDashboard key={account.workspaceId} workspaceId={account.workspaceId}/>:safeguardingLead?<CounsellingSafeguarding key={account.workspaceId} workspaceId={account.workspaceId} audience="lead"/>:<WorkspaceSummary context={account.school+' · '+account.academicYear} title="Staff overview" description={account.member.role+' · '+account.department} action={<a className="button" href="#assigned-work">View assigned work</a>} stats={[
+ ]}>{it?<SchoolIt key={account.workspaceId} workspaceId={account.workspaceId}/>:medical?<MedicalRoom key={account.workspaceId} workspaceId={account.workspaceId}/>:counsellor?<CounsellingDashboard key={account.workspaceId} workspaceId={account.workspaceId}/>:safeguardingLead?<CounsellingSafeguarding key={account.workspaceId} workspaceId={account.workspaceId} audience="lead"/>:<WorkspaceSummary context={account.school+' · '+account.academicYear} title="Staff overview" description={account.member.role+' · '+account.department} action={<a className="button" href="#assigned-work">View assigned work</a>} stats={[
  {label:'Assigned campuses',value:account.campuses.length,note:account.campuses.map(c=>c.name).join(', ')||'No campus assigned'},
  {label:'Assigned classes',value:account.classes.length,note:account.department},
  {label:'Open tasks',value:account.tasks.filter(t=>t.status!=='Completed').length,note:'Work awaiting completion'},

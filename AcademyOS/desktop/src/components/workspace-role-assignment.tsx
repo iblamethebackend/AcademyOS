@@ -20,6 +20,7 @@ const descriptions:Record<AdditionalWorkspaceRole,string> = {
   Counsellor:'Manage private sessions and referrals for assigned students',
   'Safeguarding Lead':'Receive private safeguarding escalations at assigned campuses',
   'Facilities & Stores':'Manage maintenance work orders at assigned campuses',
+  'School IT':'Manage helpdesk tickets and devices at assigned campuses',
 };
 
 export function WorkspaceRoleAssignment({workspaceId,revision,member,onClose,onSaved}:{
