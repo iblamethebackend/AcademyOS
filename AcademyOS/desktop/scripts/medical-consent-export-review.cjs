@@ -248,6 +248,33 @@ const request=(body={},requestOrigin=origin)=>POST({
     assert.equal(response.headers.get('content-disposition'),null);
     assert(!(await response.text()).includes('Undisclosed staff'));
   }
+  const {GET:readHistoryCsvDownloads}=load(
+    'src/app/api/staff/medical-room/camps/consent-register/export-history/downloads/exports/downloads/route.ts',mocks
+  );
+  const historyCsvDownloadsRequest=(extra={})=>readHistoryCsvDownloads({
+    nextUrl:new URL(origin+'/?'+new URLSearchParams({camp,workspaceId,campus:'north',...extra})),
+  });
+  allowed=false;
+  const beforeCsvDownloads=calls;
+  for(const input of [{camp:'bad'},{page:'-1'},{page:'10001'},{campus:''}]){
+    assert.equal((await historyCsvDownloadsRequest(input)).status,400);
+  }
+  assert.equal((await historyCsvDownloadsRequest()).status,401);
+  assert.equal(calls,beforeCsvDownloads);
+  allowed=true;
+  dbResult={data:{records:[{id:exporter,downloadedBy:'Nurse A',downloadedAt:'2026-11-01T00:00:00Z',from:null,through:null,
+    exporter:'Nurse B',rows:0}],hasMore:false}};
+  assert.deepEqual(await (await historyCsvDownloadsRequest({page:'3',p_actor:'spoofed'})).json(),dbResult.data);
+  assert.deepEqual(received,{name:'academyos_medical_camp_log_export_csv_downloads',args:{
+    p_workspace:workspaceId,p_campus:'north',p_camp:camp,p_actor:'staff-user',p_member:'medical',p_revision:2,p_page:3,
+  }});
+  for(const [code,status] of [['42501',403],['40001',409],['23514',503]]){
+    dbResult={data:{records:['Undisclosed CSV download']},error:{code,message:'Fixture error'}};
+    const response=await historyCsvDownloadsRequest();
+    assert.equal(response.status,status);
+    assert.equal((await response.json()).records,undefined);
+  }
+  console.log('PASS history CSV download reader, authorized scope, request validation and audit failure.');
   console.log('PASS log export history CSV identity, headers, original filters, UTF-8 and audit failure.');
   console.log('PASS download log export history validation, trusted identity and fail-closed responses.');
   console.log('PASS filtered download log CSV headers, original filters, UTC timestamps, UTF-8 and audit failure.');

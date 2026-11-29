@@ -625,7 +625,7 @@ async function main() {
     const afterExport=await filterLogExports(wideStart,wideEnd,oldExport.id);
     assert.deepEqual(afterExport,northPageOne);
     await db.exec('reset role');
-    const csvDisclosures=(await db.query(`select page,workspace_id,campus_id,camp_id,actor_id,member_id,export_ids,
+    const csvDisclosures=(await db.query(`select id,page,workspace_id,campus_id,camp_id,actor_id,member_id,export_ids,
       filter_from::text as from_day,filter_through::text as through_day,filter_exporter,exporter_options
       from public.academyos_vaccination_download_log_export_reads where action='csv_export' order by read_at desc,id desc`)).rows;
     const [emptyHistoryExport,foreignChoiceExport,fullHistoryExport]=csvDisclosures;
@@ -637,6 +637,65 @@ async function main() {
       fullHistoryExport.filter_exporter,fullHistoryExport.export_ids],[addRole,'add',wideStart,wideEnd,oldExport.id,exportedHistory.map(row=>row.id)]);
     assert.deepEqual([foreignChoiceExport.filter_exporter,foreignChoiceExport.export_ids],[southExporter,[]]);
     assert.deepEqual([emptyHistoryExport.from_day,emptyHistoryExport.filter_exporter,emptyHistoryExport.export_ids],['2100-01-01',oldExport.id,[]]);
+
+    await db.exec(migration('20261201120000_medical_log_export_history_csv_downloads.sql'));
+    const historyCsvDownloads=(page=0,campus='north',id=camp,actor=north,member='north',workspace=school) =>
+      call('medical_camp_log_export_csv_downloads',[workspace,1,actor,member,campus,id,page]);
+    for(const role of ['anon','authenticated','service_role']){
+      await db.exec('set role '+role);
+      await assert.rejects(db.exec('select * from public.academyos_vaccination_log_export_csv_download_reads'),{code:'42501'});
+      await assert.rejects(db.exec('delete from public.academyos_vaccination_log_export_csv_download_reads'),{code:'42501'});
+      if(role!=='service_role') await assert.rejects(historyCsvDownloads(),{code:'42501'});
+    }
+    await assert.rejects(historyCsvDownloads(0,'south',southCamp),{code:'42501'});
+    await assert.rejects(historyCsvDownloads(0,'north',southCamp),{code:'42501'});
+    await assert.rejects(historyCsvDownloads(0,'north',camp,director,'director'),{code:'42501'});
+    await assert.rejects(historyCsvDownloads(0,'north',camp,north,'north',other),{code:'42501'});
+    await assert.rejects(historyCsvDownloads(0,'north',healthCamp),{code:'40001'});
+    await assert.rejects(historyCsvDownloads(10001),{code:'22023'});
+    const legacyCsvDownloads=await historyCsvDownloads();
+    assert.equal(legacyCsvDownloads.hasMore,false);
+    assert.deepEqual(legacyCsvDownloads.records.map(row=>[row.id,row.downloadedBy,row.from,row.through,row.exporter,row.rows]),[
+      [emptyHistoryExport.id,'Staff ID north','2100-01-01',null,'Staff ID north',0],
+      [foreignChoiceExport.id,'Staff ID north',null,null,'Unavailable exporter',0],
+      [fullHistoryExport.id,'Staff ID add',wideStart,wideEnd,'Staff ID north',exportedHistory.length],
+    ]);
+    assert.deepEqual(await historyCsvDownloads(0,'south',southCamp,south,'south'),{records:[],hasMore:false});
+    await db.exec('reset role');
+
+    for(let i=0;i<19;i++) await logExportHistoryCsv({from:'2100-01-01'});
+    const namedExportChoice=(await filterLogExports(null,null,null)).exporters.find(person=>person.id===oldExport.id);
+    await logExportHistoryCsv({from:wideStart,through:wideEnd,exporter:namedExportChoice.id,actor:addRole,member:'add'});
+    await db.query("update public.academyos_workspaces set configuration=jsonb_set(configuration,'{members,4,name}',to_jsonb('New label'::text)) where id=$1",[school]);
+    await db.query("update public.academyos_vaccination_download_log_reads set exporter_name='Updated exporter' where workspace_id=$1 and camp_id=$2 and actor_id=$3",[school,camp,north]);
+    await logExportHistoryCsv({campus:'south',id:southCamp,actor:south,member:'south'});
+    const sourceCsvDownloads=(await db.query(`select id,read_at from public.academyos_vaccination_download_log_export_reads
+      where workspace_id=$1 and campus_id='north' and camp_id=$2 and action='csv_export' order by read_at desc,id desc`,[school,camp])).rows;
+    const pageOneCsvDownloads=await historyCsvDownloads(), pageTwoCsvDownloads=await historyCsvDownloads(1);
+    assert.deepEqual([pageOneCsvDownloads.records.length,pageOneCsvDownloads.hasMore,pageTwoCsvDownloads.records.length,pageTwoCsvDownloads.hasMore],[20,true,3,false]);
+    assert.deepEqual([...pageOneCsvDownloads.records,...pageTwoCsvDownloads.records].map(row=>row.id),sourceCsvDownloads.map(row=>row.id));
+    const latestDownload=pageOneCsvDownloads.records[0];
+    assert.deepEqual({...latestDownload,downloadedAt:new Date(latestDownload.downloadedAt).toISOString()},{
+      id:sourceCsvDownloads[0].id,downloadedBy:'Renamed again (add)',downloadedAt:new Date(sourceCsvDownloads[0].read_at).toISOString(),
+      from:wideStart,through:wideEnd,exporter:namedExportChoice.label,rows:exportedHistory.length,
+    });
+    assert.deepEqual([pageOneCsvDownloads.records[1].exporter,pageOneCsvDownloads.records[1].rows],[null,0]);
+    const historyCsvReadAudits=(await db.query(`select workspace_id,campus_id,camp_id,actor_id,member_id,page,download_ids
+      from public.academyos_vaccination_log_export_csv_download_reads order by read_at desc,id desc`)).rows;
+    assert.deepEqual(historyCsvReadAudits.map(a=>[a.workspace_id,a.campus_id,a.camp_id,a.actor_id,a.member_id,a.page,a.download_ids]),[
+      [school,'north',camp,north,'north',1,pageTwoCsvDownloads.records.map(r=>r.id)],
+      [school,'north',camp,north,'north',0,pageOneCsvDownloads.records.map(r=>r.id)],
+      [school,'south',southCamp,south,'south',0,[]],
+      [school,'north',camp,north,'north',0,legacyCsvDownloads.records.map(r=>r.id)],
+    ]);
+    await db.exec('begin');
+    await db.query("update public.academyos_workspaces set configuration=jsonb_set(configuration,'{campuses,0,staffIds}','[]') where id=$1",[school]);
+    await assert.rejects(historyCsvDownloads(),{code:'42501'});
+    await db.exec('rollback');
+    await db.exec('alter table public.academyos_vaccination_log_export_csv_download_reads add constraint simulated_history_csv_read_failure check(false) not valid');
+    await assert.rejects(historyCsvDownloads(),{code:'23514'});
+    await assert.rejects(historyCsvDownloads(2),{code:'23514'});
+    console.log('PASS history CSV download metadata and snapshots, campus scope, pagination, exact read audit and audit failure.');
 
     await db.exec('alter table public.academyos_vaccination_download_log_export_reads add constraint simulated_export_history_read_failure check(false) not valid');
     await assert.rejects(logExportHistoryCsv(),{code:'23514'});
