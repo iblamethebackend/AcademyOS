@@ -245,8 +245,12 @@ async function main() {
     assert.equal(new Set(recent.records.map(r=>r.id)).size,20);
     assert.deepEqual(older.records,result.records);
     assert.equal(older.hasMore,false);
-    assert.deepEqual((await reads()).rows[0].export_ids,older.records.map(r=>r.id));
-    assert.deepEqual((await reads()).rows[1].export_ids,recent.records.map(r=>r.id));
+    const pageAudits=(await reads()).rows.filter(audit=>audit.camp_id===camp&&audit.action==='view');
+    for(const [page,items] of [[0,recent.records],[1,older.records]]){
+      const ids=items.map(row=>row.id);
+      assert(pageAudits.some(audit=>audit.page===page&&audit.export_ids.length===ids.length&&
+        audit.export_ids.every((id,index)=>id===ids[index])));
+    }
     const northOption=result.exporters.find(person=>person.label==='Nurse Patel').id;
     const filteredFirst=await filteredHistory(null,null,northOption);
     const filteredSecond=await filteredHistory(null,null,northOption,1);
@@ -755,7 +759,53 @@ async function main() {
       ['2100-01-01',null,[]]);
     await db.exec('rollback');
 
+    const downloadReadCount=async ()=>(await db.query('select count(*)::int as total from public.academyos_vaccination_log_export_csv_download_reads')).rows[0].total;
+    const previousDownloadReads=await downloadReadCount();
+    await db.exec(migration('20261201140000_medical_history_csv_download_log_export.sql'));
+    assert.equal((await db.query("select count(*)::int as total from public.academyos_vaccination_log_export_csv_download_reads where action='view' and page is not null")).rows[0].total,
+      previousDownloadReads);
+    const historyDownloadLogCsv=({from=null,through=null,downloader=null,campus='north',id=camp,actor=north,member='north',workspace=school,page=null}={}) =>
+      call('medical_camp_log_export_csv_downloads',[workspace,1,actor,member,campus,id,page,from,through,downloader,true]);
+    for(const role of ['anon','authenticated']){
+      await db.exec('set role '+role);
+      await assert.rejects(historyDownloadLogCsv(),{code:'42501'});
+    }
+    await db.exec('set role service_role');
+    for(const scope of [{campus:'south',id:southCamp},{id:southCamp},{actor:director,member:'director'},{workspace:other}]){
+      await assert.rejects(historyDownloadLogCsv(scope),{code:'42501'});
+    }
+    await assert.rejects(historyDownloadLogCsv({id:healthCamp}),{code:'40001'});
+    await assert.rejects(historyDownloadLogCsv({page:2}),{code:'22023'});
+    await assert.rejects(historyDownloadLogCsv({from:'2026-11-02',through:'2026-11-01'}),{code:'22023'});
+    const fullDownloadFilters={from:wideStart,through:wideEnd,downloader:foreignChoiceExport.id};
+    const filteredCsvDownloadLog=await historyDownloadLogCsv({...fullDownloadFilters,actor:addRole,member:'add'});
+    assert(filteredCsvDownloadLog.length>20);
+    assert.deepEqual(filteredCsvDownloadLog,[...scopedFirst.records,...scopedSecond.records]);
+    assert.deepEqual(await historyDownloadLogCsv({downloader:southDownloader}),[]);
+    assert.deepEqual(await historyDownloadLogCsv({from:'2100-01-01',downloader:foreignChoiceExport.id}),[]);
+    assert.deepEqual(await filterHistoryCsvDownloads(null,null,foreignChoiceExport.id),scopedFirst);
+    await db.exec('reset role');
+    const csvDownloadLogAudits=(await db.query(`select page,workspace_id,campus_id,camp_id,actor_id,member_id,download_ids,
+      filter_from::text as from_day,filter_through::text as through_day,filter_downloader,downloader_options
+      from public.academyos_vaccination_log_export_csv_download_reads where action='csv_export' order by read_at desc,id desc`)).rows;
+    assert.equal(csvDownloadLogAudits.length,3);
+    for(const audit of csvDownloadLogAudits){
+      assert.deepEqual([audit.page,audit.workspace_id,audit.campus_id,audit.camp_id,audit.downloader_options],[null,school,'north',camp,{}]);
+    }
+    const emptyDownloadLogExport=csvDownloadLogAudits.find(audit=>audit.from_day==='2100-01-01');
+    const foreignDownloadLogExport=csvDownloadLogAudits.find(audit=>audit.filter_downloader===southDownloader);
+    const fullDownloadLogExport=csvDownloadLogAudits.find(audit=>audit.actor_id===addRole);
+    assert.deepEqual([fullDownloadLogExport.actor_id,fullDownloadLogExport.member_id,fullDownloadLogExport.from_day,
+      fullDownloadLogExport.through_day,fullDownloadLogExport.filter_downloader,fullDownloadLogExport.download_ids],
+      [addRole,'add',wideStart,wideEnd,foreignChoiceExport.id,filteredCsvDownloadLog.map(row=>row.id)]);
+    assert.deepEqual([foreignDownloadLogExport.filter_downloader,foreignDownloadLogExport.download_ids],[southDownloader,[]]);
+    assert.deepEqual([emptyDownloadLogExport.from_day,emptyDownloadLogExport.filter_downloader,emptyDownloadLogExport.download_ids],
+      ['2100-01-01',foreignChoiceExport.id,[]]);
+
     await db.exec('alter table public.academyos_vaccination_log_export_csv_download_reads add constraint simulated_history_csv_read_failure check(false) not valid');
+    await assert.rejects(historyDownloadLogCsv(),{code:'23514'});
+    await assert.rejects(historyDownloadLogCsv({from:'2100-01-01'}),{code:'23514'});
+    console.log('PASS history CSV download log export, all pages, scope, zero matches and mandatory export audit.');
     await assert.rejects(filterHistoryCsvDownloads(null,null,foreignChoiceExport.id),{code:'23514'});
     await assert.rejects(filterHistoryCsvDownloads('2100-01-01',null,foreignChoiceExport.id),{code:'23514'});
     console.log('PASS history CSV download filters, DST, scoped people, pagination, legacy audit and fail-closed disclosure.');

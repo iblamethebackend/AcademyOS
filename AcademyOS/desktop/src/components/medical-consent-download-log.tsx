@@ -3,6 +3,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {
   consentDownloadLogCsvFilename, consentDownloadLogExportCsvFilename,
+  consentHistoryCsvDownloadsFilename, type ConsentHistoryCsvDownload,
   type ConsentDownloadLogExport, type ConsentDownloadRecord, type MedicalCamp,
 } from '@/lib/medical-camps';
 import {download} from '@/lib/model';
@@ -12,11 +13,7 @@ import {useAcademicResource} from './use-academic-resource';
 
 const endpoint = '/api/staff/medical-room/camps/consent-register/export-history/downloads';
 type LogExportPage = {records:ConsentDownloadLogExport[]; hasMore:boolean; exporters:{id:string;label:string}[]};
-type ExportHistoryDownload = {
-  id:string; downloadedBy:string; downloadedAt:string; from:string|null; through:string|null;
-  exporter:string|null; rows:number;
-};
-type ExportHistoryDownloadPage = {records:ExportHistoryDownload[]; hasMore:boolean; downloaders:{id:string;label:string}[]};
+type ExportHistoryDownloadPage = {records:ConsentHistoryCsvDownload[]; hasMore:boolean; downloaders:{id:string;label:string}[]};
 const emptyExportFilters = {from:'',through:'',exporter:''};
 type DownloadPage = {records:ConsentDownloadRecord[]; hasMore:boolean; downloaders:{id:string;label:string}[]};
 const emptyFilters = {from:'',through:'',downloader:''};
@@ -208,22 +205,28 @@ function DownloadLogExportHistory({id,campId,query,timestamp}:{
       <span>Page {page+1}</span>
       <button type="button" className="button" disabled={!data?.hasMore || loading || page>=10000} onClick={()=>setPage(page+1)}>Next</button>
     </nav>}
-    {showDownloads && <ExportHistoryDownloads id={id+'-downloads'} query={query} timestamp={timestamp}/>}
+    {showDownloads && <ExportHistoryDownloads id={id+'-downloads'} campId={campId} query={query} timestamp={timestamp}/>}
   </section>;
 }
 
-function ExportHistoryDownloads({id,query,timestamp}:{id:string;query:string;timestamp:Intl.DateTimeFormat}) {
+function ExportHistoryDownloads({id,campId,query,timestamp}:{
+  id:string;campId:string;query:string;timestamp:Intl.DateTimeFormat;
+}) {
   const [page,setPage] = useState(0);
   const [draft,setDraft] = useState(emptyFilters);
   const [filters,setFilters] = useState(emptyFilters);
   const filtered = Boolean(filters.from || filters.through || filters.downloader);
   const heading = useRef<HTMLHeadingElement>(null);
+  const filtersChanged = draft.from !== filters.from || draft.through !== filters.through || draft.downloader !== filters.downloader;
   const params = new URLSearchParams(query);
-  params.set('page',String(page));
   if (filters.from) params.set('from',filters.from);
   if (filters.through) params.set('through',filters.through);
   if (filters.downloader) params.set('downloader',filters.downloader);
-  const {data,loading,error,reload} = useAcademicResource<ExportHistoryDownloadPage>(endpoint+'/exports/downloads?'+params);
+  const downloadsUrl = endpoint+'/exports/downloads?'+params;
+  const {data,loading,error,reload} = useAcademicResource<ExportHistoryDownloadPage>(downloadsUrl+'&page='+page);
+  const {exporting,exportError,downloadCsv} = useMedicalCsvDownload(
+    downloadsUrl,consentHistoryCsvDownloadsFilename(campId),Boolean(data) && !filtersChanged
+  );
   useEffect(()=>{ heading.current?.focus(); },[]);
 
   return <section id={id} aria-labelledby={id+'-heading'} className="medical-camp-register" data-ph-no-capture data-ph-no-record>
@@ -245,7 +248,12 @@ function ExportHistoryDownloads({id,query,timestamp}:{id:string;query:string;tim
       {(filtered || draft.from || draft.through || draft.downloader) && <button type="button" className="button"
         onClick={()=>{setDraft(emptyFilters);setFilters(emptyFilters);setPage(0);}}>Clear filters</button>}
       <button type="button" className="button" onClick={reload} disabled={loading}>Refresh history CSV downloads</button>
+      <button type="button" className="button" onClick={downloadCsv} disabled={!data || exporting || filtersChanged}
+        title={filtersChanged ? 'Apply your filter changes before exporting.' : undefined}>
+        {exporting ? 'Exporting…' : 'Export download log (CSV)'}
+      </button>
     </form>
+    {exportError && <p role="alert" className="error">{exportError}</p>}
     <p className="medical-visit-meta">Download dates use the school time zone ({timestamp.resolvedOptions().timeZone.replaceAll('_',' ')}).</p>
     {loading && <p role="status">Loading history CSV downloads…</p>}
     {error && <p role="alert" className="error">{error}</p>}

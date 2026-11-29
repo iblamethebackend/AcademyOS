@@ -248,7 +248,7 @@ const request=(body={},requestOrigin=origin)=>POST({
     assert.equal(response.headers.get('content-disposition'),null);
     assert(!(await response.text()).includes('Undisclosed staff'));
   }
-  const {GET:readHistoryCsvDownloads}=load(
+  const {GET:readHistoryCsvDownloads,POST:exportHistoryCsvDownloads}=load(
     'src/app/api/staff/medical-room/camps/consent-register/export-history/downloads/exports/downloads/route.ts',mocks
   );
   const historyCsvDownloadsRequest=(extra={})=>readHistoryCsvDownloads({
@@ -283,6 +283,48 @@ const request=(body={},requestOrigin=origin)=>POST({
     assert.equal(problem.records,undefined);
     assert.equal(problem.downloaders,undefined);
   }
+  const historyCsvDownloadExportRequest=(extra={},requestOrigin=origin)=>exportHistoryCsvDownloads({
+    method:'POST',nextUrl:new URL(origin+'/?'+new URLSearchParams({camp,workspaceId,campus:'north',...extra})),
+    headers:new Headers({origin:requestOrigin}),
+  });
+  allowed=false;
+  const beforeCsvDownloadsExport=calls;
+  assert.equal((await historyCsvDownloadExportRequest(downloadFilters,'https://other.example')).status,403);
+  assert.equal((await historyCsvDownloadExportRequest({from:'2026-02-30'})).status,400);
+  assert.equal((await historyCsvDownloadExportRequest({downloader:'invalid'})).status,400);
+  assert.equal((await historyCsvDownloadExportRequest(downloadFilters)).status,401);
+  assert.equal(calls,beforeCsvDownloadsExport);
+  allowed=true;
+  dbResult={data:[
+    {id:'hidden-id',downloadedBy:'=Nurse, "रवि"',downloadedAt:'2026-11-01T00:00:00+05:30',
+      from:'2026-10-02',through:null,exporter:'@Nurse P',rows:0},
+    {id:'another-hidden-id',downloadedBy:'Staff ID retired',downloadedAt:'2026-11-01T01:00:00Z',
+      from:null,through:'2026-10-31',exporter:null,rows:17},
+  ]};
+  const downloadsCsv=await historyCsvDownloadExportRequest({...downloadFilters,page:'4',p_actor:'spoofed'});
+  assert.deepEqual(received,{name:'academyos_medical_camp_log_export_csv_downloads',args:{
+    p_workspace:workspaceId,p_campus:'north',p_camp:camp,p_actor:'staff-user',p_member:'medical',p_revision:2,p_page:null,
+    p_from:downloadFilters.from,p_through:downloadFilters.through,p_downloader:downloadFilters.downloader,p_csv:true,
+  }});
+  assert.equal(downloadsCsv.status,200);
+  assert.equal(downloadsCsv.headers.get('content-type'),'text/csv; charset=utf-8');
+  assert.equal(downloadsCsv.headers.get('cache-control'),'private, no-store');
+  assert.equal(downloadsCsv.headers.get('x-content-type-options'),'nosniff');
+  assert.equal(downloadsCsv.headers.get('content-disposition'),'attachment; filename="vaccination-consent-history-csv-downloads-'+camp+'.csv"');
+  const historyDownloadsHeader='"Downloaded by","Downloaded at (UTC)","Original filter: export date from","Original filter: export date through","Original filter: exported by","Rows included"\r\n';
+  assert.equal(Buffer.from(await downloadsCsv.arrayBuffer()).toString('utf8'),'\ufeff'+historyDownloadsHeader+
+    '"\'=Nurse, ""रवि""","2026-10-31T18:30:00.000Z","2026-10-02","","\'@Nurse P","0"\r\n'+
+    '"Staff ID retired","2026-11-01T01:00:00.000Z","","2026-10-31","All exporters","17"\r\n');
+  dbResult={data:[]};
+  assert.equal(await (await historyCsvDownloadExportRequest()).text(),historyDownloadsHeader);
+  for(const [code,status] of [['42501',403],['40001',409],['23514',503]]){
+    dbResult={data:[{downloadedBy:'Undisclosed staff'}],error:{code,message:'Fixture error'}};
+    const response=await historyCsvDownloadExportRequest();
+    assert.equal(response.status,status);
+    assert.equal(response.headers.get('content-disposition'),null);
+    assert(!(await response.text()).includes('Undisclosed staff'));
+  }
+  console.log('PASS history download-log CSV headers, original filters, UTC timestamps and audit failure.');
   console.log('PASS history CSV download reader, authorized scope, request validation and audit failure.');
   console.log('PASS log export history CSV identity, headers, original filters, UTF-8 and audit failure.');
   console.log('PASS download log export history validation, trusted identity and fail-closed responses.');
