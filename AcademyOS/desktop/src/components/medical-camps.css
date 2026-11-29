@@ -18,7 +18,10 @@
 .medical-camp-register-search .field { flex: 0 1 15rem; min-width: 0; }
 .medical-camp-register-search input { width: 100%; }
 
+.medical-export-filters .field { flex: 0 1 11rem; min-width: 0; }
+.medical-export-filters .field :is(input,select) { width: 100%; }
 @media (max-width: 600px) {
+  .medical-export-filters .field { flex: 1 1 10rem; }
   .medical-camps .medical-camp-toolbar p { margin-inline-start: 0; }
   .medical-camp-date { flex-basis: 100%; }
   .medical-camp-fields { grid-template-columns: minmax(0,1fr); }

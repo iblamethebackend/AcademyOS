@@ -2,18 +2,26 @@
 
 import {useEffect,useRef,useState} from 'react';
 import type {MedicalCamp} from '@/lib/medical-camps';
+import {Field} from './ui';
 import {useAcademicResource} from './use-academic-resource';
 
 type ExportRecord={id:string;exporter:string;exportedAt:string;students:number};
-type HistoryPage={records:ExportRecord[];hasMore:boolean};
+type HistoryPage={records:ExportRecord[];hasMore:boolean;exporters:{id:string;label:string}[]};
+const emptyFilters={from:'',through:'',exporter:''};
 
 export function MedicalConsentExportHistory({workspaceId,camp,timezone}:{
   workspaceId:string;camp:MedicalCamp;timezone:string;
 }) {
   const [page,setPage]=useState(0);
+  const [draft,setDraft]=useState(emptyFilters);
+  const [filters,setFilters]=useState(emptyFilters);
+  const filtered=Boolean(filters.from||filters.through||filters.exporter);
   const heading=useRef<HTMLHeadingElement>(null);
   const id='camp-export-history-'+camp.id;
   const params=new URLSearchParams({workspaceId,campus:camp.campusId,camp:camp.id,page:String(page)});
+  if(filters.from)params.set('from',filters.from);
+  if(filters.through)params.set('through',filters.through);
+  if(filters.exporter)params.set('exporter',filters.exporter);
   const {data,loading,error,reload}=useAcademicResource<HistoryPage>(
     '/api/staff/medical-room/camps/consent-register/export-history?'+params
   );
@@ -24,10 +32,27 @@ export function MedicalConsentExportHistory({workspaceId,camp,timezone}:{
 
   return <section className="medical-camp-register" id={id} aria-labelledby={id+'-heading'} data-ph-no-capture data-ph-no-record>
     <h4 ref={heading} id={id+'-heading'} tabIndex={-1}>Consent register export history</h4>
-    <button type="button" className="button" disabled={loading} onClick={reload}>Refresh history</button>
+    <form className="arts-assets-filters medical-filters medical-export-filters" aria-label="Filter export history"
+      onSubmit={event=>{event.preventDefault();setFilters(draft);setPage(0)}}>
+      <Field label="From date"><input type="date" value={draft.from} max={draft.through||'9999-12-31'} min="0001-01-01"
+        onChange={event=>setDraft({...draft,from:event.target.value})}/></Field>
+      <Field label="Through date"><input type="date" value={draft.through} min={draft.from||'0001-01-01'} max="9999-12-31"
+        onChange={event=>setDraft({...draft,through:event.target.value})}/></Field>
+      <Field label="Exported by"><select value={draft.exporter} disabled={!data}
+        onChange={event=>setDraft({...draft,exporter:event.target.value})}>
+        <option value="">All exporters</option>
+        {!data&&draft.exporter&&<option value={draft.exporter}>Selected exporter</option>}
+        {data?.exporters.map(person=><option key={person.id} value={person.id}>{person.label}</option>)}
+      </select></Field>
+      <button type="submit" className="button" disabled={loading}>Apply filters</button>
+      {(filtered||draft.from||draft.through||draft.exporter)&&<button type="button" className="button"
+        onClick={()=>{setDraft(emptyFilters);setFilters(emptyFilters);setPage(0)}}>Clear filters</button>}
+      <button type="button" className="button" disabled={loading} onClick={reload}>Refresh history</button>
+    </form>
+    <p className="medical-visit-meta">Dates use the school time zone ({timezone.replaceAll('_',' ')}).</p>
     {loading&&<p role="status">Loading export history…</p>}
     {error&&<p role="alert" className="error">{error}</p>}
-    {data&&!data.records.length&&<p>{page===0?'No one has exported this register yet.':'No exports on this page.'}</p>}
+    {data&&!data.records.length&&<p>{page>0?'No exports on this page.':filtered?'No exports match these filters.':'No one has exported this register yet.'}</p>}
     {!!data?.records.length&&<ul className="arts-assets-list" aria-label="Register exports">
       {data.records.map(record=><li key={record.id} className="arts-asset-row">
         <div className="arts-asset-main">
