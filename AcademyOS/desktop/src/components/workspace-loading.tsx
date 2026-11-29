@@ -29,13 +29,28 @@ export function WorkspaceLoadingStatus({
   );
 }
 
+export function WorkspaceLoadingShell({children}:{children:ReactNode}) {
+  const { theme } = useTheme();
+  return (
+    <div className="app-shell workspace-ui workspace-loading-shell" data-theme={theme}>
+      <header className="app-topbar">
+        <div className="app-top-start"><Brand compact href="/workspace"/></div>
+      </header>
+      <div className="app-shell-body" data-has-nav="true">
+        <div className="workspace-loading-rail" aria-hidden="true"/>
+        <div className="workspace-loading-rail" aria-hidden="true"/>
+        <main className="app-workspace workspace-loading-screen">{children}</main>
+      </div>
+    </div>
+  );
+}
+
 export function WorkspaceLoading({ error, onRetry, noWorkspace = false }: {
   error?: string;
   onRetry?: () => void;
   noWorkspace?: boolean;
 }) {
   const [slow, setSlow] = useState(false);
-  const { theme } = useTheme();
 
   useEffect(() => {
     setSlow(false);
@@ -52,32 +67,23 @@ export function WorkspaceLoading({ error, onRetry, noWorkspace = false }: {
   );
 
   return (
-    <div className="app-shell workspace-ui workspace-loading-shell" data-theme={theme}>
-      <header className="app-topbar">
-        <div className="app-top-start"><Brand compact href="/workspace"/></div>
-      </header>
-      <div className="app-shell-body" data-has-nav="true">
-        <div className="workspace-loading-rail" aria-hidden="true"/>
-        <div className="workspace-loading-rail" aria-hidden="true"/>
-        <main className="app-workspace workspace-loading-screen">
-          {error ? (
-            <div className="workspace-loading-card">
-              <div className="workspace-loading-status" role="alert">
-                <span className="workspace-loading-indicator" aria-hidden="true"><Icon name="warning" size={21}/></span>
-                <h1 className="workspace-loading-title">Unable to open your workspace</h1>
-                <p className="workspace-loading-detail">{error}</p>
-              </div>
-              {actions}
-            </div>
-          ) : (
-            <WorkspaceLoadingStatus
-              label="Opening your workspace…"
-              detail={slow ? 'Still connecting. Thanks for your patience.' : undefined}
-              actions={actions}
-            />
-          )}
-        </main>
-      </div>
-    </div>
+    <WorkspaceLoadingShell>
+      {error ? (
+        <div className="workspace-loading-card">
+          <div className="workspace-loading-status" role="alert">
+            <span className="workspace-loading-indicator" aria-hidden="true"><Icon name="warning" size={21}/></span>
+            <h1 className="workspace-loading-title">Unable to open your workspace</h1>
+            <p className="workspace-loading-detail">{error}</p>
+          </div>
+          {actions}
+        </div>
+      ) : (
+        <WorkspaceLoadingStatus
+          label="Opening your workspace…"
+          detail={slow ? 'Still connecting. Thanks for your patience.' : undefined}
+          actions={actions}
+        />
+      )}
+    </WorkspaceLoadingShell>
   );
 }

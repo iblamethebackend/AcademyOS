@@ -4,6 +4,8 @@ import {useEffect,useState} from 'react';
 import {clerkAccount} from '@/lib/clerk-account-routes';
 import {clearBrowserClerkSessionCookies} from '@/lib/clerk-session-cookies';
 import {DemoSignOut} from './demo-session-gate';
+import {Brand} from './brand';
+import {WorkspaceLoadingShell,WorkspaceLoadingStatus} from './workspace-loading';
 
 const timeoutMs=12_000;
 
@@ -41,17 +43,23 @@ export function ClerkWorkspaceHandoff() {
   return ()=>{disposed=true;controller.abort();window.clearTimeout(timeout);};
  },[attempt]);
 
- return <>
-  <h1 id="clerk-handoff-title">{error?'We couldn’t open your workspace':'Opening your workspace'}</h1>
-  {error ? <>
+ if(error)return <main className="clerk-handoff-shell">
+  <Brand href="/" compact/>
+  <section className="clerk-handoff" aria-labelledby="clerk-handoff-title">
+   <h1 id="clerk-handoff-title">We couldn’t open your workspace</h1>
    <p role="alert">{error}</p>
    <div className="clerk-handoff-actions">
     <button className="button primary" type="button" onClick={()=>{setError('');setAttempt(value=>value+1);}}>Try again</button>
     <DemoSignOut clerkManaged/>
    </div>
-  </> : <p role="status">Checking your school access…</p>}
-  <noscript><form method="post" action={clerkAccount.session}>
-   <button className="button primary" type="submit">Continue to workspace</button>
-  </form></noscript>
- </>;
+  </section>
+ </main>;
+
+ return <WorkspaceLoadingShell>
+  <WorkspaceLoadingStatus label="Opening your workspace…" actions={<noscript>
+   <form className="workspace-loading-actions" method="post" action={clerkAccount.session}>
+    <button className="button primary" type="submit">Continue to workspace</button>
+   </form>
+  </noscript>}/>
+ </WorkspaceLoadingShell>;
 }

@@ -22,16 +22,17 @@ export default async function Page({searchParams}:{searchParams:Promise<{status?
  const {status}=await searchParams;
  const error=status&&(Object.hasOwn(messages,status)?messages[status as keyof typeof messages]:messages.unavailable);
 
+ if(mode==='connected'&&!error)return <ClerkWorkspaceHandoff/>;
+
  if(mode==='connected')return <main className="clerk-handoff-shell">
   <Brand href="/" compact/>
   <section className="clerk-handoff" aria-labelledby="clerk-handoff-title">
-   {error?<><h1 id="clerk-handoff-title">We couldn’t open your account</h1>
-    <p role="alert">{error}</p>
-    <div className="clerk-handoff-actions">
-     {(status==='unavailable'||!Object.hasOwn(messages,status??''))&&<a className="button primary" href={clerkAccount.complete}>Try again</a>}
-     <ClerkAccountSignOut/>
-    </div>
-   </>:<ClerkWorkspaceHandoff/>}
+   <h1 id="clerk-handoff-title">We couldn’t open your account</h1>
+   <p role="alert">{error}</p>
+   <div className="clerk-handoff-actions">
+    {(status==='unavailable'||!Object.hasOwn(messages,status??''))&&<a className="button primary" href={clerkAccount.complete}>Try again</a>}
+    <ClerkAccountSignOut/>
+   </div>
   </section>
  </main>;
 
