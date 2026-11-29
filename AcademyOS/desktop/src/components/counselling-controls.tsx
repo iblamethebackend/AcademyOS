@@ -3,6 +3,9 @@
 import {academicRequest} from './use-academic-resource';
 import './counselling.css';
 
+export const counsellingDateLabel = (date: string) =>
+  new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
+
 export function counsellingUrl(endpoint: string, workspaceId: string, params: Record<string,string>) {
   return endpoint+'?'+new URLSearchParams({workspaceId,...params});
 }

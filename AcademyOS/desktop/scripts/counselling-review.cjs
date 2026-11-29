@@ -159,9 +159,108 @@ async function main() {
     await db.exec('reset role');
 
     console.log('PASS Counselling lifecycle, teacher status projection, caseload and campus isolation, audit enforcement, and role permissions.');
+    await db.exec('drop trigger blocking_audit on public.academyos_counselling_audit');
+    await checkCareerGuidance(db,rpc,refer,dates);
   } finally {
     await db.close();
   }
+}
+
+async function checkCareerGuidance(db,rpc,refer,dates) {
+  await db.exec(migration('20261201190000_counselling_career_guidance.sql'));
+  const setup = structuredClone(configuration);
+  setup.campuses[0].name = 'North Campus';
+  setup.classes[0].grade = 'Grade 9';
+  setup.classes[0].section = 'A';
+  setup.classes[0].studentIds.push('peer');
+  setup.students.push({id:'peer',name:'Student peer'});
+  setup.classes[1].grade = 'Class X';
+  for (const [id,grade] of [['lower','Grade 8'],['senior','Std. XI'],['final','12']]) {
+    setup.students.push({id,name:'Student '+id});
+    setup.classes.push({id,grade,campusId:'north-campus',classTeacherId:'teacher',studentIds:[id]});
+  }
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,setup]);
+  await refer(key(40),'teacher','sam','red','alternate');
+  await refer(key(41),'teacher','lower','lower');
+  await refer(key(42),'teacher','senior','senior');
+  await refer(key(43),'teacher','final','final');
+  await refer(key(44),'secondTeacher','lee','blue','south');
+  await refer(key(45),'teacher','peer','red');
+
+  const read = (member,view,classId=null,id=null,options) => rpc('read_career_guidance',member,[view,classId,id,0],options);
+  const schedule = (id,students,options={}) => rpc('change_career_guidance',options.member??'north',
+    ['schedule',id,options.classId??'red','Subject choices',options.day??dates.tomorrow,options.time??'10:00',students]);
+  const cancel = (id,member='north') => rpc('change_career_guidance',member,['cancel',id,null,null,null,null,null]);
+  const [first,second,sameCampus] = [50,51,52].map(key);
+  const {records:classes} = await read('north','classes');
+  assert.deepEqual(classes.map(row=>row.id),['red','senior','final']);
+  assert.deepEqual(classes[0],{id:'red',name:'Class 9 A',campusName:'North Campus'});
+  assert.equal((await read('south','classes')).records[0].name,'Class 10');
+  const northStudents = [{id:'ami',name:'Student ami',reference:'AMI'},{id:'peer',name:'Student peer',reference:null}];
+  assert.deepEqual((await read('north','students','red')).records,northStudents);
+  await deny(()=>read('north','students','blue'));
+  await deny(()=>read('north','students','lower'));
+  await deny(()=>read('teacher','classes'));
+  await deny(()=>read('director','upcoming'));
+  await deny(()=>read('north','classes',null,null,{revision:0}),'40001');
+
+  await deny(()=>schedule(key(53),['ami','sam']));
+  await deny(()=>schedule(key(54),['lee'],{classId:'blue'}));
+  await deny(()=>schedule(key(55),['lower'],{classId:'lower'}));
+  await deny(()=>schedule(key(56),[]),'22023');
+  const [past] = (await db.query("select ((now() at time zone 'Asia/Kolkata')::date - 1)::text as date")).rows;
+  await deny(()=>schedule(key(57),['ami'],{day:past.date}),'22023');
+
+  await schedule(second,['ami','peer']);
+  await schedule(first,['ami'],{day:dates.today,time:'09:00'});
+  await schedule(second,['peer','ami','ami']);
+  await schedule(sameCampus,['sam'],{member:'alternate'});
+  const upcoming = await read('north','upcoming');
+  assert.deepEqual(upcoming.records.map(row=>row.id),[first,second]);
+  assert.deepEqual(upcoming.records.map(row=>row.participants),[1,2]);
+  assert(!('studentIds' in upcoming.records[0]) && !JSON.stringify(upcoming).includes('Student ami'));
+  assert.equal((await read('alternate','upcoming')).records.length,1);
+  assert.deepEqual((await read('north','participants',null,second)).records,northStudents);
+  await deny(()=>read('alternate','participants',null,second));
+  await deny(()=>read('north','participants',null,second,{workspace:otherSchool}));
+  await deny(()=>cancel(second,'alternate'),'40001');
+
+  const former = structuredClone(setup);
+  former.classes[0].studentIds = ['sam','peer'];
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,former]);
+  assert.deepEqual((await read('north','participants',null,second)).records,[northStudents[1]]);
+  assert.deepEqual((await read('north','upcoming')).records.map(row=>[row.id,row.participants]),[[second,1]]);
+  former.classes[0].studentIds = ['sam'];
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,former]);
+  assert.deepEqual((await read('north','upcoming')).records,[]);
+  await deny(()=>read('north','participants',null,second));
+  await deny(()=>cancel(second),'40001');
+  await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,setup]);
+
+  await cancel(first);
+  assert.deepEqual((await read('north','upcoming')).records.map(row=>row.id),[second]);
+  await deny(()=>read('north','participants',null,first));
+  const audit = (await db.query("select purpose,disclosed from public.academyos_counselling_audit where purpose like 'career_guidance.%'")).rows;
+  assert(audit.some(row=>row.purpose==='career_guidance.classes' && row.disclosed.rows.includes('final')));
+  assert(audit.some(row=>row.purpose==='career_guidance.students' && row.disclosed.class==='red' && row.disclosed.rows[0]==='ami'));
+  assert(audit.some(row=>row.purpose==='career_guidance.upcoming' && row.disclosed.rows.includes(second)));
+  assert(audit.some(row=>row.purpose==='career_guidance.participants' && row.disclosed.session===second && row.disclosed.rows[0]==='ami'));
+  assert(!JSON.stringify(audit).includes('Subject choices'));
+  assert.equal(audit.filter(row=>row.purpose==='career_guidance.schedule').length,3);
+
+  await db.exec('create trigger blocking_audit before insert on public.academyos_counselling_audit for each row execute function suppress_counselling_audit()');
+  for(const [view,classId,id] of [['upcoming'],['classes'],['students','red'],['participants',null,second]]) {
+    await deny(()=>read('north',view,classId,id),'55000');
+  }
+  await deny(()=>schedule(key(58),['ami']),'55000');
+  assert.equal((await db.query('select count(*)::int as total from public.academyos_career_guidance_sessions')).rows[0].total,3);
+  await db.exec('set role authenticated');
+  await deny(()=>read('north','upcoming'));
+  await db.exec('reset role; set role service_role');
+  await deny(()=>db.query('select * from public.academyos_career_guidance_sessions'));
+  await deny(()=>read('north','parts',null,null),'22023');
+  await db.exec('reset role');
+  console.log('PASS career guidance grade and caseload scope, private roster, scheduling and cancellation, and fail-closed auditing.');
 }
 
 main().catch(error=>{console.error(error);process.exitCode=1});

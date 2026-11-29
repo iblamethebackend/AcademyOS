@@ -2,7 +2,7 @@ import type {NextRequest} from 'next/server';
 import {counsellingViews} from '@/lib/counselling';
 import {medicalPage,medicalRecordKey} from '@/lib/medical-room';
 import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {counsellingBody,counsellingDate,counsellingError} from '@/lib/supabase/counselling';
+import {counsellingBody,counsellingDate,counsellingError,counsellingTime} from '@/lib/supabase/counselling';
 import {workspaceIdPattern} from '@/lib/workspace-roles';
 
 export async function GET(request: NextRequest) {
@@ -42,8 +42,7 @@ export async function POST(request: NextRequest) {
   let values: Record<string,unknown>;
   switch (action) {
     case 'schedule':
-      if (!medicalRecordKey(studentId) || !counsellingDate(sessionOn) || typeof startsAt !== 'string'
-        || !/^([01]\d|2[0-3]):[0-5]\d$/.test(startsAt)) {
+      if (!medicalRecordKey(studentId) || !counsellingDate(sessionOn) || !counsellingTime(startsAt)) {
         return academicReply({error:'Choose a student, date and time.'},400);
       }
       values = {studentId,sessionOn,startsAt};

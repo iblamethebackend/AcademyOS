@@ -17,6 +17,7 @@
 .counselling-heading,
 .counselling-row { justify-content: space-between; }
 .counselling-heading h2,
+.counselling-heading h3,
 .counselling-row h3,
 .counselling-header,
 .counselling-error p { margin: 0; }
@@ -66,6 +67,26 @@
 .counselling-error { display: grid; justify-items: start; gap: .5rem; color: var(--danger,#a21c32); }
 .counselling-workspace :focus-visible,
 .counselling-dialog :focus-visible { outline: 2px solid var(--accent,#6742bd); outline-offset: 2px; }
+
+.career-guidance-students legend { font-weight: 600; padding: 0; }
+.career-guidance-options {
+  max-height: 13rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+}
+.career-guidance-options label {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 2.5rem;
+  padding: .4rem .7rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.career-guidance-options label + label { border-block-start: 1px solid var(--line); }
+.career-guidance-options input[type="checkbox"] { width: 1rem; height: 1rem; flex: none; padding: 0; }
 
 @media (max-width: 420px) {
   .counselling-counts > div { padding-inline: .55rem; }

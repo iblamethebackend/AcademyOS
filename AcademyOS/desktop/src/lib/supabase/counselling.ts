@@ -17,6 +17,10 @@ export async function counsellingBody(request: Request): Promise<Record<string,u
   return data !== null && typeof data === 'object' && !Array.isArray(data) ? data as Record<string,unknown> : {};
 }
 
+export function counsellingTime(value: unknown): value is string {
+  return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
 export function counsellingDate(value: unknown): value is string {
   if (typeof value !== 'string' || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(value+'T00:00:00Z');
