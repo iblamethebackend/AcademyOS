@@ -112,19 +112,27 @@ const request=(body={},requestOrigin=origin)=>POST({
   const callsBeforeLog=calls;
   assert.equal((await logRequest({page:'invalid'})).status,400);
   assert.equal((await logRequest({camp:'bad'})).status,400);
+  for(const filters of [{from:'2026-02-30'},{through:'0000-12-31'},{from:'2026-11-30',through:'2026-11-01'},{downloader:'invalid'}]){
+    assert.equal((await logRequest(filters)).status,400);
+  }
   assert.equal((await logRequest()).status,401);
   assert.equal(calls,callsBeforeLog);
   allowed=true;
-  dbResult={data:{records:[],hasMore:false}};
-  assert.deepEqual(await (await logRequest({page:'1',p_actor:'spoof'})).json(),dbResult.data);
+  dbResult={data:{records:[],hasMore:false,downloaders:[{id:exporter,label:'Nurse A (north)'}]}};
+  await logRequest();
+  assert.deepEqual([received.args.p_from,received.args.p_through,received.args.p_downloader],[null,null,null]);
+  assert.deepEqual(await (await logRequest({page:'1',from:'2026-11-01',through:'2026-11-07',downloader:exporter,p_actor:'spoof'})).json(),dbResult.data);
   assert.deepEqual(received,{name:'academyos_medical_camp_download_log',args:{
     p_workspace:workspaceId,p_campus:'north',p_camp:camp,p_actor:'staff-user',p_member:'medical',p_revision:2,p_page:1,
+    p_from:'2026-11-01',p_through:'2026-11-07',p_downloader:exporter,
   }});
   for(const [code,status] of [['42501',403],['40001',409],['23514',503]]){
     dbResult={data:{records:['unreleased']},error:{code,message:'Fixture error'}};
     const response=await logRequest();
     assert.equal(response.status,status);
-    assert.equal((await response.json()).records,undefined);
+    const problem=await response.json();
+    assert.equal(problem.records,undefined);
+    assert.equal(problem.downloaders,undefined);
   }
   console.log('PASS download log route validation, trusted viewer identity and fail-closed responses.');
   console.log('PASS filtered history CSV route, server identity, applied range, UTC timestamps and failed audit responses.');

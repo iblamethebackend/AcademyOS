@@ -1,0 +1,91 @@
+begin;
+
+alter table public.academyos_vaccination_download_log_reads
+ add column filter_from date,
+ add column filter_through date,
+ add column filter_downloader uuid,
+ add column downloader_options jsonb;
+
+-- Trailing defaults keep the original unfiltered call working during the rollout.
+drop function public.academyos_medical_camp_download_log(uuid,integer,uuid,text,text,uuid,integer);
+create function public.academyos_medical_camp_download_log(
+ p_workspace uuid,p_revision integer,p_actor uuid,p_member text,p_campus text,p_camp uuid,p_page integer,
+ p_from date default null,p_through date default null,p_downloader uuid default null
+) returns jsonb language plpgsql security definer set search_path='' as $$
+declare
+ school jsonb;
+ camp public.academyos_medical_camps;
+ zone text;
+ starts_at timestamptz;
+ ends_before timestamptz;
+ records jsonb;
+ disclosed uuid[];
+ has_more boolean;
+ downloaders jsonb;
+ option_sources jsonb;
+begin
+ if p_page is null or p_page not between 0 and 10000 then
+  raise exception using errcode='22023',message='Choose a valid download log page.';
+ end if;
+ if p_from>p_through or p_from not between date '0001-01-01' and date '9999-12-31'
+    or p_through not between date '0001-01-01' and date '9999-12-31' then
+  raise exception using errcode='22023',message='Choose a valid download date range.';
+ end if;
+ school:=public.academyos_medical_staff_scope(p_workspace,p_revision,p_actor,p_member,'Medical Room');
+ camp:=public.academyos_medical_camp_for_attendance(school,p_workspace,p_member,p_campus,p_camp);
+ if camp.kind<>'vaccination' then
+  raise exception using errcode='40001',message='The CSV download log is available for vaccination camps.';
+ end if;
+ if p_from is not null or p_through is not null then
+  zone:=coalesce((select name from pg_timezone_names where name=school->'school'->>'timezone'),'UTC');
+  starts_at:=p_from::timestamp at time zone zone;
+  ends_before:=(p_through+1)::timestamp at time zone zone;
+ end if;
+
+ with camp_downloads as not materialized (
+  select d.*,coalesce(d.downloader_name||' ('||d.member_id||')','Staff ID '||d.member_id) as display_name
+  from public.academyos_vaccination_export_history_reads d
+  where d.workspace_id=p_workspace and d.campus_id=p_campus and d.camp_id=p_camp and d.action='csv_export'
+ ), people as materialized (
+  -- The first download is the camp-local filter key. The latest download supplies the label.
+  select distinct on (actor_id) actor_id,id as label_source,display_name,
+   first_value(id) over (partition by actor_id order by read_at,id) as option_id
+  from camp_downloads
+  order by actor_id,read_at desc,id desc
+ ), candidates as materialized (
+  select d.id,d.read_at,d.display_name,d.filter_from,d.filter_through,
+   case when d.filter_exporter is not null then coalesce(d.filter_exporter_label,'Unavailable exporter') end as exporter,
+   cardinality(d.export_ids) as export_count
+  from camp_downloads d
+  where (starts_at is null or d.read_at>=starts_at) and (ends_before is null or d.read_at<ends_before)
+   and (p_downloader is null or d.actor_id=(select actor_id from people where option_id=p_downloader))
+  order by d.read_at desc,d.id desc limit 21 offset p_page*20
+ ), visible as (
+  select * from candidates order by read_at desc,id desc limit 20
+ )
+ select coalesce(jsonb_agg(jsonb_build_object(
+   'id',v.id,'downloadedBy',v.display_name,'downloadedAt',v.read_at,'from',v.filter_from,
+   'through',v.filter_through,'exporter',v.exporter,'exports',v.export_count
+  ) order by v.read_at desc,v.id desc),'[]'::jsonb),
+  coalesce(array_agg(v.id order by v.read_at desc,v.id desc),'{}'::uuid[]),
+  (select count(*)>20 from candidates),
+  (select coalesce(jsonb_agg(jsonb_build_object('id',option_id,'label',display_name)
+    order by lower(display_name),option_id),'[]'::jsonb) from people),
+  (select coalesce(jsonb_object_agg(option_id::text,label_source),'{}'::jsonb) from people)
+ into records,disclosed,has_more,downloaders,option_sources from visible v;
+
+ insert into public.academyos_vaccination_download_log_reads(
+  workspace_id,campus_id,camp_id,actor_id,member_id,page,download_ids,filter_from,filter_through,filter_downloader,downloader_options
+ ) values(p_workspace,p_campus,p_camp,p_actor,p_member,p_page,disclosed,p_from,p_through,p_downloader,option_sources);
+ if not found then raise exception 'Could not audit download log access'; end if;
+ return jsonb_build_object('records',records,'hasMore',has_more,'downloaders',downloaders);
+end;
+$$;
+
+revoke all on function public.academyos_medical_camp_download_log(uuid,integer,uuid,text,text,uuid,integer,date,date,uuid)
+ from public,anon,authenticated,service_role;
+grant execute on function public.academyos_medical_camp_download_log(uuid,integer,uuid,text,text,uuid,integer,date,date,uuid)
+ to service_role;
+
+notify pgrst,'reload schema';
+commit;
