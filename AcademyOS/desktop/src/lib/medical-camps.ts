@@ -1,3 +1,5 @@
+import {quoteCsvText} from './csv';
+
 export const medicalCampKinds={vaccination:'Vaccination camp',health:'Health camp'} as const;
 export const medicalCampViews={upcoming:'Upcoming',history:'Past & cancelled'} as const;
 export const medicalCampActions=['schedule','reschedule','cancel'] as const;
@@ -40,6 +42,15 @@ export const consentLabels={pending:'Awaiting response',approved:'Approved',decl
 export type ConsentStatus=keyof typeof consentLabels;
 export const registerConsentLabels={approved:'Approved',declined:'Declined',pending:'Pending'} satisfies Record<ConsentStatus,string>;
 export const consentCsvFilename=(camp:string)=>'vaccination-consent-'+camp+'.csv';
+export type ConsentExportRecord={id:string;exporter:string;exportedAt:string;students:number};
+export const consentHistoryCsvFilename=(camp:string)=>'vaccination-consent-export-history-'+camp+'.csv';
+
+export function consentHistoryCsv(records:ConsentExportRecord[]) {
+  const rows=[['Exported by','Exported at (UTC)','Students included'],
+    ...records.map(record=>[record.exporter,new Date(record.exportedAt).toISOString(),String(record.students)])];
+  return '\ufeff'+rows.map(row=>row.map(quoteCsvText).join(',')).join('\r\n')+'\r\n';
+}
+
 export type ConsentDecision=Exclude<ConsentStatus,'pending'>;
 export type GuardianConsentCamp=Pick<MedicalCamp,'id'|'revision'|'title'|'venue'|'date'|'startsAt'|'endsAt'> &
   {decision:ConsentStatus;responseRevision:number;recorded:boolean};

@@ -18,9 +18,12 @@ const rows=[
   {name:'  +Test',reference:'Case\n2',status:'pending'},
 ];
 let allowed=false,dbResult={data:rows},calls=0;
-const {POST}=load('src/app/api/staff/medical-room/camps/consent-register/export/route.ts',{
-  '@/lib/csv':load('src/lib/csv.ts'),
-  '@/lib/medical-camps':load('src/lib/medical-camps.ts'),
+let received;
+const csvText=load('src/lib/csv.ts');
+const mocks={
+  '@/lib/csv':csvText,
+  '@/lib/medical-camps':load('src/lib/medical-camps.ts',{'./csv':csvText}),
+  '@/lib/staff-tasks':load('src/lib/staff-tasks.ts',{'./staff-members':{},'./invitation-department':{}}),
   '@/lib/medical-room':load('src/lib/medical-room.ts'),
   '@/lib/request-origin':load('src/lib/request-origin.ts'),
   '@/lib/workspace-roles':{workspaceIdPattern:/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i},
@@ -30,13 +33,18 @@ const {POST}=load('src/app/api/staff/medical-room/camps/consent-register/export/
       assert.equal(role,'medical');assert.equal(id,workspaceId);
       if(!allowed)return {failure:new Response(null,{status:401})};
       return {revision:2,userId:'staff-user',memberId:'medical',admin:{rpc:async(name,args)=>{
-        assert.equal(name,'academyos_export_medical_camp_consent');
-        assert.deepEqual(args,{p_workspace:workspaceId,p_revision:2,p_actor:'staff-user',p_member:'medical',p_campus:'north',p_camp:camp});
+        received={name,args};
         calls++;
         return dbResult;
       }}};
     },
   },
+};
+const {POST}=load('src/app/api/staff/medical-room/camps/consent-register/export/route.ts',mocks);
+const {POST:historyPost}=load('src/app/api/staff/medical-room/camps/consent-register/export-history/route.ts',mocks);
+const historyRequest=(filters={},requestOrigin=origin)=>historyPost({
+  method:'POST',nextUrl:new URL(origin+'/?'+new URLSearchParams({camp,workspaceId,campus:'north',...filters})),
+  headers:new Headers({origin:requestOrigin}),
 });
 const request=(body={},requestOrigin=origin)=>POST({
   nextUrl:new URL(origin),headers:new Headers({origin:requestOrigin}),
@@ -50,6 +58,9 @@ const request=(body={},requestOrigin=origin)=>POST({
   assert.equal(calls,0);
   allowed=true;
   const csv=await request({page:1,status:'approved',p_actor:'spoofed'});
+  assert.deepEqual(received,{name:'academyos_export_medical_camp_consent',args:{
+    p_workspace:workspaceId,p_revision:2,p_actor:'staff-user',p_member:'medical',p_campus:'north',p_camp:camp,
+  }});
   assert.equal(csv.headers.get('cache-control'),'private, no-store');
   assert.equal(csv.headers.get('content-type'),'text/csv; charset=utf-8');
   assert.equal(csv.headers.get('content-disposition'),'attachment; filename="vaccination-consent-'+camp+'.csv"');
@@ -64,5 +75,37 @@ const request=(body={},requestOrigin=origin)=>POST({
     assert.equal(res.status,status);
     assert.equal(res.headers.get('content-disposition'),null);
   }
+  allowed=false;
+  const before=calls;
+  assert.equal((await historyRequest({},'https://other.example')).status,403);
+  assert.equal((await historyRequest({through:'2026-02-30'})).status,400);
+  assert.equal((await historyRequest({exporter:'invalid'})).status,400);
+  assert.equal((await historyRequest()).status,401);
+  assert.equal(calls,before);
+  allowed=true;
+  const exporter='00000000-0000-4000-8000-000000000003';
+  dbResult={data:[{id:'internal-id',exporter:'=Nurse, "रवि"',exportedAt:'2026-11-01T00:00:00+05:30',students:12}]};
+  const history=await historyRequest({from:'2026-11-01',through:'2026-11-07',exporter,page:'2',p_member:'spoofed'});
+  assert.deepEqual(received,{name:'academyos_medical_camp_export_history',args:{
+    p_workspace:workspaceId,p_revision:2,p_actor:'staff-user',p_member:'medical',p_campus:'north',p_camp:camp,
+    p_page:null,p_from:'2026-11-01',p_through:'2026-11-07',p_exporter:exporter,p_csv:true,
+  }});
+  assert.equal(history.status,200);
+  assert.equal(history.headers.get('content-disposition'),'attachment; filename="vaccination-consent-export-history-'+camp+'.csv"');
+  assert.equal(history.headers.get('content-type'),'text/csv; charset=utf-8');
+  assert.equal(history.headers.get('cache-control'),'private, no-store');
+  assert.equal(history.headers.get('x-content-type-options'),'nosniff');
+  const historyHeader='"Exported by","Exported at (UTC)","Students included"\r\n';
+  assert.equal(Buffer.from(await history.arrayBuffer()).toString('utf8'),
+    '\ufeff'+historyHeader+'"\'=Nurse, ""रवि""","2026-10-31T18:30:00.000Z","12"\r\n');
+  dbResult={data:[]};
+  assert.equal(await (await historyRequest()).text(),historyHeader);
+  for(const [code,status] of [['42501',403],['40001',409],['23514',503]]){
+    dbResult={error:{code,message:'Fixture error'}};
+    const denied=await historyRequest();
+    assert.equal(denied.status,status);
+    assert.equal(denied.headers.get('content-disposition'),null);
+  }
+  console.log('PASS filtered history CSV route, server identity, applied range, UTC timestamps and failed audit responses.');
   console.log('PASS scoped CSV route, full roster, UTF-8, quoted fields, formula protection, audit errors and empty exports.');
 })().catch(error=>{console.error(error);process.exitCode=1});
