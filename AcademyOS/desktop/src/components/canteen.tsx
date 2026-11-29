@@ -5,6 +5,7 @@ import {canteenAllergens,canteenMeals,type CanteenAllergen,type CanteenDish,type
   type CanteenSnapshot,type CanteenStockItem} from '@/lib/canteen';
 import {dateLabel} from '@/lib/teacher/model';
 import {WorkspaceSummary} from './role-dashboard/workspace-summary';
+import {CanteenOrders} from './canteen-orders';
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
@@ -69,7 +70,7 @@ export function Canteen({workspaceId}:{workspaceId:string}) {
 
   return <div className="app-data-stack canteen">
     <WorkspaceSummary context="Canteen overview" title="Canteen"
-      description="Plan daily menus and keep track of kitchen stock."
+      description="Manage orders, daily menus, and kitchen stock."
       action={scope && scope.campuses.length>0 && <Field label="Campus">
         <select value={selected?.id??''} onChange={event=>changeCampus(event.target.value)}>
           {scope.campuses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
@@ -90,6 +91,8 @@ export function Canteen({workspaceId}:{workspaceId:string}) {
     </div>}
     {data && !selected && <p className="canteen-feedback">Ask School Admin to assign you to a campus.</p>}
     {selected && scope && <>
+      <CanteenOrders key={selected.id} workspaceId={workspaceId} campus={selected}
+        suggestions={data && data.date===data.today?[...new Set(data.dishes.map(dish=>dish.name))]:[]}/>
       <section id="canteen-menu" className="arts-assets" aria-labelledby="canteen-menu-title" aria-busy={loading}>
         <header className="arts-assets-heading">
           <div>

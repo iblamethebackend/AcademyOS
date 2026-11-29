@@ -41,6 +41,7 @@ async function run() {
     assert.ok(start>=0);
     await db.exec(approvals.slice(start,approvals.indexOf('$$;',start)+3));
     await db.exec(readFileSync('supabase/migrations/20261202120000_canteen.sql','utf8'));
+    await db.exec(readFileSync('supabase/migrations/20261202130000_canteen_orders.sql','utf8'));
     await db.query('insert into public.academyos_workspaces values($1,$3,1,$4),($2,$3,1,$4)',
       [school,otherSchool,staff.owner.actor,configuration]);
     for (const [member,{actor}] of Object.entries(staff)) {
@@ -64,6 +65,13 @@ async function run() {
     const stock=(member,{campus='north',id=uuid(20),expected=0,archive=false,name='Rice',
       unit='kg',quantity=5.25,minimum=5,...scope}={})=>
       rpc(member,'save_canteen_stock',[campus,id,expected,archive,name,unit,quantity,minimum],scope);
+    const readOrders=(member,{campus='north',view='open',page=0,...scope}={})=>
+      rpc(member,'read_canteen_orders',[campus,view,page],scope);
+    const items=[{name:'Pulao',quantity:2},{name:'Curd',quantity:1}];
+    const order=(member,{campus='north',id=uuid(100),reference='Counter slip 12',lines=items,...scope}={})=>
+      rpc(member,'create_canteen_order',[campus,id,reference,lines],scope);
+    const setStatus=(member,status,{campus='north',id=uuid(100),expected=1,...scope}={})=>
+      rpc(member,'update_canteen_order_status',[campus,id,expected,status],scope);
     const deny=(promise,code='42501')=>assert.rejects(promise,error=>error.code===code);
 
     assert.deepEqual((await read('north')).campuses,[{id:'north',name:'North'}]);
@@ -127,12 +135,71 @@ async function run() {
     assert.equal(secondPage.counts.stockItems,25);
     assert.deepEqual((await read('south')).stock,[]);
 
+    await deny(readOrders('north',{campus:'south'}));
+    await deny(readOrders('unassigned'));
+    await deny(readOrders('teacher'));
+    await deny(readOrders('owner'));
+    await deny(order('south'));
+    await deny(setStatus('south','ready'));
+    for (const invalid of [[],[null],[{name:'Rice',quantity:1.5}],[{name:'Rice',quantity:'2'}],
+      [{name:'Rice',quantity:2,price:50}],[{name:'Rice',quantity:0}],
+      Array.from({length:21},()=>({name:'Rice',quantity:1}))]) {
+      await deny(order('north',{lines:invalid}),'22023');
+    }
+    await deny(setStatus('north','unknown'),'22023');
+
+    await order('north');
+    await order('north');
+    await order('north',{id:uuid(101),reference:'Counter slip 13'});
+    await order('south',{campus:'south',id:uuid(102),reference:'South canteen order'});
+    await deny(order('north',{reference:'Changed reference'}),'40001');
+    const queue=await readOrders('north');
+    assert.equal(queue.openCount,2);
+    assert.deepEqual(queue.orders.map(row=>row.id),[uuid(100),uuid(101)]);
+    assert.deepEqual(queue.orders[0].items,items);
+    assert.equal(queue.orders[0].status,'pending');
+    assert.deepEqual((await readOrders('both',{campus:'south'})).orders.map(row=>row.id),[uuid(102)]);
+    assert.deepEqual((await readOrders('north',{workspace:otherSchool})).orders,[]);
+    await deny(setStatus('south','ready',{campus:'south'}),'40001');
+    await deny(setStatus('north','ready',{workspace:otherSchool}),'40001');
+
+    await setStatus('both','preparing');
+    await setStatus('both','preparing');
+    await deny(setStatus('north','ready'),'40001');
+    await setStatus('north','ready',{expected:2});
+    assert.equal((await readOrders('north')).orders[0].status,'ready');
+    await setStatus('north','completed',{expected:3});
+    await setStatus('north','completed',{expected:3});
+    await deny(setStatus('north','pending',{expected:4}),'40001');
+    await setStatus('north','cancelled',{id:uuid(101)});
+    assert.deepEqual(await readOrders('north'),{openCount:0,orders:[],hasMore:false});
+    const history=await readOrders('north',{view:'closed'});
+    assert.deepEqual(history.orders.map(row=>[row.id,row.status,row.revision]),
+      [[uuid(101),'cancelled',2],[uuid(100),'completed',4]]);
+    assert.deepEqual(history.orders[1].items,items);
+    assert.deepEqual((await read('north')).stock,firstPage.stock);
+
+    for (let index=0;index<25;index++) {
+      await order('north',{id:uuid(200+index),reference:'Queue slip '+index});
+    }
+    const queuePage=await readOrders('north');
+    assert.equal(queuePage.openCount,25);
+    assert.equal(queuePage.hasMore,true);
+    assert.equal(queuePage.orders.length,24);
+    const nextQueuePage=await readOrders('north',{page:1});
+    assert.equal(nextQueuePage.hasMore,false);
+    assert.deepEqual(nextQueuePage.orders.map(row=>row.id),[uuid(224)]);
+
     await db.exec('reset role; set role authenticated');
+    await deny(db.query('select * from public.academyos_canteen_orders'));
+    await deny(readOrders('north'));
+    await deny(order('north'));
     await deny(db.query('select * from public.academyos_canteen_dishes'));
     await deny(db.query('select * from public.academyos_canteen_stock'));
     await deny(read('north'));
     await db.exec('reset role; set role anon');
     await deny(read('north'));
+    await deny(readOrders('north'));
     await db.exec('reset role');
 
     configuration.campuses[0].staffIds = ['both','teacher','owner'];
@@ -141,6 +208,8 @@ async function run() {
     await deny(read('north'),'40001');
     await deny(stock('north',{revision:2}));
     assert.equal((await read('north',{revision:2})).campusId,null);
+    await deny(readOrders('north',{revision:2}));
+    await deny(setStatus('north','ready',{revision:2}));
     console.log('Canteen database checks passed.');
   } finally {
     await db.close();

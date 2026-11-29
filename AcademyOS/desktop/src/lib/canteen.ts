@@ -1,5 +1,14 @@
 export const canteenRole = 'Canteen';
 
+export function cleanCanteenLabel(value: unknown,max: number) {
+  if (typeof value!=='string') return null;
+  const label=value.trim();
+  return label && label.length<=max && !/[\u0000-\u001f\u007f]/.test(label) ? label : null;
+}
+
+export const isCanteenCampusId = (value: unknown): value is string =>
+  typeof value==='string' && value===cleanCanteenLabel(value,64);
+
 export const canteenMeals = {
   breakfast: 'Breakfast',
   lunch: 'Lunch',

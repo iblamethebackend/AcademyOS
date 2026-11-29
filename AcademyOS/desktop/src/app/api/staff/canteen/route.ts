@@ -1,6 +1,6 @@
 import type {NextRequest} from 'next/server';
 import {academicToday} from '@/lib/academic-timetable';
-import {canteenAllergens,canteenMeals} from '@/lib/canteen';
+import {canteenAllergens,canteenMeals,cleanCanteenLabel,isCanteenCampusId} from '@/lib/canteen';
 import {isSameOrigin} from '@/lib/request-origin';
 import {validTaskDate} from '@/lib/staff-tasks';
 import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
@@ -9,16 +9,8 @@ import {workspaceIdPattern} from '@/lib/workspace-roles';
 
 const isUuid = (value: unknown): value is string => typeof value==='string' && workspaceIdPattern.test(value);
 const isDate = (value: unknown): value is string => validTaskDate(value) && !value.startsWith('0000-');
-const isCampus = (value: unknown): value is string =>
-  typeof value==='string' && value===cleanLabel(value,64);
 const isQuantity = (value: unknown): value is number =>
   typeof value==='number' && value>=0 && value<1_000_000_000 && Number(value.toFixed(3))===value;
-
-function cleanLabel(value: unknown,max: number) {
-  if (typeof value!=='string') return null;
-  const label=value.trim();
-  return label && label.length<=max && !/[\u0000-\u001f\u007f]/.test(label) ? label : null;
-}
 
 function validAllergens(value: unknown) {
   if (value===null) return true;
@@ -44,7 +36,7 @@ export async function GET(request: NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),campus=params.get('campus'),date=params.get('date');
   const page=params.get('stockPage')??'0';
-  if (!isUuid(workspaceId) || (campus!==null && !isCampus(campus)) || (date!==null && !isDate(date))
+  if (!isUuid(workspaceId) || (campus!==null && !isCanteenCampusId(campus)) || (date!==null && !isDate(date))
     || !/^\d{1,6}$/.test(page) || Number(page)>100000)
     return academicReply({error:'Choose a valid campus, menu date and stock page.'},400);
 
@@ -63,14 +55,14 @@ export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,campusId,id,revision,kind,archive=false}=body??{};
-  if (!isUuid(workspaceId) || !isCampus(campusId) || !isUuid(id)
+  if (!isUuid(workspaceId) || !isCanteenCampusId(campusId) || !isUuid(id)
     || !Number.isInteger(revision) || revision<0 || revision>=2147483647
     || (kind!=='dish' && kind!=='stock') || typeof archive!=='boolean' || (archive && revision===0))
     return academicReply({error:'Choose a valid Canteen record and campus.'},400);
 
-  const name=cleanLabel(body.name,100);
+  const name=cleanCanteenLabel(body.name,100);
   const {date,meal,allergens,quantity,minimum}=body;
-  const unit=cleanLabel(body.unit,32);
+  const unit=cleanCanteenLabel(body.unit,32);
   if (kind==='dish') {
     const validDish=name && typeof meal==='string' && Object.hasOwn(canteenMeals,meal) && validAllergens(allergens);
     if (!isDate(date) || (!archive && !validDish))

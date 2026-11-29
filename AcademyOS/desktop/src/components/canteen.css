@@ -44,6 +44,25 @@
 .canteen-stock li > div > span:not(.badge) { font-size: .8rem; color: var(--muted); }
 .canteen-stock li > div:not(.canteen-stock-name) strong { font-variant-numeric: tabular-nums; }
 
+.canteen .canteen-order-views .button[aria-pressed='true'] {
+  background: var(--app-active, var(--action-soft));
+  border-color: var(--app-accent, var(--action));
+}
+.canteen-order-refresh { margin-inline-start: auto; min-height: 42px; }
+.canteen-order-items { display: grid; gap: 2px; margin: 8px 0 0; padding: 0; list-style: none; }
+.canteen-order-items span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.canteen-order-list .arts-asset-row { align-items: start; }
+.canteen-order-current { margin: 0; }
+.canteen-order-editor .canteen-order-lines { gap: 10px; }
+.canteen-order-lines legend { margin-bottom: 8px; font-weight: 600; }
+.canteen-order-lines > .button { justify-self: start; }
+.canteen-order-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(78px, 5.5rem) auto;
+  align-items: end;
+  gap: 6px 10px;
+}
+.canteen-order-line button { justify-self: end; min-height: 42px; }
 .canteen-editor .field { margin: 0; }
 .canteen-editor .canteen-allergen-options {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -66,6 +85,8 @@
   .canteen-stock-name { grid-column: 1 / -1; }
   .canteen-stock li > button { grid-column: 1 / -1; justify-self: start; }
   .canteen-check { min-height: 44px; }
+  .canteen-order-line { grid-template-columns: minmax(0, 1fr) minmax(78px, 5rem); }
+  .canteen-order-line button { grid-column: 1 / -1; }
 }
 @media (max-width: 320px) {
   .canteen-editor .canteen-allergen-options { grid-template-columns: 1fr; }
