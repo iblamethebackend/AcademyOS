@@ -1,7 +1,7 @@
 import {ticketStatuses,type ticketPriorities} from './school-it';
 
 export const departmentStaffRole='Department staff';
-export const customToolNames={register:'Record register',requests:'Request tracker',inventory:'Inventory',loans:'Issue and Return',bookings:'Booking Calendar',pipeline:'Pipeline',approvals:'Request Approvals',tickets:'Ticketing',compliance:'Compliance Tracker'} as const;
+export const customToolNames={register:'Record register',requests:'Request tracker',inventory:'Inventory',loans:'Issue and Return',bookings:'Booking Calendar',pipeline:'Pipeline',approvals:'Request Approvals',tickets:'Ticketing',compliance:'Compliance Tracker',roster:'Roster and Groups'} as const;
 export type CustomTool=keyof typeof customToolNames;
 export type CustomTools=Partial<Record<CustomTool,string>>;
 export const customToolKeys=Object.keys(customToolNames) as CustomTool[];
@@ -11,7 +11,7 @@ const configurationId=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 export const maxBookingResources=100;
 export type BookingResource={id:string;name:string;campusId:string};
 export type CustomBooking={id:string;title:string;resourceName:string;date:string;startsAt:string;endsAt:string;canCancel:boolean};
-export type CustomRecordTool=Exclude<CustomTool,'loans'|'bookings'|'pipeline'|'approvals'|'compliance'>;
+export type CustomRecordTool=Exclude<CustomTool,'loans'|'bookings'|'pipeline'|'approvals'|'compliance'|'roster'>;
 
 export function validBookingResources(value:unknown,campusIds:Set<string>):value is BookingResource[]{
   if(!Array.isArray(value)||value.length>maxBookingResources)return false;
@@ -108,14 +108,19 @@ export type ComplianceEvent={
 export type ComplianceHistory={events:ComplianceEvent[];hasMore:boolean};
 export type ComplianceState={timing:'overdue'|'due_soon'|'scheduled'|'completed';latest:ComplianceEvent|null};
 
+export type GroupRosterView='members'|'available';
+export type GroupRoster={
+  revision:number;students:{id:string;name:string;reference:string}[];hasMore:boolean;
+};
+
 export type CustomRecord={
   id:string;title:string;status:string;dueOn:string|null;
 }&({
   reference:string;notes:string;revision:number;
   stock?:{quantity:number;minimum:number;condition:InventoryCondition;low:boolean};
-  loan?:undefined;ticket?:CustomTicket;compliance?:ComplianceState;
+  loan?:undefined;ticket?:CustomTicket;compliance?:ComplianceState;roster?:{members:number};
 }|{
-  reference?:never;notes?:never;revision?:never;stock?:never;ticket?:never;compliance?:never;
+  reference?:never;notes?:never;revision?:never;stock?:never;ticket?:never;compliance?:never;roster?:never;
   loan:{recipientType:keyof typeof loanRecipients;recipient:string;quantity:number;overdue:boolean;returnedOn:string|null};
 });
 export type CustomDepartmentSnapshot={
@@ -124,5 +129,5 @@ export type CustomDepartmentSnapshot={
   calendar?:{resources:BookingResource[];bookings:CustomBooking[]};
   pipelineStages?:PipelineStageCount[];
   ticketAssignees?:TicketAssignee[];
-  counts:{active:number;open:number;lowStock:number;issued:number;overdue:number;bookingsToday?:number;openTickets?:number;urgentTickets?:number;complianceDueSoon?:number;complianceOverdue?:number};
+  counts:{active:number;open:number;lowStock:number;issued:number;overdue:number;bookingsToday?:number;openTickets?:number;urgentTickets?:number;complianceDueSoon?:number;complianceOverdue?:number;groups?:number;rosterMembers?:number};
 };

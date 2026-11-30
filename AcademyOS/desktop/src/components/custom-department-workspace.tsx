@@ -5,6 +5,7 @@ import {approvalRequestStatuses,customStatuses,customToolKeys,inventoryCondition
 import {ticketPriorities,type ItTicket} from '@/lib/school-it';
 import {BookingAgenda,BookingEditor,type BookingEditorState} from './custom-department-bookings';
 import {ComplianceEditor,ComplianceHistoryDialog,ComplianceRecordSummary,type ComplianceEditorState} from './custom-department-compliance';
+import {CreateGroupDialog,GroupRosterDialog} from './custom-department-roster';
 import {CustomDepartmentRequestApprovals} from './custom-department-request-approvals';
 import {WorkspaceSummary} from './role-dashboard/workspace-summary';
 import {Badge,Field,Modal} from './ui';
@@ -13,7 +14,7 @@ import './performing-arts-assets.css';
 import './custom-department-workspace.css';
 
 const endpoint='/api/staff/custom-department';
-const itemNames={register:'record',requests:'request',inventory:'item',loans:'loan',bookings:'booking',pipeline:'case',approvals:'request',tickets:'ticket',compliance:'compliance item'} as const;
+const itemNames={register:'record',requests:'request',inventory:'item',loans:'loan',bookings:'booking',pipeline:'case',approvals:'request',tickets:'ticket',compliance:'compliance item',roster:'group'} as const;
 const dateLabel=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeZone:'UTC'});
 type Campus=CustomDepartmentSnapshot['campuses'][number];
 type Editor={id:string;record?:CustomRecord;campus:Campus;label:string}&(
@@ -21,6 +22,7 @@ type Editor={id:string;record?:CustomRecord;campus:Campus;label:string}&(
   {tool:'pipeline';stages:PipelineStage[];assignees?:never}|
   {tool:'tickets';stages?:never;assignees:TicketAssignee[]}
 );
+type GroupEditor={id:string;campus:Campus;title?:string};
 type Movement={id:string;action:'issue'|'return';record:CustomRecord;campus:Campus;today:string};
 
 export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
@@ -33,6 +35,7 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
   const [movement,setMovement]=useState<Movement>();
   const [bookingEditor,setBookingEditor]=useState<BookingEditorState>();
   const [complianceEditor,setComplianceEditor]=useState<ComplianceEditorState>();
+  const [groupEditor,setGroupEditor]=useState<GroupEditor>();
   const [notice,setNotice]=useState('');
   const [lastCampuses,setLastCampuses]=useState<Campus[]>([]);
   const returnFocus=useRef<HTMLButtonElement|null>(null);
@@ -53,7 +56,7 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
   useEffect(()=>{if(data)setLastCampuses(data.campuses)},[data]);
 
   function open(button:HTMLButtonElement,record?:CustomRecord){
-    if(!selected||!data||data.tool==='loans'||data.tool==='bookings'||data.tool==='approvals'||data.tool==='compliance'||!canEdit)return;
+    if(!selected||!data||data.tool==='loans'||data.tool==='bookings'||data.tool==='approvals'||data.tool==='compliance'||data.tool==='roster'||!canEdit)return;
     returnFocus.current=button;
     setNotice('');
     const context={id:record?.id??crypto.randomUUID(),record,campus:selected,label:data.tools[data.tool]??''};
@@ -85,6 +88,13 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
     setNotice('');
     setComplianceEditor({id:record?.id??crypto.randomUUID(),record,campus:selected,today:data.today,action,
       eventId:action==='record'?crypto.randomUUID():undefined});
+  }
+
+  function openGroup(button:HTMLButtonElement,record?:CustomRecord){
+    if(!selected||!canEdit)return;
+    returnFocus.current=button;
+    setNotice('');
+    setGroupEditor({id:record?.id??crypto.randomUUID(),campus:selected,title:record?.title});
   }
 
   function switchCampus(value:string){
@@ -120,6 +130,10 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
           {label:'Compliance due soon',value:data.counts.complianceDueSoon??0,note:'Due today or within 30 days'},
           {label:'Compliance overdue',value:data.counts.complianceOverdue??0,note:'Past the due date'},
         ]:[]),
+        ...(data.tools.roster&&selected?[
+          {label:'Groups',value:data.counts.groups??0,note:''},
+          {label:'Group members',value:data.counts.rosterMembers??0,note:'Unique students across groups'},
+        ]:[]),
       ]:[]}/>
     <section className="arts-assets" aria-labelledby="custom-records-title" aria-busy={loading}>
       <header className="arts-assets-heading">
@@ -131,7 +145,11 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
               onClick={event=>openBooking(event.currentTarget)}>Book a slot</button>
             :<button type="button" className="button primary"
               disabled={!canEdit||(data.tool==='pipeline'&&!data.pipelineStages?.length)}
-              onClick={event=>data.tool==='compliance'?openCompliance(event.currentTarget,'edit'):open(event.currentTarget)}>Add {itemWord}</button>)}
+              onClick={event=>{
+                if(data.tool==='compliance')openCompliance(event.currentTarget,'edit');
+                else if(data.tool==='roster')openGroup(event.currentTarget);
+                else open(event.currentTarget);
+              }}>{data.tool==='roster'?'Create group':'Add '+itemWord}</button>)}
       </header>
       {loading&&!data&&<p role="status" className="arts-assets-message">Loading department records…</p>}
       {error&&<div role="alert" className="arts-assets-message">
@@ -151,7 +169,7 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
         </dl>}
         {data.tool==='approvals'?<CustomDepartmentRequestApprovals key={selected.id} workspaceId={workspaceId}
           campusId={selected.id} readOnly={!canEdit} onChanged={reload}/>:<form className="custom-department-search" onSubmit={event=>{event.preventDefault();setQuery(input.trim());setPage(0);setNotice('')}}>
-          <Field label={data.tool==='bookings'?'Search by resource or title':data.tool==='loans'?'Search by item or recipient':data.tool==='tickets'?'Search tickets by title or description':data.tool==='inventory'?'Search by item name or reference':'Search by title or reference'}><input type="search" value={input} maxLength={100}
+          <Field label={data.tool==='bookings'?'Search by resource or title':data.tool==='loans'?'Search by item or recipient':data.tool==='tickets'?'Search tickets by title or description':data.tool==='inventory'?'Search by item name or reference':data.tool==='roster'?'Search by group name':'Search by title or reference'}><input type="search" value={input} maxLength={100}
             onChange={event=>setInput(event.target.value)}/></Field>
           <button type="submit" className="button">Search</button>
           {query&&<button type="button" className="text-button" onClick={()=>{setInput('');setQuery('');setPage(0)}}>Clear search</button>}
@@ -188,17 +206,20 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
               <div className="custom-department-badges">
                 {record.ticket&&<Badge tone={record.ticket.priority==='urgent'?'rose':
                   record.ticket.priority==='high'?'sand':'neutral'}>{ticketPriorities[record.ticket.priority]} priority</Badge>}
-                {record.compliance?<ComplianceRecordSummary record={record}/>:record.loan?.overdue?<Badge tone="rose">Overdue</Badge>:record.stock?.low?<Badge tone="sand">Low stock</Badge>:
+                {record.roster?<Badge tone="neutral">{record.roster.members} {record.roster.members===1?'member':'members'}</Badge>:
+                  record.compliance?<ComplianceRecordSummary record={record}/>:record.loan?.overdue?<Badge tone="rose">Overdue</Badge>:record.stock?.low?<Badge tone="sand">Low stock</Badge>:
                   <Badge tone={['active','resolved'].includes(record.status)?'sage':record.status==='new'?'sand':'neutral'}>
                     {data.tool==='pipeline'?stageNames.get(record.status):
                       data.tool==='requests'&&Object.hasOwn(approvalRequestStatuses,record.status)?
                         approvalRequestStatuses[record.status as keyof typeof approvalRequestStatuses]:
-                        data.tool!=='bookings'&&data.tool!=='approvals'&&data.tool!=='compliance'&&(customStatuses[data.tool] as Record<string,string>)[record.status]}
+                        data.tool!=='bookings'&&data.tool!=='approvals'&&data.tool!=='compliance'&&data.tool!=='roster'&&(customStatuses[data.tool] as Record<string,string>)[record.status]}
                   </Badge>}
               </div>
             </div>
             <div className={'custom-department-row-actions'+(record.compliance?' custom-compliance-actions':'')}>
-              {record.compliance?<>
+              {record.roster?<button type="button" className="button" disabled={!canEdit}
+                aria-label={'Manage '+record.title+' roster'} onClick={event=>openGroup(event.currentTarget,record)}>Manage roster</button>:
+                record.compliance?<>
                 <button type="button" className="button" disabled={!canEdit}
                   aria-label={(record.status==='expiry'?'Record renewal for ':'Record result for ')+record.title}
                   onClick={event=>openCompliance(event.currentTarget,'record',record)}>
@@ -250,6 +271,14 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
           setNotice(complianceEditor.action==='edit'?'Compliance item saved.':
             complianceEditor.record?.status==='expiry'?'Renewal recorded.':'Inspection result recorded.');
           setComplianceEditor(undefined);setQuery('');setInput('');setPage(0);reload();
+        }}/>)}
+    {groupEditor&&(groupEditor.title!==undefined?
+      <GroupRosterDialog workspaceId={workspaceId} groupId={groupEditor.id} campus={groupEditor.campus}
+        title={groupEditor.title} endpoint={endpoint} returnFocus={returnFocus} onClose={()=>setGroupEditor(undefined)} onChanged={reload}/>:
+      <CreateGroupDialog workspaceId={workspaceId} groupId={groupEditor.id} campus={groupEditor.campus}
+        endpoint={endpoint} returnFocus={returnFocus} onClose={()=>setGroupEditor(undefined)}
+        onChanged={()=>{
+          setGroupEditor(undefined);setNotice('Group created.');setQuery('');setInput('');setPage(0);reload();
         }}/>)}
     {bookingEditor&&<BookingEditor workspaceId={workspaceId} editor={bookingEditor} endpoint={endpoint} returnFocus={returnFocus}
       onClose={()=>{setBookingEditor(undefined);reload()}} onSaved={()=>{

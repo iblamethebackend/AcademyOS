@@ -35,10 +35,13 @@ export async function GET(request:NextRequest){
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),campus=params.get('campus');
   const tool=params.get('tool'),query=text(params.get('query')??'',100);
-  const complianceId=params.get('complianceHistory');
+  const complianceId=params.get('complianceHistory'),groupId=params.get('group');
+  const rosterView=params.get('rosterView')??'members';
   const page=params.get('page')??'0';
   if(!uuid(workspaceId)||(campus!==null&&(!text(campus,64,true)||campus!==campus.trim()))||
-    (tool!==null&&!isCustomTool(tool))||(complianceId!==null&&(!uuid(complianceId)||!campus))||query===null||!/^\d{1,6}$/.test(page)||Number(page)>100000){
+    (tool!==null&&!isCustomTool(tool))||(complianceId!==null&&(!uuid(complianceId)||!campus))||
+    (groupId!==null&&(!uuid(groupId)||!campus||complianceId!==null||(rosterView!=='members'&&rosterView!=='available')))||
+    query===null||!/^\d{1,6}$/.test(page)||Number(page)>100000){
     return academicReply({error:'Choose a valid campus, tool and search.'},400);
   }
   try{
@@ -46,6 +49,12 @@ export async function GET(request:NextRequest){
     if(scope.failure)return scope.failure;
     const base={p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
       p_campus:campus,p_page:Number(page)};
+    if(groupId){
+      const {data,error}=await scope.admin.rpc('academyos_read_custom_department_group',{
+        ...base,p_id:groupId,p_view:rosterView,p_query:query,
+      });
+      return error?failure(error):academicReply(data);
+    }
     const {data,error}=complianceId
       ?await scope.admin.rpc('academyos_read_custom_department_compliance_history',{...base,p_id:complianceId})
       :await scope.admin.rpc('academyos_read_custom_department',{...base,p_tool:tool,p_query:query});
@@ -176,6 +185,31 @@ async function saveCompliance(body:Record<string,unknown>){
   }catch(error){return failure(error)}
 }
 
+async function changeGroup(body:Record<string,unknown>){
+  const {workspaceId,campusId,id,revision,action,studentId}=body;
+  const creating=action==='create_group';
+  const title=creating?text(body.title,120,true):null;
+  const notes=creating?recordNotes(body.notes??''):null;
+  if(!uuid(workspaceId)||!uuid(id)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||
+    (creating?(!title||notes===null):(
+      typeof studentId!=='string'||studentId!==text(studentId,64,true)||
+      typeof revision!=='number'||!Number.isInteger(revision)||revision<1||revision>=2147483647
+    ))){
+    return academicReply({error:'Check the group details and campus.'},400);
+  }
+  try{
+    const scope=await academicScope(workspaceId,'staff');
+    if(scope.failure)return scope.failure;
+    const {error}=await scope.admin.rpc('academyos_change_custom_department_group',{
+      p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
+      p_campus:campusId,p_id:id,p_action:action,p_expected:creating?null:revision,
+      p_title:title,p_notes:notes,p_student:creating?null:studentId,
+    });
+    if(error?.code==='23505')return academicReply({error:'A group with that name already exists at this campus.'},409);
+    return error?failure(error):academicReply({saved:true});
+  }catch(error){return failure(error)}
+}
+
 export async function POST(request:NextRequest){
   if(!isSameOrigin(request))return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
@@ -184,9 +218,10 @@ export async function POST(request:NextRequest){
   if(body?.action==='add_case'||body?.action==='move_case')return changeCase(body);
   if(body?.action==='save_ticket')return saveTicket(body);
   if(body?.action==='save_compliance'||body?.action==='record_compliance')return saveCompliance(body);
+  if(body?.action==='create_group'||body?.action==='add_group_student'||body?.action==='remove_group_student')return changeGroup(body);
   const {workspaceId,campusId,tool,id,revision,status,notes,dueOn}=body??{};
   const title=text(body?.title,120,true),reference=text(body?.reference,80);
-  if(!uuid(workspaceId)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||!isCustomTool(tool)||tool==='loans'||tool==='bookings'||tool==='pipeline'||tool==='approvals'||tool==='tickets'||tool==='compliance'||
+  if(!uuid(workspaceId)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||!isCustomTool(tool)||tool==='loans'||tool==='bookings'||tool==='pipeline'||tool==='approvals'||tool==='tickets'||tool==='compliance'||tool==='roster'||
     !uuid(id)||!Number.isInteger(revision)||revision<0||revision>=2147483647||!title||reference===null||
     typeof status!=='string'||!Object.hasOwn(customStatuses[tool],status)||
     typeof notes!=='string'||notes.length>1200||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(notes)||

@@ -182,3 +182,27 @@
     flex-direction: column;
   }
 }
+
+.custom-roster-dialog .modal-head h2 {
+  overflow-wrap: anywhere;
+}
+
+.custom-roster-dialog .modal-body {
+  gap: 10px;
+}
+
+.custom-roster-dialog .arts-assets-tabs {
+  padding-top: 2px;
+}
+
+.custom-roster-dialog .custom-department-search {
+  margin-block: 4px;
+}
+
+.custom-roster-dialog .custom-department-search .field {
+  max-width: none;
+}
+
+.custom-roster-dialog .custom-department-list strong {
+  overflow-wrap: anywhere;
+}

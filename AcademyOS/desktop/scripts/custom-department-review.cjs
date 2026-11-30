@@ -764,6 +764,119 @@ async function test(){
     assert.equal((await read({revision:34})).tool,'compliance');
     assert.equal((await log(cert,{revision:34})).events.length,1);
     console.log('Compliance expiry thresholds, inspections, renewal history, retries and campus boundaries passed.');
+
+    await db.exec('reset role');
+    const certificates=readFileSync('supabase/migrations/20261126012000_school_certificates.sql','utf8');
+    const campusFunction=certificates.indexOf('create function public.academyos_certificate_campus(');
+    assert.ok(campusFunction>=0);
+    await db.exec(certificates.slice(campusFunction,certificates.indexOf('$$;',campusFunction)+3));
+    await db.exec(readFileSync('supabase/migrations/20261203060000_custom_department_roster.sql','utf8'));
+    const rosterConfig=structuredClone(complianceConfig);
+    for(const department of rosterConfig.departments)department.customTools.roster='Roster and Groups';
+    rosterConfig.students=[
+      {id:'nina',name:'Nina Shah',admissionNo:'N-100',guardianPhone:'hidden'},
+      {id:'jay',name:'Jay Rao',admissionNo:'N-200'},
+      {id:'asha',name:'Asha Rao',admissionNo:'S-100'},
+      {id:'unassigned',name:'Unassigned pupil',admissionNo:'U-100'},
+      {id:'unclear',name:'Ambiguous pupil',admissionNo:'U-200'},
+      ...Array.from({length:24},(_,i)=>({id:'north-'+i,name:'Test student '+i,admissionNo:'N-3'+i})),
+    ];
+    rosterConfig.campuses[0].studentIds=['nina','unclear',...rosterConfig.students.slice(5).map(student=>student.id)];
+    rosterConfig.campuses[1].studentIds=['asha','unclear','jay'];
+    rosterConfig.classes=[{id:'class-a',campusId:'north',studentIds:['jay']}];
+
+    const rosterAtOtherSchool=structuredClone(otherComplianceConfig);
+    rosterAtOtherSchool.departments[0].customTools.roster='Roster and Groups';
+    await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[other,rosterAtOtherSchool]);
+    await setConfig(rosterConfig,35);
+    const northRoster={revision:35};
+    const southRoster={...southCompliance,revision:35};
+    const officeRoster={...officeCompliance,revision:35};
+    const remoteRoster={workspace:other,revision:1};
+    const groups=(options=northRoster,query='')=>read(options,'roster',query);
+    const group=(id,view='members',options=northRoster,query='',page=0)=>rpc('read_custom_department_group',[id,view,query,page],options);
+    const createGroup=(id,name,options=northRoster)=>rpc('change_custom_department_group',[
+      id,'create_group',null,name,'Weekly activities',null,
+    ],options);
+    const changeStudent=(id,studentId,revision,action='add_group_student',options=northRoster)=>rpc('change_custom_department_group',[
+      id,action,revision,null,null,studentId,
+    ],options);
+    const [robotics,drama,southGroup,officeGroup,remoteGroup,duplicate]=Array.from({length:6},(_,i)=>uuid(900+i));
+
+    await deny(createGroup(robotics,'Robotics',{...ownerOnly,revision:35}));
+    await deny(groups({...northRoster,campus:'south'}));
+    await deny(createGroup(robotics,'Robotics',{...northRoster,campus:'south'}));
+    await deny(createGroup(robotics,'    '),'22023');
+    await createGroup(robotics,'Robotics');
+    await createGroup(robotics,'Robotics');
+    await deny(createGroup(duplicate,'robotics'),'23505');
+    await createGroup(drama,'Drama');
+    await createGroup(southGroup,'Robotics',southRoster);
+    await createGroup(officeGroup,'Robotics',officeRoster);
+    await createGroup(remoteGroup,'Robotics',remoteRoster);
+    for(const id of [southGroup,officeGroup,remoteGroup,cert]){
+      await deny(group(id));
+      await deny(changeStudent(id,'nina',1));
+    }
+    assert.deepEqual((await groups()).records.map(row=>row.title),['Drama','Robotics']);
+    assert.equal((await groups(northRoster,'robot')).records[0].id,robotics);
+    assert.equal((await groups(northRoster,'missing')).counts.groups,2);
+    assert.deepEqual((await groups(southRoster)).records.map(row=>row.id),[southGroup]);
+    assert.deepEqual((await groups({member:'noCampus',campus:null,revision:35})).records,[]);
+
+    assert.deepEqual((await group(robotics)).students,[]);
+    const available=await group(robotics,'available');
+    assert.equal(available.students.length,24);
+    assert.ok(available.hasMore);
+    assert.equal((await group(robotics,'available',northRoster,'',1)).students.length,2);
+    assert.deepEqual((await group(robotics,'available',northRoster,'N-100')).students,[
+      {id:'nina',name:'Nina Shah',reference:'N-100'},
+    ]);
+    assert.deepEqual((await group(robotics,'available',northRoster,'asha')).students,[]);
+    for(const studentId of ['asha','unclear','unassigned','made-up']){
+      await deny(changeStudent(robotics,studentId,1),'22023');
+    }
+    await changeStudent(robotics,'nina',1);
+    await changeStudent(robotics,'nina',1);
+    await deny(changeStudent(robotics,'jay',1),'40001');
+    await changeStudent(robotics,'jay',2);
+    assert.deepEqual((await group(robotics)).students.map(student=>student.id),['jay','nina']);
+    assert.equal((await group(robotics,'available',northRoster,'N-100')).students.length,0);
+    await changeStudent(drama,'nina',1);
+    const rosterSnapshot=await groups();
+    assert.equal(rosterSnapshot.records.find(row=>row.id===robotics).roster.members,2);
+    assert.equal(rosterSnapshot.records.find(row=>row.id===drama).roster.members,1);
+    assert.equal(rosterSnapshot.counts.rosterMembers,2);
+    assert.equal((await read(northRoster,'compliance')).counts.groups,2);
+    assert.equal((await groups(southRoster)).counts.rosterMembers,0);
+    await deny(changeStudent(robotics,'nina',2,'remove_group_student'),'40001');
+    await changeStudent(robotics,'nina',3,'remove_group_student');
+    await changeStudent(robotics,'nina',3,'remove_group_student');
+    await deny(changeStudent(robotics,'nina',1),'40001');
+    assert.equal((await groups()).counts.rosterMembers,2);
+    assert.equal((await group(robotics)).revision,4);
+    assert.deepEqual((await group(robotics)).students.map(student=>student.id),['jay']);
+    await deny(db.query('select * from public.academyos_custom_department_group_members'));
+    await db.exec('reset role; set role authenticated');
+    await deny(groups());await deny(group(robotics));await deny(createGroup(duplicate,'School band'));
+
+    const moved=structuredClone(rosterConfig);
+    moved.classes[0].campusId='south';
+    await setConfig(moved,36);
+    assert.deepEqual((await group(robotics,'members',{revision:36})).students,[]);
+    assert.equal((await groups({revision:36})).counts.rosterMembers,1);
+    const rosterDisabled=structuredClone(moved);
+    delete rosterDisabled.departments[0].customTools.roster;
+    await setConfig(rosterDisabled,37);
+    await deny(groups({revision:37}));await deny(group(robotics,'members',{revision:37}));
+    await deny(changeStudent(robotics,'nina',4,'add_group_student',{revision:37}));
+    const rosterOnly=structuredClone(moved);
+    rosterOnly.departments[0].customTools={roster:'Roster and Groups'};
+    await setConfig(rosterOnly,38);
+    assert.equal((await read({revision:38})).tool,'roster');
+    assert.deepEqual((await group(drama,'members',{revision:38})).students.map(student=>student.id),['nina']);
+    console.log('Roster opt-in, unique counts, scoped student search, enrollment changes and membership retries passed.');
+
   }finally{await db.close()}
 }
 test().catch(error=>{console.error(error);process.exitCode=1});
