@@ -11,6 +11,7 @@ export const directorGroups = [
     {id:'today',label:'Today',href:'/director',icon:House,legacy:['staff-overview','overview']},
   ]},
   {label:'Academics',items:[
+    {id:'school-calendar',label:'School calendar',href:'/director/school-calendar',icon:CalendarDays,legacy:[]},
     {id:'classes-today',label:'Classes today',href:'/director/classes-today',icon:CalendarDays,legacy:['director-live']},
     {id:'attendance-by-campus',label:'Attendance by campus',href:'/director/attendance-by-campus',icon:ClipboardCheck,legacy:['director-attendance','attendance-today']},
     {id:'marks-windows',label:'Marks windows',href:'/director/marks-windows',icon:NotebookPen,legacy:['marks-windows','marks']},

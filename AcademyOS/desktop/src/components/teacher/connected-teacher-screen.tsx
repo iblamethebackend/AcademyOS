@@ -6,6 +6,7 @@ import {StaffPayslips} from '../staff-payslips';
 import {WorkspaceSummary} from '../role-dashboard/workspace-summary';
 import {SchoolDirectory} from '../school-directory';
 import {DepartmentNoticeInbox} from '../department-notice-inbox';
+import {SchoolCalendar} from '../school-calendar';
 import {TeacherTabLink as Link} from './teacher-tab-link';
 import type {TeacherAccount} from './teacher-context';
 import {connectedTeacherPages,type ConnectedTeacherPageId} from '@/lib/teacher/model';
@@ -62,6 +63,7 @@ export function ConnectedTeacherScreen({account,screen}:{account:TeacherAccount;
  :screen==='leave'?<StaffLeave key={account.workspaceId} workspaceId={account.workspaceId}/>
  :screen==='payslips'?<StaffPayslips key={account.workspaceId} workspaceId={account.workspaceId} title="Approved payslips"/>
  :screen==='inbox'?<DepartmentNoticeInbox key={account.workspaceId} workspaceId={account.workspaceId}/>
+ :screen==='school-calendar'?<SchoolCalendar key={account.workspaceId} workspaceId={account.workspaceId}/>
  :<TeacherPanel title={current.label}><TeacherEmpty icon={current.icon} title="School connection pending" description={connectionStatus}/><Link className="button" href="/teacher/work">View assigned work</Link></TeacherPanel>}
  </>;
 }

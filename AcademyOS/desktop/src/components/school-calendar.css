@@ -1,0 +1,113 @@
+.school-calendar {
+  container-type: inline-size;
+  min-width: 0;
+  padding: clamp(14px, 3vw, 24px);
+  border: 1px solid var(--app-line, var(--line));
+  border-radius: 14px;
+  background: var(--app-surface, var(--surface));
+  color: var(--app-text, var(--ink));
+  scroll-margin-block-start: 12px;
+}
+.school-calendar :is(h2,h3,h4,p) { margin: 0; }
+.school-calendar h2 { font-size: 1.25rem; font-weight: 650; }
+.school-calendar h3 { font-size: 1rem; font-weight: 650; }
+.school-calendar-heading,.school-calendar-month,.school-calendar-agenda-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+}
+.school-calendar .school-calendar-year {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin-top: 5px;
+  color: var(--app-muted, var(--muted));
+  font-size: .875rem;
+}
+.school-calendar-month { margin-block: 18px 12px; padding-top: 14px; border-top: 1px solid var(--app-line, var(--line)); }
+.school-calendar-controls,.school-calendar-entry-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.school-calendar-controls .button { min-width: 40px; min-height: 42px; padding-inline: 10px; }
+.school-calendar-body { display: grid; align-items: start; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.school-calendar-grid {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 3px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.school-calendar-grid :is(th,td) { border: 0; background: transparent; }
+.school-calendar-grid th {
+  padding: 4px 0;
+  font-size: .75rem;
+  color: var(--app-muted, var(--muted));
+  font-weight: 600;
+  letter-spacing: normal;
+}
+.school-calendar-grid td { height: 43px; padding: 0; border-radius: 8px; }
+.school-calendar-grid td > span,
+.school-calendar-grid td > button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 43px;
+  width: 100%;
+  border-radius: inherit;
+  font: inherit;
+  font-size: .875rem;
+}
+.school-calendar-grid td > button {
+  cursor: pointer;
+  border: 1px solid var(--app-line, var(--line));
+  background: var(--app-subtle, var(--surface));
+  color: inherit;
+}
+.school-calendar-grid td[data-today='true'] { font-weight: 650; outline: 1px solid var(--app-accent, var(--action)); }
+.school-calendar-grid td[data-selected='true'] > button {
+  color: var(--app-text, var(--ink));
+  border-color: var(--app-accent, var(--action));
+  background: var(--app-accent-soft, var(--action-soft));
+}
+.school-calendar-dot {
+  position: absolute;
+  bottom: 5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--app-accent, var(--action));
+}
+.school-calendar-agenda { min-width: 0; }
+.school-calendar-agenda-heading { margin-bottom: 9px; }
+.school-calendar-days,.school-calendar-days ul { margin: 0; padding: 0; list-style: none; }
+.school-calendar-days h4 { padding: 8px 0 5px; font-size: .8125rem; color: var(--app-muted, var(--muted)); }
+.school-calendar-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 7px 12px;
+  padding-block: 10px;
+  border-top: 1px solid var(--app-line, var(--line));
+  overflow-wrap: anywhere;
+}
+.school-calendar-entry p,.school-calendar-zone,.school-calendar-feedback { color: var(--app-muted, var(--muted)); font-size: .875rem; }
+.school-calendar-entry p { margin-top: 3px; }
+.school-calendar-entry .school-calendar-details { margin-top: 8px; white-space: pre-wrap; }
+.school-calendar-entry-actions { justify-content: flex-end; }
+.school-calendar-zone { display: block; margin-top: 10px; }
+.school-calendar :is(button, a):focus-visible { outline: 2px solid var(--app-accent, var(--action)); outline-offset: 2px; }
+.school-calendar-form fieldset { display: grid; gap: 12px; padding: 0; margin: 0; min-width: 0; border: 0; }
+.school-calendar-fields { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.school-calendar-form .field { margin: 0; min-width: 0; }
+.school-calendar-form .field :is(input,select,textarea) { width: 100%; min-width: 0; font-size: 1rem; }
+.school-calendar-time-check { display: flex; gap: 8px; align-items: center; min-height: 36px; }
+.school-calendar-cancel { display: grid; gap: 12px; overflow-wrap: anywhere; }
+.school-calendar-dialog .form-actions { flex-wrap: wrap; }
+@container (min-width: 710px) {
+  .school-calendar-body { grid-template-columns: minmax(270px, .85fr) minmax(0, 1fr); gap: 26px; }
+}
+@container (max-width: 390px) {
+  .school-calendar-entry { grid-template-columns: minmax(0, 1fr); }
+  .school-calendar-entry-actions { justify-content: flex-start; }
+}
