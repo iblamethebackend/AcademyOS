@@ -1,0 +1,139 @@
+.uniform-book-store {
+  min-width: 0;
+}
+
+.uniform-book-store .app-summary .app-metrics {
+  grid-template-columns: repeat(4,minmax(0,1fr));
+}
+
+.uniform-book-store .app-summary .field {
+  width: min(100%, 15rem);
+  margin: 0;
+}
+
+.uniform-book-store .uniform-book-filters .button[aria-pressed='true'] {
+  background: var(--app-active,var(--action-soft));
+  border-color: var(--app-accent,var(--action));
+}
+
+.uniform-book-error p {
+  margin: 0 0 6px;
+}
+
+.uniform-book-error button + button {
+  margin-inline-start: 12px;
+}
+
+.uniform-book-list > li {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.uniform-book-list > li:last-child {
+  border-bottom: 0;
+}
+
+.uniform-book-item-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+}
+
+.uniform-book-item-heading > div {
+  flex: 1 1 10rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.uniform-book-item-heading h3 {
+  margin: 0 0 3px;
+  font-size: 1rem;
+}
+
+.uniform-book-item-heading small, .uniform-book-stock-table thead {
+  color: var(--muted);
+}
+
+.uniform-book-stock-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+
+.uniform-book-stock-table :is(th,td) {
+  padding: 8px 8px 8px 0;
+  border-top: 1px solid var(--line);
+  text-align: start;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.uniform-book-stock-table thead th {
+  font-size: .8rem;
+}
+
+.uniform-book-stock-table .badge {
+  white-space: normal;
+}
+
+.uniform-book-editor .field {
+  margin: 0;
+}
+
+.uniform-book-editor .uniform-book-size-editor {
+  padding-top: 4px;
+}
+
+.uniform-book-size-editor > .button {
+  justify-self: start;
+}
+
+.uniform-book-size-editor > legend {
+  font-weight: 600;
+}
+
+.uniform-book-editor .uniform-book-size-fields {
+  grid-template-columns: minmax(0,1.4fr) repeat(2,minmax(0,1fr)) auto;
+  align-items: end;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.uniform-book-size-fields legend {
+  padding-inline: 4px;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.uniform-book-size-fields .text-button {
+  min-height: 42px;
+}
+
+.uniform-book-archive {
+  margin-inline-end: auto;
+}
+
+@media (max-width: 1120px) {
+  .uniform-book-store .app-summary .app-metrics {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .uniform-book-editor .uniform-book-size-fields {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .uniform-book-size-fields .field:first-of-type, .uniform-book-size-fields .text-button {
+    grid-column: 1 / -1;
+  }
+
+  .uniform-book-size-fields .text-button {
+    justify-self: end;
+  }
+}

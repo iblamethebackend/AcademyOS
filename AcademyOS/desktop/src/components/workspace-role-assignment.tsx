@@ -4,6 +4,7 @@ import {useEffect,useState,type FormEvent} from 'react';
 import type {Member} from '@/lib/model';
 import {hostelRole} from '@/lib/hostel';
 import {canteenRole} from '@/lib/canteen';
+import {uniformBookStoreRole} from '@/lib/uniform-book-store';
 import type {CloudWorkspace} from '@/lib/supabase/workspace';
 import type {AdditionalWorkspaceRole} from '@/lib/workspace-roles';
 import {Modal} from './ui';
@@ -24,6 +25,7 @@ const descriptions:Record<AdditionalWorkspaceRole,string> = {
   'Facilities & Stores':'Manage maintenance work orders at assigned campuses',
   'School IT':'Manage helpdesk tickets and devices at assigned campuses',
   [canteenRole]:'Manage menus, allergen labels and stock at assigned campuses',
+  [uniformBookStoreRole]:'Manage the catalogue and uniform stock at assigned campuses',
   [hostelRole]:'Manage hostel rooms and student bed assignments at assigned campuses',
 };
 
