@@ -38,6 +38,7 @@
 .academic-register-list li { grid-template-columns: minmax(0, 1fr) minmax(110px, 155px); }
 .academic-period-time { font-weight: 600; font-variant-numeric: tabular-nums; }
 .academic-period-info, .academic-register-list li > div { display: grid; gap: 3px; overflow-wrap: anywhere; }
+.academic-register-list li .tr-badge { justify-self: start; }
 .academic-loop-panel small, .academic-week-range, .academic-register-totals dt { color: var(--muted); }
 .academic-period-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .academic-period-day h3 { margin: 14px 0 6px; }

@@ -17,17 +17,25 @@ export async function GET(request: NextRequest) {
     if (!period) return academicReply({error:'This period is outside your current teaching assignments.'},404);
     const schoolClass = scope.state.classes!.find(item => item.id === period.class_id)!;
     const roster = rosterStudents(scope.state,schoolClass);
-    const {data,error} = await scope.admin.from('academyos_attendance_registers')
-      .select('status,revision,finalized_at,academyos_attendance_entries(student_id,status)')
-      .eq('period_id',periodId).maybeSingle();
+    const [{data,error}, leave] = await Promise.all([
+      scope.admin.from('academyos_attendance_registers')
+        .select('status,revision,finalized_at,academyos_attendance_entries(student_id,status)')
+        .eq('period_id',periodId).maybeSingle(),
+      scope.admin.rpc('academyos_attendance_approved_leave', {
+        p_workspace:workspaceId,p_revision:scope.revision,p_period:periodId,
+        p_period_revision:period.revision,p_member:scope.teacherId,
+      }),
+    ]);
     if (error) throw error;
+    if (leave.error && leave.error.code !== 'PGRST202') throw leave.error;
+    const approved = new Set<string>(leave.data ?? []);
     const entries: AttendanceEntry[] = (data?.academyos_attendance_entries ?? []).map(item => ({studentId:item.student_id,status:item.status}));
     const savedIds = new Set(entries.map(entry => entry.studentId));
     const students = data?.status === 'finalized' ? roster.filter(student => savedIds.has(student.id)) : roster;
     const visibleIds = new Set(students.map(student => student.id));
     const register: AttendanceRegister = {
       period:periodView(period,scope.state),status:data?.status ?? 'draft',revision:data?.revision ?? 0,
-      students:students.map(({id,name,admissionNo})=>({id,name,admissionNo})),
+      students:students.map(({id,name,admissionNo})=>({id,name,admissionNo,...(approved.has(id) && {approvedLeave:true})})),
       entries:entries.filter(entry => visibleIds.has(entry.studentId)),finalizedAt:data?.finalized_at ?? null,
       today:academicToday(scope.state),
     };

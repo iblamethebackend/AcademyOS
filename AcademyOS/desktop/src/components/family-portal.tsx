@@ -9,6 +9,7 @@ import {FamilySchoolNotices} from './family-school-notices';
 import {SchoolCalendar} from './school-calendar';
 import {ParentTeacherMeetings} from './parent-teacher-meetings';
 import {ParentTeacherMessaging} from './parent-teacher-messaging';
+import {StudentLeaveRequests} from './student-leave-requests';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import {GuardianFeeStatement} from './fee-ledger';
 import {GuardianCertificates} from './certificate-requests';
@@ -113,7 +114,7 @@ function StudentDay({link,guardian,child,review}:{link:string;guardian:boolean;c
   return <>
     <p className="family-date"><Icon name="calendar" size={16}/>{dateLabel(day.date,{weekday:'long',day:'numeric',month:'long'})}</p>
     <nav className="family-jump" aria-label="School day sections">
-      <a href="#family-attendance">Attendance</a><a href="#family-timetable">Timetable</a>
+      <a href="#family-attendance">Attendance</a>{guardian && <a href="#family-leave">Leave</a>}<a href="#family-timetable">Timetable</a>
       <a href="#family-homework">Homework</a><a href="#family-notices">Notices</a><a href="#school-calendar">Calendar</a>
       {guardian&&<a href="#parent-teacher-messages">Messages</a>}
       {guardian&&<a href="#parent-teacher-meetings" aria-label="Parent–teacher meetings">Meetings</a>}
@@ -125,6 +126,7 @@ function StudentDay({link,guardian,child,review}:{link:string;guardian:boolean;c
       setCampHistory({open:true,camp});
       requestAnimationFrame(()=>document.getElementById('family-camp-history-title')?.focus());
     }}/><FamilyTransportAlerts link={link}/></>}
+    {guardian && <StudentLeaveRequests link={link} child={child}/>}
     {guardian && <ParentTeacherMessaging link={link}/>}
     {guardian ? <GuardianCounsellingSummaries link={link}/> : <StudentWellbeingCheckIn link={link}/>}
     <div className="family-day-grid">

@@ -1,0 +1,52 @@
+.student-leave-panel {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid var(--app-line, var(--line));
+  border-radius: 14px;
+  background: var(--app-surface, var(--surface));
+  color: var(--app-text, var(--ink));
+  scroll-margin-block-start: 16px;
+}
+.student-leave-heading,
+.student-leave-actions,
+.student-leave-pages,
+.student-leave-filter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.student-leave-heading { justify-content: space-between; }
+.student-leave-heading h2 { margin: 0; font-size: 1.125rem; }
+.student-leave-filter select {
+  min-height: 42px;
+  padding-inline: 10px;
+  color: inherit;
+  background: var(--app-surface, var(--surface));
+  border: 1px solid var(--app-line, var(--line));
+  border-radius: 8px;
+}
+.student-leave-list { list-style: none; margin: 0; padding: 0; }
+.student-leave-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-block: 13px;
+  border-block-start: 1px solid var(--app-line, var(--line));
+}
+.student-leave-details { flex: 1 1 230px; min-width: 0; overflow-wrap: anywhere; }
+.student-leave-panel p { color: var(--app-muted, var(--muted)); }
+.student-leave-reason { margin-block-start: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.student-leave-form { display: grid; gap: 16px; }
+.student-leave-dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 12px;
+}
+.student-leave-form .field { margin: 0; min-width: 0; }
+.student-leave-form .field :is(input, textarea) { min-width: 0; width: 100%; }
+.student-leave-form .form-actions { flex-wrap: wrap; }

@@ -25,7 +25,7 @@ export type TimetablePeriod = PeriodDetails & {
 export type Timetable = { periods: TimetablePeriod[]; today: string; from: string; through: string };
 export type AttendanceRegister = {
   period: TimetablePeriod;
-  students: {id: string; name: string; admissionNo: string}[];
+  students: {id: string; name: string; admissionNo: string; approvedLeave?: boolean}[];
   entries: AttendanceEntry[];
   status: RegisterStatus;
   revision: number;

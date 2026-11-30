@@ -76,7 +76,9 @@ function RegisterEditor({register,workspaceId,onSaved}:{register:AttendanceRegis
     </dl>
     {!students.length?<TeacherEmpty title="No students in this register" description="Check the class roster with your school." icon="people"/>
     :<ul className="academic-register-list">{students.map(student=><li key={student.id}>
-      <div><strong>{student.name}</strong><small>{student.admissionNo}</small></div>
+      <div><strong>{student.name}</strong><small>{student.admissionNo}</small>
+        {student.approvedLeave && <TeacherBadge tone="lilac">Approved leave</TeacherBadge>}
+      </div>
       {locked?<span>{marks[student.id]}</span>:<select aria-label={'Attendance for '+student.name} value={marks[student.id]} disabled={busy}
         onChange={event=>{setMarks({...marks,[student.id]:event.target.value as AttendanceMark});setError('')}}>
         {attendanceMarks.map(mark=><option key={mark}>{mark}</option>)}
