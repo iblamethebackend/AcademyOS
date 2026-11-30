@@ -1,7 +1,8 @@
 'use client';
 
 import {useEffect,useRef,useState,type FormEvent,type RefObject} from 'react';
-import {approvalRequestStatuses,customStatuses,customToolKeys,inventoryConditions,loanRecipients,maxStockQuantity,type CustomBooking,type CustomDepartmentSnapshot,type CustomRecord,type CustomRecordTool,type CustomTool,type PipelineStage} from '@/lib/custom-department';
+import {approvalRequestStatuses,customStatuses,customToolKeys,inventoryConditions,loanRecipients,maxStockQuantity,type CustomBooking,type CustomDepartmentSnapshot,type CustomRecord,type CustomRecordTool,type CustomTool,type PipelineStage,type TicketAssignee} from '@/lib/custom-department';
+import {ticketPriorities,type ItTicket} from '@/lib/school-it';
 import {BookingAgenda,BookingEditor,type BookingEditorState} from './custom-department-bookings';
 import {CustomDepartmentRequestApprovals} from './custom-department-request-approvals';
 import {WorkspaceSummary} from './role-dashboard/workspace-summary';
@@ -11,11 +12,13 @@ import './performing-arts-assets.css';
 import './custom-department-workspace.css';
 
 const endpoint='/api/staff/custom-department';
-const itemNames={register:'record',requests:'request',inventory:'item',loans:'loan',bookings:'booking',pipeline:'case',approvals:'request'} as const;
+const itemNames={register:'record',requests:'request',inventory:'item',loans:'loan',bookings:'booking',pipeline:'case',approvals:'request',tickets:'ticket'} as const;
 const dateLabel=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeZone:'UTC'});
 type Campus=CustomDepartmentSnapshot['campuses'][number];
 type Editor={id:string;record?:CustomRecord;campus:Campus;label:string}&(
-  {tool:CustomRecordTool;stages?:never}|{tool:'pipeline';stages:PipelineStage[]}
+  {tool:Exclude<CustomRecordTool,'tickets'>;stages?:never;assignees?:never}|
+  {tool:'pipeline';stages:PipelineStage[];assignees?:never}|
+  {tool:'tickets';stages?:never;assignees:TicketAssignee[]}
 );
 type Movement={id:string;action:'issue'|'return';record:CustomRecord;campus:Campus;today:string};
 
@@ -54,6 +57,8 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
     const context={id:record?.id??crypto.randomUUID(),record,campus:selected,label:data.tools[data.tool]??''};
     if(data.tool==='pipeline'){
       if(data.pipelineStages?.length)setEditor({...context,tool:data.tool,stages:data.pipelineStages});
+    }else if(data.tool==='tickets'){
+      setEditor({...context,tool:data.tool,assignees:data.ticketAssignees??[]});
     }else setEditor({...context,tool:data.tool});
   }
 
@@ -97,6 +102,10 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
           {label:'Overdue loans',value:data.counts.overdue,note:''},
         ]:[]),
         ...(data.tools.bookings&&selected?[{label:'Bookings today',value:data.counts.bookingsToday??0,note:''}]:[]),
+        ...(data.tools.tickets&&selected?[
+          {label:'Open tickets',value:data.counts.openTickets??0,note:'Includes tickets in progress'},
+          {label:'Urgent tickets',value:data.counts.urgentTickets??0,note:'Awaiting resolution'},
+        ]:[]),
       ]:[]}/>
     <section className="arts-assets" aria-labelledby="custom-records-title" aria-busy={loading}>
       <header className="arts-assets-heading">
@@ -128,7 +137,7 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
         </dl>}
         {data.tool==='approvals'?<CustomDepartmentRequestApprovals key={selected.id} workspaceId={workspaceId}
           campusId={selected.id} readOnly={!canEdit} onChanged={reload}/>:<form className="custom-department-search" onSubmit={event=>{event.preventDefault();setQuery(input.trim());setPage(0);setNotice('')}}>
-          <Field label={data.tool==='bookings'?'Search by resource or title':data.tool==='loans'?'Search by item or recipient':data.tool==='inventory'?'Search by item name or reference':'Search by title or reference'}><input type="search" value={input} maxLength={100}
+          <Field label={data.tool==='bookings'?'Search by resource or title':data.tool==='loans'?'Search by item or recipient':data.tool==='tickets'?'Search tickets by title or description':data.tool==='inventory'?'Search by item name or reference':'Search by title or reference'}><input type="search" value={input} maxLength={100}
             onChange={event=>setInput(event.target.value)}/></Field>
           <button type="submit" className="button">Search</button>
           {query&&<button type="button" className="text-button" onClick={()=>{setInput('');setQuery('');setPage(0)}}>Clear search</button>}
@@ -148,7 +157,10 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
             <div>
               <h3>{record.title}</h3>
               {record.reference&&<p>Reference {record.reference}</p>}
+              {record.ticket&&<p>{record.ticket.assigneeName?'Assigned to '+record.ticket.assigneeName:
+                record.ticket.assigneeId?'Assigned teammate is unavailable':'Unassigned'}</p>}
               {record.notes&&<p className="custom-department-notes">{record.notes}</p>}
+              {record.ticket?.resolution&&<p className="custom-department-notes"><strong>Resolution</strong> {record.ticket.resolution}</p>}
               {record.loan&&<p>{loanRecipients[record.loan.recipientType]} · {record.loan.recipient} · Quantity {record.loan.quantity}</p>}
               {record.dueOn&&<p>Due <time dateTime={record.dueOn}>{dateLabel.format(new Date(record.dueOn))}</time></p>}
               {record.loan?.returnedOn&&<p>Returned <time dateTime={record.loan.returnedOn}>
@@ -159,13 +171,17 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
                 <div><dt>Minimum</dt><dd>{record.stock.minimum}</dd></div>
                 <div><dt>Condition</dt><dd>{inventoryConditions[record.stock.condition]}</dd></div>
               </dl>}
-              {record.loan?.overdue?<Badge tone="rose">Overdue</Badge>:record.stock?.low?<Badge tone="sand">Low stock</Badge>:
-                <Badge tone={['active','resolved'].includes(record.status)?'sage':record.status==='new'?'sand':'neutral'}>
-                  {data.tool==='pipeline'?stageNames.get(record.status):
-                    data.tool==='requests'&&Object.hasOwn(approvalRequestStatuses,record.status)?
-                      approvalRequestStatuses[record.status as keyof typeof approvalRequestStatuses]:
-                      data.tool!=='bookings'&&data.tool!=='approvals'&&(customStatuses[data.tool] as Record<string,string>)[record.status]}
-                </Badge>}
+              <div className="custom-department-badges">
+                {record.ticket&&<Badge tone={record.ticket.priority==='urgent'?'rose':
+                  record.ticket.priority==='high'?'sand':'neutral'}>{ticketPriorities[record.ticket.priority]} priority</Badge>}
+                {record.loan?.overdue?<Badge tone="rose">Overdue</Badge>:record.stock?.low?<Badge tone="sand">Low stock</Badge>:
+                  <Badge tone={['active','resolved'].includes(record.status)?'sage':record.status==='new'?'sand':'neutral'}>
+                    {data.tool==='pipeline'?stageNames.get(record.status):
+                      data.tool==='requests'&&Object.hasOwn(approvalRequestStatuses,record.status)?
+                        approvalRequestStatuses[record.status as keyof typeof approvalRequestStatuses]:
+                        data.tool!=='bookings'&&data.tool!=='approvals'&&(customStatuses[data.tool] as Record<string,string>)[record.status]}
+                  </Badge>}
+              </div>
             </div>
             <div className="custom-department-row-actions">
               {record.loan?record.status==='issued'&&<button type="button" className="button" disabled={!canEdit}
@@ -193,7 +209,7 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
     {editor&&<RecordEditor workspaceId={workspaceId} editor={editor} returnFocus={returnFocus}
       onClose={()=>{setEditor(undefined);reload()}} onSaved={()=>{
         setNotice(editor.tool==='pipeline'&&editor.record?'Case moved.':
-          ({register:'Record',requests:'Request',inventory:'Item',pipeline:'Case'})[editor.tool]+' saved.');
+          ({register:'Record',requests:'Request',inventory:'Item',pipeline:'Case',tickets:'Ticket'})[editor.tool]+' saved.');
         setEditor(undefined);setQuery('');setInput('');setPage(0);reload();
       }}/>}
     {movement&&<MovementEditor workspaceId={workspaceId} movement={movement} returnFocus={returnFocus}
@@ -218,6 +234,9 @@ function RecordEditor({workspaceId,editor,returnFocus,onClose,onSaved}:{
   const itemWord=itemNames[editor.tool];
   const inventory=editor.tool==='inventory';
   const pipeline=editor.tool==='pipeline';
+  const ticket=editor.tool==='tickets';
+  const [ticketStatus,setTicketStatus]=useState<ItTicket['status']>((record?.ticket?record.status as ItTicket['status']:undefined)??'open');
+  const initialAssignee=editor.assignees?.find(person=>person.id===record?.ticket?.assigneeId)?.id??'';
   const [stage,setStage]=useState(record?.status??editor.stages?.[0]?.id??'');
   const moving=pipeline&&!!record;
   async function save(event:FormEvent<HTMLFormElement>){
@@ -225,7 +244,9 @@ function RecordEditor({workspaceId,editor,returnFocus,onClose,onSaved}:{
     if(busy)return;
     const values=Object.fromEntries(new FormData(event.currentTarget));
     const stock=inventory?{quantity:Number(values.quantity),minimumStock:Number(values.minimumStock),condition:values.condition}:{};
-    const action=pipeline?{action:moving?'move_case':'add_case',stageId:stage}:{};
+    const action=pipeline?{action:moving?'move_case':'add_case',stageId:stage}:ticket?{
+      action:'save_ticket',assigneeId:values.assigneeId||null,resolution:values.resolution||null,
+    }:{};
     setBusy(true);setError('');
     try{
       await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(15_000),
@@ -244,7 +265,7 @@ function RecordEditor({workspaceId,editor,returnFocus,onClose,onSaved}:{
         <p className="arts-asset-context">{editor.label} · {editor.campus.name}</p>
         {moving?<p><strong>{record.title}</strong></p>:<>
           <Field label={inventory?'Item name':pipeline?'Case title':'Title'}><input name="title" required maxLength={120} defaultValue={record?.title}/></Field>
-          <Field label="Reference (optional)"><input name="reference" maxLength={80} defaultValue={record?.reference}/></Field>
+          {!ticket&&<Field label="Reference (optional)"><input name="reference" maxLength={80} defaultValue={record?.reference}/></Field>}
         </>}
         {inventory&&<>
           <div className="custom-department-stock-fields">
@@ -261,17 +282,39 @@ function RecordEditor({workspaceId,editor,returnFocus,onClose,onSaved}:{
             {Object.entries(inventoryConditions).map(([value,label])=><option key={value} value={value}>{label}</option>)}
           </select></Field>
         </>}
+        {editor.tool==='tickets'&&<>
+          <Field label="Issue description">
+            <textarea name="description" required rows={3} maxLength={1200} defaultValue={record?.notes}/>
+          </Field>
+          <div className="custom-department-stock-fields">
+            <Field label="Priority"><select name="priority" defaultValue={record?.ticket?.priority??'normal'}>
+              {Object.entries(ticketPriorities).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+            </select></Field>
+            <Field label="Assigned teammate" hint={record?.ticket?.assigneeId&&!initialAssignee?
+              'The previous assignee is no longer available at this campus.':undefined}>
+              <select name="assigneeId" defaultValue={initialAssignee}>
+                <option value="">Unassigned</option>
+                {editor.assignees.map(person=><option key={person.id} value={person.id}>{person.name}</option>)}
+              </select>
+            </Field>
+          </div>
+        </>}
         {editor.tool==='pipeline'?<Field label={moving?'Move to stage':'Stage'}>
           <select required value={stage} onChange={event=>setStage(event.target.value)}>
             {editor.stages.map(item=><option value={item.id} key={item.id}>{item.name}</option>)}
           </select>
-        </Field>:<Field label="Status"><select name="status" defaultValue={record?.status??(editor.tool==='requests'?'new':'active')}>
-          {Object.entries(customStatuses[editor.tool]).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+        </Field>:<Field label="Status"><select name="status" defaultValue={ticket?ticketStatus:record?.status??(editor.tool==='requests'?'new':'active')}
+          onChange={ticket?event=>setTicketStatus(event.target.value as ItTicket['status']):undefined}>
+          {Object.entries(customStatuses[editor.tool]).map(([value,label])=><option key={value} value={value}
+            disabled={ticket&&!record&&value==='resolved'}>{label}</option>)}
         </select></Field>}
         {editor.tool==='requests'&&<Field label="Due date (optional)">
           <input name="dueOn" type="date" min="1900-01-01" max="2100-12-31" defaultValue={record?.dueOn??''}/>
         </Field>}
-        {!pipeline&&<Field label="Notes (optional)" hint="Use references for sensitive personal information.">
+        {ticket&&ticketStatus==='resolved'&&<Field label="Resolution notes">
+          <textarea name="resolution" required rows={3} maxLength={1200} defaultValue={record?.ticket?.resolution??''}/>
+        </Field>}
+        {!pipeline&&!ticket&&<Field label="Notes (optional)" hint="Use references for sensitive personal information.">
           <textarea name="notes" rows={3} maxLength={1200} defaultValue={record?.notes}/>
         </Field>}
         {error&&<p role="alert" className="error">{error}</p>}

@@ -581,6 +581,100 @@ async function test(){
     assert.equal((await inbox({revision:26},'history')).historyCount,2);
     assert.equal((await inbox({revision:26})).pendingCount,25);
     console.log('Request Approvals campus scope, designated reviewer, mandatory decisions, idempotency and tracker preservation passed.');
+
+    await db.exec('reset role');
+    await db.exec(readFileSync('supabase/migrations/20261203040000_custom_department_ticketing.sql','utf8'));
+    const ticketConfig=structuredClone(approvalConfig);
+    for (const department of ticketConfig.departments) department.customTools.tickets='Ticketing';
+    // South has a separate assignment. Keep the other reviewer on both campuses.
+    ticketConfig.campuses[0].staffIds=ticketConfig.campuses[0].staffIds.filter(id=>id!=='south');
+    ticketConfig.campuses[1].staffIds=ticketConfig.campuses[1].staffIds.filter(id=>id!=='north');
+    const remoteTicketConfig=structuredClone(otherSchoolConfig);
+    remoteTicketConfig.departments[0].customTools.tickets='Ticketing';
+    await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[other,remoteTicketConfig]);
+    await setConfig(ticketConfig,27);
+
+    const northTickets={revision:27};
+    const southTickets={...northTickets,member:'south',campus:'south'};
+    const officeTickets={...northTickets,member:'otherDept'};
+    const outsideSchool={workspace:other,revision:1};
+    const tickets=(opts=northTickets,query='',page=0)=>read(opts,'tickets',query,page);
+    const ticket=(id,expected=0,options=northTickets,values={})=>{
+      const {title='Projector fault',description='The projector goes dark after startup.',priority='urgent',
+        status='open',assignee=null,resolution=null}=values;
+      return rpc('save_custom_department_ticket',[id,expected,title,description,priority,status,assignee,resolution],options);
+    };
+    const [projector,printer,otherCampusTicket,officeTicket,remoteTicket,invalidTicket]=[uuid(750),uuid(751),uuid(752),uuid(753),uuid(754),uuid(755)];
+    const emptyTickets=await tickets();
+    assert.deepEqual(emptyTickets.ticketAssignees.map(person=>person.id).sort(),['north','reviewer']);
+    assert.equal(emptyTickets.counts.openTickets,0);
+    assert.equal(emptyTickets.counts.urgentTickets,0);
+    assert.deepEqual((await tickets({member:'noCampus',campus:null,revision:27})).ticketAssignees,[]);
+    await deny(tickets({...northTickets,campus:'south'}), '42501');
+    await deny(ticket(projector,0,{...ownerOnly,revision:27}));
+    await deny(ticket(projector,0,{...northTickets,campus:'south',member:'reviewer',actor:actors.north}));
+    await deny(ticket(invalidTicket,0,northTickets,{description:'   \n '}),'22023');
+    await deny(ticket(invalidTicket,0,northTickets,{priority:'critical'}),'22023');
+    await deny(ticket(invalidTicket,0,northTickets,{status:'resolved',resolution:'Fixed'}),'22023');
+    for(const assignee of ['south','otherDept','pending','noCampus','owner']){
+      await deny(ticket(invalidTicket,0,northTickets,{assignee}),'22023');
+    }
+
+    await ticket(projector,0,northTickets,{assignee:'reviewer'});
+    await ticket(projector,0,northTickets,{assignee:'reviewer'});
+    await ticket(printer,0,northTickets,{title:'Printer jam',priority:'low'});
+    await ticket(otherCampusTicket,0,southTickets,{assignee:'south'});
+    await ticket(officeTicket,0,officeTickets,{assignee:'otherDept'});
+    await ticket(remoteTicket,0,outsideSchool,{assignee:'reviewer'});
+    assert.deepEqual((await tickets()).records.map(row=>row.id),[projector,printer]);
+    assert.deepEqual((await tickets(southTickets)).records.map(row=>row.id),[otherCampusTicket]);
+    assert.deepEqual((await tickets(officeTickets)).records.map(row=>row.id),[officeTicket]);
+    assert.deepEqual((await tickets(outsideSchool)).records.map(row=>row.id),[remoteTicket]);
+    for(const id of [otherCampusTicket,officeTicket,remoteTicket])await deny(ticket(id,1),'40001');
+    assert.equal((await tickets()).records[0].revision,1);
+    assert.equal((await tickets()).records[0].ticket.assigneeName,'Maya Rao');
+    assert.equal((await tickets()).counts.openTickets,2);
+    assert.equal((await read(northTickets,'requests')).counts.urgentTickets,1);
+    assert.deepEqual((await tickets(northTickets,'startup')).records.map(row=>row.id),[projector,printer]);
+    assert.deepEqual((await tickets(northTickets,'printer')).records.map(row=>row.id),[printer]);
+    assert.equal((await tickets(northTickets,'printer')).counts.openTickets,2);
+
+    await deny(save(projector,1,{tool:'tickets',status:'resolved'},northTickets));
+    await ticket(projector,1,northTickets,{status:'in_progress',assignee:'reviewer'});
+    assert.equal((await tickets()).counts.urgentTickets,1);
+    await deny(ticket(projector,1,northTickets,{priority:'normal'}),'40001');
+    await deny(ticket(projector,2,northTickets,{status:'resolved',resolution:'    '}),'22023');
+    const finalTicket={status:'resolved',resolution:'Replaced the power cable.',assignee:'reviewer'};
+    await ticket(projector,2,northTickets,finalTicket);
+    await ticket(projector,2,northTickets,finalTicket);
+    const resolvedQueue=await tickets();
+    assert.equal(resolvedQueue.counts.openTickets,1);
+    assert.equal(resolvedQueue.counts.urgentTickets,0);
+    assert.deepEqual(resolvedQueue.records.map(row=>row.id),[printer,projector]);
+    assert.equal(resolvedQueue.records[1].revision,3);
+    assert.equal(resolvedQueue.records[1].ticket.resolution,finalTicket.resolution);
+    await deny(db.query('select * from public.academyos_custom_department_ticket_assignees($1,$2,$3)',[school,'activities','north']));
+    await db.exec('reset role; set role authenticated');
+    await deny(tickets());
+    await deny(ticket(printer,1));
+    const changedAssignment=structuredClone(ticketConfig);
+    changedAssignment.campuses[0].staffIds=changedAssignment.campuses[0].staffIds.filter(id=>id!=='reviewer');
+    await setConfig(changedAssignment,28);
+    assert.equal((await tickets({revision:28})).records.find(row=>row.id===projector).ticket.assigneeName,null);
+    await deny(ticket(printer,1,{revision:28},{assignee:'reviewer'}),'22023');
+    await deny(tickets({revision:28,member:'reviewer',actor:reviewer}));
+    const disabledTickets=structuredClone(ticketConfig);
+    delete disabledTickets.departments[0].customTools.tickets;
+    await setConfig(disabledTickets,29);
+    await deny(tickets({revision:29}));
+    await deny(ticket(printer,1,{revision:29}));
+    await setConfig(ticketConfig,30);
+    assert.equal((await tickets({revision:30})).records.find(row=>row.id===projector).ticket.resolution,finalTicket.resolution);
+    const ticketsOnly=structuredClone(ticketConfig);
+    ticketsOnly.departments[0].customTools={tickets:'Ticketing'};
+    await setConfig(ticketsOnly,31);
+    assert.equal((await read({revision:31})).tool,'tickets');
+    console.log('Ticketing priority, assignment, resolution, campus isolation, and data preservation passed.');
   }finally{await db.close()}
 }
 test().catch(error=>{console.error(error);process.exitCode=1});

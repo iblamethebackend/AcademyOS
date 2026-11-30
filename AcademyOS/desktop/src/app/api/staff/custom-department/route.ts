@@ -3,6 +3,7 @@ import {isSameOrigin} from '@/lib/request-origin';
 import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
 import {familyStorageMissing} from '@/lib/supabase/family-access';
 import {customStatuses,inventoryConditions,isCustomTool,loanRecipients,maxStockQuantity} from '@/lib/custom-department';
+import {ticketPriorities,ticketStatuses} from '@/lib/school-it';
 import {workspaceIdPattern} from '@/lib/workspace-roles';
 
 const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
@@ -114,15 +115,47 @@ async function changeCase(body:Record<string,unknown>){
   }catch(error){return failure(error)}
 }
 
+async function saveTicket(body:Record<string,unknown>){
+  const {workspaceId,campusId,id,revision,priority,status,assigneeId}=body;
+  const title=text(body.title,120,true);
+  const description=ticketText(body.description);
+  const resolution=status==='resolved'?ticketText(body.resolution):null;
+  if(!uuid(workspaceId)||!uuid(id)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||
+    typeof revision!=='number'||!Number.isInteger(revision)||revision<0||revision>=2147483647||
+    typeof priority!=='string'||!Object.hasOwn(ticketPriorities,priority)||
+    typeof status!=='string'||!Object.hasOwn(ticketStatuses,status)||
+    (assigneeId!==null&&(typeof assigneeId!=='string'||assigneeId!==text(assigneeId,64,true)))||
+    !title||!description||(status==='resolved'&&(!revision||!resolution))){
+    return academicReply({error:'Check the ticket details, priority, assignment and resolution.'},400);
+  }
+  try{
+    const scope=await academicScope(workspaceId,'staff');
+    if(scope.failure)return scope.failure;
+    const {error}=await scope.admin.rpc('academyos_save_custom_department_ticket',{
+      p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
+      p_campus:campusId,p_id:id,p_expected:revision,p_title:title,p_description:description,p_priority:priority,
+      p_status:status,p_assignee:assigneeId,p_resolution:resolution,
+    });
+    return error?failure(error):academicReply({saved:true});
+  }catch(error){return failure(error)}
+}
+
+function ticketText(value:unknown){
+  if(typeof value!=='string'||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value))return null;
+  const clean=value.trim();
+  return clean.length<=1200?clean:null;
+}
+
 export async function POST(request:NextRequest){
   if(!isSameOrigin(request))return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   if(body?.action==='issue'||body?.action==='return')return moveStock(body);
   if(body?.action==='book'||body?.action==='cancel_booking')return changeBooking(body);
   if(body?.action==='add_case'||body?.action==='move_case')return changeCase(body);
+  if(body?.action==='save_ticket')return saveTicket(body);
   const {workspaceId,campusId,tool,id,revision,status,notes,dueOn}=body??{};
   const title=text(body?.title,120,true),reference=text(body?.reference,80);
-  if(!uuid(workspaceId)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||!isCustomTool(tool)||tool==='loans'||tool==='bookings'||tool==='pipeline'||tool==='approvals'||
+  if(!uuid(workspaceId)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||!isCustomTool(tool)||tool==='loans'||tool==='bookings'||tool==='pipeline'||tool==='approvals'||tool==='tickets'||
     !uuid(id)||!Number.isInteger(revision)||revision<0||revision>=2147483647||!title||reference===null||
     typeof status!=='string'||!Object.hasOwn(customStatuses[tool],status)||
     typeof notes!=='string'||notes.length>1200||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(notes)||
