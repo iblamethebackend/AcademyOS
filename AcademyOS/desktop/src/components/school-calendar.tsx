@@ -3,6 +3,7 @@
 import {useId,useRef,useState,type FormEvent} from 'react';
 import {ChevronLeft,ChevronRight,Plus} from 'lucide-react';
 import {shiftSchoolDate} from '@/lib/academic-timetable';
+import type {CalendarExam} from '@/lib/exam-datesheets';
 import {firstCalendarMonth,lastCalendarMonth,parseCalendarEvent,schoolCalendarKinds,
   type CalendarEventInput,type SchoolCalendarData,type SchoolCalendarEvent} from '@/lib/school-calendar';
 import {dateLabel} from '@/lib/teacher/model';
@@ -17,7 +18,7 @@ const weekdayFormat={weekday:'long',day:'numeric',month:'long',year:'numeric'} a
 const weekdays=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] as const;
 
 type CalendarProps = {workspaceId:string;manage?:boolean;link?:never} | {link:string;workspaceId?:never;manage?:never};
-type AgendaItem={id:string;date:string;title:string;label:string;event?:SchoolCalendarEvent};
+type AgendaItem={id:string;date:string;title:string;label:string;event?:SchoolCalendarEvent;exam?:CalendarExam};
 type Editor={id:string;revision:number;initial:CalendarEventInput};
 
 function shiftMonth(month:string,offset:number) {
@@ -44,8 +45,11 @@ function monthAgenda(data:SchoolCalendarData) {
     {id:'academic-end',title:'Academic year ends',label:'Academic year',date:data.academic.end??''},
     ...data.holidays.map(holiday=>({id:'holiday-'+holiday.id,title:holiday.name,label:'Holiday',date:holiday.date})),
     ...data.events.map(event=>({id:event.id,title:event.title,label:schoolCalendarKinds[event.kind],date:event.date,event})),
+    ...(data.exams??[]).map(exam=>({id:'exam-'+exam.id,title:exam.title,label:'Exam',date:exam.date,exam})),
   ];
-  items.filter(item=>item.date.startsWith(data.month)).sort((a,b)=>a.date.localeCompare(b.date)).forEach(item=>{
+  const start=(item:AgendaItem)=>item.exam?.startsAt??item.event?.startsAt??'';
+  items.filter(item=>item.date.startsWith(data.month)).sort((a,b)=>a.date.localeCompare(b.date)||
+    start(a).localeCompare(start(b))).forEach(item=>{
     const day=days.get(item.date)??[];
     day.push(item);
     days.set(item.date,day);
@@ -189,10 +193,13 @@ export function SchoolCalendar({workspaceId,manage,link}:CalendarProps) {
             <ul>{items.map(item=><li className="school-calendar-entry" key={item.id}>
               <div>
                 <strong>{item.title}</strong>
-                <p>{item.event?.startsAt?item.event.startsAt+'–'+item.event.endsAt:'All day'}
-                  {item.event?.campusName&&<> · {item.event.campusName}</>}
-                  {item.event&&item.event.campusId===null&&<> · Whole school</>}</p>
-                {item.event?.location&&<p>{item.event.location}</p>}
+                {item.exam?<p>{item.exam.startsAt}–{item.exam.endsAt} · {item.exam.subject} · {item.exam.className} · {item.exam.campusName}
+                  {item.exam.room&&<> · {item.exam.room}</>}</p>:<>
+                  <p>{item.event?.startsAt?item.event.startsAt+'–'+item.event.endsAt:'All day'}
+                    {item.event?.campusName&&<> · {item.event.campusName}</>}
+                    {item.event&&item.event.campusId===null&&<> · Whole school</>}</p>
+                  {item.event?.location&&<p>{item.event.location}</p>}
+                </>}
                 {item.event?.details&&<p className="school-calendar-details">{item.event.details}</p>}
               </div>
               <div className="school-calendar-entry-actions">
@@ -203,7 +210,7 @@ export function SchoolCalendar({workspaceId,manage,link}:CalendarProps) {
             </li>)}</ul>
           </li>)}
         </ol>:<p className="school-calendar-feedback">{selectedDate?'Nothing is scheduled for this day.':'No events or holidays this month.'}</p>}
-        {data.events.some(event=>event.startsAt)&&<small className="school-calendar-zone">Times shown in {data.timezone.replaceAll('_',' ')}.</small>}
+        {(data.events.some(event=>event.startsAt)||!!data.exams?.length)&&<small className="school-calendar-zone">Times shown in {data.timezone.replaceAll('_',' ')}.</small>}
       </div>
     </div>}
     {editor&&data&&<Modal title={editor.revision?'Edit event':'Add event'} eyebrow="" className="school-calendar-dialog"

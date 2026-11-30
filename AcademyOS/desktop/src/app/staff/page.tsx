@@ -18,6 +18,7 @@ import {ApprovalsInbox} from '@/components/approvals-inbox';
 import {FamilyNoticeApprovalPanel} from '@/components/family-notice-approval-panel';
 import {DepartmentNoticeInbox} from '@/components/department-notice-inbox';
 import {SchoolCalendar} from '@/components/school-calendar';
+import {ExamDatesheets} from '@/components/exam-datesheets';
 import {LibraryCirculation} from '@/components/library-circulation';
 import {ScienceLabs} from '@/components/science-labs';
 import {DepartmentAssets} from '@/components/performing-arts-assets';
@@ -98,6 +99,7 @@ export default async function Page(){
  return <StaffWorkspaceFrame workspaceId={account.workspaceId} school={account.school} session={account.academicYear} name={account.member.name} role={account.member.role} anchors={[
   {id:'department-notices',label:'Department notices',href:'#department-notices',icon:'file'},
   {id:'school-calendar',label:'School calendar',href:'#school-calendar',icon:'calendar'},
+  ...(reports==='exams'?[{id:'exam-datesheets',label:'Exam datesheets',href:'#exam-datesheets',icon:'calendar'}]:[]),
   ...(principal?[{id:'approvals',label:'Approvals inbox',href:'#approvals-inbox',icon:'check'},
     {id:'transport-incidents',label:'Transport incidents',href:'#transport-incident-inbox',icon:'shield'},
     {id:'medical-room-summary',label:'Medical Room activity',href:'#medical-room-summary',icon:'shield'},
@@ -172,6 +174,7 @@ export default async function Page(){
  {label:'Assigned classes',value:account.classes.length,note:account.department},
  {label:'Open tasks',value:account.tasks.filter(t=>t.status!=='Completed').length,note:'Work awaiting completion'},
  ]}/>}
+  {reports==='exams'&&<ExamDatesheets key={account.workspaceId} workspaceId={account.workspaceId}/>}
   <DepartmentNoticeInbox key={'notices-'+account.workspaceId} workspaceId={account.workspaceId}/>
   <SchoolCalendar key={'calendar-'+account.workspaceId} workspaceId={account.workspaceId}/>
   {account.hasCustomDepartment&&<CustomDepartmentWorkspace key={account.workspaceId} workspaceId={account.workspaceId}/>}

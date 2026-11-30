@@ -34,7 +34,7 @@ export function academicDatabaseError(error: unknown) {
   return academicReply({error:'School timetable and attendance could not be reached. Try again shortly.'},503);
 }
 
-export async function academicScope(workspaceId: string, role: 'owner' | 'teacher' | 'office' | 'coverage' | 'principal' | 'director' | 'admissions' | 'finance' | 'library' | 'labs' | 'performing_arts' | 'sports' | 'facilities' | 'transport' | 'hr' | 'medical' | 'counsellor' | 'safeguarding' | 'school_it' | 'hostel' | 'canteen' | 'uniform_book_store' | 'alumni' | 'staff') {
+export async function academicScope(workspaceId: string, role: 'owner' | 'teacher' | 'office' | 'coverage' | 'principal' | 'director' | 'admissions' | 'examinations' | 'finance' | 'library' | 'labs' | 'performing_arts' | 'sports' | 'facilities' | 'transport' | 'hr' | 'medical' | 'counsellor' | 'safeguarding' | 'school_it' | 'hostel' | 'canteen' | 'uniform_book_store' | 'alumni' | 'staff') {
   const client = await serverSupabase();
   const {data:{user},error:authError} = await client.auth.getUser();
   if (authError || !user?.email_confirmed_at)
@@ -48,7 +48,7 @@ export async function academicScope(workspaceId: string, role: 'owner' | 'teache
     return {admin,userId:user.id,ownerId:user.id,revision:data.revision as number,state:data.configuration as WorkspaceRoleConfiguration,memberId:undefined,teacherId:undefined};
   }
   const allowedRoles = role === 'staff' ? undefined : role === 'school_it' ? [schoolItRole] : role === 'hostel' ? [hostelRole] : role === 'canteen' ? [canteenRole] : role === 'alumni' ? [alumniRole] : role === 'uniform_book_store' ? [uniformBookStoreRole] : role === 'hr' ? [hrRole] : role === 'medical' ? [medicalRole] : role === 'counsellor' ? [counsellorRole] : role === 'safeguarding' ? [safeguardingLeadRole] : role === 'teacher' ? ['Teacher'] : role === 'office' ? ['Front office']
-    : role === 'principal' ? ['Principal'] : role === 'director' ? ['Director'] : role === 'admissions' ? ['Admissions','Front office']
+    : role === 'principal' ? ['Principal'] : role === 'director' ? ['Director'] : role === 'admissions' ? ['Admissions','Front office'] : role === 'examinations' ? ['Examinations']
     : role === 'finance' ? ['Finance'] : role === 'library' ? ['Library'] : role === 'labs' ? ['Science Labs']
     : role === 'performing_arts' ? ['Performing Arts'] : role === 'sports' ? [sportsRole] : role === 'facilities' ? [facilitiesRole] : role === 'transport' ? [transportRole] : ['Front office','Director'];
   const access = await staffMembership(user.id,undefined,workspaceId,{email:user.email,allowedRoles});
@@ -57,6 +57,7 @@ export async function academicScope(workspaceId: string, role: 'owner' | 'teache
     : role === 'principal' ? 'An active Principal assignment in this school is required.'
     : role === 'director' ? 'An active Director assignment in this school is required.'
     : role === 'admissions' ? 'An active Admissions or Front office assignment in this school is required.'
+    : role === 'examinations' ? 'An active Examinations assignment is required.'
     : role === 'finance' ? 'An active Finance assignment in this school is required.'
     : role === 'library' ? 'An active Library assignment in this school is required.'
     : role === 'labs' ? 'An active Science Labs assignment in this school is required.'

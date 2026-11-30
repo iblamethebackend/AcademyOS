@@ -1,0 +1,42 @@
+.exam-datesheets { container-type: inline-size; scroll-margin-block-start: 12px; }
+.exam-datesheet-heading,.exam-datesheet-filters,.exam-datesheet-actions,.exam-datesheet-filters nav,.exam-datesheet-exam > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.exam-datesheet-heading { justify-content: space-between; }
+.exam-datesheet-heading h2,.exam-datesheet-exam h3 { margin: 0; }
+.exam-datesheet-filters { justify-content: space-between; align-items: end; margin-block: 16px 8px; }
+.exam-datesheet-filters .field { margin: 0; min-width: 0; }
+.exam-datesheet-filters nav .button[aria-pressed='true'] {
+  border-color: var(--app-accent, var(--action));
+  background: var(--app-accent-soft, var(--action-soft));
+  color: var(--app-text, var(--ink));
+}
+.exam-datesheet-list { margin: 8px 0 16px; padding: 0; list-style: none; }
+.exam-datesheet-list li {
+  display: grid;
+  grid-template-columns: minmax(105px, .32fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 20px;
+  padding-block: 14px;
+  border-top: 1px solid var(--app-line, var(--line));
+  overflow-wrap: anywhere;
+}
+.exam-datesheet-slot { display: grid; gap: 3px; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.exam-datesheet-slot time { font-weight: 650; }
+.exam-datesheet-slot span { color: var(--app-muted, var(--muted)); }
+.exam-datesheet-exam h3 { font-size: 1rem; }
+.exam-datesheet-exam p { margin: 4px 0 0; }
+.exam-datesheet-actions .button { min-height: 40px; }
+.exam-datesheet-form fieldset { display: grid; gap: 10px; padding: 0; margin: 0; min-width: 0; border: 0; }
+.exam-datesheet-fields { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+.exam-datesheet-form .field { min-width: 0; margin: 0; }
+.exam-datesheet-form .field :is(input,select) { width: 100%; min-width: 0; font-size: 1rem; }
+.exam-datesheet-dialog { overflow-wrap: anywhere; }
+.exam-datesheet-dialog .form-actions { flex-wrap: wrap; }
+@container (max-width: 680px) {
+  .exam-datesheet-list li { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .exam-datesheet-slot { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+}

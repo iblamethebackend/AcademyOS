@@ -1,6 +1,9 @@
 const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
-const {PGlite}=require(process.env.PGLITE_MODULE||'@electric-sql/pglite');
+const {dirname,join}=require('node:path');
+const pgliteModule=process.env.PGLITE_MODULE||'@electric-sql/pglite';
+const {PGlite}=require(pgliteModule);
+const {btree_gist}=require(join(dirname(require.resolve(pgliteModule)),'contrib','btree_gist.cjs'));
 
 const uuid=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const [northSchool,otherSchool,director,teacher,principal,office,owner,otherDirector,parent,student]=
@@ -34,7 +37,7 @@ function definition(file,name){
 }
 
 async function test(){
-  const db=new PGlite();
+  const db=new PGlite({extensions:{btree_gist}});
   try{
     await db.exec(`
       create role anon;
@@ -146,6 +149,125 @@ async function test(){
       await deny(save(invalid),'42501');
     }
     console.log('Academic dates, holiday reuse, staff and family campus scopes, Director edits and cancellations, and database privileges passed.');
+
+    // Apply the exam migration after exercising the original calendar functions.
+    await db.exec('reset role');
+    await db.exec(readFileSync('supabase/migrations/20261203130000_exam_datesheets.sql','utf8'));
+    const [examStaff,southExamStaff,classTeacher,wrongSubjectTeacher,otherChildLink,ninaStudentLink,foreignExamStaff]=
+      [31,32,33,34,35,36,37].map(uuid);
+    const examState={
+      ...state,
+      campuses:[
+        {...state.campuses[0],staffIds:['teacher','exams','wrong-subject']},
+        {...state.campuses[1],staffIds:['south-exams']},
+      ],
+      academic:{...state.academic,subjects:['Mathematics','Science']},
+      members:[...state.members,...[
+        ['exams','Examinations'],['south-exams','Examinations'],['class-teacher','Teacher'],['wrong-subject','Teacher'],
+      ].map(([id,role])=>({id,role,status:'Active',email:id+'@example.test'}))],
+      students:[...state.students,{id:'maya',grade:'6'}],
+      classes:[
+        {id:'6a',grade:'Class 6',section:'A',campusId:'north',studentIds:['nina'],classTeacherId:'class-teacher',
+          subjectTeachers:[{memberId:'teacher',subject:'Mathematics'},{memberId:'wrong-subject',subject:'Science'}]},
+        {id:'6b',grade:'Class 6',section:'B',campusId:'north',studentIds:['maya'],subjectTeachers:[]},
+        {...state.classes[0],grade:'Class 7',section:'A'},
+      ],
+    };
+    await db.query('update public.academyos_workspaces set configuration=$1,revision=2',[examState]);
+    await db.query("update public.academyos_invitations set status='accepted' where workspace_id=$1 and user_id=$2",[northSchool,teacher]);
+    await db.query('update public.academyos_family_links set revoked_at=null where id=$1',[northLink]);
+    for(const [id,member,workspace] of [[examStaff,'exams',northSchool],[southExamStaff,'south-exams',northSchool],
+      [classTeacher,'class-teacher',northSchool],[wrongSubjectTeacher,'wrong-subject',northSchool],[foreignExamStaff,'exams',otherSchool]]){
+      await db.query("insert into public.academyos_invitations values($1,$2,$3,$4,'accepted')",[workspace,member,id,member+'@example.test']);
+    }
+    await db.query(`insert into public.academyos_family_links values
+      ($1,$3,'maya',$4,$5,'guardian',now(),null),($2,$3,'nina',$6,'student@example.test','student',now(),null)`,
+      [otherChildLink,ninaStudentLink,northSchool,parent,email,student]);
+    await db.exec('set role service_role');
+
+    const [math,overlap,adjacent,later,elsewhere,southExam]=[41,42,43,44,45,46].map(uuid);
+    const examActor={user:examStaff,member:'exams',revision:2};
+    const southExamActor={user:southExamStaff,member:'south-exams',revision:2};
+    const foreignExamActor={user:foreignExamStaff,member:'exams',workspace:otherSchool,revision:2};
+    const mathInput={title:'Midterm examination',campusId:'north',classId:'6a',subject:'Mathematics',
+      date:'2026-12-14',startsAt:'09:00',endsAt:'10:00',room:'Room A'};
+    const examDatesheet=({actor=examActor,period='upcoming',campus=null,page=0}={})=>
+      rpc('read_exam_datesheet',[...scope(actor),'2026-12-01',period,campus,page]);
+    const changeExam=(id,action,revision,values=null,actor=examActor)=>
+      rpc('change_exam_session',[...scope(actor),id,revision,action,values]);
+    const examIds=result=>result.exams.map(exam=>exam.id);
+    const calendarStaff=(actor,manage=false)=>staff({...actor,revision:2},manage);
+    const calendarFamily=(link,options={})=>family(link,{revision:2,...options});
+
+    assert.deepEqual((await examDatesheet()).campuses.map(campus=>campus.id),['north']);
+    assert.deepEqual((await examDatesheet()).classes.map(cls=>cls.id),['6a','6b']);
+    assert.equal((await examDatesheet()).through,'2026-12-14');
+    await deny(examDatesheet({campus:'south'}),'42501');
+    await deny(examDatesheet({actor:{...northStaff,revision:2}}),'42501');
+    await deny(changeExam(math,'save',0,mathInput,{revision:2}),'42501');
+    await deny(changeExam(math,'save',0,{...mathInput,campusId:'south'}),'42501');
+    await deny(changeExam(math,'save',0,{...mathInput,classId:'7a'}),'22023');
+    await deny(changeExam(math,'save',0,{...mathInput,subject:'Other'}),'22023');
+    await deny(changeExam(math,'save',0,{...mathInput,endsAt:'08:30'}),'22023');
+    await changeExam(math,'save',0,mathInput);
+    await changeExam(math,'save',0,mathInput);
+    await changeExam(later,'save',0,{...mathInput,date:'2026-12-15'});
+    await changeExam(southExam,'save',0,{...mathInput,campusId:'south',classId:'7a'},southExamActor);
+    await changeExam(elsewhere,'save',0,mathInput,foreignExamActor);
+    assert.deepEqual(examIds(await examDatesheet()),[math]);
+    assert.deepEqual(examIds(await examDatesheet({period:'all'})),[math,later]);
+    assert.deepEqual(examIds(await calendarStaff(northStaff)),[]);
+    assert.deepEqual(examIds(await calendarFamily(northLink)),[]);
+    await deny(changeExam(math,'publish',1,null,southExamActor),'42501');
+    await deny(changeExam(math,'publish',1,null,foreignExamActor),'42501');
+    await changeExam(math,'publish',1);
+    await changeExam(math,'publish',1);
+    await changeExam(southExam,'publish',1,null,southExamActor);
+    await changeExam(elsewhere,'publish',1,null,foreignExamActor);
+    assert.deepEqual(examIds(await calendarStaff(northStaff)),[math]);
+    assert.deepEqual(examIds(await calendarStaff({user:classTeacher,member:'class-teacher'})),[math]);
+    assert.deepEqual(examIds(await calendarStaff({user:wrongSubjectTeacher,member:'wrong-subject'})),[]);
+    assert.deepEqual(examIds(await calendarStaff(southStaff)),[]);
+    assert.deepEqual(examIds(await calendarStaff({user:otherDirector,workspace:otherSchool},true)),[elsewhere]);
+    assert.deepEqual(examIds(await calendarStaff({},true)),[math,southExam]);
+    assert.deepEqual(examIds(await calendarFamily(northLink)),[math]);
+    assert.deepEqual(examIds(await calendarFamily(ninaStudentLink,southStudent)),[math]);
+    assert.deepEqual(examIds(await calendarFamily(otherChildLink)),[]);
+    assert.deepEqual(examIds(await calendarFamily(southLink)),[southExam]);
+    assert.equal((await calendarFamily(northLink)).exams[0].className,'Class 6 A');
+    assert.equal((await calendarFamily(northLink)).exams[0].subject,'Mathematics');
+    assert.ok(ids(await calendarFamily(northLink)).includes(whole));
+    assert.ok(!(await calendarFamily(northLink)).events.some(event=>event.kind==='staff_meeting'));
+
+    await changeExam(overlap,'save',0,{...mathInput,startsAt:'09:30',endsAt:'10:30'});
+    await deny(changeExam(overlap,'publish',1),'23P01');
+    assert.equal((await examDatesheet()).exams.find(exam=>exam.id===overlap).status,'draft');
+    await changeExam(adjacent,'save',0,{...mathInput,startsAt:'10:00',endsAt:'11:00'});
+    await changeExam(adjacent,'publish',1);
+    await deny(changeExam(adjacent,'save',2,{...mathInput,startsAt:'09:40',endsAt:'10:15'}),'23P01');
+    await changeExam(adjacent,'save',2,{...mathInput,startsAt:'11:00',endsAt:'12:00',room:'Room B'});
+    await deny(changeExam(adjacent,'cancel',2),'40001');
+    assert.deepEqual(examIds(await calendarStaff(northStaff)),[math,adjacent]);
+    assert.equal((await calendarFamily(northLink)).exams.at(-1).room,'Room B');
+    await changeExam(adjacent,'cancel',3);
+    await changeExam(adjacent,'cancel',3);
+    assert.deepEqual(examIds(await calendarFamily(northLink)),[math]);
+    assert.equal((await examDatesheet({period:'all'})).exams.find(exam=>exam.id===adjacent).status,'cancelled');
+
+    await db.exec('reset role');
+    const changed={...examState,classes:examState.classes.map(cls=>cls.id==='6a'?{...cls,subjectTeachers:[]}:cls)};
+    await db.query('update public.academyos_workspaces set configuration=$2,revision=3 where id=$1',[northSchool,changed]);
+    await db.exec('set role service_role');
+    assert.deepEqual(examIds(await staff({...northStaff,revision:3})),[]);
+    assert.deepEqual(examIds(await family(northLink,{revision:3})),[math]);
+    await deny(db.query('select * from public.academyos_exam_sessions'),'42501');
+    for(const role of ['anon','authenticated']){
+      await db.exec('reset role; set role '+role);
+      await deny(examDatesheet(),'42501');
+      await deny(changeExam(later,'publish',1),'42501');
+    }
+    console.log('Exam datesheets, 14-day boundaries, assignment scopes, published calendar visibility and conflict checks passed.');
+
   } finally {await db.close()}
 }
 test().catch(error=>{console.error(error);process.exitCode=1});
