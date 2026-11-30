@@ -3,13 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/prepare-message-translation.cjs",
     "dev": "next dev --webpack --hostname 127.0.0.1",
+    "prebuild": "node scripts/prepare-message-translation.cjs",
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
     "check": "tsc --noEmit",
     "test:e2e": "node scripts/review.mjs"
   },
   "dependencies": {
+    "@browsermt/bergamot-translator": "0.4.9",
     "@clerk/nextjs": "7.10.8",
     "@clerk/ui": "1.44.4",
     "@designcodeio/threeui": "1.2.0",

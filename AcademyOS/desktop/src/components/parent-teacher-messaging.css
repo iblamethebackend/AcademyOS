@@ -144,3 +144,18 @@
 }
 .ptm-reply-hours svg { flex: 0 0 16px; margin-top: 2px; }
 .ptm-reply-hours p { margin: 2px 0 0; color: var(--app-muted, var(--muted)); }
+
+.ptm-translation-label,.ptm-translation-feedback {
+  display: block;
+  margin-top: 5px;
+}
+.ptm-message-history .ptm-translate-button {
+  color: var(--app-accent, var(--action));
+  min-height: 36px;
+  padding-inline: 0;
+  font-size: .8125rem;
+  text-align: start;
+}
+@media (pointer: coarse) {
+  .ptm-message-history .ptm-translate-button { min-height: 44px; }
+}

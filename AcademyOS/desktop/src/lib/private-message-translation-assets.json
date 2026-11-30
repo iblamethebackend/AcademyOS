@@ -1,0 +1,33 @@
+{
+  "assetPath": "/message-translation/bergamot-0.4.9/",
+  "models": {
+    "hi": [
+      {
+        "file": "32ad63e2-0283-4c87-8fa8-d843c322c87b.bin",
+        "integrity": "sha256-GGgvpqocGy94pvy8s1R1UJTWI+ZUNu94IXIMUhPhGkk="
+      },
+      {
+        "file": "e69b3f71-49b1-4e61-83f5-2abf46666476.bin",
+        "integrity": "sha256-tHP2/kHNt8Hb7rcU/FAxT+q3ewrystpveDDuFEkt2Ec="
+      },
+      {
+        "file": "5d4cb145-1f61-4913-973f-d7643c06b917.spm",
+        "integrity": "sha256-gBfL+BK65AB5TEJGmbid6Q2wasekymekIAE6n2iycME="
+      }
+    ],
+    "en": [
+      {
+        "file": "fe8b6e35-403a-493d-996a-4842e86cf9b7.bin",
+        "integrity": "sha256-yC/W7TeUt5+53eBxiiIyRQKkCKnspzSXtdCkuAJOxt4="
+      },
+      {
+        "file": "d5c8cc93-ccd8-4fc5-9739-1085b6ab25cd.bin",
+        "integrity": "sha256-54m+M9/bY56Y9c+esBqpRew8iC9o88iGA4nPhG8BEtg="
+      },
+      {
+        "file": "ab2371ea-810c-4dcb-bedf-35fb9e07696a.spm",
+        "integrity": "sha256-nLwCCUrC69dSEbO7Z4mp1voRLOPAjol/FkXxiyH7qwA="
+      }
+    ]
+  }
+}

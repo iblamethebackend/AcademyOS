@@ -5,7 +5,9 @@ import {
   messageLengthLimit, parentTeacherTemplates, replyHoursLabel, type ParentTeacherContact,
   type ParentTeacherInbox, type ParentTeacherMessage, type ParentTeacherThread,
 } from '@/lib/parent-teacher-messages';
+import { createPrivateMessageTranslator,type PrivateMessageTranslator } from '@/lib/private-message-translation';
 import { DashIcon as Icon } from './dashboard-icons';
+import { ParentTeacherMessageText } from './parent-teacher-message-text';
 import { academicRequest, useAcademicResource } from './use-academic-resource';
 import './parent-teacher-messaging.css';
 
@@ -175,6 +177,7 @@ function MessageConversation({ guardian, contact, heading, endpoint, identity, o
   const acknowledged = useRef(0);
   const appliedRequest = useRef<{ body: string; id: string }>(null);
   const messageList = useRef<HTMLDivElement>(null);
+  const translator = useRef<PrivateMessageTranslator>(null);
   const followNewest = useRef(true);
   const olderScroll = useRef<{ offset: number; height: number }>(null);
   const latest = thread.data?.messages ?? [];
@@ -183,6 +186,16 @@ function MessageConversation({ guardian, contact, heading, endpoint, identity, o
   const alreadyRead = thread.data?.readThrough ?? 0;
   const messages = [...previousMessages.filter(message => !latest.length || message.sequence < latest[0].sequence),...latest];
   useVisibleMessageRefresh(thread.reload);
+
+  useEffect(() => () => {
+    translator.current?.close();
+    translator.current = null;
+  }, []);
+
+  function translateMessage(...args: Parameters<PrivateMessageTranslator['translate']>) {
+    translator.current ??= createPrivateMessageTranslator();
+    return translator.current.translate(...args);
+  }
 
   useEffect(() => {
     if (!incoming || incoming <= alreadyRead || incoming <= acknowledged.current) return;
@@ -306,7 +319,7 @@ function MessageConversation({ guardian, contact, heading, endpoint, identity, o
               <strong>{message.mine?'You':guardian?contact.participant || 'Class teacher':'Parent'}</strong>
               <time dateTime={message.sentAt}>{timestamp.format(new Date(message.sentAt))}</time>
             </div>
-            <p>{message.text}</p>
+            <ParentTeacherMessageText text={message.text} translate={translateMessage}/>
           </li>)}</ol>
         </div>
       </> : <p className="ptm-message-muted">Write the first message in this conversation.</p>}
