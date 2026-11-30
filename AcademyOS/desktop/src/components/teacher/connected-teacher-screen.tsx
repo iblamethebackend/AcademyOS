@@ -8,6 +8,7 @@ import {SchoolDirectory} from '../school-directory';
 import {DepartmentNoticeInbox} from '../department-notice-inbox';
 import {SchoolCalendar} from '../school-calendar';
 import {ParentTeacherMeetings} from '../parent-teacher-meetings';
+import {ParentTeacherMessageSummary,ParentTeacherMessaging} from '../parent-teacher-messaging';
 import {TeacherTabLink as Link} from './teacher-tab-link';
 import type {TeacherAccount} from './teacher-context';
 import {connectedTeacherPages,type ConnectedTeacherPageId} from '@/lib/teacher/model';
@@ -39,6 +40,9 @@ export function ConnectedTeacherScreen({account,screen}:{account:TeacherAccount;
    {label:'Assigned campuses',value:account.campuses.length,note:account.member.role},
    {label:'Work to review',value:open.length,note:'Open tasks assigned to you'},
   ]}/>
+  {account.classes.some(item=>item.role==='Class teacher')&&<ParentTeacherMessageSummary workspaceId={account.workspaceId}>
+   <Link className="button" href="/teacher/messages">Open parent messages</Link>
+  </ParentTeacherMessageSummary>}
   <ConnectedAcademicTimetable workspaceId={account.workspaceId} todayOnly/>
   <div className="tr-grid-two">{tasks}<TeacherPanel title="Your school" description={account.academicYear}><div className="tr-panel-body"><div className="tr-profile-details"><span>Department<strong>{account.department}</strong></span><span>Campuses<strong>{account.campuses.map(c=>c.name).join(', ')||'Not assigned yet'}</strong></span><span>Account<strong>{account.member.email}</strong></span></div></div></TeacherPanel></div>
   <SchoolDirectory school={account.slug}/>
@@ -65,6 +69,7 @@ export function ConnectedTeacherScreen({account,screen}:{account:TeacherAccount;
  :screen==='payslips'?<StaffPayslips key={account.workspaceId} workspaceId={account.workspaceId} title="Approved payslips"/>
  :screen==='inbox'?<DepartmentNoticeInbox key={account.workspaceId} workspaceId={account.workspaceId}/>
  :screen==='school-calendar'?<SchoolCalendar key={account.workspaceId} workspaceId={account.workspaceId}/>
+ :screen==='messages'?<ParentTeacherMessaging key={account.workspaceId} workspaceId={account.workspaceId}/>
  :screen==='ptm'?<ParentTeacherMeetings key={account.workspaceId} workspaceId={account.workspaceId}/>
  :<TeacherPanel title={current.label}><TeacherEmpty icon={current.icon} title="School connection pending" description={connectionStatus}/><Link className="button" href="/teacher/work">View assigned work</Link></TeacherPanel>}
  </>;

@@ -8,6 +8,7 @@ import {Badge} from './ui';
 import {FamilySchoolNotices} from './family-school-notices';
 import {SchoolCalendar} from './school-calendar';
 import {ParentTeacherMeetings} from './parent-teacher-meetings';
+import {ParentTeacherMessaging} from './parent-teacher-messaging';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import {GuardianFeeStatement} from './fee-ledger';
 import {GuardianCertificates} from './certificate-requests';
@@ -114,6 +115,7 @@ function StudentDay({link,guardian,child,review}:{link:string;guardian:boolean;c
     <nav className="family-jump" aria-label="School day sections">
       <a href="#family-attendance">Attendance</a><a href="#family-timetable">Timetable</a>
       <a href="#family-homework">Homework</a><a href="#family-notices">Notices</a><a href="#school-calendar">Calendar</a>
+      {guardian&&<a href="#parent-teacher-messages">Messages</a>}
       {guardian&&<a href="#parent-teacher-meetings" aria-label="Parent–teacher meetings">Meetings</a>}
       <a href="#family-report-cards">Report cards</a><a href="#family-library">Library</a>
       {!guardian&&<a href="#family-wellbeing">Wellbeing check-in</a>}
@@ -123,6 +125,7 @@ function StudentDay({link,guardian,child,review}:{link:string;guardian:boolean;c
       setCampHistory({open:true,camp});
       requestAnimationFrame(()=>document.getElementById('family-camp-history-title')?.focus());
     }}/><FamilyTransportAlerts link={link}/></>}
+    {guardian && <ParentTeacherMessaging link={link}/>}
     {guardian ? <GuardianCounsellingSummaries link={link}/> : <StudentWellbeingCheckIn link={link}/>}
     <div className="family-day-grid">
       <section className="family-panel" id="family-attendance" aria-labelledby="family-attendance-title">
