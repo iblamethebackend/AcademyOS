@@ -1,6 +1,7 @@
 import type {NextRequest} from 'next/server';
 import {academicTimezone} from '@/lib/academic-timetable';
-import {familyNoticeAudienceLabels,type FamilyNoticeAdminView} from '@/lib/family-portals';
+import {familyNoticeArchiveFilters,familyNoticeAudienceLabels,type FamilyNoticeAdminView,type FamilyNoticeArchiveEntry,
+  type FamilyNoticeArchiveRows,type FamilyNoticeAudience} from '@/lib/family-portals';
 import {isSameOrigin} from '@/lib/request-origin';
 import {schoolDate} from '@/lib/staff-tasks';
 import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
@@ -20,6 +21,10 @@ type NoticeRows = Omit<FamilyNoticeAdminView,'notices'> & {
   notices:(Omit<FamilyNoticeAdminView['notices'][number],'date'> & {publishedAt:string})[];
 };
 
+type ArchiveRows = FamilyNoticeArchiveRows<Omit<FamilyNoticeArchiveEntry,'withdrawnDate'> & {withdrawnAt:string|null}> & {
+  audiences:FamilyNoticeAudience[];
+};
+
 export async function GET(request:NextRequest) {
   const params = request.nextUrl.searchParams;
   const workspaceId = params.get('workspaceId') ?? '';
@@ -28,6 +33,11 @@ export async function GET(request:NextRequest) {
   if (!workspaceIdPattern.test(workspaceId)) return academicReply({error:'Choose a valid school.'},400);
   if (notice!==null && (!workspaceIdPattern.test(notice) || !/^\d{1,5}$/.test(page) || Number(page)>10000))
     return academicReply({error:'Choose a valid notice and receipts page.'},400);
+  const archive = params.get('archive')==='1';
+  const filters = archive ? familyNoticeArchiveFilters(params) : null;
+  const status = params.get('status') ?? 'all';
+  if (archive && (!filters || (status!=='all' && status!=='published' && status!=='withdrawn')))
+    return academicReply({error:'Choose a valid search, notice status and page.'},400);
   try {
     const scope = await academicScope(workspaceId,'director');
     if (scope.failure) return scope.failure;
@@ -38,6 +48,17 @@ export async function GET(request:NextRequest) {
         ...args,p_notice:notice,p_page:Number(page),
       });
       return error ? failure(error) : academicReply({...data,timezone:zone});
+    }
+    if (filters) {
+      const {data,error} = await scope.admin.rpc('academyos_read_family_notice_archive',{
+        ...args,p_query:filters.query,p_status:status,p_page:filters.page,
+      });
+      if (error) throw error;
+      const result = data as ArchiveRows;
+      return academicReply({...result,notices:result.notices.map(({publishedAt,withdrawnAt,...notice})=>({
+        ...notice,date:schoolDate(zone,new Date(publishedAt)),
+        withdrawnDate:withdrawnAt ? schoolDate(zone,new Date(withdrawnAt)) : null,
+      }))});
     }
     const {data,error} = await scope.admin.rpc('academyos_read_family_notices',args);
     if (error) throw error;

@@ -1,8 +1,8 @@
 import type {NextRequest} from 'next/server';
 import {academicToday,academicTimezone,shiftSchoolDate} from '@/lib/academic-timetable';
-import {familyEmail,type FamilyDay,type FamilyPeriod} from '@/lib/family-portals';
+import {familyEmail,familyNoticeArchiveFilters,type FamilyDay,type FamilyNoticeArchiveRows,type FamilyPeriod,type FamilyPortalNotice} from '@/lib/family-portals';
 import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
+import {schoolDate,validTaskDate} from '@/lib/staff-tasks';
 import {academicReply} from '@/lib/supabase/academic-timetable';
 import {adminSupabase} from '@/lib/supabase/admin';
 import {familyStorageMissing,readFamilyLinks} from '@/lib/supabase/family-access';
@@ -22,8 +22,12 @@ async function verifiedIdentity() {
 }
 
 export async function GET(request:NextRequest) {
-  const id = request.nextUrl.searchParams.get('link');
+  const params = request.nextUrl.searchParams;
+  const id = params.get('link');
   if (id!==null && !workspaceIdPattern.test(id)) return academicReply({error:'Choose a valid student link.'},400);
+  const archive = params.get('archive')==='1';
+  const filters = archive ? familyNoticeArchiveFilters(params) : null;
+  if (archive && (!id || !filters)) return academicReply({error:'Choose a valid student link and notice search.'},400);
   try {
     const user = await verifiedIdentity();
     if (!user) return academicReply({error:'Sign in with a verified email to open the family portal.'},401);
@@ -33,6 +37,19 @@ export async function GET(request:NextRequest) {
     if (!access?.choice.student) return academicReply({error:'This student link is unavailable. Contact your school office.'},404);
 
     const {state,revision,classId} = access;
+    if (filters) {
+      const {data,error} = await adminSupabase().rpc('academyos_family_notice_archive',{
+        p_link:id,p_user:user.id,p_email:familyEmail(user.email),p_revision:revision,
+        p_query:filters.query,p_page:filters.page,
+      });
+      if (error) throw error;
+      if (!data) return academicReply({error:'This student link changed. Reload the family portal.'},409);
+      const {notices,hasMore} = data as FamilyNoticeArchiveRows<FamilyPortalNotice>;
+      const zone = academicTimezone(state);
+      return academicReply({hasMore,notices:notices.map(({publishedAt,...notice})=>({
+        ...notice,date:schoolDate(zone,new Date(publishedAt)),
+      }))});
+    }
     const date = academicToday(state);
     const start = state.academic.start;
     const startDate = validTaskDate(start) && start<=date && start>=shiftSchoolDate(date,-370) ? start : date;

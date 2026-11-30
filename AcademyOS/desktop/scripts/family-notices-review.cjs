@@ -358,6 +358,81 @@ async function test() {
     }
     console.log('Whole-school review, exact approved content, scope and self-approval checks, broad-audience bypass prevention and history passed.');
 
+    await db.exec('reset role');
+    await db.exec(readFileSync('supabase/migrations/20261203100000_family_notice_archive.sql','utf8'));
+    await db.query("update public.academyos_family_notices set title='First Circular',body='Term ONE schedule, 100% confirmed.',published_at='2000-01-10T11:00:00Z' where id=$1",[schoolwide]);
+    await db.query("update public.academyos_family_notices set title='Robotics showcase',body='Team practice in the library.' where id=$1",[groupNotice]);
+    await db.query("update public.academyos_family_notices set title='Section trip details' where id=$1",[section]);
+    await db.query("update public.academyos_family_notices set published_at='2026-11-30T07:45:00Z' where id between $1 and $2",[uuid(400),uuid(421)]);
+    await db.exec('set role service_role');
+
+    const familyArchive=(link,{user=guardian,mail=email,revision=2,query='',page=0}={})=>
+      rpc('family_notice_archive',[link,user,mail,revision,query,page]);
+    const directorArchive=({query='',status='all',page=0,revision=2,...scope}={})=>
+      rpc('read_family_notice_archive',[...staff({revision,...scope}),query,status,page]);
+    const noticeIds=page=>page.notices.map(notice=>notice.id);
+
+    // Older results are searchable by either field, independent of today's feed limit.
+    assert.ok(!(await ids(linkIds.asha,guardian,email,2)).includes(schoolwide));
+    const oldNotice=(await familyArchive(linkIds.asha,{query:'  FIRST Circular '})).notices[0];
+    assert.equal(oldNotice.id,schoolwide);
+    assert.equal(oldNotice.readAt,null);
+    assert.deepEqual(noticeIds(await familyArchive(linkIds.asha,{query:'term one schedule'})),[schoolwide]);
+    assert.deepEqual(noticeIds(await familyArchive(linkIds.asha,{query:'%'})),[schoolwide]);
+    assert.deepEqual(noticeIds(await familyArchive(linkIds.asha,{query:'_'})),[]);
+    const familyFirst=await familyArchive(linkIds.asha);
+    const familyNext=await familyArchive(linkIds.asha,{page:1});
+    assert.equal(familyFirst.notices.length,20);
+    assert.equal(familyFirst.hasMore,true);
+    assert.equal(familyNext.hasMore,false);
+    assert.ok(noticeIds(familyNext).includes(schoolwide));
+    assert.equal(new Set([...noticeIds(familyFirst),...noticeIds(familyNext)]).size,26);
+    assert.ok(noticeIds(familyFirst).indexOf(uuid(421))<noticeIds(familyFirst).indexOf(uuid(420)));
+
+    // Snapshotted recipients, current link, and withdrawal all apply to archive results.
+    const ninaArchive=await familyArchive(studentLink,{user:studentUser,mail:studentEmail,query:'library'});
+    assert.deepEqual(noticeIds(ninaArchive),[groupNotice]);
+    assert.equal(ninaArchive.notices[0].acknowledgedAt,studentReceipt.acknowledgedAt);
+    assert.deepEqual(noticeIds(await familyArchive(linkIds.kai,{query:'library'})),[]);
+    assert.deepEqual(noticeIds(await familyArchive(studentLink,{user:studentUser,mail:studentEmail,query:'Section trip'})),[]);
+    assert.ok(!(await directorArchive()).notices.some(notice=>notice.id===declined));
+    assert.equal(await familyArchive(linkIds.nina),null);
+    assert.equal(await familyArchive(studentLink),null);
+    assert.equal(await familyArchive(studentLink,{user:studentUser,mail:studentEmail,revision:1}),null);
+    assert.equal(await familyArchive(linkIds.kai,{mail:'wrong@test.example'}),null);
+    assert.equal(await familyArchive(pendingLink,{mail:'pending@test.example'}),null);
+    assert.deepEqual(noticeIds(await familyArchive(foreignLink)),[foreign]);
+    await deny(familyArchive(linkIds.kai,{page:10001}),'22023');
+
+    const historical=(await directorArchive({query:'FIRST CIRCULAR'})).notices[0];
+    assert.equal(historical.withdrawnAt,null);
+    assert.equal(historical.readCount,27);
+    assert.equal(historical.acknowledgedCount,0);
+    await record(schoolwide,linkIds.asha,{action:'acknowledge',revision:2});
+    const reread=(await directorArchive({query:'100%'})).notices[0];
+    assert.equal(reread.readCount,28);
+    assert.equal(reread.acknowledgedCount,1);
+    const removed=(await directorArchive({query:'section trip',status:'withdrawn'})).notices[0];
+    assert.equal(removed.id,section);
+    assert.ok(Date.parse(removed.withdrawnAt)>=Date.parse(removed.publishedAt));
+    assert.equal(removed.readCount,1);
+    assert.equal(removed.acknowledgedCount,0);
+    assert.deepEqual(noticeIds(await directorArchive({query:'section trip',status:'published'})),[]);
+    assert.equal((await directorArchive({query:'robotics showcase'})).notices[0].acknowledgedCount,2);
+    assert.ok((await directorArchive({page:1})).notices.some(notice=>notice.id===schoolwide));
+    assert.ok((await directorArchive()).audiences.some(audience=>audience.kind==='school'));
+    assert.deepEqual(noticeIds(await directorArchive(foreignScope)),[foreign]);
+    await deny(directorArchive({user:teacher,member:'teacher'}),'42501');
+    await deny(directorArchive({status:'draft'}),'22023');
+    await deny(directorArchive({query:'x'.repeat(121)}),'22023');
+    for(const role of ['anon','authenticated']){
+      await db.exec('reset role; set role '+role);
+      await deny(familyArchive(linkIds.kai),'42501');
+      await deny(directorArchive(),'42501');
+    }
+    console.log('Family notice archive, literal search, pagination, recipient isolation and historical Director receipt counts passed.');
+
+
   } finally {
     await db.close();
   }

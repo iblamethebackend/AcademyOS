@@ -5,7 +5,7 @@ import {familyRoleLabels,type FamilyChoice,type FamilyDay} from '@/lib/family-po
 import {dateLabel} from '@/lib/teacher/model';
 import {DashIcon as Icon} from './dashboard-icons';
 import {Badge} from './ui';
-import {FamilyNoticeItem} from './family-notice-item';
+import {FamilySchoolNotices} from './family-school-notices';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import {GuardianFeeStatement} from './fee-ledger';
 import {GuardianCertificates} from './certificate-requests';
@@ -147,11 +147,7 @@ function StudentDay({link,guardian,child,review}:{link:string;guardian:boolean;c
           </details>
         </li>)}</ul> : <p>No current homework from your class.</p>}
       </section>
-      <section className="family-panel" id="family-notices" aria-labelledby="family-notices-title">
-        <h2 id="family-notices-title">School notices</h2>
-        {day.notices.length ? <ul className="family-list">{day.notices.map(notice=>
-          <FamilyNoticeItem key={notice.id} notice={notice} link={link}/>)}</ul> : <p>Your school hasn’t shared any notices yet.</p>}
-      </section>
+      <FamilySchoolNotices link={link} recent={day.notices}/>
     </div>
     {guardian && <><FamilyTransport link={link}/><FamilyHostelBoarding link={link}/><FamilyMedicalVisits key={link} link={link}/><FamilyCampConsent key={review?.attempt??0} target={review?.camp} link={link} child={child}/><FamilyCampHistory link={link} open={campHistory.open} camp={campHistory.camp}
       onToggle={open=>setCampHistory({open,camp:''})}/><FamilyHealthProfile link={link}/></>}

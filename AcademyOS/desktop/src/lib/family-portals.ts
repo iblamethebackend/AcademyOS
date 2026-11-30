@@ -20,6 +20,25 @@ export type FamilyNoticeAdminView = {
   audiences:FamilyNoticeAudience[];
   notices:(FamilyNotice & {audienceLabel:string})[];
 };
+export const familyNoticeSearchLimit = 120;
+export const familyNoticeArchiveLastPage = 10000;
+export type FamilyNoticeArchiveStatus = 'all'|'published'|'withdrawn';
+export type FamilyNoticeArchivePage<T> = {notices:T[];hasMore:boolean};
+export type FamilyNoticeArchiveEntry = FamilyNotice & {
+  audienceLabel:string; withdrawnDate:string|null; readCount:number; acknowledgedCount:number;
+};
+export type FamilyNoticeDirectorArchive = FamilyNoticeArchivePage<FamilyNoticeArchiveEntry> & {audiences:FamilyNoticeAudience[]};
+export type FamilyNoticeArchiveRows<T extends FamilyNotice> =
+  FamilyNoticeArchivePage<Omit<T,'date'> & {publishedAt:string}>;
+
+export function familyNoticeArchiveFilters(params:URLSearchParams) {
+  const query = (params.get('q') ?? '').trim();
+  const page = params.get('page') ?? '0';
+  if (query.length>familyNoticeSearchLimit || /[\u0000-\u001f\u007f]/.test(query) ||
+      !/^\d{1,5}$/.test(page) || Number(page)>familyNoticeArchiveLastPage) return null;
+  return {query,page:Number(page)};
+}
+
 export type FamilyDay = {
   date:string; yearLabel:string;
   attendance:{today:'Present'|'Late'|'Absent'|'Excused'|null; monthOnSite:number; monthRecorded:number; yearOnSite:number; yearRecorded:number};
