@@ -27,7 +27,7 @@ function OrderItems({order}:{order:UniformBookStoreOrder}) {
   </ul>;
 }
 
-export function UniformBookStoreOrders({workspaceId,campus}:{workspaceId:string;campus:Campus}) {
+export function UniformBookStoreOrders({workspaceId,campus,onFulfilled}:{workspaceId:string;campus:Campus;onFulfilled:()=>void}) {
   const [view,setView]=useState<UniformBookStoreOrderView>('pending');
   const [page,setPage]=useState(0);
   const [draftId,setDraftId]=useState<string>();
@@ -113,7 +113,8 @@ export function UniformBookStoreOrders({workspaceId,campus}:{workspaceId:string;
       onClose={()=>{setFulfillment(undefined);reload()}} onSaved={()=>{
         setFulfillment(undefined);
         if(page>0 && data?.orders.length===1) changePage(page-1);
-        setNotice('Order marked fulfilled.');
+        setNotice('Order fulfilled and stock updated.');
+        onFulfilled();
         reload();
         requestAnimationFrame(()=>pendingButton.current?.focus({preventScroll:true}));
       }}/>}
@@ -277,7 +278,7 @@ function FulfillOrder({workspaceId,campus,order,returnFocus,onClose,onSaved}:{
       <fieldset disabled={busy}>
         <p className="arts-asset-context"><strong>{order.reference}</strong> · {campus.name}</p>
         <OrderItems order={order}/>
-        <p className="muted">Confirm all items have been handed over.</p>
+        <p className="muted">Confirm all items have been handed over. Their quantities will be deducted from campus stock.</p>
         {error && <p className="error" role="alert">{error}</p>}
         <div className="arts-asset-form-actions">
           <button type="button" className="button" onClick={onClose}>Cancel</button>

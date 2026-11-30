@@ -102,7 +102,7 @@ export function UniformBookStore({workspaceId}:{workspaceId:string}) {
         {label:'Low stock',value:data?.counts.lowStock??'—',note:'Uniform sizes at or below their reorder point'},
       ]}/>
 
-    {selected && <UniformBookStoreOrders key={workspaceId+':'+selected.id} workspaceId={workspaceId} campus={selected}/>}
+    {selected && <UniformBookStoreOrders key={workspaceId+':'+selected.id} workspaceId={workspaceId} campus={selected} onFulfilled={reload}/>}
 
     <section id="uniform-book-store-catalogue" className="arts-assets"
       aria-labelledby="uniform-book-store-title" aria-busy={loading}>
@@ -140,7 +140,10 @@ export function UniformBookStore({workspaceId}:{workspaceId:string}) {
             <button type="button" className="button" aria-label={'Edit '+item.name} disabled={!canEdit}
               onClick={event=>openEditor(event.currentTarget,item)}>Edit item</button>
           </div>
-          {item.category==='uniform' && <StockTable item={item}/>}
+          {item.category==='uniform'?<StockTable item={item}/>:<p>
+            On hand <strong>{quantityFormat.format(item.quantity??0)}</strong>
+            {item.quantity===0 && <> · <Badge tone="rose">Out of stock</Badge></>}
+          </p>}
         </li>)}
       </ul>}
       {data && (page>0 || data.hasMore) && <nav className="arts-assets-pagination" aria-label="Catalogue pages">
@@ -182,6 +185,7 @@ function ItemEditor({workspaceId,editor,returnFocus,onClose,onSaved}:{
   const {item}=editor;
   const [category,setCategory]=useState(editor.category);
   const [name,setName]=useState(item?.name??'');
+  const [bookQuantity,setBookQuantity]=useState(String(item?.quantity??0));
   const [uniformSizes,setUniformSizes]=useState(()=>item?.category==='uniform'?
     item.sizes.map((size,index)=>draftStock(index,size)):[draftStock(0)]);
   const [confirmArchive,setConfirmArchive]=useState(false);
@@ -219,7 +223,7 @@ function ItemEditor({workspaceId,editor,returnFocus,onClose,onSaved}:{
       await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({
           workspaceId,campusId:editor.campus.id,id:editor.id,revision:item?.revision??0,
-          ...(confirmArchive?{archive:true}:{category,name:cleanedName,sizes}),
+          ...(confirmArchive?{archive:true}:{category,name:cleanedName,sizes,...(category==='book'?{quantity:Number(bookQuantity)}:{})}),
         })});
       onSaved(category,confirmArchive);
     } catch(caught) {
@@ -244,6 +248,10 @@ function ItemEditor({workspaceId,editor,returnFocus,onClose,onSaved}:{
             <input value={name} maxLength={maxStoreItemName} required
               onChange={event=>setName(event.target.value)}/>
           </Field>
+          {category==='book' && <Field label="On hand">
+            <input type="number" min={0} max={maxStoreStock} step={1} required value={bookQuantity}
+              onChange={event=>setBookQuantity(event.target.value)}/>
+          </Field>}
           {category==='uniform' && <fieldset className="uniform-book-size-editor">
             <legend>Stock by size</legend>
             {uniformSizes.map((row,index)=><fieldset key={row.key} className="uniform-book-size-fields">

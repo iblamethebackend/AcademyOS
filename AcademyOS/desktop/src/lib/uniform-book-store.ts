@@ -28,6 +28,7 @@ export type UniformBookStoreItem = {
   category: UniformBookStoreCategory;
   name: string;
   sizes: UniformBookStoreSize[];
+  quantity: number;
   revision: number;
 };
 
