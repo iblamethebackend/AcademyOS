@@ -1,8 +1,9 @@
 import 'server-only';
 
 import type { NextRequest } from 'next/server';
+import { academicTimezone } from '@/lib/academic-timetable';
 import { familyEmail } from '@/lib/family-portals';
-import { messageLengthLimit } from '@/lib/parent-teacher-messages';
+import { messageLengthLimit, readParentTeacherReplyHours } from '@/lib/parent-teacher-messages';
 import { isSameOrigin } from '@/lib/request-origin';
 import { workspaceIdPattern } from '@/lib/workspace-roles';
 import { academicReply, academicScope } from './academic-timetable';
@@ -33,7 +34,7 @@ async function messageScope(audience: Audience, identity: string) {
   if (audience === 'teacher') {
     const scope = await academicScope(identity, 'teacher');
     if (scope.failure) return { failure: scope.failure };
-    return { admin: scope.admin, args: {
+    return { admin: scope.admin, state: scope.state, args: {
       p_workspace: identity, p_revision: scope.revision, p_actor: scope.userId,
       p_member: scope.memberId, p_link: null, p_email: null,
     } };
@@ -47,7 +48,7 @@ async function messageScope(audience: Audience, identity: string) {
   if (!access?.choice.student || access.choice.role !== 'guardian')
     return { failure: academicReply({ error: 'Choose an active parent link for this child.' }, 403) };
 
-  return { admin: adminSupabase(), args: {
+  return { admin: adminSupabase(), state: access.state, args: {
     p_workspace: null, p_revision: access.revision, p_actor: user.id,
     p_member: null, p_link: identity, p_email: email,
   } };
@@ -79,7 +80,13 @@ export async function readParentTeacherMessages(request: NextRequest, audience: 
       : await scope.admin.rpc('academyos_read_parent_teacher_inbox', {
           ...args, p_page: Number(page), p_search: search, p_summary: searchParams.get('summary') === '1',
         });
-    return error ? messageError(error) : academicReply(data);
+    if (error) return messageError(error);
+    if (!contact) return academicReply(data);
+    const hours = readParentTeacherReplyHours(scope.state.parentTeacherReplyHours);
+    return academicReply({
+      ...data,
+      replyHours: hours && { ...hours, timezone: academicTimezone(scope.state) },
+    });
   } catch (error) {
     return messageError(error);
   }

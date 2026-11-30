@@ -12,6 +12,7 @@ import {validCampusConfiguration,validSchoolImage} from '@/lib/campuses';
 import {validClassConfiguration} from '@/lib/classes';
 import {validMemberPhotos} from '@/lib/member-photos';
 import {validStudentPortalGrade} from '@/lib/family-portals';
+import {readParentTeacherReplyHours} from '@/lib/parent-teacher-messages';
 import {initialState,slugValid,type State} from '@/lib/model';
 import {makeRegisteredState,schoolRegistrationErrors,type Registration} from '@/lib/school-registration';
 import {hasOperationalChanges,preservesDepartmentRecords,schoolAdminConfiguration,schoolAdminWorkspace,validSetupFileChanges,type StoredWorkspaceConfiguration} from '@/lib/school-admin';
@@ -86,6 +87,11 @@ export async function PATCH(request:NextRequest){
   if(!state||!compatible(initialState,state)||!Number.isInteger(body?.revision)||JSON.stringify(state).length>1500000)
    return reply({error:'The school update is incomplete or too large.'},400);
   if(hasOperationalChanges(state))return reply({error:'School Admin can save school setup only.'},403);
+  if(state.parentTeacherReplyHours!=null){
+   const hours=readParentTeacherReplyHours(state.parentTeacherReplyHours);
+   if(!hours)return reply({error:'Choose reply days and an end time after the start time.'},400);
+   state.parentTeacherReplyHours=hours;
+  }
   if(!validDepartmentConfiguration(state)||!validAchievementConfiguration(state)||!validCampusConfiguration(state)||
     !validClassConfiguration(state)||!validMemberPhotos(state)||!validSchoolImage(state.brand.logo)||!state.members.length||!state.academic.grades.length||
     (state.brand.studentPortalMinGrade!==undefined&&!validStudentPortalGrade(state.brand.studentPortalMinGrade)))

@@ -10,6 +10,7 @@ require.extensions['.ts'] = (module, filename) => {
 
 const {initialState} = require('../src/lib/model.ts');
 const {isSameOrigin} = require('../src/lib/request-origin.ts');
+const {readParentTeacherReplyHours,replyHoursLabel} = require('../src/lib/parent-teacher-messages.ts');
 const {
   schoolAdminWorkspace, schoolAdminConfiguration, hasOperationalChanges, preservesDepartmentRecords,
   setupFileFolder, hasSetupFile, validSetupFileChanges, validSetupUpload,
@@ -55,6 +56,24 @@ assert.deepEqual(saved.setupActivity,draft.activity);
 assert.deepEqual(saved.legacyOpsData,state.legacyOpsData);
 assert.equal(saved.school.name,'Updated School');
 assert.equal(saved.members[0].role,'Director');
+
+const replyHours = readParentTeacherReplyHours({days:['Fri','Tue','Thu','Wed','Mon'],startsAt:'08:45',endsAt:'15:30'});
+assert.deepEqual(replyHours,{days:['Mon','Tue','Wed','Thu','Fri'],startsAt:'08:45',endsAt:'15:30'});
+assert.equal(replyHoursLabel(replyHours),'Mon–Fri, 08:45–15:30');
+assert.equal(replyHoursLabel({...replyHours,days:['Mon','Wed','Sat']}),'Mon, Wed, Sat, 08:45–15:30');
+for (const invalid of [undefined,null,false,{...replyHours,days:[]},{...replyHours,days:['Tue','Tue']},
+  {...replyHours,days:['Someday']},{...replyHours,startsAt:'25:00'},{...replyHours,startsAt:'8:45'},
+  {...replyHours,endsAt:'08:45'},{...replyHours,endsAt:'08:15'},{...replyHours,timezone:'UTC'}]) {
+  assert.equal(readParentTeacherReplyHours(invalid),null);
+}
+assert.equal(Object.hasOwn(configuration,'parentTeacherReplyHours'),false);
+const withReplyHours = schoolAdminConfiguration(state,{...draft,parentTeacherReplyHours:replyHours},'owner@example.com');
+assert.deepEqual(withReplyHours.parentTeacherReplyHours,replyHours);
+assert.equal(withReplyHours.school.timezone,state.school.timezone);
+assert.deepEqual(schoolAdminWorkspace({configuration:withReplyHours},'owner@example.com').configuration.parentTeacherReplyHours,replyHours);
+assert.deepEqual(schoolAdminConfiguration(withReplyHours,draft,'owner@example.com').parentTeacherReplyHours,replyHours);
+assert.equal(schoolAdminConfiguration(withReplyHours,{...draft,parentTeacherReplyHours:null},'owner@example.com').parentTeacherReplyHours,null);
+
 assert.equal(preservesDepartmentRecords(state,draft),true);
 assert.equal(preservesDepartmentRecords(state,{...draft,departments:[]}),false);
 assert.equal(preservesDepartmentRecords(state,{...draft,departments:[{...draft.departments[0],templateId:'library'}]}),false);

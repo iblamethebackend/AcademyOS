@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
-  messageLengthLimit, parentTeacherTemplates, type ParentTeacherContact,
+  messageLengthLimit, parentTeacherTemplates, replyHoursLabel, type ParentTeacherContact,
   type ParentTeacherInbox, type ParentTeacherMessage, type ParentTeacherThread,
 } from '@/lib/parent-teacher-messages';
 import { DashIcon as Icon } from './dashboard-icons';
@@ -285,6 +285,14 @@ function MessageConversation({ guardian, contact, heading, endpoint, identity, o
       <button type="button" className="text-button" onClick={thread.reload}>Try again</button>
     </p>}
     {thread.data && <>
+      {thread.data.replyHours && <div className="ptm-reply-hours">
+        <Icon name="clock" size={16} aria-hidden="true"/>
+        <div>
+          <strong>Teacher reply hours</strong>
+          <p>{replyHoursLabel(thread.data.replyHours)} ({thread.data.replyHours.timezone.replaceAll('_',' ')})</p>
+          {guardian && <p>You can send messages anytime.</p>}
+        </div>
+      </div>}
       {messages.length > 0 ? <>
         {(olderAvailable ?? thread.data.hasOlder) && <button type="button" className="button ptm-message-older"
           disabled={loadingOlder} onClick={() => void loadOlder()}>{loadingOlder?'Loading…':'Load earlier messages'}</button>}

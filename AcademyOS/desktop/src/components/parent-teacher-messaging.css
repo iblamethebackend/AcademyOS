@@ -131,3 +131,16 @@
   .ptm-message-layout[data-conversation='open'] { display: block; }
   .ptm-message-layout[data-conversation='open'] .ptm-message-inbox { display: none; }
 }
+
+.ptm-reply-hours {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb,var(--app-accent, var(--action)) 6%,var(--app-surface, var(--surface)));
+  font-size: .875rem;
+}
+.ptm-reply-hours svg { flex: 0 0 16px; margin-top: 2px; }
+.ptm-reply-hours p { margin: 2px 0 0; color: var(--app-muted, var(--muted)); }

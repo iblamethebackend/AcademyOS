@@ -1,5 +1,35 @@
 export const messageLengthLimit = 2000;
 
+export const replyDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
+export type ReplyDay = (typeof replyDays)[number];
+
+export type ParentTeacherReplyHours = {
+  days: ReplyDay[];
+  startsAt: string;
+  endsAt: string;
+};
+
+export type ParentTeacherReplySchedule = ParentTeacherReplyHours & { timezone: string };
+
+const replyTime = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+
+export function readParentTeacherReplyHours(value: unknown): ParentTeacherReplyHours | null {
+  if (!value || typeof value !== 'object' || Object.keys(value).length !== 3) return null;
+  const { days, startsAt, endsAt } = value as Record<string, unknown>;
+  if (!Array.isArray(days) || !days.length || days.length > replyDays.length ||
+      typeof startsAt !== 'string' || typeof endsAt !== 'string' ||
+      !replyTime.test(startsAt) || !replyTime.test(endsAt) || startsAt >= endsAt) return null;
+  const orderedDays = replyDays.filter(day => days.includes(day));
+  return orderedDays.length === days.length ? { days: orderedDays, startsAt, endsAt } : null;
+}
+
+export function replyHoursLabel({ days, startsAt, endsAt }: ParentTeacherReplyHours) {
+  const first = replyDays.indexOf(days[0]);
+  const last = replyDays.indexOf(days[days.length-1]);
+  const dayLabel = days.length > 2 && last-first+1 === days.length ? days[0]+'–'+days[days.length-1] : days.join(', ');
+  return dayLabel+', '+startsAt+'–'+endsAt;
+}
+
 export type ParentTeacherContact = {
   classId: string;
   className: string;
@@ -29,6 +59,7 @@ export type ParentTeacherThread = {
   hasOlder: boolean;
   readThrough: number;
   latestIncoming: number;
+  replyHours?: ParentTeacherReplySchedule | null;
 };
 
 export const parentTeacherTemplates = {

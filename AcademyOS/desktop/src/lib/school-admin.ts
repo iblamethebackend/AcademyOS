@@ -10,7 +10,7 @@ export type StoredWorkspaceConfiguration = WorkspaceRoleConfiguration & { setupA
 const setupFields = [
   'version', 'school', 'campuses', 'academic', 'members', 'students', 'brand',
   'completed', 'checks', 'domain', 'domainVerified', 'activated', 'pause',
-  'deletionScheduled', 'retentionHold', 'departments', 'classes', 'achievements',
+  'deletionScheduled', 'retentionHold', 'departments', 'classes', 'achievements', 'parentTeacherReplyHours',
 ] as const satisfies readonly (keyof State)[];
 
 function setupFieldsFrom(state: State) {
