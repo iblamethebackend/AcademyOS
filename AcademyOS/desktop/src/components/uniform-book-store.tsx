@@ -7,6 +7,7 @@ import {
   type UniformBookStoreItem,type UniformBookStoreSnapshot,
 } from '@/lib/uniform-book-store';
 import {WorkspaceSummary} from './role-dashboard/workspace-summary';
+import {UniformBookStoreOrders} from './uniform-book-store-orders';
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
@@ -88,7 +89,7 @@ export function UniformBookStore({workspaceId}:{workspaceId:string}) {
 
   return <div className="app-data-stack uniform-book-store">
     <WorkspaceSummary context="Uniform and Book Store overview" title="Uniform and Book Store"
-      description="Manage the campus catalogue and track uniform stock by size."
+      description="Track campus orders, catalogue items, and uniform stock by size."
       action={campuses.length>0 && <Field label="Campus">
         <select value={selected?.id??''} onChange={event=>changeCampus(event.target.value)}>
           {campuses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
@@ -100,6 +101,8 @@ export function UniformBookStore({workspaceId}:{workspaceId:string}) {
         {label:'Books',value:data?.counts.books??'—',note:''},
         {label:'Low stock',value:data?.counts.lowStock??'—',note:'Uniform sizes at or below their reorder point'},
       ]}/>
+
+    {selected && <UniformBookStoreOrders key={workspaceId+':'+selected.id} workspaceId={workspaceId} campus={selected}/>}
 
     <section id="uniform-book-store-catalogue" className="arts-assets"
       aria-labelledby="uniform-book-store-title" aria-busy={loading}>

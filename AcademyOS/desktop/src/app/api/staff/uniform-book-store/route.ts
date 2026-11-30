@@ -2,19 +2,12 @@ import type {NextRequest} from 'next/server';
 import {isSameOrigin} from '@/lib/request-origin';
 import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
 import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {maxStoreItemName,maxStoreSizeLabel,maxStoreSizes,maxStoreStock,
+import {cleanUniformBookStoreLabel,isUniformBookStoreCampusId,maxStoreItemName,maxStoreSizeLabel,maxStoreSizes,maxStoreStock,
   type UniformBookStoreCategory,type UniformBookStoreSize} from '@/lib/uniform-book-store';
 import {workspaceIdPattern} from '@/lib/workspace-roles';
 
 const isUuid=(value:unknown):value is string=>typeof value==='string' && workspaceIdPattern.test(value);
 
-function cleanLabel(value:unknown,maximum:number) {
-  if (typeof value!=='string') return null;
-  const label=value.trim();
-  return label && label.length<=maximum && !/[\u0000-\u001f\u007f]/.test(label) ? label : null;
-}
-
-const isCampus=(value:unknown):value is string=>typeof value==='string' && value===cleanLabel(value,64);
 const isStockCount=(value:unknown):value is number=>
   typeof value==='number' && Number.isInteger(value) && value>=0 && value<=maxStoreStock;
 
@@ -28,7 +21,7 @@ function parseSizes(value:unknown,category:UniformBookStoreCategory):UniformBook
   for (const entry of value) {
     if (!entry || typeof entry!=='object' || Array.isArray(entry)) return null;
     const {quantity,minimum}=entry;
-    const label=cleanLabel(entry.label,maxStoreSizeLabel);
+    const label=cleanUniformBookStoreLabel(entry.label,maxStoreSizeLabel);
     if (!label || labels.has(label.toLowerCase()) || !isStockCount(quantity) || !isStockCount(minimum)) return null;
     labels.add(label.toLowerCase());
     sizes.push({label,quantity,minimum});
@@ -51,7 +44,7 @@ export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),campus=params.get('campus');
   const category=params.get('category')??'all',page=params.get('page')??'0';
-  if (!isUuid(workspaceId) || (campus!==null && !isCampus(campus))
+  if (!isUuid(workspaceId) || (campus!==null && !isUniformBookStoreCampusId(campus))
     || (category!=='all' && category!=='uniform' && category!=='book') || !/^\d{1,6}$/.test(page) || Number(page)>100000)
     return academicReply({error:'Choose a valid campus and catalogue category.'},400);
   try {
@@ -69,12 +62,12 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,campusId,id,revision,category,archive=false}=body??{};
-  if (!isUuid(workspaceId) || !isCampus(campusId) || !isUuid(id)
+  if (!isUuid(workspaceId) || !isUniformBookStoreCampusId(campusId) || !isUuid(id)
     || !Number.isInteger(revision) || revision<0 || revision>=2147483647
     || typeof archive!=='boolean' || (archive && revision===0))
     return academicReply({error:'Choose a valid item and campus.'},400);
 
-  const name=archive?null:cleanLabel(body.name,maxStoreItemName);
+  const name=archive?null:cleanUniformBookStoreLabel(body.name,maxStoreItemName);
   const sizes=!archive && (category==='book' || category==='uniform')?parseSizes(body.sizes,category):null;
   if (!archive && (!name || !sizes))
     return academicReply({error:'Enter an item name. For uniforms, add distinct sizes with whole-number stock counts and reorder points.'},400);
