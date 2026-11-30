@@ -3,8 +3,8 @@ const {readFileSync} = require('node:fs');
 const {PGlite} = require(process.env.PGLITE_MODULE || '@electric-sql/pglite');
 
 const uuid = n => '00000000-0000-4000-8000-'+String(n).padStart(12,'0');
-const [school,otherSchool,director,guardian,studentUser,teacher,owner,otherDirector] =
-  Array.from({length:8},(_,i)=>uuid(i+1));
+const [school,otherSchool,director,guardian,studentUser,teacher,owner,otherDirector,office,principal,limited,otherOffice] =
+  Array.from({length:12},(_,i)=>uuid(i+1));
 const [schoolwide,campus,grade,section,groupNotice,south,foreign,rejectedNotice] =
   Array.from({length:8},(_,i)=>uuid(100+i));
 const [group,emptyGroup,disabledGroup,foreignGroup] = Array.from({length:4},(_,i)=>uuid(200+i));
@@ -18,10 +18,14 @@ const config = {
     {id:'director',role:'Director',status:'Active',email:'director@test.example'},
     {id:'teacher',role:'Teacher',status:'Active',email:'teacher@test.example'},
     {id:'owner',role:'School Admin',status:'Active',email:'owner@test.example'},
+    {id:'office',name:'Front Office team',role:'Front office',status:'Active',email:'office@test.example'},
+    {id:'principal',name:'Principal Rao',role:'Principal',status:'Active',email:'principal@test.example'},
+    {id:'limited',role:'Principal',status:'Active',email:'limited@test.example'},
+    {id:'otherOffice',role:'Front office',status:'Active',email:'otheroffice@test.example'},
   ],
   campuses:[
-    {id:'north',name:'North campus',studentIds:['nina','kai','moved','unplaced']},
-    {id:'south',name:'South campus',studentIds:['asha','dev']},
+    {id:'north',name:'North campus',staffIds:['principal'],studentIds:['nina','kai','moved','unplaced']},
+    {id:'south',name:'South campus',staffIds:['principal','limited'],studentIds:['asha','dev']},
   ],
   students:children.map((id,index)=>({id,name:'Student '+id,grade:['6','Class 6','7','6','Class 6','Grade 6'][index]})),
   classes:[
@@ -76,7 +80,8 @@ async function test() {
     await db.exec(readFileSync('supabase/migrations/20261126001046_connected_family_portals.sql','utf8'));
     await db.exec(definition('20261126012000_school_certificates.sql','academyos_certificate_campus'));
     await db.exec(definition('20261126021900_shared_approvals.sql','academyos_approval_member'));
-    for(const user of [director,guardian,studentUser,teacher,owner,otherDirector]){
+    await db.exec(definition('20261126021900_shared_approvals.sql','academyos_approval_campuses'));
+    for(const user of [director,guardian,studentUser,teacher,owner,otherDirector,office,principal,limited,otherOffice]){
       await db.query('insert into auth.users values ($1)',[user]);
     }
     await db.query('insert into public.academyos_workspaces values ($1,$3,1,$4),($2,$3,1,$4)',[school,otherSchool,owner,config]);
@@ -275,6 +280,84 @@ async function test() {
       await deny(report(groupNotice,{revision:2}),'42501');
     }
     console.log('Targeted notices, receipt visibility, idempotent acknowledgements, report pagination and role isolation passed.');
+
+    await db.exec('reset role');
+    await db.exec(readFileSync('supabase/migrations/20261203090000_family_notice_approvals.sql','utf8'));
+    for(const [actor,name] of [[office,'office'],[otherOffice,'otherOffice'],[principal,'principal'],[limited,'limited']]){
+      await db.query("insert into public.academyos_invitations values($1,$2,$3,$4,'accepted')",
+        [school,actor,name,name.toLowerCase()+'@test.example']);
+    }
+    await db.exec('set role service_role');
+    const noticeId=uuid(800),directorDraft=uuid(801),declined=uuid(802),bypass=uuid(803),targeted=uuid(804);
+    const off={user:office,member:'office',role:'Front office'};
+    const reviewer={user:principal,member:'principal',role:'Principal'};
+    const restricted={user:limited,member:'limited',role:'Principal'};
+    const authority=({role='Director',revision=2,...options}={})=>[...staff({revision,...options}),role];
+    const approvals=(scope,tab='pending')=>rpc('read_family_notice_approvals',[...authority(scope),tab,0]);
+    const change=(id,action,options,{title='Whole school circular',body='Exact text for parents and students.',note=null}={})=>
+      rpc('change_family_notice_approval',[...authority(options),id,action,title,body,note]);
+
+    await deny(publish(bypass,'school',null,{revision:2}),'42501');
+    await deny(db.query("insert into public.academyos_family_notices(id,workspace_id,title,body,published_by) values($1,$2,'Bypass','No approval',$3)",
+      [bypass,school,director]),'42501');
+    await publish(targeted,'campus','north',{revision:2});
+    assert.ok((await ids(linkIds.kai,guardian,email,2)).includes(targeted));
+    await withdraw(targeted,{revision:2});
+    await deny(change(noticeId,'submit',{user:teacher,member:'teacher',role:'Front office'}),'42501');
+    await deny(change(noticeId,'submit',reviewer),'42501');
+
+    await change(noticeId,'submit',off);
+    await change(noticeId,'submit',off);
+    await deny(change(noticeId,'submit',off,{body:'Changed message.'}),'40001');
+    assert.equal((await approvals(off)).requests[0].status,'pending');
+    assert.equal((await approvals({user:otherOffice,member:'otherOffice',role:'Front office'})).requests.length,0);
+    assert.equal((await approvals(restricted)).canReview,false);
+    assert.equal((await approvals(restricted)).requests.length,0);
+    assert.equal((await approvals(reviewer)).requests[0].canDecide,true);
+    assert.ok(!(await ids(linkIds.kai,guardian,email,2)).includes(noticeId));
+    assert.ok(!(await read({revision:2})).notices.some(notice=>notice.id===noticeId));
+    await deny(change(noticeId,'approve',off),'42501');
+    await deny(change(noticeId,'approve',restricted),'42501');
+    await deny(change(noticeId,'approve',{workspace:otherSchool,user:otherDirector,revision:1}),'42501');
+    await change(noticeId,'approve',reviewer,{title:'Do not publish this text',body:'Forged content.'});
+    await change(noticeId,'approve',reviewer);
+    const receivedNotice=(await day(linkIds.kai,guardian,email,2)).notices.find(notice=>notice.id===noticeId);
+    assert.equal(receivedNotice.title,'Whole school circular');
+    assert.equal(receivedNotice.body,'Exact text for parents and students.');
+    assert.ok((await ids(studentLink,studentUser,studentEmail,2)).includes(noticeId));
+    assert.equal((await approvals(off,'history')).requests[0].reviewerRole,'Principal');
+    assert.equal((await approvals(off,'history')).requests[0].status,'published');
+    assert.equal((await approvals(off)).requests.length,0);
+    await deny(change(noticeId,'decline',undefined,{note:'Already approved.'}),'40001');
+
+    await change(directorDraft,'submit');
+    assert.equal((await approvals()).requests[0].canDecide,false);
+    await deny(change(directorDraft,'approve'),'42501');
+    await change(directorDraft,'approve',reviewer);
+    await change(declined,'submit',off);
+    await deny(change(declined,'decline',undefined,{note:'No'}),'22023');
+    await change(declined,'decline',undefined,{note:'Please verify the dates.'});
+    assert.equal((await approvals(off,'history')).requests[0].decisionNote,'Please verify the dates.');
+    assert.ok(!(await ids(linkIds.kai,guardian,email,2)).includes(declined));
+    await deny(change(declined,'approve',reviewer),'40001');
+
+    await db.exec('reset role');
+    const singleCampus={...config,campuses:[config.campuses[0]],classes:[config.classes[0]],students:[config.students[0]]};
+    await db.query("update public.academyos_workspaces set configuration=$2,revision=2 where id=$1",[otherSchool,singleCampus]);
+    await db.exec('set role service_role');
+    const foreignScope={workspace:otherSchool,user:otherDirector,revision:2};
+    await deny(publish(bypass,'campus','north',foreignScope),'22023');
+    await deny(publish(bypass,'grade','6',foreignScope),'22023');
+    await deny(publish(bypass,'section','north-a',foreignScope),'22023');
+    assert.ok(!(await read(foreignScope)).notices.some(notice=>notice.id===bypass));
+    for(const role of ['anon','authenticated']){
+      await db.exec('reset role; set role '+role);
+      await deny(approvals(),'42501');
+      await deny(change(bypass,'submit',off),'42501');
+      await deny(db.query('select * from public.academyos_family_notice_approvals'),'42501');
+    }
+    console.log('Whole-school review, exact approved content, scope and self-approval checks, broad-audience bypass prevention and history passed.');
+
   } finally {
     await db.close();
   }

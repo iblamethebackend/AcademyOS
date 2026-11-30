@@ -101,6 +101,9 @@
 .family-notice-response { display: grid; justify-items: start; gap: 8px; }
 .family-notice-receipts-dialog { overflow-wrap: anywhere; }
 .family-notice-receipts-title { font-weight: 600; }
+.family-notice-approval-heading { justify-content: space-between; }
+.family-notice-review-dialog { overflow-wrap: anywhere; }
+.family-notice-review-message { white-space: pre-wrap; }
 .family-notice-receipts-summary, .family-notice-pagination {
   display: flex;
   flex-wrap: wrap;

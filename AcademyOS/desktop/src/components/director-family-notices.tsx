@@ -35,13 +35,15 @@ export function DirectorFamilyNotices({workspaceId}:{workspaceId:string}) {
     setMessage('');
     setError('');
     try {
-      await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
-        signal:AbortSignal.timeout(15_000),
-        body:JSON.stringify({workspaceId,id,action,...(action==='publish' && selectedAudience
-          ?{title,body,audienceKind:selectedAudience.kind,audienceKey:selectedAudience.key}:{})})});
+      const forReview=action==='publish'&&selectedAudience?.kind==='school';
+      const payload=forReview?{workspaceId,id,view:'director',action:'submit',title,body}:
+        {workspaceId,id,action,...(action==='publish'&&selectedAudience
+          ?{title,body,audienceKind:selectedAudience.kind,audienceKey:selectedAudience.key}:{})};
+      await academicRequest(forReview?endpoint+'/approvals':endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+        signal:AbortSignal.timeout(15_000),body:JSON.stringify(payload)});
       setId('');
       setWithdrawId('');
-      setMessage(action==='publish'?'Notice published.':'Notice withdrawn.');
+      setMessage(forReview?'Notice submitted for review.':action==='publish'?'Notice published.':'Notice withdrawn.');
       resource.reload();
     } catch (caught) {
       setError(caught instanceof Error && caught.name!=='TimeoutError' ? caught.message : 'The notice could not be saved. Try again.');
@@ -81,7 +83,7 @@ export function DirectorFamilyNotices({workspaceId}:{workspaceId:string}) {
           </Field>}
         </div>
         {selectedAudience && <p className="family-notice-recipients muted">{
-          selectedAudience.kind==='school'?'Visible to all linked students and guardians in this school.':
+          selectedAudience.kind==='school'?'All linked parents and students will see this notice after approval.':
             <>Students in <strong>{selectedAudience.label}</strong> and their linked guardians can see this notice.</>
         }</p>}
         <Field label="Notice title"><input required minLength={3} maxLength={120} value={title} onChange={event=>setTitle(event.target.value)}/></Field>
@@ -89,7 +91,7 @@ export function DirectorFamilyNotices({workspaceId}:{workspaceId:string}) {
       </fieldset>
       <div className="family-admin-actions">
         <button className="button" type="button" disabled={busy} onClick={()=>{setId('');setError('')}}>Cancel</button>
-        <button className="button primary" type="submit" disabled={busy || !selectedAudience}>{busy?'Publishing…':'Publish notice'}</button>
+        <button className="button primary" type="submit" disabled={busy || !selectedAudience}>{busy?'Saving…':selectedAudience?.kind==='school'?'Submit for review':'Publish notice'}</button>
       </div>
     </form>}
     {error && <p role="alert" className="error">{error}</p>}

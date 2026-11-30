@@ -22,6 +22,7 @@ import {CounsellingLeadershipTrends} from '@/components/counselling-leadership-t
 import {DirectorSportsSummary} from '@/components/sports-pe';
 import {DirectorMarks} from '@/components/director-marks';
 import {DirectorFamilyNotices} from '@/components/director-family-notices';
+import {FamilyNoticeApprovalPanel} from '@/components/family-notice-approval-panel';
 import {AdmissionsOverview} from '@/components/admissions-board';
 import {DirectorFeeOverview} from '@/components/fee-ledger';
 import {CertificateOverview} from '@/components/certificate-requests';
@@ -56,7 +57,8 @@ export default async function Page({params,searchParams}:Props) {
     return <DirectorToday key={[section,campus,teacher,view].join(':')} workspaceId={workspaceId} section={section} campus={campus} teacher={teacher} filter={view}/>;
   }
   const panels = {
-    'approvals-inbox': <><DirectorApprovals workspaceId={workspaceId}/><StaffLeave workspaceId={workspaceId} view="director"/>
+    'approvals-inbox': <><DirectorApprovals workspaceId={workspaceId}/>
+      <FamilyNoticeApprovalPanel workspaceId={workspaceId} view="director"/><StaffLeave workspaceId={workspaceId} view="director"/>
       <Recruitment workspaceId={workspaceId} approvals/>
       <DirectorPayrollApprovals workspaceId={workspaceId}/></>,
     'my-leave': <StaffLeave workspaceId={workspaceId}/>,

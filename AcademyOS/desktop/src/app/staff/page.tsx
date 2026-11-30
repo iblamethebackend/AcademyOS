@@ -15,6 +15,7 @@ import {FinanceLedger} from '@/components/fee-ledger';
 import {StaffCertificates} from '@/components/certificate-requests';
 import {StaffReportCards} from '@/components/report-cards';
 import {ApprovalsInbox} from '@/components/approvals-inbox';
+import {FamilyNoticeApprovalPanel} from '@/components/family-notice-approval-panel';
 import {LibraryCirculation} from '@/components/library-circulation';
 import {ScienceLabs} from '@/components/science-labs';
 import {DepartmentAssets} from '@/components/performing-arts-assets';
@@ -97,6 +98,7 @@ export default async function Page(){
     {id:'transport-incidents',label:'Transport incidents',href:'#transport-incident-inbox',icon:'shield'},
     {id:'medical-room-summary',label:'Medical Room activity',href:'#medical-room-summary',icon:'shield'},
     {id:'counselling-trends',label:'Counselling trends',href:'#counselling-leadership-trends',icon:'chat'}]:[]),
+  ...(office||principal?[{id:'announcement-approvals',label:office?'Announcement requests':'Announcement approvals',href:'#announcement-approvals',icon:'file'}]:[]),
   ...(account.hasCustomDepartment?[{id:'custom-department',label:'Department tools',href:'#custom-department',icon:'file'}]:[]),
   ...(alumni?[{id:'alumni-upcoming',label:'Upcoming events',href:'#alumni-upcoming',icon:'calendar'},
     {id:'alumni-register',label:'Directory & events',href:'#alumni-register',icon:'people'},
@@ -168,6 +170,7 @@ export default async function Page(){
  ]}/>}
   {account.hasCustomDepartment&&<CustomDepartmentWorkspace key={account.workspaceId} workspaceId={account.workspaceId}/>}
   {principal&&<><MedicalRoomSummary workspaceId={account.workspaceId} audience="principal"/><CounsellingLeadershipTrends workspaceId={account.workspaceId} audience="principal"/><TransportIncidentAlerts workspaceId={account.workspaceId} audience="principal"/><TransportIncidentInbox workspaceId={account.workspaceId} audience="principal"/><ApprovalsInbox workspaceId={account.workspaceId} view="principal"/><StorePurchases workspaceId={account.workspaceId} view="principal"/></>}
+  {(office||principal)&&<FamilyNoticeApprovalPanel workspaceId={account.workspaceId} view={office?'office':'principal'}/>}
   {admissions&&<AdmissionsBoard workspaceId={account.workspaceId}/>}
   {finance&&<><FinanceLedger workspaceId={account.workspaceId}/><StorePurchases workspaceId={account.workspaceId} view="finance"/></>}
   {library&&<LibraryCirculation workspaceId={account.workspaceId}/>}
