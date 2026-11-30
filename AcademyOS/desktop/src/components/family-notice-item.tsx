@@ -2,29 +2,25 @@
 
 import {useRef,useState} from 'react';
 import {ChevronDown} from 'lucide-react';
-import type {FamilyNoticeReceipt,FamilyPortalNotice} from '@/lib/family-portals';
+import type {FamilyNoticeReceipt,FamilyPortalNotice,NoticeReceiptAction} from '@/lib/family-portals';
 import {dateLabel} from '@/lib/teacher/model';
 import {Badge} from './ui';
-import {academicRequest} from './use-academic-resource';
 
-type Action='read'|'acknowledge';
-
-export function FamilyNoticeItem({notice,link,showYear,onReceipt}:{
-  notice:FamilyPortalNotice;link:string;showYear:boolean;onReceipt:(receipt:FamilyNoticeReceipt)=>void;
+export function NoticeItem({notice,showYear,recordReceipt,onReceipt}:{
+  notice:FamilyPortalNotice & {audienceLabel?:string};showYear:boolean;
+  recordReceipt:(action:NoticeReceiptAction)=>Promise<FamilyNoticeReceipt>;
+  onReceipt:(receipt:FamilyNoticeReceipt)=>void;
 }) {
-  const [busy,setBusy]=useState<Action|null>(null);
+  const [busy,setBusy]=useState<NoticeReceiptAction|null>(null);
   const summary=useRef<HTMLElement>(null);
-  const [failure,setFailure]=useState<{action:Action;message:string}|null>(null);
+  const [failure,setFailure]=useState<{action:NoticeReceiptAction;message:string}|null>(null);
 
-  async function record(action:Action) {
+  async function record(action:NoticeReceiptAction) {
     if (busy || (action==='read' ? notice.readAt : notice.acknowledgedAt)) return;
     setBusy(action);
     setFailure(null);
     try {
-      const result=await academicRequest<FamilyNoticeReceipt>('/api/family',{
-        method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(8000),
-        body:JSON.stringify({link,notice:notice.id,action}),
-      });
+      const result=await recordReceipt(action);
       onReceipt(result);
       if(action==='acknowledge')summary.current?.focus({preventScroll:true});
     } catch (error) {
@@ -38,7 +34,8 @@ export function FamilyNoticeItem({notice,link,showYear,onReceipt}:{
   return <li className="family-notice-item">
     <details onToggle={event=>{if(event.currentTarget.open)void record('read')}}>
       <summary ref={summary}>
-        <span><strong>{notice.title}</strong><small><time dateTime={notice.date}>{dateLabel(notice.date,showYear?{day:'numeric',month:'short',year:'numeric'}:undefined)}</time></small></span>
+        <span><strong>{notice.title}</strong><small><time dateTime={notice.date}>{dateLabel(notice.date,showYear?{day:'numeric',month:'short',year:'numeric'}:undefined)}</time>
+          {notice.audienceLabel&&<> · {notice.audienceLabel}</>}</small></span>
         <span className="family-notice-indicators">
           <span aria-live="polite"><Badge tone={notice.readAt?'neutral':'notice-new'}>{
             notice.acknowledgedAt?'Acknowledged':notice.readAt?'Read':'New'

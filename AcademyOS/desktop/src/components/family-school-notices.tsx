@@ -2,9 +2,9 @@
 
 import {useState,type FormEvent} from 'react';
 import {familyNoticeSearchLimit,type FamilyNoticeArchivePage,type FamilyNoticeReceipt,type FamilyPortalNotice} from '@/lib/family-portals';
-import {FamilyNoticeItem} from './family-notice-item';
+import {NoticeItem} from './family-notice-item';
 import {NoticeArchivePagination} from './notice-archive-pagination';
-import {useAcademicResource} from './use-academic-resource';
+import {academicRequest,useAcademicResource} from './use-academic-resource';
 
 export function FamilySchoolNotices({link,recent}:{link:string;recent:FamilyPortalNotice[]}) {
   const [archive,setArchive] = useState(false);
@@ -54,10 +54,13 @@ export function FamilySchoolNotices({link,recent}:{link:string;recent:FamilyPort
     </p>}
     {notices&&(notices.length ? <ul className="family-list">{notices.map(notice=>{
       const receipt=receipts[notice.id];
-      return <FamilyNoticeItem key={notice.id} notice={{
+      return <NoticeItem key={notice.id} notice={{
         ...notice,readAt:notice.readAt??receipt?.readAt??null,
         acknowledgedAt:notice.acknowledgedAt??receipt?.acknowledgedAt??null,
-      }} link={link} showYear={archive} onReceipt={value=>setReceipts(previous=>({...previous,[notice.id]:value}))}/>;
+      }} showYear={archive} recordReceipt={action=>academicRequest<FamilyNoticeReceipt>('/api/family',{
+        method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(8000),
+        body:JSON.stringify({link,notice:notice.id,action}),
+      })} onReceipt={value=>setReceipts(previous=>({...previous,[notice.id]:value}))}/>;
     })}</ul>:<p>{archive && (query||page>0) ? 'No notices match this search.' : 'Your school hasn’t shared any notices yet.'}</p>)}
     {archive&&<NoticeArchivePagination page={page} hasMore={resource.data?.hasMore} loading={resource.loading} onPageChange={setPage}/>}
   </section>;

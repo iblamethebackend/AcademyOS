@@ -97,10 +97,11 @@ export async function POST(request:NextRequest) {
   try {
     const scope = await academicScope(workspaceId,'director');
     if (scope.failure) return scope.failure;
-    const {error} = await scope.admin.rpc('academyos_change_family_notice',{
-      p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
-      p_id:id,p_action:action,p_title:title,p_body:body,p_kind:audienceKind,p_key:audienceKey,
-    });
+    const args = {p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
+      p_id:id,p_title:title,p_body:body};
+    const {error} = publishing && audienceKind==='department'
+      ? await scope.admin.rpc('academyos_publish_department_notice',{...args,p_department:audienceKey})
+      : await scope.admin.rpc('academyos_change_family_notice',{...args,p_action:action,p_kind:audienceKind,p_key:audienceKey});
     return error ? failure(error) : academicReply({saved:true});
   } catch (error) {
     return failure(error);

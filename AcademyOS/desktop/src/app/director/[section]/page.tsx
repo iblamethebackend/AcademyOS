@@ -22,6 +22,7 @@ import {CounsellingLeadershipTrends} from '@/components/counselling-leadership-t
 import {DirectorSportsSummary} from '@/components/sports-pe';
 import {DirectorMarks} from '@/components/director-marks';
 import {DirectorFamilyNotices} from '@/components/director-family-notices';
+import {DepartmentNoticeInbox} from '@/components/department-notice-inbox';
 import {FamilyNoticeApprovalPanel} from '@/components/family-notice-approval-panel';
 import {AdmissionsOverview} from '@/components/admissions-board';
 import {DirectorFeeOverview} from '@/components/fee-ledger';
@@ -75,6 +76,7 @@ export default async function Page({params,searchParams}:Props) {
     'medical-room': <MedicalRoomSummary workspaceId={workspaceId} audience="director"/>,
     'counselling-trends': <CounsellingLeadershipTrends workspaceId={workspaceId} audience="director"/>,
     'family-notices': <DirectorFamilyNotices workspaceId={workspaceId}/>,
+    'department-notices': <DepartmentNoticeInbox key={workspaceId} workspaceId={workspaceId}/>,
   };
   return <div className="director-page">
     <PageHeader title={page.label}/>

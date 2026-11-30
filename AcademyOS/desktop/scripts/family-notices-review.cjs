@@ -432,6 +432,102 @@ async function test() {
     }
     console.log('Family notice archive, literal search, pagination, recipient isolation and historical Director receipt counts passed.');
 
+    await db.exec('reset role');
+    await db.exec(readFileSync('supabase/migrations/20261203110000_department_notices.sql','utf8'));
+    const deptNotice=uuid(900),newDeptNotice=uuid(901),emptyDeptNotice=uuid(902),neverJoined=uuid(903);
+    const deptConfig={
+      ...updated,departments:[...updated.departments,{id:'academic',name:'Academics'},{id:'ops',name:'Operations'},{id:'empty',name:'Empty department'}],
+      members:updated.members.map(member=>({...member,
+        departmentId:['teacher','office','owner'].includes(member.id)?'academic':member.id==='otherOffice'?'ops':undefined,
+      })).concat({id:'pending-staff',name:'Pending teammate',email:'pending-staff@example.test',role:'Teacher',departmentId:'academic',status:'Invited'}),
+    };
+    await db.query('insert into auth.users values($1)',[neverJoined]);
+    await db.query("insert into public.academyos_invitations values($1,$2,'pending-staff','pending-staff@example.test','pending')",[school,neverJoined]);
+    await db.query('update public.academyos_workspaces set configuration=$2,revision=3 where id=$1',[school,deptConfig]);
+    await db.exec('set role service_role');
+
+    const publishDept=(id,department='academic',options={},title='Staff moderation schedule')=>
+      rpc('publish_department_notice',[...staff({revision:3,...options}),id,title,'Review the moderation procedure.',department]);
+    const inbox=(options={},page=0)=>rpc('read_department_notices',[...staff({revision:3,...options}),page]);
+    const response=(id,action,options={})=>rpc('record_department_notice_receipt',[...staff({revision:3,...options}),id,action]);
+    const teaching={user:teacher,member:'teacher'};
+    const frontOffice={user:office,member:'office'};
+    const operations={user:otherOffice,member:'otherOffice'};
+    const adminDirector={user:owner,member:'owner'};
+    const pendingStaff={user:neverJoined,member:'pending-staff'};
+    assert.ok((await directorArchive({revision:3})).audiences.some(a=>a.kind==='department'&&a.key==='academic'&&a.label==='Academics'));
+    await deny(publishDept(deptNotice,'academic',teaching),'42501');
+    await deny(publishDept(deptNotice,'academic',foreignScope),'22023');
+    await deny(publishDept(emptyDeptNotice,'empty'),'22023');
+    assert.equal((await directorArchive({query:'Staff moderation',revision:3})).notices.length,0);
+    await publishDept(deptNotice);
+    await publishDept(deptNotice);
+    await deny(publishDept(deptNotice,'academic',{},'Changed title'),'40001');
+    await deny(db.query('select * from public.academyos_department_notice_recipients'),'42501');
+    assert.deepEqual(noticeIds(await inbox(teaching)),[deptNotice]);
+    assert.deepEqual(noticeIds(await inbox(frontOffice)),[deptNotice]);
+    assert.deepEqual(noticeIds(await inbox(adminDirector)),[deptNotice]);
+    assert.deepEqual(noticeIds(await inbox(operations)),[]);
+    assert.deepEqual(noticeIds(await inbox(pendingStaff)),[]);
+    assert.deepEqual(noticeIds(await inbox(foreignScope)),[]);
+    assert.deepEqual(noticeIds(await familyArchive(studentLink,{user:studentUser,mail:studentEmail,revision:3,query:'moderation'})),[]);
+    assert.ok(!(await ids(linkIds.kai,guardian,email,3)).includes(deptNotice));
+    await deny(record(deptNotice,linkIds.kai,{revision:3}),'42501');
+    await deny(response(deptNotice,'read',operations),'42501');
+    await deny(response(deptNotice,'acknowledge',foreignScope),'42501');
+    await deny(response(schoolwide,'read',teaching),'42501');
+    await deny(response(deptNotice,'read',{user:teacher,member:'office'}),'42501');
+    const staffRead=await response(deptNotice,'read',teaching);
+    assert.ok(staffRead.readAt);
+    assert.equal(staffRead.acknowledgedAt,null);
+    const staffAck=await response(deptNotice,'acknowledge',frontOffice);
+    assert.equal(staffAck.acknowledgedAt,staffAck.readAt);
+    assert.deepEqual(await response(deptNotice,'acknowledge',frontOffice),staffAck);
+    assert.equal((await inbox(frontOffice)).notices[0].acknowledgedAt,staffAck.acknowledgedAt);
+    const directorEntry=(await directorArchive({query:'Staff moderation',revision:3})).notices[0];
+    assert.equal(directorEntry.audienceLabel,'Department: Academics');
+    assert.equal(directorEntry.readCount,2);
+    assert.equal(directorEntry.acknowledgedCount,1);
+    const directorReport=await report(deptNotice,{revision:3});
+    assert.equal(directorReport.readCount,2);
+    assert.equal(directorReport.acknowledgedCount,1);
+    assert.deepEqual(directorReport.receipts.find(row=>row.memberId==='office'),{
+      ...staffAck,memberId:'office',role:'staff',staffName:'Front Office team',email:'office@test.example',
+    });
+    assert.equal((await report(schoolwide,{revision:3})).readCount,28);
+
+    await db.exec('reset role');
+    const changedDepartments={...deptConfig,members:deptConfig.members.map(member=>member.id==='teacher'?{...member,departmentId:'ops'}:
+      member.id==='otherOffice'?{...member,departmentId:'academic'}:member)};
+    await db.query('update public.academyos_workspaces set configuration=$2,revision=4 where id=$1',[school,changedDepartments]);
+    await db.query("update public.academyos_invitations set status='revoked' where workspace_id=$1 and member_id='office'",[school]);
+    await db.exec('set role service_role');
+    const newScope=options=>({...options,revision:4});
+    assert.deepEqual(noticeIds(await inbox(newScope(teaching))),[]);
+    assert.deepEqual(noticeIds(await inbox(newScope(operations))),[]);
+    await deny(inbox(newScope(frontOffice)),'42501');
+    await deny(response(deptNotice,'acknowledge',newScope(teaching)),'42501');
+    await publishDept(deptNotice,'academic',newScope({}));
+    assert.deepEqual(noticeIds(await inbox(newScope(operations))),[]);
+    await publishDept(newDeptNotice,'academic',newScope({}),'New staff notice');
+    assert.deepEqual(noticeIds(await inbox(newScope(operations))),[newDeptNotice]);
+    await withdraw(deptNotice,newScope({}));
+    assert.deepEqual(noticeIds(await inbox(newScope(adminDirector))),[newDeptNotice]);
+    await deny(response(deptNotice,'read',newScope(adminDirector)),'42501');
+    const pulled=(await directorArchive({query:'Staff moderation',status:'withdrawn',revision:4})).notices[0];
+    assert.equal(pulled.id,deptNotice);
+    assert.equal(pulled.readCount,2);
+    assert.equal(pulled.acknowledgedCount,1);
+    for(const role of ['anon','authenticated']){
+      await db.exec('reset role; set role '+role);
+      await deny(inbox(newScope(operations)),'42501');
+      await deny(response(newDeptNotice,'read',newScope(operations)),'42501');
+      await deny(publishDept(emptyDeptNotice),'42501');
+      await deny(db.query('select * from public.academyos_department_notice_recipients'),'42501');
+    }
+    console.log('Department-only delivery, saved recipients, revocation and reassignment, receipt isolation and archive counts passed.');
+
+
 
   } finally {
     await db.close();

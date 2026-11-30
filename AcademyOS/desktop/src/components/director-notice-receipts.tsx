@@ -32,10 +32,10 @@ export function DirectorNoticeReceipts({workspaceId,notice,returnFocus,onClose}:
           <button className="button" type="button" disabled={loading} onClick={reload}>Refresh</button>
         </div>
         {data.receipts.length>0?<ul className="family-list" aria-label="Readers">
-          {data.receipts.map(receipt=><li key={receipt.linkId} className="family-notice-receipt-row">
+          {data.receipts.map(receipt=><li key={receipt.role==='staff'?receipt.memberId:receipt.linkId} className="family-notice-receipt-row">
             <div>
-              <strong>{receipt.email}</strong>
-              <small>{familyRoleLabels[receipt.role]} · {receipt.studentName||'Student record unavailable'}</small>
+              {receipt.role==='staff'?<><strong>{receipt.staffName}</strong><small>{receipt.email}</small></>:
+                <><strong>{receipt.email}</strong><small>{familyRoleLabels[receipt.role]} · {receipt.studentName||'Student record unavailable'}</small></>}
             </div>
             <div>
               <small>Read <time dateTime={receipt.readAt}>{formatter.format(new Date(receipt.readAt))}</time></small>

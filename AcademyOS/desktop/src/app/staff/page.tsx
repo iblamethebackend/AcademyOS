@@ -16,6 +16,7 @@ import {StaffCertificates} from '@/components/certificate-requests';
 import {StaffReportCards} from '@/components/report-cards';
 import {ApprovalsInbox} from '@/components/approvals-inbox';
 import {FamilyNoticeApprovalPanel} from '@/components/family-notice-approval-panel';
+import {DepartmentNoticeInbox} from '@/components/department-notice-inbox';
 import {LibraryCirculation} from '@/components/library-circulation';
 import {ScienceLabs} from '@/components/science-labs';
 import {DepartmentAssets} from '@/components/performing-arts-assets';
@@ -94,6 +95,7 @@ export default async function Page(){
  const reports=account.member.role==='Examinations'?'exams':account.member.role==='Principal'?'principal':null;
  const certificates=office?'office':finance?'finance':library?'library':account.member.role==='Principal'?'principal':null;
  return <StaffWorkspaceFrame workspaceId={account.workspaceId} school={account.school} session={account.academicYear} name={account.member.name} role={account.member.role} anchors={[
+  {id:'department-notices',label:'Department notices',href:'#department-notices',icon:'file'},
   ...(principal?[{id:'approvals',label:'Approvals inbox',href:'#approvals-inbox',icon:'check'},
     {id:'transport-incidents',label:'Transport incidents',href:'#transport-incident-inbox',icon:'shield'},
     {id:'medical-room-summary',label:'Medical Room activity',href:'#medical-room-summary',icon:'shield'},
@@ -168,6 +170,7 @@ export default async function Page(){
  {label:'Assigned classes',value:account.classes.length,note:account.department},
  {label:'Open tasks',value:account.tasks.filter(t=>t.status!=='Completed').length,note:'Work awaiting completion'},
  ]}/>}
+  <DepartmentNoticeInbox key={'notices-'+account.workspaceId} workspaceId={account.workspaceId}/>
   {account.hasCustomDepartment&&<CustomDepartmentWorkspace key={account.workspaceId} workspaceId={account.workspaceId}/>}
   {principal&&<><MedicalRoomSummary workspaceId={account.workspaceId} audience="principal"/><CounsellingLeadershipTrends workspaceId={account.workspaceId} audience="principal"/><TransportIncidentAlerts workspaceId={account.workspaceId} audience="principal"/><TransportIncidentInbox workspaceId={account.workspaceId} audience="principal"/><ApprovalsInbox workspaceId={account.workspaceId} view="principal"/><StorePurchases workspaceId={account.workspaceId} view="principal"/></>}
   {(office||principal)&&<FamilyNoticeApprovalPanel workspaceId={account.workspaceId} view={office?'office':'principal'}/>}

@@ -106,6 +106,7 @@ export function DirectorFamilyNotices({workspaceId}:{workspaceId:string}) {
         </div>
         {selectedAudience && <p className="family-notice-recipients muted">{
           selectedAudience.kind==='school'?'All linked parents and students will see this notice after approval.':
+          selectedAudience.kind==='department'?<>Active staff assigned to <strong>{selectedAudience.label}</strong> will receive this notice.</>:
             <>Students in <strong>{selectedAudience.label}</strong> and their linked guardians can see this notice.</>
         }</p>}
         <Field label="Notice title"><input required minLength={3} maxLength={120} value={title} onChange={event=>setTitle(event.target.value)}/></Field>

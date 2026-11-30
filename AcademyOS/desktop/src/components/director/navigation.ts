@@ -36,6 +36,7 @@ export const directorGroups = [
   ]},
   {items:[
     {id:'approvals-inbox',label:'Approvals inbox',href:'/director/approvals-inbox',icon:Inbox,legacy:['approvals-inbox','approvals']},
+    {id:'department-notices',label:'Department inbox',href:'/director/department-notices',icon:Megaphone,legacy:[]},
     {id:'my-leave',label:'My leave',href:'/director/my-leave',icon:CalendarDays,legacy:[]},
     {id:'my-payslips',label:'My payslips',href:'/director/my-payslips',icon:FileText,legacy:[]},
   ]},

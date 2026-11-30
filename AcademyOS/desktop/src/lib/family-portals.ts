@@ -6,13 +6,18 @@ export type FamilyChoice = {id:string; role:FamilyRole; school:string; student:F
 export type FamilyPeriod = {id:string; subject:string; startsAt:string; endsAt:string; room:string; teacher:string; covered:boolean};
 export type FamilyNotice = {id:string; title:string; body:string; date:string};
 export type FamilyNoticeReceipt = {readAt:string|null; acknowledgedAt:string|null};
+export type NoticeReceiptAction = 'read'|'acknowledge';
 export type FamilyPortalNotice = FamilyNotice & FamilyNoticeReceipt;
+type NoticeReader = {email:string;readAt:string;acknowledgedAt:string|null} & (
+  {linkId:string;role:FamilyRole;studentName:string|null} |
+  {memberId:string;role:'staff';staffName:string}
+);
 export type FamilyNoticeReceiptsView = {
   readCount:number; acknowledgedCount:number; hasMore:boolean; timezone:string;
-  receipts:{linkId:string; email:string; role:FamilyRole; studentName:string|null; readAt:string; acknowledgedAt:string|null}[];
+  receipts:NoticeReader[];
 };
 export const familyNoticeAudienceLabels = {
-  school:'Whole school',campus:'Campus',grade:'Grade',section:'Section',group:'Custom group',
+  school:'Whole school',campus:'Campus',grade:'Grade',section:'Section',group:'Custom group',department:'Department',
 } as const;
 export type FamilyNoticeAudienceKind = keyof typeof familyNoticeAudienceLabels;
 export type FamilyNoticeAudience = {kind:FamilyNoticeAudienceKind; key:string|null; label:string};
@@ -24,6 +29,7 @@ export const familyNoticeSearchLimit = 120;
 export const familyNoticeArchiveLastPage = 10000;
 export type FamilyNoticeArchiveStatus = 'all'|'published'|'withdrawn';
 export type FamilyNoticeArchivePage<T> = {notices:T[];hasMore:boolean};
+export type DepartmentNotice = FamilyPortalNotice & {audienceLabel:string};
 export type FamilyNoticeArchiveEntry = FamilyNotice & {
   audienceLabel:string; withdrawnDate:string|null; readCount:number; acknowledgedCount:number;
 };
