@@ -1,7 +1,5 @@
 'use client';
 
-import './workspace-mac.css';
-
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
