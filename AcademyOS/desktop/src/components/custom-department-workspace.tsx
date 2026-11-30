@@ -4,6 +4,7 @@ import {useEffect,useRef,useState,type FormEvent,type RefObject} from 'react';
 import {approvalRequestStatuses,customStatuses,customToolKeys,inventoryConditions,loanRecipients,maxStockQuantity,type CustomBooking,type CustomDepartmentSnapshot,type CustomRecord,type CustomRecordTool,type CustomTool,type PipelineStage,type TicketAssignee} from '@/lib/custom-department';
 import {ticketPriorities,type ItTicket} from '@/lib/school-it';
 import {BookingAgenda,BookingEditor,type BookingEditorState} from './custom-department-bookings';
+import {ComplianceEditor,ComplianceHistoryDialog,ComplianceRecordSummary,type ComplianceEditorState} from './custom-department-compliance';
 import {CustomDepartmentRequestApprovals} from './custom-department-request-approvals';
 import {WorkspaceSummary} from './role-dashboard/workspace-summary';
 import {Badge,Field,Modal} from './ui';
@@ -12,7 +13,7 @@ import './performing-arts-assets.css';
 import './custom-department-workspace.css';
 
 const endpoint='/api/staff/custom-department';
-const itemNames={register:'record',requests:'request',inventory:'item',loans:'loan',bookings:'booking',pipeline:'case',approvals:'request',tickets:'ticket'} as const;
+const itemNames={register:'record',requests:'request',inventory:'item',loans:'loan',bookings:'booking',pipeline:'case',approvals:'request',tickets:'ticket',compliance:'compliance item'} as const;
 const dateLabel=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeZone:'UTC'});
 type Campus=CustomDepartmentSnapshot['campuses'][number];
 type Editor={id:string;record?:CustomRecord;campus:Campus;label:string}&(
@@ -31,6 +32,7 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
   const [editor,setEditor]=useState<Editor>();
   const [movement,setMovement]=useState<Movement>();
   const [bookingEditor,setBookingEditor]=useState<BookingEditorState>();
+  const [complianceEditor,setComplianceEditor]=useState<ComplianceEditorState>();
   const [notice,setNotice]=useState('');
   const [lastCampuses,setLastCampuses]=useState<Campus[]>([]);
   const returnFocus=useRef<HTMLButtonElement|null>(null);
@@ -51,7 +53,7 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
   useEffect(()=>{if(data)setLastCampuses(data.campuses)},[data]);
 
   function open(button:HTMLButtonElement,record?:CustomRecord){
-    if(!selected||!data||data.tool==='loans'||data.tool==='bookings'||data.tool==='approvals'||!canEdit)return;
+    if(!selected||!data||data.tool==='loans'||data.tool==='bookings'||data.tool==='approvals'||data.tool==='compliance'||!canEdit)return;
     returnFocus.current=button;
     setNotice('');
     const context={id:record?.id??crypto.randomUUID(),record,campus:selected,label:data.tools[data.tool]??''};
@@ -75,6 +77,14 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
     setNotice('');
     setBookingEditor({id:booking?.id??crypto.randomUUID(),campus:selected,today:data.today,
       resources:data.calendar.resources,booking});
+  }
+
+  function openCompliance(button:HTMLButtonElement,action:ComplianceEditorState['action'],record?:CustomRecord){
+    if(!selected||!data?.today||!canEdit)return;
+    returnFocus.current=button;
+    setNotice('');
+    setComplianceEditor({id:record?.id??crypto.randomUUID(),record,campus:selected,today:data.today,action,
+      eventId:action==='record'?crypto.randomUUID():undefined});
   }
 
   function switchCampus(value:string){
@@ -106,6 +116,10 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
           {label:'Open tickets',value:data.counts.openTickets??0,note:'Includes tickets in progress'},
           {label:'Urgent tickets',value:data.counts.urgentTickets??0,note:'Awaiting resolution'},
         ]:[]),
+        ...(data.tools.compliance&&selected?[
+          {label:'Compliance due soon',value:data.counts.complianceDueSoon??0,note:'Due today or within 30 days'},
+          {label:'Compliance overdue',value:data.counts.complianceOverdue??0,note:'Past the due date'},
+        ]:[]),
       ]:[]}/>
     <section className="arts-assets" aria-labelledby="custom-records-title" aria-busy={loading}>
       <header className="arts-assets-heading">
@@ -117,7 +131,7 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
               onClick={event=>openBooking(event.currentTarget)}>Book a slot</button>
             :<button type="button" className="button primary"
               disabled={!canEdit||(data.tool==='pipeline'&&!data.pipelineStages?.length)}
-              onClick={event=>open(event.currentTarget)}>Add {itemWord}</button>)}
+              onClick={event=>data.tool==='compliance'?openCompliance(event.currentTarget,'edit'):open(event.currentTarget)}>Add {itemWord}</button>)}
       </header>
       {loading&&!data&&<p role="status" className="arts-assets-message">Loading department records…</p>}
       {error&&<div role="alert" className="arts-assets-message">
@@ -162,7 +176,7 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
               {record.notes&&<p className="custom-department-notes">{record.notes}</p>}
               {record.ticket?.resolution&&<p className="custom-department-notes"><strong>Resolution</strong> {record.ticket.resolution}</p>}
               {record.loan&&<p>{loanRecipients[record.loan.recipientType]} · {record.loan.recipient} · Quantity {record.loan.quantity}</p>}
-              {record.dueOn&&<p>Due <time dateTime={record.dueOn}>{dateLabel.format(new Date(record.dueOn))}</time></p>}
+              {record.dueOn&&<p>{record.compliance&&record.status==='expiry'?'Expires':'Due'} <time dateTime={record.dueOn}>{dateLabel.format(new Date(record.dueOn))}</time></p>}
               {record.loan?.returnedOn&&<p>Returned <time dateTime={record.loan.returnedOn}>
                 {dateLabel.format(new Date(record.loan.returnedOn))}
               </time></p>}
@@ -174,17 +188,28 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
               <div className="custom-department-badges">
                 {record.ticket&&<Badge tone={record.ticket.priority==='urgent'?'rose':
                   record.ticket.priority==='high'?'sand':'neutral'}>{ticketPriorities[record.ticket.priority]} priority</Badge>}
-                {record.loan?.overdue?<Badge tone="rose">Overdue</Badge>:record.stock?.low?<Badge tone="sand">Low stock</Badge>:
+                {record.compliance?<ComplianceRecordSummary record={record}/>:record.loan?.overdue?<Badge tone="rose">Overdue</Badge>:record.stock?.low?<Badge tone="sand">Low stock</Badge>:
                   <Badge tone={['active','resolved'].includes(record.status)?'sage':record.status==='new'?'sand':'neutral'}>
                     {data.tool==='pipeline'?stageNames.get(record.status):
                       data.tool==='requests'&&Object.hasOwn(approvalRequestStatuses,record.status)?
                         approvalRequestStatuses[record.status as keyof typeof approvalRequestStatuses]:
-                        data.tool!=='bookings'&&data.tool!=='approvals'&&(customStatuses[data.tool] as Record<string,string>)[record.status]}
+                        data.tool!=='bookings'&&data.tool!=='approvals'&&data.tool!=='compliance'&&(customStatuses[data.tool] as Record<string,string>)[record.status]}
                   </Badge>}
               </div>
             </div>
-            <div className="custom-department-row-actions">
-              {record.loan?record.status==='issued'&&<button type="button" className="button" disabled={!canEdit}
+            <div className={'custom-department-row-actions'+(record.compliance?' custom-compliance-actions':'')}>
+              {record.compliance?<>
+                <button type="button" className="button" disabled={!canEdit}
+                  aria-label={(record.status==='expiry'?'Record renewal for ':'Record result for ')+record.title}
+                  onClick={event=>openCompliance(event.currentTarget,'record',record)}>
+                  {record.status==='expiry'?'Record renewal':'Record result'}
+                </button>
+                {record.compliance.latest&&<button type="button" className="button" disabled={!canEdit}
+                  aria-label={'View history for '+record.title}
+                  onClick={event=>openCompliance(event.currentTarget,'history',record)}>History</button>}
+                <button type="button" className="button" disabled={!canEdit} aria-label={'Edit '+record.title}
+                  onClick={event=>openCompliance(event.currentTarget,'edit',record)}>Edit</button>
+              </>:record.loan?record.status==='issued'&&<button type="button" className="button" disabled={!canEdit}
                 aria-label={'Record return for '+record.title+' issued to '+record.loan.recipient}
                 onClick={event=>openMovement(event.currentTarget,'return',record)}>Record return</button>:
                 <>
@@ -217,6 +242,15 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
         setNotice(movement.action==='issue'?'Stock issued.':'Return recorded.');
         setMovement(undefined);reload();
       }}/>}
+    {complianceEditor&&(complianceEditor.action==='history'?
+      <ComplianceHistoryDialog workspaceId={workspaceId} editor={complianceEditor} endpoint={endpoint}
+        returnFocus={returnFocus} onClose={()=>setComplianceEditor(undefined)}/>:
+      <ComplianceEditor workspaceId={workspaceId} editor={complianceEditor} endpoint={endpoint} returnFocus={returnFocus}
+        onClose={()=>{setComplianceEditor(undefined);reload()}} onSaved={()=>{
+          setNotice(complianceEditor.action==='edit'?'Compliance item saved.':
+            complianceEditor.record?.status==='expiry'?'Renewal recorded.':'Inspection result recorded.');
+          setComplianceEditor(undefined);setQuery('');setInput('');setPage(0);reload();
+        }}/>)}
     {bookingEditor&&<BookingEditor workspaceId={workspaceId} editor={bookingEditor} endpoint={endpoint} returnFocus={returnFocus}
       onClose={()=>{setBookingEditor(undefined);reload()}} onSaved={()=>{
         setNotice(bookingEditor.booking?'Booking cancelled.':'Slot booked.');

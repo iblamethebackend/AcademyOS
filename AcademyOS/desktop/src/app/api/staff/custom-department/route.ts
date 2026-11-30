@@ -2,7 +2,7 @@ import type {NextRequest} from 'next/server';
 import {isSameOrigin} from '@/lib/request-origin';
 import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
 import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {customStatuses,inventoryConditions,isCustomTool,loanRecipients,maxStockQuantity} from '@/lib/custom-department';
+import {complianceKinds,customStatuses,inspectionResults,inventoryConditions,isCustomTool,loanRecipients,maxStockQuantity} from '@/lib/custom-department';
 import {ticketPriorities,ticketStatuses} from '@/lib/school-it';
 import {workspaceIdPattern} from '@/lib/workspace-roles';
 
@@ -35,18 +35,20 @@ export async function GET(request:NextRequest){
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),campus=params.get('campus');
   const tool=params.get('tool'),query=text(params.get('query')??'',100);
+  const complianceId=params.get('complianceHistory');
   const page=params.get('page')??'0';
   if(!uuid(workspaceId)||(campus!==null&&(!text(campus,64,true)||campus!==campus.trim()))||
-    (tool!==null&&!isCustomTool(tool))||query===null||!/^\d{1,6}$/.test(page)||Number(page)>100000){
+    (tool!==null&&!isCustomTool(tool))||(complianceId!==null&&(!uuid(complianceId)||!campus))||query===null||!/^\d{1,6}$/.test(page)||Number(page)>100000){
     return academicReply({error:'Choose a valid campus, tool and search.'},400);
   }
   try{
     const scope=await academicScope(workspaceId,'staff');
     if(scope.failure)return scope.failure;
-    const {data,error}=await scope.admin.rpc('academyos_read_custom_department',{
-      p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
-      p_campus:campus,p_tool:tool,p_query:query,p_page:Number(page),
-    });
+    const base={p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
+      p_campus:campus,p_page:Number(page)};
+    const {data,error}=complianceId
+      ?await scope.admin.rpc('academyos_read_custom_department_compliance_history',{...base,p_id:complianceId})
+      :await scope.admin.rpc('academyos_read_custom_department',{...base,p_tool:tool,p_query:query});
     return error?failure(error):academicReply(data);
   }catch(error){return failure(error)}
 }
@@ -118,8 +120,8 @@ async function changeCase(body:Record<string,unknown>){
 async function saveTicket(body:Record<string,unknown>){
   const {workspaceId,campusId,id,revision,priority,status,assigneeId}=body;
   const title=text(body.title,120,true);
-  const description=ticketText(body.description);
-  const resolution=status==='resolved'?ticketText(body.resolution):null;
+  const description=recordNotes(body.description);
+  const resolution=status==='resolved'?recordNotes(body.resolution):null;
   if(!uuid(workspaceId)||!uuid(id)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||
     typeof revision!=='number'||!Number.isInteger(revision)||revision<0||revision>=2147483647||
     typeof priority!=='string'||!Object.hasOwn(ticketPriorities,priority)||
@@ -140,10 +142,38 @@ async function saveTicket(body:Record<string,unknown>){
   }catch(error){return failure(error)}
 }
 
-function ticketText(value:unknown){
+function recordNotes(value:unknown){
   if(typeof value!=='string'||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value))return null;
   const clean=value.trim();
   return clean.length<=1200?clean:null;
+}
+
+async function saveCompliance(body:Record<string,unknown>){
+  const {workspaceId,campusId,id,revision,action,kind,dueOn,eventId,recordedOn,result}=body;
+  const editing=action==='save_compliance';
+  const title=editing?text(body.title,120,true):null;
+  const reference=editing?text(body.reference,80):null;
+  const notes=recordNotes(body.notes);
+  if(!uuid(workspaceId)||!uuid(id)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||
+    typeof revision!=='number'||!Number.isInteger(revision)||revision<0||revision>=2147483647||
+    typeof kind!=='string'||!Object.hasOwn(complianceKinds,kind)||notes===null||
+    (dueOn!==null&&!dateValid(dueOn))||
+    (editing?(!title||reference===null||((!revision||kind==='expiry')&&dueOn===null)):
+      (!revision||!uuid(eventId)||!dateValid(recordedOn)||
+        (kind==='expiry'?(dueOn===null||result!==null):
+          (typeof result!=='string'||!Object.hasOwn(inspectionResults,result)||(result!=='passed'&&dueOn===null)))))){
+    return academicReply({error:'Check the compliance item, dates and result.'},400);
+  }
+  try{
+    const scope=await academicScope(workspaceId,'staff');
+    if(scope.failure)return scope.failure;
+    const {error}=await scope.admin.rpc('academyos_save_custom_department_compliance',{
+      p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
+      p_campus:campusId,p_id:id,p_expected:revision,p_kind:kind,p_title:title,p_reference:reference,p_notes:notes,
+      p_due_on:dueOn,p_event_id:editing?null:eventId,p_recorded_on:editing?null:recordedOn,p_result:editing?null:result,
+    });
+    return error?failure(error):academicReply({saved:true});
+  }catch(error){return failure(error)}
 }
 
 export async function POST(request:NextRequest){
@@ -153,9 +183,10 @@ export async function POST(request:NextRequest){
   if(body?.action==='book'||body?.action==='cancel_booking')return changeBooking(body);
   if(body?.action==='add_case'||body?.action==='move_case')return changeCase(body);
   if(body?.action==='save_ticket')return saveTicket(body);
+  if(body?.action==='save_compliance'||body?.action==='record_compliance')return saveCompliance(body);
   const {workspaceId,campusId,tool,id,revision,status,notes,dueOn}=body??{};
   const title=text(body?.title,120,true),reference=text(body?.reference,80);
-  if(!uuid(workspaceId)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||!isCustomTool(tool)||tool==='loans'||tool==='bookings'||tool==='pipeline'||tool==='approvals'||tool==='tickets'||
+  if(!uuid(workspaceId)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||!isCustomTool(tool)||tool==='loans'||tool==='bookings'||tool==='pipeline'||tool==='approvals'||tool==='tickets'||tool==='compliance'||
     !uuid(id)||!Number.isInteger(revision)||revision<0||revision>=2147483647||!title||reference===null||
     typeof status!=='string'||!Object.hasOwn(customStatuses[tool],status)||
     typeof notes!=='string'||notes.length>1200||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(notes)||

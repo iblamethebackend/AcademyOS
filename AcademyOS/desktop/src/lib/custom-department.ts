@@ -1,7 +1,7 @@
 import {ticketStatuses,type ticketPriorities} from './school-it';
 
 export const departmentStaffRole='Department staff';
-export const customToolNames={register:'Record register',requests:'Request tracker',inventory:'Inventory',loans:'Issue and Return',bookings:'Booking Calendar',pipeline:'Pipeline',approvals:'Request Approvals',tickets:'Ticketing'} as const;
+export const customToolNames={register:'Record register',requests:'Request tracker',inventory:'Inventory',loans:'Issue and Return',bookings:'Booking Calendar',pipeline:'Pipeline',approvals:'Request Approvals',tickets:'Ticketing',compliance:'Compliance Tracker'} as const;
 export type CustomTool=keyof typeof customToolNames;
 export type CustomTools=Partial<Record<CustomTool,string>>;
 export const customToolKeys=Object.keys(customToolNames) as CustomTool[];
@@ -11,7 +11,7 @@ const configurationId=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 export const maxBookingResources=100;
 export type BookingResource={id:string;name:string;campusId:string};
 export type CustomBooking={id:string;title:string;resourceName:string;date:string;startsAt:string;endsAt:string;canCancel:boolean};
-export type CustomRecordTool=Exclude<CustomTool,'loans'|'bookings'|'pipeline'|'approvals'>;
+export type CustomRecordTool=Exclude<CustomTool,'loans'|'bookings'|'pipeline'|'approvals'|'compliance'>;
 
 export function validBookingResources(value:unknown,campusIds:Set<string>):value is BookingResource[]{
   if(!Array.isArray(value)||value.length>maxBookingResources)return false;
@@ -97,14 +97,25 @@ export type CustomTicket={
 };
 export type TicketAssignee={id:string;name:string};
 
+export const complianceKinds={expiry:'Expiry',inspection:'Inspection'} as const;
+export const inspectionResults={passed:'Passed',needs_follow_up:'Needs follow-up',failed:'Failed'} as const;
+export type ComplianceKind=keyof typeof complianceKinds;
+export type InspectionResult=keyof typeof inspectionResults;
+export type ComplianceEvent={
+  id:string;recordedOn:string;previousDueOn:string|null;nextDueOn:string|null;recordedBy:string;
+  result:InspectionResult|null;notes:string;
+};
+export type ComplianceHistory={events:ComplianceEvent[];hasMore:boolean};
+export type ComplianceState={timing:'overdue'|'due_soon'|'scheduled'|'completed';latest:ComplianceEvent|null};
+
 export type CustomRecord={
   id:string;title:string;status:string;dueOn:string|null;
 }&({
   reference:string;notes:string;revision:number;
   stock?:{quantity:number;minimum:number;condition:InventoryCondition;low:boolean};
-  loan?:undefined;ticket?:CustomTicket;
+  loan?:undefined;ticket?:CustomTicket;compliance?:ComplianceState;
 }|{
-  reference?:never;notes?:never;revision?:never;stock?:never;ticket?:never;
+  reference?:never;notes?:never;revision?:never;stock?:never;ticket?:never;compliance?:never;
   loan:{recipientType:keyof typeof loanRecipients;recipient:string;quantity:number;overdue:boolean;returnedOn:string|null};
 });
 export type CustomDepartmentSnapshot={
@@ -113,5 +124,5 @@ export type CustomDepartmentSnapshot={
   calendar?:{resources:BookingResource[];bookings:CustomBooking[]};
   pipelineStages?:PipelineStageCount[];
   ticketAssignees?:TicketAssignee[];
-  counts:{active:number;open:number;lowStock:number;issued:number;overdue:number;bookingsToday?:number;openTickets?:number;urgentTickets?:number};
+  counts:{active:number;open:number;lowStock:number;issued:number;overdue:number;bookingsToday?:number;openTickets?:number;urgentTickets?:number;complianceDueSoon?:number;complianceOverdue?:number};
 };

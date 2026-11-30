@@ -172,3 +172,13 @@
   flex-wrap: wrap;
   gap: 6px;
 }
+
+.custom-compliance-result {
+  flex-basis: 100%;
+}
+
+@media (max-width: 520px) {
+  .custom-department-list > li:has(.custom-compliance-actions) {
+    flex-direction: column;
+  }
+}

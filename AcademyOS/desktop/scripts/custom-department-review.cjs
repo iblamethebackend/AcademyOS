@@ -675,6 +675,95 @@ async function test(){
     await setConfig(ticketsOnly,31);
     assert.equal((await read({revision:31})).tool,'tickets');
     console.log('Ticketing priority, assignment, resolution, campus isolation, and data preservation passed.');
+
+    await db.exec('reset role');
+    await db.exec(readFileSync('supabase/migrations/20261203050000_custom_department_compliance.sql','utf8'));
+    const complianceConfig=structuredClone(ticketConfig);
+    for(const department of complianceConfig.departments)department.customTools.compliance='Compliance Tracker';
+    const otherComplianceConfig=structuredClone(remoteTicketConfig);
+    otherComplianceConfig.departments[0].customTools.compliance='Compliance Tracker';
+    await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[other,otherComplianceConfig]);
+    await setConfig(complianceConfig,32);
+    const northCompliance={revision:32};
+    const southCompliance={...northCompliance,member:'south',campus:'south'};
+    const officeCompliance={...northCompliance,member:'otherDept'};
+    const remoteCompliance={workspace:other,revision:1};
+    const list=(opts=northCompliance,query='')=>read(opts,'compliance',query);
+    const schoolDate=(await list()).today;
+    const {rows:[dates]}=await db.query(
+      'select ($1::date-1)::text as past,($1::date+1)::text as tomorrow,($1::date+30)::text as soon,($1::date+31)::text as later,($1::date+365)::text as renewed',[schoolDate]);
+    const persist=(id,revision,kind,dueOn,options=northCompliance,fields={})=>rpc('save_custom_department_compliance',
+      [id,revision,kind,fields.title??'Equipment certificate',fields.reference??'C-01',fields.notes??'',dueOn,null,null,null],options);
+    const activity=(id,revision,kind,dueOn,eventId,result=null,options=northCompliance,on=schoolDate,notes='Reviewed on site.')=>
+      rpc('save_custom_department_compliance',[id,revision,kind,null,null,notes,dueOn,eventId,on,result],options);
+    const log=(id,options=northCompliance,page=0)=>rpc('read_custom_department_compliance_history',[id,page],options);
+    const [cert,inspection,oneOff,southItem,officeItem,remoteItem,invalidItem]=[uuid(800),uuid(801),uuid(802),uuid(803),uuid(804),uuid(805),uuid(806)];
+    const [renewal,failedInspection,followUp,passedInspection]=[uuid(810),uuid(811),uuid(812),uuid(813)];
+    await deny(persist(invalidItem,0,'expiry',null),'22023');
+    await deny(persist(invalidItem,0,'inspection',null),'22023');
+    await deny(persist(invalidItem,0,'expiry',schoolDate,{...ownerOnly,revision:32}));
+    await deny(persist(invalidItem,0,'expiry',schoolDate,{...northCompliance,campus:'south'}));
+    await deny(list({...northCompliance,campus:'south'}));
+    await persist(cert,0,'expiry',dates.past);
+    await persist(cert,0,'expiry',dates.past);
+    await persist(inspection,0,'inspection',schoolDate,northCompliance,{title:'Fire exit inspection'});
+    await persist(oneOff,0,'inspection',dates.soon,northCompliance,{title:'One-off inspection'});
+    await persist(southItem,0,'expiry',dates.past,southCompliance);
+    await persist(officeItem,0,'expiry',dates.past,officeCompliance);
+    await persist(remoteItem,0,'expiry',dates.past,remoteCompliance);
+    for(const id of [southItem,officeItem,remoteItem]){
+      await deny(log(id));
+      await deny(persist(id,1,'expiry',schoolDate),'40001');
+    }
+    assert.deepEqual((await list()).records.map(row=>row.id),[cert,inspection,oneOff]);
+    assert.deepEqual((await list(southCompliance)).records.map(row=>row.id),[southItem]);
+    assert.equal((await list()).records[0].revision,1);
+    assert.equal((await list()).counts.complianceOverdue,1);
+    assert.equal((await list()).counts.complianceDueSoon,2);
+    assert.equal((await read(northCompliance,'tickets')).counts.complianceDueSoon,2);
+    assert.equal((await list(northCompliance,'no results')).counts.complianceOverdue,1);
+    assert.deepEqual((await list({member:'noCampus',campus:null,revision:32})).records,[]);
+    assert.equal((await list()).records[0].compliance.timing,'overdue');
+    assert.equal((await list()).records[2].compliance.timing,'due_soon');
+    assert.deepEqual((await log(cert)).events,[]);
+    await deny(activity(cert,1,'expiry',schoolDate,renewal,null,northCompliance,dates.tomorrow),'22023');
+    await deny(activity(cert,1,'expiry',schoolDate,renewal),'22023');
+    await activity(cert,1,'expiry',dates.renewed,renewal);
+    await activity(cert,1,'expiry',dates.renewed,renewal);
+    await deny(activity(cert,1,'expiry',dates.renewed,uuid(814)),'40001');
+    assert.equal((await log(cert)).events.length,1);
+    assert.equal((await log(cert)).events[0].previousDueOn,dates.past);
+    assert.equal((await log(cert)).events[0].nextDueOn,dates.renewed);
+    assert.equal((await log(cert)).events[0].recordedBy,'Aarav Shah');
+    await deny(persist(cert,2,'expiry',dates.later),'22023');
+    await persist(cert,2,'expiry',dates.renewed,northCompliance,{title:'Updated equipment certificate'});
+    await deny(activity(inspection,1,'inspection',null,failedInspection,'failed'),'22023');
+    await activity(inspection,1,'inspection',schoolDate,failedInspection,'failed');
+    await activity(inspection,2,'inspection',dates.tomorrow,followUp,'needs_follow_up');
+    await deny(activity(inspection,3,'inspection',null,uuid(815),'passed',northCompliance,dates.past),'22023');
+    assert.deepEqual((await log(inspection)).events.map(event=>event.result),['needs_follow_up','failed']);
+    await activity(oneOff,1,'inspection',null,passedInspection,'passed');
+    const currentCompliance=await list();
+    assert.equal(currentCompliance.counts.complianceOverdue,0);
+    assert.equal(currentCompliance.counts.complianceDueSoon,1);
+    assert.equal(currentCompliance.records.find(row=>row.id===cert).compliance.timing,'scheduled');
+    assert.equal(currentCompliance.records.find(row=>row.id===oneOff).compliance.timing,'completed');
+    assert.equal(currentCompliance.records.find(row=>row.id===oneOff).dueOn,null);
+    await deny(save(cert,1,{tool:'compliance'},northCompliance));
+    await deny(db.query('select * from public.academyos_custom_department_compliance_events'));
+    await db.exec('reset role; set role authenticated');
+    await deny(list());await deny(log(cert));await deny(persist(cert,3,'expiry',dates.renewed));
+    const complianceDisabled=structuredClone(complianceConfig);
+    delete complianceDisabled.departments[0].customTools.compliance;
+    await setConfig(complianceDisabled,33);
+    await deny(list({revision:33}));
+    await deny(log(cert,{revision:33}));
+    const complianceOnly=structuredClone(complianceConfig);
+    complianceOnly.departments[0].customTools={compliance:'Compliance Tracker'};
+    await setConfig(complianceOnly,34);
+    assert.equal((await read({revision:34})).tool,'compliance');
+    assert.equal((await log(cert,{revision:34})).events.length,1);
+    console.log('Compliance expiry thresholds, inspections, renewal history, retries and campus boundaries passed.');
   }finally{await db.close()}
 }
 test().catch(error=>{console.error(error);process.exitCode=1});
