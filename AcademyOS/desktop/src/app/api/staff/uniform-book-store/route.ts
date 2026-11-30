@@ -70,7 +70,8 @@ export async function POST(request:NextRequest) {
   const name=archive?null:cleanUniformBookStoreLabel(body.name,maxStoreItemName);
   const sizes=!archive && (category==='book' || category==='uniform')?parseSizes(body.sizes,category):null;
   if (!archive && (!name || !sizes || (body.quantity!==undefined &&
-    (category!=='book' || !isStockCount(body.quantity)))))
+    (category!=='book' || !isStockCount(body.quantity))) || (body.minimum!==undefined &&
+    (category!=='book' || !isStockCount(body.minimum)))))
     return academicReply({error:'Enter an item name. For uniforms, add distinct sizes with whole-number stock counts and reorder points.'},400);
   try {
     const scope=await academicScope(workspaceId,'uniform_book_store');
@@ -80,6 +81,7 @@ export async function POST(request:NextRequest) {
       p_campus:campusId,p_id:id,p_expected:revision,p_category:archive?null:category,
       p_name:name,p_sizes:sizes,p_archive:archive,
       p_quantity:!archive && category==='book'?(body.quantity??null):null,
+      p_minimum:!archive && category==='book'?(body.minimum??null):null,
     });
     return error?storeError(error):academicReply({saved:true});
   } catch(error) {return storeError(error)}

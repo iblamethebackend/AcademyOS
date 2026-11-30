@@ -29,6 +29,7 @@ export type UniformBookStoreItem = {
   name: string;
   sizes: UniformBookStoreSize[];
   quantity: number;
+  minimum: number;
   revision: number;
 };
 

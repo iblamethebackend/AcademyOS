@@ -7,6 +7,7 @@ import {
   type UniformBookStoreItem,type UniformBookStoreSnapshot,
 } from '@/lib/uniform-book-store';
 import {WorkspaceSummary} from './role-dashboard/workspace-summary';
+import {UniformBookStockAlerts} from './uniform-book-stock-alerts';
 import {UniformBookStoreOrders} from './uniform-book-store-orders';
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
@@ -35,7 +36,7 @@ function StockTable({item}:{item:UniformBookStoreItem}) {
       <td>{quantityFormat.format(size.quantity)}</td>
       <td>{quantityFormat.format(size.minimum)}</td>
       <td>{size.quantity===0?<Badge tone="rose">Out of stock</Badge>:
-        size.quantity<=size.minimum?<Badge tone="sand">Low stock</Badge>:<span className="muted">In stock</span>}</td>
+        size.quantity<size.minimum?<Badge tone="sand">Low stock</Badge>:<span className="muted">In stock</span>}</td>
     </tr>)}</tbody>
   </table>;
 }
@@ -45,6 +46,7 @@ export function UniformBookStore({workspaceId}:{workspaceId:string}) {
   const [filter,setFilter]=useState<Filter>('all');
   const [page,setPage]=useState(0);
   const [notice,setNotice]=useState('');
+  const [alertRefresh,setAlertRefresh]=useState(0);
   const [editor,setEditor]=useState<Editor>();
   const [lastCampuses,setLastCampuses]=useState<Campus[]>([]);
   const returnFocus=useRef<HTMLButtonElement|null>(null);
@@ -79,17 +81,22 @@ export function UniformBookStore({workspaceId}:{workspaceId:string}) {
     setEditor({campus:selected,id:item?.id??crypto.randomUUID(),category:item?.category??(filter==='book'?'book':'uniform'),item});
   }
 
+  function refreshStock() {
+    reload();
+    setAlertRefresh(value=>value+1);
+  }
+
   function refreshRecord(category:Category,archived:boolean) {
     setNotice(archived?'Item archived.':editor?.item?'Item updated.':'Item added to the catalogue.');
     if(!editor?.item || archived) setPage(0);
     if(!archived && filter!=='all' && filter!==category) setFilter(category);
     setEditor(undefined);
-    reload();
+    refreshStock();
   }
 
   return <div className="app-data-stack uniform-book-store">
     <WorkspaceSummary context="Uniform and Book Store overview" title="Uniform and Book Store"
-      description="Track campus orders, catalogue items, and uniform stock by size."
+      description="Track campus orders, book stock, and uniform stock by size."
       action={campuses.length>0 && <Field label="Campus">
         <select value={selected?.id??''} onChange={event=>changeCampus(event.target.value)}>
           {campuses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
@@ -99,10 +106,12 @@ export function UniformBookStore({workspaceId}:{workspaceId:string}) {
         {label:'Catalogue items',value:data?.counts.items??'—',note:''},
         {label:'Uniforms',value:data?.counts.uniforms??'—',note:''},
         {label:'Books',value:data?.counts.books??'—',note:''},
-        {label:'Low stock',value:data?.counts.lowStock??'—',note:'Uniform sizes at or below their reorder point'},
+        {label:'Low stock',value:data?.counts.lowStock??'—',note:'Books and uniform sizes below their reorder level'},
       ]}/>
 
-    {selected && <UniformBookStoreOrders key={workspaceId+':'+selected.id} workspaceId={workspaceId} campus={selected} onFulfilled={reload}/>}
+    {selected && <UniformBookStockAlerts key={'alerts:'+workspaceId+':'+selected.id}
+      workspaceId={workspaceId} campusId={selected.id} refresh={alertRefresh}/>}
+    {selected && <UniformBookStoreOrders key={workspaceId+':'+selected.id} workspaceId={workspaceId} campus={selected} onFulfilled={refreshStock}/>}
 
     <section id="uniform-book-store-catalogue" className="arts-assets"
       aria-labelledby="uniform-book-store-title" aria-busy={loading}>
@@ -142,7 +151,9 @@ export function UniformBookStore({workspaceId}:{workspaceId:string}) {
           </div>
           {item.category==='uniform'?<StockTable item={item}/>:<p>
             On hand <strong>{quantityFormat.format(item.quantity??0)}</strong>
-            {item.quantity===0 && <> · <Badge tone="rose">Out of stock</Badge></>}
+             · Reorder level {item.minimum??0}
+            {item.quantity===0?<Badge tone="rose">Out of stock</Badge>:
+              item.quantity<item.minimum?<Badge tone="sand">Low stock</Badge>:null}
           </p>}
         </li>)}
       </ul>}
@@ -186,6 +197,7 @@ function ItemEditor({workspaceId,editor,returnFocus,onClose,onSaved}:{
   const [category,setCategory]=useState(editor.category);
   const [name,setName]=useState(item?.name??'');
   const [bookQuantity,setBookQuantity]=useState(String(item?.quantity??0));
+  const [bookMinimum,setBookMinimum]=useState(String(item?.minimum??0));
   const [uniformSizes,setUniformSizes]=useState(()=>item?.category==='uniform'?
     item.sizes.map((size,index)=>draftStock(index,size)):[draftStock(0)]);
   const [confirmArchive,setConfirmArchive]=useState(false);
@@ -223,7 +235,7 @@ function ItemEditor({workspaceId,editor,returnFocus,onClose,onSaved}:{
       await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({
           workspaceId,campusId:editor.campus.id,id:editor.id,revision:item?.revision??0,
-          ...(confirmArchive?{archive:true}:{category,name:cleanedName,sizes,...(category==='book'?{quantity:Number(bookQuantity)}:{})}),
+          ...(confirmArchive?{archive:true}:{category,name:cleanedName,sizes,...(category==='book'?{quantity:Number(bookQuantity),minimum:Number(bookMinimum)}:{})}),
         })});
       onSaved(category,confirmArchive);
     } catch(caught) {
@@ -248,10 +260,13 @@ function ItemEditor({workspaceId,editor,returnFocus,onClose,onSaved}:{
             <input value={name} maxLength={maxStoreItemName} required
               onChange={event=>setName(event.target.value)}/>
           </Field>
-          {category==='book' && <Field label="On hand">
+          {category==='book' && <><Field label="On hand">
             <input type="number" min={0} max={maxStoreStock} step={1} required value={bookQuantity}
               onChange={event=>setBookQuantity(event.target.value)}/>
-          </Field>}
+          </Field><Field label="Reorder at">
+            <input type="number" min={0} max={maxStoreStock} step={1} required value={bookMinimum}
+              onChange={event=>setBookMinimum(event.target.value)}/>
+          </Field></>}
           {category==='uniform' && <fieldset className="uniform-book-size-editor">
             <legend>Stock by size</legend>
             {uniformSizes.map((row,index)=><fieldset key={row.key} className="uniform-book-size-fields">
