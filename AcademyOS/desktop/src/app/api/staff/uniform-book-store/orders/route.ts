@@ -3,30 +3,14 @@ import {academicTimezone} from '@/lib/academic-timetable';
 import {isSameOrigin} from '@/lib/request-origin';
 import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
 import {uniformBookStoreOrderError} from '@/lib/supabase/uniform-book-store-orders';
-import {cleanUniformBookStoreLabel,isUniformBookStoreCampusId,maxStoreSizeLabel} from '@/lib/uniform-book-store';
-import {maxStoreOrderItems,maxStoreOrderQuantity,maxStoreOrderReference,type UniformBookStoreOrderInput} from '@/lib/uniform-book-store-orders';
+import {cleanUniformBookStoreLabel,isUniformBookStoreCampusId} from '@/lib/uniform-book-store';
+import {maxStoreOrderReference} from '@/lib/uniform-book-store-orders';
 import {workspaceIdPattern} from '@/lib/workspace-roles';
+
+import {parseUniformBookStoreOrderLines} from '@/lib/uniform-book-store-order-input';
 
 const isUuid=(value:unknown):value is string=>typeof value==='string' && workspaceIdPattern.test(value);
 
-function parseLines(value:unknown):UniformBookStoreOrderInput[]|null {
-  if (!Array.isArray(value) || !value.length || value.length>maxStoreOrderItems) return null;
-  const lines:UniformBookStoreOrderInput[]=[];
-  const distinctLines=new Set<string>();
-  for (const entry of value) {
-    if (!entry || typeof entry!=='object' || Array.isArray(entry)) return null;
-    const {itemId,quantity}=entry;
-    const size=entry.size===null?null:cleanUniformBookStoreLabel(entry.size,maxStoreSizeLabel);
-    if (!isUuid(itemId) || (entry.size!==null && !size) || typeof quantity!=='number'
-      || !Number.isInteger(quantity) || quantity<1 || quantity>maxStoreOrderQuantity) return null;
-    const canonicalId=itemId.toLowerCase();
-    const key=canonicalId+':'+(size?.toLowerCase()??'');
-    if (distinctLines.has(key)) return null;
-    distinctLines.add(key);
-    lines.push({itemId:canonicalId,size,quantity});
-  }
-  return lines;
-}
 
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
@@ -51,7 +35,7 @@ export async function POST(request:NextRequest) {
   const body=await request.json().catch(()=>null);
   const {workspaceId,campusId,id}=body??{};
   const reference=cleanUniformBookStoreLabel(body?.reference,maxStoreOrderReference);
-  const items=parseLines(body?.items);
+  const items=parseUniformBookStoreOrderLines(body?.items);
   if (!isUuid(workspaceId) || !isUniformBookStoreCampusId(campusId) || !isUuid(id) || !reference || !items)
     return academicReply({error:'Enter an order reference and distinct catalogue items with valid sizes and quantities.'},400);
   try {

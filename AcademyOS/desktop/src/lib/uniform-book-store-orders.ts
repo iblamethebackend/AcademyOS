@@ -18,6 +18,7 @@ export type UniformBookStoreOrder={
   id:string;
   reference:string;
   items:(UniformBookStoreOrderInput & {category:UniformBookStoreCategory;name:string})[];
+  returnedItems:UniformBookStoreOrderInput[];
   status:UniformBookStoreOrderView;
   revision:number;
   createdAt:string;

@@ -23,6 +23,7 @@ function OrderItems({order}:{order:UniformBookStoreOrder}) {
   return <ul className="uniform-order-items" aria-label="Order items">
     {order.items.map(item=><li key={item.itemId+':'+(item.size??'')}>
       <span>{item.quantity} ×</span> {item.name}{item.size && <small> · Size {item.size}</small>}
+      {item.quantity>remainingQuantity(order,item) && <small> · {item.quantity-remainingQuantity(order,item)} returned</small>}
     </li>)}
   </ul>;
 }
@@ -33,6 +34,8 @@ export function UniformBookStoreOrders({workspaceId,campus,onFulfilled}:{workspa
   const [draftId,setDraftId]=useState<string>();
   const [fulfillment,setFulfillment]=useState<UniformBookStoreOrder>();
   const [notice,setNotice]=useState('');
+  const [returnOrder,setReturnOrder]=useState<UniformBookStoreOrder>();
+  const returnButton=useRef<HTMLButtonElement|null>(null);
   const recordButton=useRef<HTMLButtonElement|null>(null);
   const fulfillmentButton=useRef<HTMLButtonElement|null>(null);
   const pendingButton=useRef<HTMLButtonElement|null>(null);
@@ -87,6 +90,13 @@ export function UniformBookStoreOrders({workspaceId,campus,onFulfilled}:{workspa
             <OrderItems order={order}/>
           </div>
           <Badge tone={fulfilled?'sage':'sand'}>{fulfilled?'Fulfilled':'Pending'}</Badge>
+          {fulfilled && <button type="button" className="button"
+            disabled={loading || !order.items.some(item=>remainingQuantity(order,item)>0)}
+            aria-label={'Record return for '+order.reference} onClick={event=>{
+              returnButton.current=event.currentTarget;
+              setNotice('');
+              setReturnOrder(order);
+            }}>Record return</button>}
           {!fulfilled && <button type="button" className="button" disabled={loading}
             aria-label={'Mark '+order.reference+' fulfilled'} onClick={event=>{
               fulfillmentButton.current=event.currentTarget;
@@ -108,6 +118,13 @@ export function UniformBookStoreOrders({workspaceId,campus,onFulfilled}:{workspa
         setNotice('Order recorded.');
         requestAnimationFrame(()=>pendingButton.current?.focus({preventScroll:true}));
         reload();
+      }}/>}
+    {returnOrder && <ReturnOrder workspaceId={workspaceId} campus={campus} order={returnOrder} returnFocus={returnButton}
+      onClose={()=>{setReturnOrder(undefined);reload()}} onSaved={()=>{
+        setReturnOrder(undefined);
+        setNotice('Return recorded and stock restored.');
+        reload();
+        onFulfilled();
       }}/>}
     {fulfillment && <FulfillOrder workspaceId={workspaceId} campus={campus} order={fulfillment} returnFocus={fulfillmentButton}
       onClose={()=>{setFulfillment(undefined);reload()}} onSaved={()=>{
@@ -283,6 +300,63 @@ function FulfillOrder({workspaceId,campus,order,returnFocus,onClose,onSaved}:{
         <div className="arts-asset-form-actions">
           <button type="button" className="button" onClick={onClose}>Cancel</button>
           <button type="submit" className="button primary">{busy?'Saving…':'Confirm fulfillment'}</button>
+        </div>
+      </fieldset>
+    </form>
+  </Modal>;
+}
+
+function remainingQuantity(order:UniformBookStoreOrder,item:UniformBookStoreOrder['items'][number]) {
+  const returned=(order.returnedItems??[]).find(entry=>entry.itemId.toLowerCase()===item.itemId.toLowerCase()
+    && (entry.size?.toLowerCase()??null)===(item.size?.toLowerCase()??null));
+  return Math.max(0,item.quantity-(returned?.quantity??0));
+}
+
+function ReturnOrder({workspaceId,campus,order,returnFocus,onClose,onSaved}:{
+  workspaceId:string;campus:Campus;order:UniformBookStoreOrder;returnFocus:FocusTarget;
+  onClose:()=>void;onSaved:()=>void;
+}) {
+  const [id]=useState(()=>crypto.randomUUID());
+  const [quantities,setQuantities]=useState(()=>order.items.map(()=>0));
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  async function save(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if(busy) return;
+    const items=order.items.flatMap((item,index)=>quantities[index]>0?[{
+      itemId:item.itemId,size:item.size,quantity:quantities[index],
+    }]:[]);
+    if(!items.length) {setError('Enter at least one returned quantity.');return}
+    setBusy(true);
+    setError('');
+    try {
+      await academicRequest(endpoint+'/returns',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({workspaceId,campusId:campus.id,orderId:order.id,revision:order.revision,id,items})});
+      onSaved();
+    } catch(caught) {setError(caught instanceof Error?caught.message:'The return could not be recorded.')}
+    finally {setBusy(false)}
+  }
+  return <Modal title="Record return" eyebrow="" className="arts-asset-editor uniform-order-editor"
+    returnFocus={returnFocus} closeOnBackdrop={!busy} onClose={()=>{if(!busy) onClose()}}>
+    <form className="modal-body" onSubmit={save} data-ph-no-capture>
+      <fieldset disabled={busy}>
+        <p className="arts-asset-context"><strong>{order.reference}</strong> · {campus.name}</p>
+        <p className="muted">Enter the items received back. Their quantities will be restored to campus stock.</p>
+        {order.items.map((item,index)=>{
+          const remaining=remainingQuantity(order,item);
+          return <Field key={item.itemId+':'+item.size}
+            label={item.name+(item.size?' · Size '+item.size:'')+' · '+remaining+' returnable'}>
+            <input type="number" min={0} max={remaining} step={1} required disabled={remaining===0}
+              value={quantities[index]} onChange={event=>setQuantities(previous=>
+                previous.map((value,position)=>position===index?Number(event.target.value):value))}/>
+          </Field>;
+        })}
+        {error && <p className="error" role="alert">{error}</p>}
+        <div className="arts-asset-form-actions">
+          <button type="button" className="button" onClick={onClose}>Cancel</button>
+          <button type="submit" className="button primary" disabled={!quantities.some(quantity=>quantity>0)}>
+            {busy?'Recording…':'Confirm return'}
+          </button>
         </div>
       </fieldset>
     </form>
