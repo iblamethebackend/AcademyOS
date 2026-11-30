@@ -328,3 +328,8 @@
   align-items: center;
   gap: 8px;
 }
+
+.custom-request-approvers .department-suggestion > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

@@ -1,4 +1,4 @@
-import {validBookingResources,validCustomTools,validPipelineStages} from './custom-department';
+import {validBookingResources,validCustomTools,validPipelineStages,validRequestApproverIds} from './custom-department';
 import {departmentTemplates,departmentTemplate,type DepartmentRecord} from './department-workspaces';
 // Departments are school-owned configuration; account roles remain separate.
 export function validDepartmentConfiguration(value:unknown):boolean{
@@ -11,7 +11,7 @@ export function validDepartmentConfiguration(value:unknown):boolean{
  const campusIds=new Set<string>(Array.isArray(state.campuses)?state.campuses.map(campus=>campus?.id):[]);
  for(const item of departments){
   if(!item||typeof item!=='object')return false;
-  const department=item as {id?:unknown;name?:unknown;description?:unknown;templateId?:unknown;customTools?:unknown;bookingResources?:unknown;pipelineStages?:unknown};
+  const department=item as {id?:unknown;name?:unknown;description?:unknown;templateId?:unknown;customTools?:unknown;bookingResources?:unknown;pipelineStages?:unknown;requestApproverIds?:unknown};
   if(typeof department.id!=='string'||!department.id||department.id.length>64||ids.has(department.id))return false;
   if(typeof department.name!=='string'||department.name.trim().length<2||department.name.length>60)return false;
   if(typeof department.description!=='string'||department.description.length>240)return false;
@@ -20,6 +20,7 @@ export function validDepartmentConfiguration(value:unknown):boolean{
   if(department.bookingResources!==undefined&&(department.templateId!=='custom'||!validBookingResources(department.bookingResources,campusIds)))return false;
   if(department.pipelineStages!==undefined&&(department.templateId!=='custom'||!validPipelineStages(department.pipelineStages)))return false;
   if(validCustomTools(department.customTools)&&department.customTools.pipeline&&!department.pipelineStages)return false;
+  if(department.requestApproverIds!==undefined&&(department.templateId!=='custom'||!validRequestApproverIds(department.requestApproverIds)))return false;
   const name=department.name.trim().replace(/\s+/g,' ').toLowerCase();if(names.has(name))return false;
   ids.add(department.id);names.add(name);
  }

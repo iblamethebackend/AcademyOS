@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import {useState,type FormEvent} from 'react';
-import type {Campus,Department} from '@/lib/model';
-import {customToolKeys,customToolNames,maxBookingResources,maxPipelineStages,type BookingResource,type CustomTools,type PipelineStage} from '@/lib/custom-department';
+import type {Campus,Department,Member} from '@/lib/model';
+import {customToolKeys,customToolNames,maxBookingResources,maxPipelineStages,maxRequestApprovers,type BookingResource,type CustomTools,type PipelineStage} from '@/lib/custom-department';
 import {useSetup} from './setup-context';
 import {Field,Modal} from './ui';
 
@@ -15,7 +15,9 @@ export function CustomToolsEditor({tools,onChange}:{tools:CustomTools;onChange:(
       <label className="custom-tools-toggle">
         <input type="checkbox" checked={Object.hasOwn(tools,tool)}
           disabled={(tool==='loans'&&!Object.hasOwn(tools,'inventory'))||
-            (tool==='inventory'&&Object.hasOwn(tools,'loans'))} onChange={event=>{
+            (tool==='inventory'&&Object.hasOwn(tools,'loans'))||
+            (tool==='approvals'&&!Object.hasOwn(tools,'requests'))||
+            (tool==='requests'&&Object.hasOwn(tools,'approvals'))} onChange={event=>{
           const next={...tools};
           if(event.target.checked)next[tool]=customToolNames[tool];
           else delete next[tool];
@@ -24,6 +26,7 @@ export function CustomToolsEditor({tools,onChange}:{tools:CustomTools;onChange:(
         {customToolNames[tool]}
       </label>
       {tool==='loans'&&!Object.hasOwn(tools,'inventory')&&<p className="muted">Enable Inventory to issue and return stock.</p>}
+      {tool==='approvals'&&!Object.hasOwn(tools,'requests')&&<p className="muted">Enable Request tracker to use approvals.</p>}
       {tools[tool]!==undefined&&<Field label={customToolNames[tool]+' name'}>
         <input required maxLength={60} value={tools[tool]} onChange={event=>onChange({...tools,[tool]:event.target.value})}/>
       </Field>}
@@ -91,6 +94,42 @@ export function PipelineStagesEditor({stages,onChange}:{
     </div>)}
     <button type="button" className="button" disabled={stages.length>=maxPipelineStages}
       onClick={()=>onChange([...stages,{id:crypto.randomUUID(),name:''}])}>Add stage</button>
+  </fieldset>;
+}
+
+export function RequestApproversEditor({members,campuses,approverIds,onChange}:{
+  members:Member[];campuses:Campus[];approverIds:string[];onChange:(approverIds:string[])=>void;
+}){
+  const [search,setSearch]=useState('');
+  const query=search.trim().toLowerCase();
+  const selected=new Set(approverIds);
+  const atLimit=selected.size>=maxRequestApprovers;
+  const visible=members.filter(member=>(member.name+' '+member.email).toLowerCase().includes(query))
+    .sort((a,b)=>a.name.localeCompare(b.name));
+
+  return <fieldset className="custom-tools-setup">
+    <legend>Request approvers</legend>
+    <p className="muted">Selected teammates can decide requests for this department at their assigned campuses.</p>
+    {members.length?<>
+      <Field label="Find an approver"><input type="search" value={search}
+        onChange={event=>setSearch(event.target.value)}/></Field>
+      <div className="department-suggestions custom-request-approvers" data-lenis-prevent>
+        {visible.map(member=>{
+          const assignedCampuses=campuses.filter(campus=>campus.inChargeId===member.id||campus.staffIds?.includes(member.id));
+          return <label className="department-suggestion" key={member.id}>
+            <input type="checkbox" checked={selected.has(member.id)} disabled={atLimit&&!selected.has(member.id)}
+              onChange={event=>onChange(event.target.checked?[...approverIds,member.id]:approverIds.filter(id=>id!==member.id))}/>
+            <span>
+              <strong>{member.name}</strong>
+              <small>{member.email}</small>
+              <small>{assignedCampuses.length?assignedCampuses.map(campus=>campus.name).join(', '):'No campus assigned'}</small>
+            </span>
+          </label>;
+        })}
+        {!visible.length&&<p className="muted">No teammates match this search.</p>}
+      </div>
+      {atLimit&&<p className="muted" role="status">This department can have up to {maxRequestApprovers} request approvers.</p>}
+    </>:<p className="muted">Assign active staff to this department, then choose approvers here.</p>}
   </fieldset>;
 }
 

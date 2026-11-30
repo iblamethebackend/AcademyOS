@@ -1,5 +1,5 @@
 export const departmentStaffRole='Department staff';
-export const customToolNames={register:'Record register',requests:'Request tracker',inventory:'Inventory',loans:'Issue and Return',bookings:'Booking Calendar',pipeline:'Pipeline'} as const;
+export const customToolNames={register:'Record register',requests:'Request tracker',inventory:'Inventory',loans:'Issue and Return',bookings:'Booking Calendar',pipeline:'Pipeline',approvals:'Request Approvals'} as const;
 export type CustomTool=keyof typeof customToolNames;
 export type CustomTools=Partial<Record<CustomTool,string>>;
 export const customToolKeys=Object.keys(customToolNames) as CustomTool[];
@@ -9,7 +9,7 @@ const configurationId=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 export const maxBookingResources=100;
 export type BookingResource={id:string;name:string;campusId:string};
 export type CustomBooking={id:string;title:string;resourceName:string;date:string;startsAt:string;endsAt:string;canCancel:boolean};
-export type CustomRecordTool=Exclude<CustomTool,'loans'|'bookings'|'pipeline'>;
+export type CustomRecordTool=Exclude<CustomTool,'loans'|'bookings'|'pipeline'|'approvals'>;
 
 export function validBookingResources(value:unknown,campusIds:Set<string>):value is BookingResource[]{
   if(!Array.isArray(value)||value.length>maxBookingResources)return false;
@@ -27,6 +27,23 @@ export function validBookingResources(value:unknown,campusIds:Set<string>):value
     names.add(nameKey);
   }
   return true;
+}
+
+export const maxRequestApprovers=100;
+export const approvalRequestStatuses={pending_approval:'Pending approval',approved:'Approved',declined:'Declined'} as const;
+export type CustomRequestApproval={
+  id:string;title:string;details:string;requestedBy:string;submittedAt:string;
+  status:'pending'|'approved'|'declined';decisionBy:string|null;decidedAt:string|null;comment:string|null;canDecide:boolean;
+};
+export type CustomRequestApprovalSnapshot={
+  pendingCount:number;historyCount:number;canSubmit:boolean;canReview:boolean;
+  rows:CustomRequestApproval[];hasMore:boolean;timezone?:string;
+};
+
+export function validRequestApproverIds(value:unknown):value is string[]{
+  return Array.isArray(value)&&value.length<=maxRequestApprovers&&
+    value.every(id=>typeof id==='string'&&id.length>0&&id.length<=64&&id===id.trim()&&!/[\u0000-\u001f\u007f]/.test(id))&&
+    new Set(value).size===value.length;
 }
 
 export const maxPipelineStages=12;
@@ -64,7 +81,8 @@ export function hasCustomTools(department:{templateId?:string;customTools?:Custo
 }
 export function validCustomTools(value:unknown):value is CustomTools{
   return !!value&&typeof value==='object'&&!Array.isArray(value)&&
-    (!Object.hasOwn(value,'loans')||Object.hasOwn(value,'inventory'))&&Object.entries(value).every(([key,label])=>
+    (!Object.hasOwn(value,'loans')||Object.hasOwn(value,'inventory'))&&
+    (!Object.hasOwn(value,'approvals')||Object.hasOwn(value,'requests'))&&Object.entries(value).every(([key,label])=>
     isCustomTool(key)&&typeof label==='string'&&label===label.trim()&&label.length>=1&&label.length<=60&&
     !/[\u0000-\u001f\u007f]/.test(label));
 }

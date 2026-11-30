@@ -9,7 +9,7 @@ import {useSetup} from './setup-context';
 import {DashIcon as Icon} from './dashboard-icons';
 import {Badge,Empty,Field,Modal} from './ui';
 import {defaultCustomTools,departmentStaffRole,hasCustomTools,validBookingResources,validCustomTools,validPipelineStages} from '@/lib/custom-department';
-import {BookingResourcesEditor,CustomDepartmentTeam,CustomToolsEditor,PipelineStagesEditor} from './custom-department-setup';
+import {BookingResourcesEditor,CustomDepartmentTeam,CustomToolsEditor,PipelineStagesEditor,RequestApproversEditor} from './custom-department-setup';
 import {WorkspaceInvite} from './workspace-invite';
 import './workspace-departments.css';
 
@@ -26,6 +26,9 @@ export function WorkspaceDepartments(){
  const locked=hasRecords(draft.id);
  const draftTemplate=draft.templateId||departmentTemplate(draft).id;
  const tools=draft.customTools??(draft.id?{}:defaultCustomTools);
+ const approverCandidates=draft.id?state.members.filter(member=>member.departmentId===draft.id&&
+  member.status==='Active'&&member.role!=='School Admin'):[];
+ const requestApproverIds=draft.requestApproverIds?.filter(memberId=>approverCandidates.some(member=>member.id===memberId));
  const teamSizes=new Map(departments.map(d=>[d.id,state.members.filter(m=>m.departmentId===d.id&&m.status==='Active').length]));
  const filtered=departments.filter(d=>(d.name+' '+d.description).toLowerCase().includes(query.toLowerCase())&&(filter==='all'||(filter==='staffed'?people(d.id).some(m=>m.status==='Active'):!people(d.id).some(m=>m.status==='Active')))).sort((a,b)=>{const order=departments.indexOf(a)-departments.indexOf(b),name=a.name.localeCompare(b.name,undefined,{sensitivity:'base',numeric:true});if(sort==='newest')return -order;if(sort==='oldest')return order;if(sort==='team-most'||sort==='team-least'){const count=(teamSizes.get(b.id)||0)-(teamSizes.get(a.id)||0);return (sort==='team-most'?count:-count)||name||order}return (sort==='name-desc'?-name:name)||order});
  function open(){setDraft({id:'',name:'',description:''});setSelected([]);setError('');setSuggestionQuery('');setMode('custom')}
@@ -41,7 +44,8 @@ export function WorkspaceDepartments(){
   if(customTools?.pipeline&&!validPipelineStages(pipelineStages)){
    setError('Give each pipeline stage a unique name and keep at least two stages.');return;
   }
-  const next={...draft,id:draft.id||id(),name,description:draft.description.trim(),templateId:draftTemplate,customTools,bookingResources,pipelineStages};update(s=>({...s,departments:draft.id?(s.departments||[]).map(d=>d.id===draft.id?next:d):[...(s.departments||[]),next]}),'Department saved: '+name+'.',false);setMode(null)}
+  const next={...draft,id:draft.id||id(),name,description:draft.description.trim(),templateId:draftTemplate,customTools,bookingResources,pipelineStages,
+   requestApproverIds:cloud&&draftTemplate==='custom'?requestApproverIds:undefined};update(s=>({...s,departments:draft.id?(s.departments||[]).map(d=>d.id===draft.id?next:d):[...(s.departments||[]),next]}),'Department saved: '+name+'.',false);setMode(null)}
  function addSuggested(){if(saving||storageError)return;const choices=selected.filter(name=>!exists(name));if(!choices.length)return;if(departments.length+choices.length>100){setError('A school can have up to 100 departments.');return;}update(s=>({...s,departments:[...(s.departments||[]),...choices.map(name=>({id:id(),name,description:departmentInfo[name].description,templateId:departmentTemplate({name}).id}))]}),choices.length+' department'+(choices.length===1?'':'s')+' added.',false);setMode(null)}
  return <>
   <div className="ws-page-tools department-toolbar"><GooeySearch className="search-input" aria-label="Search departments" placeholder="Find a department…" value={query} onChange={e=>setQuery(e.target.value)}/><div><select className="workspace-filter-select" aria-label="Filter department staffing" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All departments</option><option value="staffed">Staffed departments</option><option value="unassigned">Awaiting a teammate</option></select><select className="workspace-filter-select" aria-label="Sort departments" value={sort} onChange={e=>setSort(e.target.value)}><option value="name-asc">Name: A to Z</option><option value="name-desc">Name: Z to A</option><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="team-most">Largest team first</option><option value="team-least">Smallest team first</option></select><button className="button primary" onClick={open}><Icon name="plus" size={17}/>Add department</button></div></div>
@@ -66,6 +70,9 @@ export function WorkspaceDepartments(){
     {cloud&&draftTemplate==='custom'&&(tools.bookings||!!draft.bookingResources?.length)&&
       <BookingResourcesEditor resources={draft.bookingResources??[]} campuses={state.campuses}
         onChange={bookingResources=>{setDraft({...draft,bookingResources});setError('')}}/>}
+    {cloud&&draftTemplate==='custom'&&tools.approvals&&
+      <RequestApproversEditor members={approverCandidates} campuses={state.campuses} approverIds={requestApproverIds??[]}
+        onChange={requestApproverIds=>{setDraft({...draft,requestApproverIds});setError('')}}/>}
     {cloud&&draftTemplate==='custom'&&tools.pipeline&&
       <PipelineStagesEditor stages={draft.pipelineStages??[]} onChange={pipelineStages=>{setDraft({...draft,pipelineStages});setError('')}}/>}
     <Field label="Description" hint="Optional"><textarea rows={3} maxLength={240} placeholder="What does this team look after?" value={draft.description} onChange={e=>setDraft({...draft,description:e.target.value})}/></Field>{error&&<p role="alert" className="error">{error}</p>}<div className="department-actions">{draft.id&&(!cloud||!locked)&&<button type="button" className="text-button danger-text" onClick={()=>{setMode(null);setDeleteName('');setRemove(draft)}}>Remove department</button>}<button type="button" className="button" onClick={()=>setMode(null)}>Cancel</button><button className="button primary" disabled={!!saving||storageError}>{draft.id?'Save department':'Create department'}<Icon name="check" size={16}/></button></div></form>:<div className="modal-body"><p className="muted">Choose the teams you want. You can rename them later.</p><GooeySearch className="search-input" aria-label="Search suggested departments" placeholder="Search suggestions…" value={suggestionQuery} onChange={e=>setSuggestionQuery(e.target.value)}/><div className="department-suggestions" data-lenis-prevent>{Object.keys(departmentInfo).filter(name=>(name+' '+departmentInfo[name].description).toLowerCase().includes(suggestionQuery.toLowerCase())).map(name=><label key={name} className={'department-suggestion'+(exists(name)?' is-added':'')}><input type="checkbox" disabled={exists(name)} checked={exists(name)||selected.includes(name)} onChange={e=>setSelected(choices=>e.target.checked?[...choices,name]:choices.filter(choice=>choice!==name))}/><span><strong>{name}</strong><small>{exists(name)?'Already added':departmentInfo[name].description}</small></span></label>)}</div>{error&&<p role="alert" className="error">{error}</p>}<div className="department-actions"><button type="button" className="button" onClick={()=>setMode(null)}>Cancel</button><button className="button primary" disabled={!selected.length||!!saving||storageError} onClick={addSuggested}>Add {selected.length||''} selected department{selected.length===1?'':'s'}<Icon name="plus" size={16}/></button></div></div>}</div>

@@ -1,0 +1,97 @@
+.custom-approvals-controls,
+.custom-approval-meta,
+.custom-approval-pagination {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.custom-approvals-controls {
+  justify-content: space-between;
+  padding-block: 16px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.custom-approvals-controls [aria-pressed='true'] {
+  background: var(--app-active, var(--action-soft));
+  border-color: var(--app-accent, var(--action));
+}
+
+.custom-approvals-view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.custom-approval-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.custom-approval-list > li {
+  padding-block: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.custom-approval-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px 16px;
+}
+
+.custom-approval-heading h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.custom-approval-meta {
+  gap: 2px 12px;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.custom-approval-description,
+.custom-approval-comment {
+  max-width: 68ch;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.custom-approval-description {
+  margin: 8px 0 0;
+}
+
+.custom-approval-comment {
+  margin: 8px 0 0;
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid var(--line);
+}
+
+.custom-approval-pagination {
+  margin-top: 12px;
+}
+
+.custom-approval-editor :is(p, textarea) {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px) {
+  .custom-approvals-controls {
+    align-items: start;
+  }
+
+  .custom-approval-heading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .custom-approval-heading > .button {
+    justify-self: start;
+  }
+}
