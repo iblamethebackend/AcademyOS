@@ -54,6 +54,8 @@ import {HostelBoard} from '@/components/hostel-register';
 import {hostelRole} from '@/lib/hostel';
 import {Canteen} from '@/components/canteen';
 import {canteenRole} from '@/lib/canteen';
+import {AlumniOutreach} from '@/components/alumni-outreach';
+import {alumniRole} from '@/lib/alumni-outreach';
 import {UniformBookStore} from '@/components/uniform-book-store';
 import {uniformBookStoreRole} from '@/lib/uniform-book-store';
 import './staff.css';
@@ -85,6 +87,7 @@ export default async function Page(){
  const it=account.member.role===schoolItRole;
  const hostel=account.member.role===hostelRole;
  const canteen=account.member.role===canteenRole;
+ const alumni=account.member.role===alumniRole;
  const uniformBookStore=account.member.role===uniformBookStoreRole;
  const reports=account.member.role==='Examinations'?'exams':account.member.role==='Principal'?'principal':null;
  const certificates=office?'office':finance?'finance':library?'library':account.member.role==='Principal'?'principal':null;
@@ -93,6 +96,8 @@ export default async function Page(){
     {id:'transport-incidents',label:'Transport incidents',href:'#transport-incident-inbox',icon:'shield'},
     {id:'medical-room-summary',label:'Medical Room activity',href:'#medical-room-summary',icon:'shield'},
     {id:'counselling-trends',label:'Counselling trends',href:'#counselling-leadership-trends',icon:'chat'}]:[]),
+  ...(alumni?[{id:'alumni-upcoming',label:'Upcoming events',href:'#alumni-upcoming',icon:'calendar'},
+    {id:'alumni-register',label:'Directory & events',href:'#alumni-register',icon:'people'}]:[]),
   ...(uniformBookStore?[{id:'uniform-book-store-orders',label:'Orders',href:'#uniform-book-store-orders',icon:'file'},
     {id:'uniform-book-store',label:'Item catalogue',href:'#uniform-book-store-catalogue',icon:'book'}]:[]),
   ...(canteen?[{id:'canteen-orders',label:'Orders',href:'#canteen-orders',icon:'file'},
@@ -153,7 +158,7 @@ export default async function Page(){
   ...(office?[{id:'substitutions',label:'Substitutions',href:'#period-substitutions',icon:'calendar'}]:[]),
   {id:'work',label:'Assigned work',href:'#assigned-work',icon:'file'},
   {id:'directory',label:'School directory',href:'#school-directory',icon:'people'},
- ]}>{uniformBookStore?<UniformBookStore key={account.workspaceId} workspaceId={account.workspaceId}/>:canteen?<Canteen key={account.workspaceId} workspaceId={account.workspaceId}/>:hostel?<HostelBoard key={account.workspaceId} workspaceId={account.workspaceId}/>:it?<SchoolIt key={account.workspaceId} workspaceId={account.workspaceId}/>:medical?<MedicalRoom key={account.workspaceId} workspaceId={account.workspaceId}/>:counsellor?<CounsellingDashboard key={account.workspaceId} workspaceId={account.workspaceId}/>:safeguardingLead?<CounsellingSafeguarding key={account.workspaceId} workspaceId={account.workspaceId} audience="lead"/>:<WorkspaceSummary context={account.school+' · '+account.academicYear} title="Staff overview" description={account.member.role+' · '+account.department} action={<a className="button" href="#assigned-work">View assigned work</a>} stats={[
+ ]}>{alumni?<AlumniOutreach key={account.workspaceId} workspaceId={account.workspaceId}/>:uniformBookStore?<UniformBookStore key={account.workspaceId} workspaceId={account.workspaceId}/>:canteen?<Canteen key={account.workspaceId} workspaceId={account.workspaceId}/>:hostel?<HostelBoard key={account.workspaceId} workspaceId={account.workspaceId}/>:it?<SchoolIt key={account.workspaceId} workspaceId={account.workspaceId}/>:medical?<MedicalRoom key={account.workspaceId} workspaceId={account.workspaceId}/>:counsellor?<CounsellingDashboard key={account.workspaceId} workspaceId={account.workspaceId}/>:safeguardingLead?<CounsellingSafeguarding key={account.workspaceId} workspaceId={account.workspaceId} audience="lead"/>:<WorkspaceSummary context={account.school+' · '+account.academicYear} title="Staff overview" description={account.member.role+' · '+account.department} action={<a className="button" href="#assigned-work">View assigned work</a>} stats={[
  {label:'Assigned campuses',value:account.campuses.length,note:account.campuses.map(c=>c.name).join(', ')||'No campus assigned'},
  {label:'Assigned classes',value:account.classes.length,note:account.department},
  {label:'Open tasks',value:account.tasks.filter(t=>t.status!=='Completed').length,note:'Work awaiting completion'},

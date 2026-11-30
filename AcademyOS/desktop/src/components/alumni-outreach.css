@@ -1,0 +1,76 @@
+.alumni-outreach {
+  min-width: 0;
+}
+
+.alumni-outreach .app-summary .field {
+  width: min(15rem, 100%);
+  margin: 0;
+}
+
+.alumni-outreach .arts-assets-tabs .button[aria-pressed='true'] {
+  background: var(--app-active, var(--action-soft));
+  border-color: var(--app-accent, var(--action));
+}
+
+.alumni-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 12px;
+  margin: 12px 0;
+}
+
+.alumni-search .field {
+  flex: 1 1 15rem;
+  margin: 0;
+  max-width: 28rem;
+}
+
+.alumni-list > li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.alumni-list > li:last-child {
+  border-bottom: 0;
+}
+
+.alumni-row {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.alumni-row > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.alumni-row h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+.alumni-row p {
+  margin: 0 0 4px;
+  color: var(--muted);
+}
+
+.alumni-row p:last-of-type {
+  white-space: pre-wrap;
+}
+
+.alumni-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0 12px;
+}
+
+.alumni-fields .field {
+  min-width: 0;
+}
+
+.alumni-editor .arts-asset-form-actions {
+  flex-wrap: wrap;
+}
