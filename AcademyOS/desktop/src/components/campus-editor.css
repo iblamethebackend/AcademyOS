@@ -1,19 +1,20 @@
 /* A fixed dialog frame with a single scrolling editing surface. */
-.school-workspace dialog.modal.campus-editor {
+.workspace-ui dialog.modal.campus-editor {
   width: min(920px, calc(100% - 48px));
   max-width: none;
   height: min(840px, calc(100dvh - 48px));
   max-height: calc(100dvh - 48px);
   padding: 0;
   overflow: hidden;
+  overscroll-behavior: contain;
   background: var(--app-surface);
   border: 1px solid var(--app-line);
   border-radius: 22px;
   box-shadow: 0 30px 100px var(--app-drawer-backdrop);
 }
-.school-workspace dialog.modal.campus-editor[open] { display: flex; flex-direction: column; }
+.workspace-ui dialog.modal.campus-editor[open] { display: flex; flex-direction: column; }
 .campus-editor > .modal-head { flex: 0 0 auto; margin: 0; padding: 23px 28px 21px; border-bottom: 1px solid var(--app-line); background: var(--app-surface); align-items: center; }
-.school-workspace .campus-editor > .modal-head h2 { font-size: 25px; margin-top: 7px; letter-spacing: -.8px; }
+.workspace-ui .campus-editor > .modal-head h2 { font-size: 25px; margin-top: 7px; letter-spacing: -.8px; }
 .campus-editor > .modal-head .eyebrow { color: var(--app-muted); letter-spacing: 1.6px; }
 .campus-editor > .modal-head > .icon-button { width: 34px; height: 34px; border-radius: 50%; }
 .campus-editor-form { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; }
@@ -30,10 +31,10 @@
 .campus-section-heading h3 { font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--app-text); letter-spacing: -.2px; }
 .campus-section-heading p { font-size: 12px; color: var(--app-muted); line-height: 1.7; margin-top: 4px; }
 .campus-editor .campus-editor-basics { gap: 18px 20px; align-items: start; }
-.school-workspace .campus-editor .field > span { font-size: 12px; font-weight: 550; color: var(--app-muted); }
-.school-workspace .campus-editor .field :is(input, select, textarea) { background: var(--app-surface); border-color: var(--app-control-line); font-size: 13px; min-height: 44px; border-radius: 9px; }
-.school-workspace .campus-editor .field :is(input, textarea)::placeholder { color: var(--app-muted); }
-.school-workspace .campus-editor .field textarea { line-height: 1.7; resize: vertical; max-height: 190px; }
+.workspace-ui .campus-editor .field > span { font-size: 12px; font-weight: 550; color: var(--app-muted); }
+.workspace-ui .campus-editor .field :is(input, select, textarea) { background: var(--app-surface); border-color: var(--app-control-line); font-size: 13px; min-height: 44px; border-radius: 9px; }
+.workspace-ui .campus-editor .field :is(input, textarea)::placeholder { color: var(--app-muted); }
+.workspace-ui .campus-editor .field textarea { line-height: 1.7; resize: vertical; max-height: 190px; }
 .campus-editor .campus-charge-editor { gap: 5px; }
 .campus-editor .campus-charge-editor > .text-button { font-size: 11px; min-height: 26px; gap: 6px; padding: 4px 0; }
 .workspace-ui .campus-editor .field input[type="file"] {
@@ -109,9 +110,9 @@
 .campus-editor-save-error > svg { margin-top: 2px; }
 .campus-editor .campus-remove-confirm { margin-top: 25px; }
 @media (max-width: 650px) {
-  .school-workspace dialog.modal.campus-editor { width: calc(100% - 24px); height: calc(100dvh - 24px); max-height: calc(100dvh - 24px); border-radius: 17px; }
+  .workspace-ui dialog.modal.campus-editor { width: calc(100% - 24px); height: calc(100dvh - 24px); max-height: calc(100dvh - 24px); border-radius: 17px; }
   .campus-editor > .modal-head { padding: 18px 19px; }
-  .school-workspace .campus-editor > .modal-head h2 { font-size: 23px; }
+  .workspace-ui .campus-editor > .modal-head h2 { font-size: 23px; }
   .campus-editor > .modal-head .eyebrow { font-size: 8px; }
   .campus-editor-content { padding: 19px; }
   .campus-editor-summary { gap: 10px; padding: 14px; flex-wrap: wrap; margin-bottom: 22px; }
@@ -119,7 +120,7 @@
   .campus-editor-summary > .badge { margin-left: 52px; }
   .campus-editor-summary p { font-size: 11px; }
   .campus-editor .campus-editor-basics, .campus-editor .campus-mapping-grid { grid-template-columns: minmax(0, 1fr); gap: 17px; }
-  .school-workspace .campus-editor .field :is(input, select, textarea), .campus-editor .campus-people-search { font-size: 16px; }
+  .workspace-ui .campus-editor .field :is(input, select, textarea), .campus-editor .campus-people-search { font-size: 16px; }
   .campus-editor-photo-section { grid-template-columns: 90px minmax(0, 1fr); gap: 15px; }
   .campus-editor .campus-photo-preview { height: 105px; }
   .campus-photo-copy > p { font-size: 11px; }
@@ -170,7 +171,7 @@
 .campus-roster-heading p { font-size:10px; margin:4px 0 0; line-height:1.6; color:var(--app-muted); }
 .campus-roster-manage { display:inline-flex; align-items:center; justify-content:center; gap:5px; padding:7px 9px; min-height:32px; border:1px solid var(--app-control-line); border-radius:8px; background:var(--app-surface); font-size:10px; color:var(--app-accent); flex-shrink:0; }
 .campus-roster-manage:hover { background:var(--app-active); border-color:var(--app-control-line); }
-.campus-roster-list { padding:8px 15px; max-height:260px; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain; }
+.campus-roster-list { padding:8px 15px; max-height:260px; overflow:auto; scrollbar-width:thin; }
 .campus-roster-person { display:flex; align-items:center; gap:10px; padding:14px 0; }
 .campus-roster-person+.campus-roster-person { border-top:1px solid var(--app-line); }
 .campus-person-avatar { width:36px; height:37px; flex-shrink:0; display:grid; place-items:center; border-radius:11px; background:var(--app-active); color:var(--app-accent); font-size:11px; font-weight:550; }
