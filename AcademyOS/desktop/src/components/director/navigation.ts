@@ -22,7 +22,7 @@ export const directorGroups = [
     {id:'substitutions',label:'Substitutions',href:'/director/substitutions',icon:ArrowLeftRight,legacy:['period-substitutions']},
   ]},
   {label:'Students and families',items:[
-    {id:'family-notices',label:'Family notices',href:'/director/family-notices',icon:Megaphone,legacy:['director-family-notices']},
+    {id:'family-notices',label:'Announcements',href:'/director/family-notices',icon:Megaphone,legacy:['director-family-notices']},
     {id:'certificates',label:'Certificates',href:'/director/certificates',icon:Award,legacy:['director-certificates']},
   ]},
   {label:'Operations',items:[

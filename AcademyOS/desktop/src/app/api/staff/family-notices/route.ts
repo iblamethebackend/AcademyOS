@@ -1,5 +1,6 @@
 import type {NextRequest} from 'next/server';
 import {academicTimezone} from '@/lib/academic-timetable';
+import {familyNoticeAudienceLabels,type FamilyNoticeAdminView} from '@/lib/family-portals';
 import {isSameOrigin} from '@/lib/request-origin';
 import {schoolDate} from '@/lib/staff-tasks';
 import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
@@ -7,9 +8,17 @@ import {familyStorageMissing} from '@/lib/supabase/family-access';
 import {workspaceIdPattern} from '@/lib/workspace-roles';
 
 function failure(error:unknown) {
+  const {code,message} = (error ?? {}) as {code?:string;message?:string};
+  if (code==='42501') return academicReply({error:message||'An active Director assignment is required.'},403);
+  if (code==='22023') return academicReply({error:message||'Check the notice and audience.'},400);
+  if (code==='40001') return academicReply({error:message||'The school setup changed. Refresh and try again.'},409);
   if (familyStorageMissing(error)) return academicReply({error:'Family notices are waiting for the school database update.'},503);
   return academicReply({error:'Family notices could not be reached. Try again shortly.'},503);
 }
+
+type NoticeRows = Omit<FamilyNoticeAdminView,'notices'> & {
+  notices:(Omit<FamilyNoticeAdminView['notices'][number],'date'> & {publishedAt:string})[];
+};
 
 export async function GET(request:NextRequest) {
   const workspaceId = request.nextUrl.searchParams.get('workspaceId') ?? '';
@@ -17,13 +26,16 @@ export async function GET(request:NextRequest) {
   try {
     const scope = await academicScope(workspaceId,'director');
     if (scope.failure) return scope.failure;
-    const {data,error} = await scope.admin.from('academyos_family_notices').select('id,title,body,published_at')
-      .eq('workspace_id',workspaceId).is('withdrawn_at',null).order('published_at',{ascending:false}).order('id',{ascending:false}).limit(20);
+    const {data,error} = await scope.admin.rpc('academyos_read_family_notices',{
+      p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
+    });
     if (error) throw error;
     const zone = academicTimezone(scope.state);
-    return academicReply({notices:(data ?? []).map(({id,title,body,published_at})=>({
-      id,title,body,date:schoolDate(zone,new Date(published_at)),
-    }))});
+    const result = data as NoticeRows;
+    return academicReply({
+      audiences:result.audiences,
+      notices:result.notices.map(({publishedAt,...notice})=>({...notice,date:schoolDate(zone,new Date(publishedAt))})),
+    });
   } catch (error) {
     return failure(error);
   }
@@ -35,20 +47,29 @@ export async function POST(request:NextRequest) {
   const {workspaceId,id,action} = values ?? {};
   if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) || typeof id!=='string' || !workspaceIdPattern.test(id) ||
       (action!=='publish' && action!=='withdraw')) return academicReply({error:'Choose a valid school notice.'},400);
+
+  const publishing = action==='publish';
+  const title = publishing && typeof values.title==='string' ? values.title.trim() : null;
+  const body = publishing && typeof values.body==='string' ? values.body.trim() : null;
+  // The previous composer published school-wide notices without audience fields.
+  const audienceKind = publishing && values.audienceKind===undefined ? 'school' : publishing ? values.audienceKind : null;
+  const audienceKey = publishing ? values.audienceKey ?? null : null;
+  if (publishing) {
+    if (!title || title.length<3 || title.length>120 || !body || body.length>2000 || title.includes('\0') || body.includes('\0'))
+      return academicReply({error:'Enter a notice title and message.'},400);
+    if (typeof audienceKind!=='string' || !Object.hasOwn(familyNoticeAudienceLabels,audienceKind) ||
+      (audienceKind==='school' ? audienceKey!==null : typeof audienceKey!=='string' ||
+        !audienceKey || audienceKey.length>64 || audienceKey!==audienceKey.trim() || /[\u0000-\u001f\u007f]/.test(audienceKey)))
+      return academicReply({error:'Choose a valid notice audience.'},400);
+  }
+
   try {
     const scope = await academicScope(workspaceId,'director');
     if (scope.failure) return scope.failure;
-    if (action==='withdraw') {
-      const {error} = await scope.admin.from('academyos_family_notices').update({withdrawn_at:new Date().toISOString()})
-        .eq('workspace_id',workspaceId).eq('id',id).is('withdrawn_at',null);
-      return error ? failure(error) : academicReply({saved:true});
-    }
-    const title = typeof values.title==='string' ? values.title.trim() : '';
-    const body = typeof values.body==='string' ? values.body.trim() : '';
-    if (title.length<3 || title.length>120 || !body || body.length>2000 || title.includes('\0') || body.includes('\0'))
-      return academicReply({error:'Enter a notice title and message.'},400);
-    const {error} = await scope.admin.from('academyos_family_notices')
-      .upsert({id,workspace_id:workspaceId,title,body,published_by:scope.userId},{onConflict:'id',ignoreDuplicates:true});
+    const {error} = await scope.admin.rpc('academyos_change_family_notice',{
+      p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
+      p_id:id,p_action:action,p_title:title,p_body:body,p_kind:audienceKind,p_key:audienceKey,
+    });
     return error ? failure(error) : academicReply({saved:true});
   } catch (error) {
     return failure(error);

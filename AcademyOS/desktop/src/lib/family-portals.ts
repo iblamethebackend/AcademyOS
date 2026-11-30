@@ -5,6 +5,15 @@ export type FamilyStudent = {name: string; grade: string; className: string; cam
 export type FamilyChoice = {id:string; role:FamilyRole; school:string; student:FamilyStudent | null};
 export type FamilyPeriod = {id:string; subject:string; startsAt:string; endsAt:string; room:string; teacher:string; covered:boolean};
 export type FamilyNotice = {id:string; title:string; body:string; date:string};
+export const familyNoticeAudienceLabels = {
+  school:'Whole school',campus:'Campus',grade:'Grade',section:'Section',group:'Custom group',
+} as const;
+export type FamilyNoticeAudienceKind = keyof typeof familyNoticeAudienceLabels;
+export type FamilyNoticeAudience = {kind:FamilyNoticeAudienceKind; key:string|null; label:string};
+export type FamilyNoticeAdminView = {
+  audiences:FamilyNoticeAudience[];
+  notices:(FamilyNotice & {audienceLabel:string})[];
+};
 export type FamilyDay = {
   date:string; yearLabel:string;
   attendance:{today:'Present'|'Late'|'Absent'|'Excused'|null; monthOnSite:number; monthRecorded:number; yearOnSite:number; yearRecorded:number};

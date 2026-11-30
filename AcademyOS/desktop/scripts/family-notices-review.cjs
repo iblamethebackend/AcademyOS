@@ -1,0 +1,202 @@
+const assert = require('node:assert/strict');
+const {readFileSync} = require('node:fs');
+const {PGlite} = require(process.env.PGLITE_MODULE || '@electric-sql/pglite');
+
+const uuid = n => '00000000-0000-4000-8000-'+String(n).padStart(12,'0');
+const [school,otherSchool,director,guardian,studentUser,teacher,owner,otherDirector] =
+  Array.from({length:8},(_,i)=>uuid(i+1));
+const [schoolwide,campus,grade,section,groupNotice,south,foreign,rejectedNotice] =
+  Array.from({length:8},(_,i)=>uuid(100+i));
+const [group,emptyGroup,disabledGroup,foreignGroup] = Array.from({length:4},(_,i)=>uuid(200+i));
+const children = ['nina','kai','asha','dev','moved','unplaced'];
+const linkIds = Object.fromEntries(children.map((child,i)=>[child,uuid(300+i)]));
+const studentLink=uuid(310),foreignLink=uuid(311),pendingLink=uuid(312);
+const email='parent@test.example',studentEmail='student@test.example';
+
+const config = {
+  members:[
+    {id:'director',role:'Director',status:'Active',email:'director@test.example'},
+    {id:'teacher',role:'Teacher',status:'Active',email:'teacher@test.example'},
+    {id:'owner',role:'School Admin',status:'Active',email:'owner@test.example'},
+  ],
+  campuses:[
+    {id:'north',name:'North campus',studentIds:['nina','kai','moved','unplaced']},
+    {id:'south',name:'South campus',studentIds:['asha','dev']},
+  ],
+  students:children.map((id,index)=>({id,grade:['6','Class 6','7','6','Class 6','Grade 6'][index]})),
+  classes:[
+    {id:'north-a',grade:'Class 6',section:'A',campusId:'north',studentIds:['nina']},
+    {id:'north-b',grade:'6',section:'B',campusId:'north',studentIds:['kai']},
+    {id:'south-a',grade:'Class 7',section:'A',campusId:'south',studentIds:['asha','moved']},
+    {id:'south-b',grade:'6',section:'C',campusId:'south',studentIds:['dev']},
+    {id:'empty-section',grade:'6',section:'D',campusId:'south',studentIds:[]},
+  ],
+  departments:[
+    {id:'clubs',name:'Clubs',templateId:'custom',customTools:{roster:'Roster and Groups'}},
+    {id:'disabled',name:'Clubs',templateId:'custom',customTools:{register:'Register'}},
+  ],
+};
+
+function definition(file,name) {
+  const sql=readFileSync('supabase/migrations/'+file,'utf8');
+  const start=sql.indexOf('create function public.'+name+'(');
+  assert.ok(start>=0);
+  return sql.slice(start,sql.indexOf('$$;',start)+3);
+}
+
+async function test() {
+  const db = new PGlite();
+  try {
+    await db.exec(`
+      create role anon;
+      create role authenticated;
+      create role service_role bypassrls;
+      create schema auth;
+      create table auth.users(id uuid primary key);
+      create table public.academyos_workspaces(id uuid primary key, owner_id uuid, revision integer, configuration jsonb);
+      create table public.academyos_invitations(workspace_id uuid,user_id uuid,member_id text,email text,status text);
+      create table public.academyos_custom_department_records(
+        id uuid primary key,workspace_id uuid,department_id text,campus_id text,tool text,status text,title text
+      );
+      create table public.academyos_custom_department_group_members(
+        group_id uuid,student_id text,primary key(group_id,student_id)
+      );
+      create table public.academyos_timetable_periods(
+        id uuid, workspace_id uuid, school_date date, class_id text,
+        starts_at time, ends_at time, subject text, room text, teacher_member_id text, cover_teacher_member_id text
+      );
+      create table public.academyos_attendance_entries(student_id text,period_id uuid,status text);
+      create table public.academyos_attendance_registers(period_id uuid,status text);
+      create table public.academyos_homework(
+        id uuid,workspace_id uuid,class_id text,title text,subject text,instructions text,due_date date,status text,published_at timestamptz
+      );
+      create table public.academyos_homework_reviews(homework_id uuid,student_id text,status text);
+      grant select on all tables in schema public to service_role;
+    `);
+    await db.exec(readFileSync('supabase/migrations/20261126001046_connected_family_portals.sql','utf8'));
+    await db.exec(definition('20261126012000_school_certificates.sql','academyos_certificate_campus'));
+    await db.exec(definition('20261126021900_shared_approvals.sql','academyos_approval_member'));
+    for(const user of [director,guardian,studentUser,teacher,owner,otherDirector]){
+      await db.query('insert into auth.users values ($1)',[user]);
+    }
+    await db.query('insert into public.academyos_workspaces values ($1,$3,1,$4),($2,$3,1,$4)',[school,otherSchool,owner,config]);
+    for(const actor of [{user:director,member:'director',workspace:school},
+      {user:teacher,member:'teacher',workspace:school},{user:otherDirector,member:'director',workspace:otherSchool}]){
+      await db.query("insert into public.academyos_invitations values ($1,$2,$3,$4,'accepted')",
+        [actor.workspace,actor.user,actor.member,actor.member+'@test.example']);
+    }
+    for(const [child,id] of Object.entries(linkIds)){
+      await db.query(`insert into public.academyos_family_links(id,workspace_id,student_id,role,email,user_id,accepted_at,consent_version)
+        values ($1,$2,$3,'guardian',$4,$5,now(),'family-portal-v1')`,[id,school,child,email,guardian]);
+    }
+    await db.query(`insert into public.academyos_family_links(id,workspace_id,student_id,role,email,user_id,accepted_at,consent_version)
+      values($1,$4,'nina','student',$5,$6,now(),'family-portal-v1'),
+      ($2,$7,'nina','guardian',$8,$9,now(),'family-portal-v1'),
+      ($3,$4,'nina','guardian','pending@test.example',null,null,null)`,
+    [studentLink,foreignLink,pendingLink,school,studentEmail,studentUser,otherSchool,email,guardian]);
+    await db.query(`insert into public.academyos_custom_department_records values
+      ($1,$5,'clubs','north','roster','active','Robotics'),
+      ($2,$5,'clubs','north','roster','active','Empty group'),
+      ($3,$5,'disabled','north','roster','active','Hidden group'),
+      ($4,$6,'clubs','north','roster','active','Other school group')`,
+    [group,emptyGroup,disabledGroup,foreignGroup,school,otherSchool]);
+    await db.query("insert into public.academyos_custom_department_group_members values ($1,'nina'),($1,'moved'),($2,'nina')",[group,foreignGroup]);
+    await db.query(`insert into public.academyos_family_notices(id,workspace_id,title,body,published_by)
+      values($1,$2,'Existing notice','Previously sent to the whole school.',$3)`,[schoolwide,school,director]);
+    await db.exec(readFileSync('supabase/migrations/20261203070000_targeted_family_notices.sql','utf8'));
+    await db.exec('set role service_role');
+
+    function rpc(name,params){
+      return db.query('select public.academyos_'+name+'('+params.map((_,i)=>'$'+(i+1)).join(',')+') as result',params)
+        .then(({rows})=>rows[0].result);
+    }
+    const staff=(opts={})=>[opts.workspace??school,opts.revision??1,opts.user??director,opts.member??'director'];
+    const read=(opts)=>rpc('read_family_notices',staff(opts));
+    const publish=(id,kind,key,opts={},title='Targeted announcement')=>rpc('change_family_notice',[
+      ...staff(opts),id,'publish',title,'Message for these families.',kind,key,
+    ]);
+    const withdraw=(id,opts)=>rpc('change_family_notice',[...staff(opts),id,'withdraw',null,null,null,null]);
+    const day=(id,user=guardian,mail=email,revision=1)=>rpc('family_day',[id,user,mail,revision,null,'2026-11-30','2026-11-01','Asia/Kolkata']);
+    const ids=async(id,user,mail,revision)=>(await day(id,user,mail,revision)).notices.map(notice=>notice.id);
+    const deny=(promise,code)=>assert.rejects(promise,error=>error.code===code);
+
+    const setup = await read();
+    assert.equal(setup.notices[0].audienceLabel,'Whole school');
+    assert.ok(setup.audiences.some(a=>a.kind==='grade'&&a.key==='6'));
+    assert.equal(setup.audiences.filter(a=>a.kind==='grade').length,2);
+    assert.ok(setup.audiences.some(a=>a.kind==='section'&&a.key==='north-a'));
+    assert.ok(setup.audiences.some(a=>a.kind==='group'&&a.key===group));
+    assert.ok(!setup.audiences.some(a=>[disabledGroup,foreignGroup].includes(a.key)));
+    await deny(read({user:teacher,member:'teacher'}),'42501');
+    await deny(publish(rejectedNotice,'campus','north',{user:owner,member:'owner'}),'42501');
+    await deny(publish(rejectedNotice,'campus','north',{revision:0}),'40001');
+    for(const [kind,key] of [['campus','unknown'],['school','north'],['grade','8'],['section','empty-section'],
+      ['group',foreignGroup],['group',disabledGroup],['group',emptyGroup]]){
+      await deny(publish(rejectedNotice,kind,key),'22023');
+    }
+    await publish(campus,'campus','north');
+    await publish(grade,'grade','6');
+    await publish(section,'section','north-a');
+    await publish(groupNotice,'group',group);
+    await publish(south,'campus','south');
+    await publish(foreign,'group',foreignGroup,{workspace:otherSchool,user:otherDirector});
+    await publish(groupNotice,'group',group);
+    await deny(publish(groupNotice,'school',null),'40001');
+    await deny(withdraw(foreign),'42501');
+
+    assert.deepEqual(await ids(linkIds.nina),[groupNotice,section,grade,campus,schoolwide]);
+    assert.deepEqual(await ids(studentLink,studentUser,studentEmail),[groupNotice,section,grade,campus,schoolwide]);
+    assert.deepEqual(await ids(linkIds.kai),[grade,campus,schoolwide]);
+    assert.deepEqual(await ids(linkIds.unplaced),[grade,campus,schoolwide]);
+    assert.deepEqual(await ids(linkIds.dev),[south,grade,schoolwide]);
+    assert.deepEqual(await ids(linkIds.moved),[south,schoolwide]);
+    assert.deepEqual(await ids(foreignLink),[foreign]);
+    assert.equal(await day(studentLink),null);
+    assert.equal(await day(pendingLink,guardian,'pending@test.example'),null);
+    assert.equal(await day(linkIds.nina,guardian,'wrong@test.example'),null);
+    assert.equal((await read()).notices.some(notice=>notice.id===rejectedNotice),false);
+
+    await db.exec('reset role');
+    await db.query("delete from public.academyos_custom_department_group_members where group_id=$1 and student_id='nina'",[group]);
+    await db.query("insert into public.academyos_custom_department_group_members values ($1,'kai')",[group]);
+    await db.exec('set role service_role');
+    await publish(groupNotice,'group',group);
+    assert.ok((await ids(linkIds.nina)).includes(groupNotice));
+    assert.ok(!(await ids(linkIds.kai)).includes(groupNotice));
+    const newGroupNotice=uuid(110);
+    await publish(newGroupNotice,'group',group);
+    assert.ok(!(await ids(linkIds.nina)).includes(newGroupNotice));
+    assert.ok((await ids(linkIds.kai)).includes(newGroupNotice));
+    for(let i=0;i<22;i++)await publish(uuid(400+i),'campus','south');
+    assert.deepEqual(await ids(linkIds.nina),[groupNotice,section,grade,campus,schoolwide]);
+    assert.equal((await ids(linkIds.asha)).length,20);
+    await withdraw(section);
+    await withdraw(section);
+    assert.ok(!(await ids(linkIds.nina)).includes(section));
+
+    await db.exec('reset role');
+    await db.query('update public.academyos_family_links set revoked_at=now() where id=$1',[linkIds.nina]);
+    await db.exec('set role service_role');
+    assert.equal(await day(linkIds.nina),null);
+    const updated={...config,roleAssignments:[{memberId:'owner',userId:owner,roles:['Director']}]};
+    await db.exec('reset role');
+    await db.query('update public.academyos_workspaces set configuration=$2,revision=2 where id=$1',[school,updated]);
+    await db.exec('set role service_role');
+    assert.ok((await read({user:owner,member:'owner',revision:2})).audiences.length>0);
+    assert.equal(await day(studentLink,studentUser,studentEmail),null);
+    assert.ok((await ids(studentLink,studentUser,studentEmail,2)).includes(groupNotice));
+    await db.query('select count(*) from public.academyos_family_notice_recipients');
+    for(const role of ['anon','authenticated']){
+      await db.exec('reset role; set role '+role);
+      await deny(read(),'42501');
+      await deny(publish(rejectedNotice,'school',null),'42501');
+      await deny(day(studentLink,studentUser,studentEmail,2),'42501');
+      await deny(db.query('select * from public.academyos_family_notice_recipients'),'42501');
+    }
+    console.log('Targeted announcements, guardian and student visibility, publish snapshots, withdrawals and role isolation passed.');
+  } finally {
+    await db.close();
+  }
+}
+
+test().catch(error=>{console.error(error);process.exitCode=1});

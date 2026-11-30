@@ -75,6 +75,13 @@
 .family-admin > :is(label,.family-list,.family-admin-actions) { margin-block: 12px; }
 .family-admin-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 12px; }
 .family-link-row { grid-template-columns: minmax(0,1fr) auto auto; }
+.family-notice-audience {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr));
+  gap: 12px;
+}
+.family-notice-audience .field select { width: 100%; min-width: 0; }
+.family-notice-recipients { overflow-wrap: anywhere; }
 .family-notice-row { grid-template-columns: minmax(0,1fr) auto; }
 .family-shell :is(a,button,input,select,summary):focus-visible, .family-admin :is(a,button,input,select,textarea):focus-visible {
   outline: 2px solid var(--app-accent, var(--action));
