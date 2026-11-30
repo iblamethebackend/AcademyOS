@@ -1,4 +1,5 @@
 import type {CalendarExam} from './exam-datesheets';
+import type {CalendarMeeting} from './parent-teacher-meetings';
 import {validTaskDate} from './staff-tasks';
 
 export const firstCalendarMonth='1900-01';
@@ -15,6 +16,7 @@ export type SchoolCalendarData={
   holidays:{id:string;name:string;date:string}[];
   events:SchoolCalendarEvent[];
   exams?:CalendarExam[];
+  meetings?:CalendarMeeting[];
   campuses:{id:string;name:string}[];
   month:string;today:string;timezone:string;
 };

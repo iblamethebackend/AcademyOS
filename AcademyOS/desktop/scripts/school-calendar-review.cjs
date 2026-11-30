@@ -268,6 +268,114 @@ async function test(){
     }
     console.log('Exam datesheets, 14-day boundaries, assignment scopes, published calendar visibility and conflict checks passed.');
 
+    await db.exec('reset role');
+    await db.exec(readFileSync('supabase/migrations/20261203140000_parent_teacher_meetings.sql','utf8'));
+    const [alternateParent,alternateLink,northSlot,southSlot,overlappingSlot,nextSlot,earlySlot]=[51,52,53,54,55,56,57].map(uuid);
+    const alternateEmail='another-parent@example.test';
+    const meetingState={
+      ...changed,school:{timezone:'Asia/Kolkata'},
+      members:changed.members.map(member=>member.id==='class-teacher'?{...member,name:'Priya Singh'}:member),
+      students:changed.students.map(child=>child.id==='nina'?{...child,name:'Nina Shah'}:child),
+      classes:changed.classes.map(cls=>cls.id==='7a'?{...cls,classTeacherId:'teacher'}:cls),
+    };
+    await db.query('update public.academyos_workspaces set configuration=$2,revision=4 where id=$1',[northSchool,meetingState]);
+    await db.query(`insert into public.academyos_family_links values($1,$2,'nina',$3,$4,'guardian',now(),null)`,
+      [alternateLink,northSchool,alternateParent,alternateEmail]);
+    await db.exec('set role service_role');
+
+    const trainer={user:classTeacher,member:'class-teacher',revision:4};
+    const southTrainer={...northStaff,revision:4};
+    const wrongTrainer={user:wrongSubjectTeacher,member:'wrong-subject',revision:4};
+    const alt={link:alternateLink,actor:alternateParent,mail:alternateEmail};
+    const northParent={link:northLink,actor:parent,mail:email};
+    const southParent={...northParent,link:southLink};
+    const otherChild={...northParent,link:otherChildLink};
+    const studentIdentity={link:ninaStudentLink,actor:student,mail:'student@example.test'};
+    const slotDate='2099-06-07',slotMonth='2099-06-01';
+    const openValues={classId:'6a',date:slotDate,startsAt:'09:00',endsAt:'09:20',location:'Room 4'};
+
+    const listTeacher=(actor=trainer,page=0)=>rpc('read_teacher_ptm_slots',[...scope(actor),page]);
+    const listFamily=({link,actor,mail}=northParent,page=0)=>rpc('read_family_ptm_slots',[link,actor,mail,4,page]);
+    const teacherChange=(id,action,rev,form=null,actor=trainer)=>
+      rpc('change_teacher_ptm_slot',[...scope(actor),id,rev,action,form]);
+    const parentChange=(id,action,rev,{link,actor,mail}=northParent)=>
+      rpc('change_family_ptm_booking',[link,actor,mail,4,id,rev,action]);
+    const teacherCalendar=(actor=trainer,manage=false)=>staff(actor,manage,slotMonth);
+    const familyCalendar=({link,actor,mail}=northParent)=>family(link,{user:actor,mail,revision:4,on:slotMonth});
+    const meetingIds=result=>result.meetings.map(meeting=>meeting.id);
+    const slotIds=result=>result.slots.map(slot=>slot.id);
+
+    await deny(teacherChange(northSlot,'open',0,openValues,wrongTrainer),'42501');
+    await deny(teacherChange(northSlot,'open',0,openValues,{revision:4}),'42501');
+    await deny(teacherChange(earlySlot,'open',0,{...openValues,date:'2000-01-01'}),'22023');
+    assert.deepEqual((await listTeacher()).classes,[{id:'6a',name:'Class 6 A'}]);
+    assert.deepEqual((await listTeacher(wrongTrainer)).classes,[]);
+    await teacherChange(northSlot,'open',0,openValues);
+    await teacherChange(northSlot,'open',0,openValues);
+    await deny(teacherChange(overlappingSlot,'open',0,{...openValues,startsAt:'09:10',endsAt:'09:30'}),'23P01');
+    await teacherChange(nextSlot,'open',0,{...openValues,startsAt:'09:20',endsAt:'09:40'});
+    await teacherChange(southSlot,'open',0,{...openValues,classId:'7a'},southTrainer);
+    assert.deepEqual(slotIds(await listFamily()),[northSlot,nextSlot]);
+    assert.deepEqual(slotIds(await listFamily(southParent)),[southSlot]);
+    assert.deepEqual(slotIds(await listFamily(otherChild)),[]);
+    await deny(listFamily(studentIdentity),'42501');
+    await deny(listFamily({...northParent,link:pendingLink}),'42501');
+    await deny(parentChange(northSlot,'book',1,southParent),'42501');
+    assert.deepEqual(meetingIds(await familyCalendar()),[]);
+    assert.deepEqual(meetingIds(await teacherCalendar()),[]);
+
+    await parentChange(northSlot,'book',1);
+    await parentChange(northSlot,'book',1);
+    await deny(parentChange(northSlot,'book',1,alt),'40001');
+    await deny(parentChange(southSlot,'book',1,southParent),'23P01');
+    await deny(parentChange(northSlot,'cancel',2,alt),'42501');
+    await deny(teacherChange(northSlot,'close',2,null,southTrainer),'42501');
+    const bookedSlot=(await listFamily()).slots[0];
+    assert.equal(bookedSlot.booked,true);
+    assert.equal(bookedSlot.teacherName,'Priya Singh');
+    assert.equal(Object.hasOwn(bookedSlot,'student_id'),false);
+    assert.deepEqual(slotIds(await listFamily(alt)),[nextSlot]);
+    assert.equal((await listTeacher()).slots[0].studentName,'Nina Shah');
+    assert.deepEqual(meetingIds(await familyCalendar()),[northSlot]);
+    assert.deepEqual(meetingIds(await familyCalendar(alt)),[]);
+    assert.deepEqual(meetingIds(await familyCalendar(studentIdentity)),[]);
+    assert.deepEqual(meetingIds(await familyCalendar(southParent)),[]);
+    assert.deepEqual(meetingIds(await teacherCalendar(wrongTrainer)),[]);
+    assert.deepEqual(meetingIds(await teacherCalendar({revision:4},true)),[]);
+    assert.equal((await teacherCalendar()).meetings[0].participant,'Nina Shah');
+
+    await deny(parentChange(northSlot,'cancel',1),'40001');
+    await parentChange(northSlot,'cancel',2);
+    assert.deepEqual(meetingIds(await familyCalendar()),[]);
+    assert.deepEqual(meetingIds(await teacherCalendar()),[]);
+    assert.equal((await listFamily()).slots[0].booked,false);
+    await parentChange(northSlot,'book',3,alt);
+    assert.deepEqual(meetingIds(await familyCalendar(alt)),[northSlot]);
+    assert.deepEqual(meetingIds(await familyCalendar()),[]);
+    await parentChange(southSlot,'book',1,southParent);
+    assert.deepEqual(meetingIds(await teacherCalendar(southTrainer)),[southSlot]);
+    await teacherChange(northSlot,'close',4);
+    assert.deepEqual(meetingIds(await familyCalendar(alt)),[]);
+    await deny(parentChange(northSlot,'book',4),'42501');
+
+    await db.exec('reset role');
+    await db.query('update public.academyos_family_links set revoked_at=now() where id=$1',[southLink]);
+    await db.query("update public.academyos_invitations set status='revoked' where workspace_id=$1 and member_id='class-teacher'",[northSchool]);
+    await db.exec('set role service_role');
+    await deny(listFamily(southParent),'42501');
+    assert.equal(await familyCalendar(southParent),null);
+    await deny(listTeacher(),'42501');
+    assert.deepEqual(slotIds(await listFamily()),[]);
+    await deny(db.query('select * from public.academyos_ptm_slots'),'42501');
+    for(const role of ['anon','authenticated']){
+      await db.exec('reset role; set role '+role);
+      await deny(listTeacher(),'42501');
+      await deny(listFamily(),'42501');
+      await deny(parentChange(nextSlot,'book',1),'42501');
+    }
+    console.log('PTM class scope, slot overlap protection, booking and cancellation, private calendars, and revoked access passed.');
+
+
   } finally {await db.close()}
 }
 test().catch(error=>{console.error(error);process.exitCode=1});

@@ -17,7 +17,7 @@ export function TeacherShell({children}:{children:ReactNode}){
  const scroll=useRef<HTMLDivElement>(null);
  const allPages=account?connectedTeacherPages:teacherPages;
  const isClassTeacher=account?.classes.some(item=>item.role==='Class teacher');
- const pages=allPages.filter(item=>item.id!=='my-class'||isClassTeacher);
+ const pages=allPages.filter(item=>(item.id!=='my-class'&&item.id!=='ptm')||isClassTeacher);
  const current=allPages.find(item=>item.path===path)||teacherPages[0],unread=account?0:state.messages.filter(message=>message.unread).length;
  useEffect(()=>{setPanel(null);scroll.current?.scrollTo(0,0)},[path]);
  const navigationGroups=[

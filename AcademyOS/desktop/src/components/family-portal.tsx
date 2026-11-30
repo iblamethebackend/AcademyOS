@@ -7,6 +7,7 @@ import {DashIcon as Icon} from './dashboard-icons';
 import {Badge} from './ui';
 import {FamilySchoolNotices} from './family-school-notices';
 import {SchoolCalendar} from './school-calendar';
+import {ParentTeacherMeetings} from './parent-teacher-meetings';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import {GuardianFeeStatement} from './fee-ledger';
 import {GuardianCertificates} from './certificate-requests';
@@ -101,6 +102,7 @@ function ratio(present:number,total:number) {
 
 function StudentDay({link,guardian,child,review}:{link:string;guardian:boolean;child:string;review?:{camp:string;attempt:number}}) {
   const [campHistory,setCampHistory]=useState({open:false,camp:''});
+  const [calendarRefresh,setCalendarRefresh]=useState(0);
   const resource = useAcademicResource<FamilyDay>(endpoint+'?'+new URLSearchParams({link}));
   const day = resource.data;
   if (resource.loading) return <p role="status">Loading this school day…</p>;
@@ -112,6 +114,7 @@ function StudentDay({link,guardian,child,review}:{link:string;guardian:boolean;c
     <nav className="family-jump" aria-label="School day sections">
       <a href="#family-attendance">Attendance</a><a href="#family-timetable">Timetable</a>
       <a href="#family-homework">Homework</a><a href="#family-notices">Notices</a><a href="#school-calendar">Calendar</a>
+      {guardian&&<a href="#parent-teacher-meetings" aria-label="Parent–teacher meetings">Meetings</a>}
       <a href="#family-report-cards">Report cards</a><a href="#family-library">Library</a>
       {!guardian&&<a href="#family-wellbeing">Wellbeing check-in</a>}
       {guardian && <><a href="#family-counselling-summaries">Counselling summaries</a><a href="#family-ride-alerts">Ride alerts</a><a href="#family-transport">Transport</a><a href="#family-hostel-boarding">Hostel and Boarding</a><a href="#family-medical-visits">Medical Room</a><a href="#family-camp-consent">Vaccination consent</a><a href="#family-camp-history">Camp history</a><a href="#family-health-profile">Health profile</a><a href="#family-fees">Fees</a><a href="#family-certificates">Certificates</a></>}
@@ -150,7 +153,8 @@ function StudentDay({link,guardian,child,review}:{link:string;guardian:boolean;c
       </section>
       <FamilySchoolNotices link={link} recent={day.notices}/>
     </div>
-    <SchoolCalendar link={link}/>
+    {guardian&&<ParentTeacherMeetings link={link} onChanged={()=>setCalendarRefresh(value=>value+1)}/>}
+    <SchoolCalendar link={link} refresh={calendarRefresh}/>
     {guardian && <><FamilyTransport link={link}/><FamilyHostelBoarding link={link}/><FamilyMedicalVisits key={link} link={link}/><FamilyCampConsent key={review?.attempt??0} target={review?.camp} link={link} child={child}/><FamilyCampHistory link={link} open={campHistory.open} camp={campHistory.camp}
       onToggle={open=>setCampHistory({open,camp:''})}/><FamilyHealthProfile link={link}/></>}
     <FamilyReportCards link={link}/>
