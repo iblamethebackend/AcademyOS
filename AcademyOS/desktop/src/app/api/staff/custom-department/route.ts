@@ -2,7 +2,7 @@ import type {NextRequest} from 'next/server';
 import {isSameOrigin} from '@/lib/request-origin';
 import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
 import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {customStatuses,inventoryConditions,isCustomTool,maxStockQuantity} from '@/lib/custom-department';
+import {customStatuses,inventoryConditions,isCustomTool,loanRecipients,maxStockQuantity} from '@/lib/custom-department';
 import {workspaceIdPattern} from '@/lib/workspace-roles';
 
 const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
@@ -50,12 +50,35 @@ export async function GET(request:NextRequest){
   }catch(error){return failure(error)}
 }
 
+async function moveStock(body:Record<string,unknown>){
+  const {workspaceId,campusId,action,id,itemId,recipientType,quantity,dueOn}=body;
+  const issuing=action==='issue';
+  const recipient=text(body.recipient,120,true);
+  if(!uuid(workspaceId)||!uuid(id)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||
+    (issuing&&(!uuid(itemId)||typeof recipientType!=='string'||!Object.hasOwn(loanRecipients,recipientType)||
+      !recipient||typeof quantity!=='number'||!stockQuantity(quantity)||quantity===0||!dateValid(dueOn)))){
+    return academicReply({error:'Check the stock item, recipient, quantity and due date.'},400);
+  }
+  try{
+    const scope=await academicScope(workspaceId,'staff');
+    if(scope.failure)return scope.failure;
+    const {error}=await scope.admin.rpc('academyos_move_custom_department_stock',{
+      p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
+      p_campus:campusId,p_action:action,p_id:id,p_item:issuing?itemId:null,
+      p_recipient_type:issuing?recipientType:null,p_recipient:issuing?recipient:null,
+      p_quantity:issuing?quantity:null,p_due_on:issuing?dueOn:null,
+    });
+    return error?failure(error):academicReply({saved:true});
+  }catch(error){return failure(error)}
+}
+
 export async function POST(request:NextRequest){
   if(!isSameOrigin(request))return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
+  if(body?.action==='issue'||body?.action==='return')return moveStock(body);
   const {workspaceId,campusId,tool,id,revision,status,notes,dueOn}=body??{};
   const title=text(body?.title,120,true),reference=text(body?.reference,80);
-  if(!uuid(workspaceId)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||!isCustomTool(tool)||
+  if(!uuid(workspaceId)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||!isCustomTool(tool)||tool==='loans'||
     !uuid(id)||!Number.isInteger(revision)||revision<0||revision>=2147483647||!title||reference===null||
     typeof status!=='string'||!Object.hasOwn(customStatuses[tool],status)||
     typeof notes!=='string'||notes.length>1200||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(notes)||

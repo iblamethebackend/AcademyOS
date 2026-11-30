@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect,useRef,useState,type FormEvent,type RefObject} from 'react';
-import {customStatuses,customToolKeys,inventoryConditions,maxStockQuantity,type CustomDepartmentSnapshot,type CustomRecord,type CustomTool} from '@/lib/custom-department';
+import {customStatuses,customToolKeys,inventoryConditions,loanRecipients,maxStockQuantity,type CustomDepartmentSnapshot,type CustomRecord,type CustomTool} from '@/lib/custom-department';
 import {WorkspaceSummary} from './role-dashboard/workspace-summary';
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
@@ -9,9 +9,11 @@ import './performing-arts-assets.css';
 import './custom-department-workspace.css';
 
 const endpoint='/api/staff/custom-department';
-const itemNames={register:'record',requests:'request',inventory:'item'} as const;
+const itemNames={register:'record',requests:'request',inventory:'item',loans:'loan'} as const;
+const dateLabel=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeZone:'UTC'});
 type Campus=CustomDepartmentSnapshot['campuses'][number];
-type Editor={id:string;record?:CustomRecord;campus:Campus;tool:CustomTool;label:string};
+type Editor={id:string;record?:CustomRecord;campus:Campus;tool:Exclude<CustomTool,'loans'>;label:string};
+type Movement={id:string;action:'issue'|'return';record:CustomRecord;campus:Campus;today:string};
 
 export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
   const [campus,setCampus]=useState('');
@@ -20,6 +22,7 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
   const [query,setQuery]=useState('');
   const [page,setPage]=useState(0);
   const [editor,setEditor]=useState<Editor>();
+  const [movement,setMovement]=useState<Movement>();
   const [notice,setNotice]=useState('');
   const [lastCampuses,setLastCampuses]=useState<Campus[]>([]);
   const returnFocus=useRef<HTMLButtonElement|null>(null);
@@ -39,10 +42,17 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
   useEffect(()=>{if(data)setLastCampuses(data.campuses)},[data]);
 
   function open(button:HTMLButtonElement,record?:CustomRecord){
-    if(!selected||!data||!canEdit)return;
+    if(!selected||!data||data.tool==='loans'||!canEdit)return;
     returnFocus.current=button;
     setNotice('');
     setEditor({id:record?.id??crypto.randomUUID(),record,campus:selected,tool:data.tool,label:data.tools[data.tool]??''});
+  }
+
+  function openMovement(button:HTMLButtonElement,action:Movement['action'],record:CustomRecord){
+    if(!selected||!data?.today||!data.tools.loans||!canEdit)return;
+    returnFocus.current=button;
+    setNotice('');
+    setMovement({id:action==='issue'?crypto.randomUUID():record.id,action,record,campus:selected,today:data.today});
   }
 
   function switchCampus(value:string){
@@ -65,12 +75,18 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
         ...(data.tools.register?[{label:'Active records',value:data.counts.active,note:''}]:[]),
         ...(data.tools.requests?[{label:'Open requests',value:data.counts.open,note:''}]:[]),
         ...(data.tools.inventory&&selected?[{label:'Low-stock items',value:data.counts.lowStock,note:'Below minimum stock'}]:[]),
+        ...(data.tools.loans&&selected?[
+          {label:'Open loans',value:data.counts.issued,note:''},
+          {label:'Overdue loans',value:data.counts.overdue,note:''},
+        ]:[]),
       ]:[]}/>
     <section className="arts-assets" aria-labelledby="custom-records-title" aria-busy={loading}>
       <header className="arts-assets-heading">
         <div><h2 id="custom-records-title">{data?.tools[data.tool]??'Department records'}</h2>{selected&&<p>{selected.name}</p>}</div>
-        {selected&&data&&<button type="button" className="button primary" disabled={!canEdit}
-          onClick={event=>open(event.currentTarget)}>Add {itemWord}</button>}
+        {selected&&data&&(data.tool==='loans'
+          ?<button type="button" className="button primary" disabled={!canEdit} onClick={()=>switchTool('inventory')}>Choose stock to issue</button>
+          :<button type="button" className="button primary" disabled={!canEdit}
+            onClick={event=>open(event.currentTarget)}>Add {itemWord}</button>)}
       </header>
       {loading&&!data&&<p role="status" className="arts-assets-message">Loading department records…</p>}
       {error&&<div role="alert" className="arts-assets-message">
@@ -86,7 +102,7 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
           onClick={()=>switchTool(key)}>{data.tools[key]}</button>)}
         </div>}
         <form className="custom-department-search" onSubmit={event=>{event.preventDefault();setQuery(input.trim());setPage(0);setNotice('')}}>
-          <Field label={data.tool==='inventory'?'Search by item name or reference':'Search by title or reference'}><input type="search" value={input} maxLength={100}
+          <Field label={data.tool==='loans'?'Search by item or recipient':data.tool==='inventory'?'Search by item name or reference':'Search by title or reference'}><input type="search" value={input} maxLength={100}
             onChange={event=>setInput(event.target.value)}/></Field>
           <button type="submit" className="button">Search</button>
           {query&&<button type="button" className="text-button" onClick={()=>{setInput('');setQuery('');setPage(0)}}>Clear search</button>}
@@ -100,19 +116,33 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
               <h3>{record.title}</h3>
               {record.reference&&<p>Reference {record.reference}</p>}
               {record.notes&&<p className="custom-department-notes">{record.notes}</p>}
-              {record.dueOn&&<p>Due <time dateTime={record.dueOn}>{new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(record.dueOn))}</time></p>}
+              {record.loan&&<p>{loanRecipients[record.loan.recipientType]} · {record.loan.recipient} · Quantity {record.loan.quantity}</p>}
+              {record.dueOn&&<p>Due <time dateTime={record.dueOn}>{dateLabel.format(new Date(record.dueOn))}</time></p>}
+              {record.loan?.returnedOn&&<p>Returned <time dateTime={record.loan.returnedOn}>
+                {dateLabel.format(new Date(record.loan.returnedOn))}
+              </time></p>}
               {record.stock&&<dl className="custom-department-stock">
                 <div><dt>On hand</dt><dd>{record.stock.quantity}</dd></div>
                 <div><dt>Minimum</dt><dd>{record.stock.minimum}</dd></div>
                 <div><dt>Condition</dt><dd>{inventoryConditions[record.stock.condition]}</dd></div>
               </dl>}
-              {record.stock?.low?<Badge tone="sand">Low stock</Badge>:
+              {record.loan?.overdue?<Badge tone="rose">Overdue</Badge>:record.stock?.low?<Badge tone="sand">Low stock</Badge>:
                 <Badge tone={['active','resolved'].includes(record.status)?'sage':record.status==='new'?'sand':'neutral'}>
                   {(customStatuses[data.tool] as Record<string,string>)[record.status]}
                 </Badge>}
             </div>
-            <button type="button" className="button" aria-label={'Edit '+record.title} disabled={!canEdit}
-              onClick={event=>open(event.currentTarget,record)}>Edit</button>
+            <div className="custom-department-row-actions">
+              {record.loan?record.status==='issued'&&<button type="button" className="button" disabled={!canEdit}
+                aria-label={'Record return for '+record.title+' issued to '+record.loan.recipient}
+                onClick={event=>openMovement(event.currentTarget,'return',record)}>Record return</button>:
+                <>
+                  {record.stock&&record.stock.quantity>0&&record.status==='active'&&data.tools.loans&&
+                    <button type="button" className="button" disabled={!canEdit} aria-label={'Issue stock for '+record.title}
+                      onClick={event=>openMovement(event.currentTarget,'issue',record)}>Issue stock</button>}
+                  <button type="button" className="button" aria-label={'Edit '+record.title} disabled={!canEdit}
+                    onClick={event=>open(event.currentTarget,record)}>Edit</button>
+                </>}
+            </div>
           </li>)}
         </ul>}
         {(page>0||data.hasMore)&&<nav aria-label="Department record pages" className="arts-assets-pagination">
@@ -126,6 +156,11 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
       onClose={()=>{setEditor(undefined);reload()}} onSaved={()=>{
         setNotice(({register:'Record',requests:'Request',inventory:'Item'})[editor.tool]+' saved.');
         setEditor(undefined);setQuery('');setInput('');setPage(0);reload();
+      }}/>}
+    {movement&&<MovementEditor workspaceId={workspaceId} movement={movement} returnFocus={returnFocus}
+      onClose={()=>{setMovement(undefined);reload()}} onSaved={()=>{
+        setNotice(movement.action==='issue'?'Stock issued.':'Return recorded.');
+        setMovement(undefined);reload();
       }}/>}
   </div>;
 }
@@ -189,6 +224,62 @@ function RecordEditor({workspaceId,editor,returnFocus,onClose,onSaved}:{
         <div className="arts-asset-form-actions">
           <button type="button" className="button" onClick={onClose}>Cancel</button>
           <button type="submit" className="button primary">{busy?'Saving…':'Save '+itemWord}</button>
+        </div>
+      </fieldset>
+    </form>
+  </Modal>;
+}
+
+
+function MovementEditor({workspaceId,movement,returnFocus,onClose,onSaved}:{
+  workspaceId:string;movement:Movement;returnFocus:RefObject<HTMLButtonElement|null>;onClose:()=>void;onSaved:()=>void;
+}){
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  const {action,record,campus,id,today}=movement;
+  const issuing=action==='issue';
+
+  async function save(event:FormEvent<HTMLFormElement>){
+    event.preventDefault();
+    if(busy)return;
+    const values=Object.fromEntries(new FormData(event.currentTarget));
+    const issue=issuing?{itemId:record.id,recipientType:values.recipientType,recipient:values.recipient,
+      quantity:Number(values.quantity),dueOn:values.dueOn}:{};
+    setBusy(true);setError('');
+    try{
+      await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(15_000),
+        body:JSON.stringify({workspaceId,campusId:campus.id,action,id,...issue})});
+      onSaved();
+    }catch(caught){
+      setError(caught instanceof Error&&caught.name!=='TimeoutError'?caught.message:'Could not save. Try again.');
+      setBusy(false);
+    }
+  }
+
+  return <Modal title={issuing?'Issue stock':'Record return'} eyebrow="" className="arts-asset-editor" returnFocus={returnFocus}
+    closeOnBackdrop={!busy} onClose={()=>{if(!busy)onClose()}}>
+    <form className="modal-body" onSubmit={save}>
+      <fieldset disabled={busy}>
+        <p className="arts-asset-context">{record.title} · {campus.name}</p>
+        {issuing?<>
+          <Field label="Issue to"><select name="recipientType">
+            {Object.entries(loanRecipients).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+          </select></Field>
+          <Field label="Recipient name" hint="Enter the person, class or event name.">
+            <input name="recipient" required maxLength={120}/>
+          </Field>
+          <div className="custom-department-stock-fields">
+            <Field label="Quantity" hint={record.stock?.quantity+' available'}>
+              <input name="quantity" type="number" inputMode="numeric" min="1" max={record.stock?.quantity}
+                step="1" required defaultValue={1}/>
+            </Field>
+            <Field label="Due date"><input name="dueOn" type="date" min={today} max="2100-12-31" required/></Field>
+          </div>
+        </>:<p>Return all {record.loan?.quantity} units issued to {record.loan?.recipient} to this campus’s stock.</p>}
+        {error&&<p role="alert" className="error">{error}</p>}
+        <div className="arts-asset-form-actions">
+          <button type="button" className="button" onClick={onClose}>Cancel</button>
+          <button type="submit" className="button primary">{busy?'Saving…':issuing?'Issue stock':'Confirm return'}</button>
         </div>
       </fieldset>
     </form>

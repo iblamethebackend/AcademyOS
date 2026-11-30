@@ -113,7 +113,10 @@ export async function PATCH(request:NextRequest){
   const {data,error}=await admin.from('academyos_workspaces')
    .update({configuration:schoolAdminConfiguration(current,state,user.email),school_name:state.school.name,revision:body.revision+1,updated_at:new Date().toISOString()})
    .eq('id',selected).eq('owner_id',user.id).eq('revision',body.revision).select('revision').maybeSingle();
-  if(error?.code==='P0001'&&error.message==='A custom department or campus with records cannot be removed or change workspace type.')
+  if(error?.code==='P0001'&&[
+   'A custom department or campus with records cannot be removed or change workspace type.',
+   'Return all issued stock before disabling Inventory or Issue and Return.',
+  ].includes(error.message))
    return reply({error:error.message},409);
   if(error)return databaseFailure(error.code);
   if(!data)return stale();

@@ -13,7 +13,9 @@ export function CustomToolsEditor({tools,onChange}:{tools:CustomTools;onChange:(
     <p className="muted">Choose the tools staff can use. Turning a tool off keeps its records.</p>
     {customToolKeys.map(tool=><div key={tool}>
       <label className="custom-tools-toggle">
-        <input type="checkbox" checked={Object.hasOwn(tools,tool)} onChange={event=>{
+        <input type="checkbox" checked={Object.hasOwn(tools,tool)}
+          disabled={(tool==='loans'&&!Object.hasOwn(tools,'inventory'))||
+            (tool==='inventory'&&Object.hasOwn(tools,'loans'))} onChange={event=>{
           const next={...tools};
           if(event.target.checked)next[tool]=customToolNames[tool];
           else delete next[tool];
@@ -21,6 +23,7 @@ export function CustomToolsEditor({tools,onChange}:{tools:CustomTools;onChange:(
         }}/>
         {customToolNames[tool]}
       </label>
+      {tool==='loans'&&!Object.hasOwn(tools,'inventory')&&<p className="muted">Enable Inventory to issue and return stock.</p>}
       {tools[tool]!==undefined&&<Field label={customToolNames[tool]+' name'}>
         <input required maxLength={60} value={tools[tool]} onChange={event=>onChange({...tools,[tool]:event.target.value})}/>
       </Field>}
