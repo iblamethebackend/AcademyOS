@@ -1,12 +1,17 @@
 export const departmentStaffRole='Department staff';
-export const customToolNames={register:'Record register',requests:'Request tracker'} as const;
+export const customToolNames={register:'Record register',requests:'Request tracker',inventory:'Inventory'} as const;
 export type CustomTool=keyof typeof customToolNames;
 export type CustomTools=Partial<Record<CustomTool,string>>;
-export const customToolKeys:CustomTool[]=['register','requests'];
+export const customToolKeys=Object.keys(customToolNames) as CustomTool[];
+export const defaultCustomTools:CustomTools={register:customToolNames.register,requests:customToolNames.requests};
+export const inventoryConditions={good:'Good',fair:'Fair',damaged:'Damaged'} as const;
+export const maxStockQuantity=2147483647;
+type InventoryCondition=keyof typeof inventoryConditions;
 export const isCustomTool=(value:unknown):value is CustomTool=>typeof value==='string'&&Object.hasOwn(customToolNames,value);
 export const customStatuses={
   register:{active:'Active',archived:'Archived'},
   requests:{new:'New',in_progress:'In progress',resolved:'Resolved',cancelled:'Cancelled'},
+  inventory:{active:'Active',archived:'Archived'},
 } as const;
 export function hasCustomTools(department:{templateId?:string;customTools?:CustomTools}|undefined){
   return department?.templateId==='custom'&&customToolKeys.some(key=>!!department.customTools?.[key]);
@@ -18,8 +23,9 @@ export function validCustomTools(value:unknown):value is CustomTools{
 }
 export type CustomRecord={
   id:string;title:string;reference:string;notes:string;status:string;dueOn:string|null;revision:number;
+  stock?:{quantity:number;minimum:number;condition:InventoryCondition;low:boolean};
 };
 export type CustomDepartmentSnapshot={
   department:string;tools:CustomTools;campuses:{id:string;name:string}[];campusId:string|null;
-  tool:CustomTool;records:CustomRecord[];hasMore:boolean;counts:{active:number;open:number};
+  tool:CustomTool;records:CustomRecord[];hasMore:boolean;counts:{active:number;open:number;lowStock:number};
 };

@@ -57,3 +57,27 @@
 .custom-department-notes {
   white-space: pre-wrap;
 }
+
+.custom-department-stock {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 10px 0;
+}
+
+.custom-department-stock dt {
+  color: var(--muted);
+  font-size: .85em;
+}
+
+.custom-department-stock dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.custom-department-stock-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0 12px;
+}

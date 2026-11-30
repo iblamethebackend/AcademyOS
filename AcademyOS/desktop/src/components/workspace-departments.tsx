@@ -8,7 +8,7 @@ import {departmentInfo} from '@/lib/workspace';
 import {useSetup} from './setup-context';
 import {DashIcon as Icon} from './dashboard-icons';
 import {Badge,Empty,Field,Modal} from './ui';
-import {customToolNames,departmentStaffRole,hasCustomTools,validCustomTools} from '@/lib/custom-department';
+import {defaultCustomTools,departmentStaffRole,hasCustomTools,validCustomTools} from '@/lib/custom-department';
 import {CustomDepartmentTeam,CustomToolsEditor} from './custom-department-setup';
 import {WorkspaceInvite} from './workspace-invite';
 import './workspace-departments.css';
@@ -25,7 +25,7 @@ export function WorkspaceDepartments(){
   : !!state.departmentRecords?.some(record=>record.departmentId===departmentId);
  const locked=hasRecords(draft.id);
  const draftTemplate=draft.templateId||departmentTemplate(draft).id;
- const tools=draft.customTools??(draft.id?{}:{...customToolNames});
+ const tools=draft.customTools??(draft.id?{}:defaultCustomTools);
  const teamSizes=new Map(departments.map(d=>[d.id,state.members.filter(m=>m.departmentId===d.id&&m.status==='Active').length]));
  const filtered=departments.filter(d=>(d.name+' '+d.description).toLowerCase().includes(query.toLowerCase())&&(filter==='all'||(filter==='staffed'?people(d.id).some(m=>m.status==='Active'):!people(d.id).some(m=>m.status==='Active')))).sort((a,b)=>{const order=departments.indexOf(a)-departments.indexOf(b),name=a.name.localeCompare(b.name,undefined,{sensitivity:'base',numeric:true});if(sort==='newest')return -order;if(sort==='oldest')return order;if(sort==='team-most'||sort==='team-least'){const count=(teamSizes.get(b.id)||0)-(teamSizes.get(a.id)||0);return (sort==='team-most'?count:-count)||name||order}return (sort==='name-desc'?-name:name)||order});
  function open(){setDraft({id:'',name:'',description:''});setSelected([]);setError('');setSuggestionQuery('');setMode('custom')}

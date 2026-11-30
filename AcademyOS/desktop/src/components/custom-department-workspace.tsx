@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect,useRef,useState,type FormEvent,type RefObject} from 'react';
-import {customStatuses,customToolKeys,type CustomDepartmentSnapshot,type CustomRecord,type CustomTool} from '@/lib/custom-department';
+import {customStatuses,customToolKeys,inventoryConditions,maxStockQuantity,type CustomDepartmentSnapshot,type CustomRecord,type CustomTool} from '@/lib/custom-department';
 import {WorkspaceSummary} from './role-dashboard/workspace-summary';
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
@@ -9,6 +9,7 @@ import './performing-arts-assets.css';
 import './custom-department-workspace.css';
 
 const endpoint='/api/staff/custom-department';
+const itemNames={register:'record',requests:'request',inventory:'item'} as const;
 type Campus=CustomDepartmentSnapshot['campuses'][number];
 type Editor={id:string;record?:CustomRecord;campus:Campus;tool:CustomTool;label:string};
 
@@ -32,7 +33,8 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
   const campusId=data?.campusId??(campus||campuses[0]?.id);
   const selected=campuses.find(item=>item.id===campusId);
   const canEdit=Boolean(data&&selected&&!loading&&!error);
-  const itemWord=data?.tool==='requests'?'request':'record';
+  const itemWord=data?itemNames[data.tool]:'record';
+  const enabledTools=customToolKeys.filter(key=>data?.tools[key]);
 
   useEffect(()=>{if(data)setLastCampuses(data.campuses)},[data]);
 
@@ -53,7 +55,7 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
 
   return <div id="custom-department" className="app-data-stack custom-department">
     <WorkspaceSummary context="Custom department overview" title={data?.department??'Department tools'}
-      description="Manage your department’s records and requests."
+      description="Manage your department’s tools and records."
       action={campuses.length>0&&<Field label="Campus">
         <select value={campusId??''} onChange={event=>switchCampus(event.target.value)}>
           {campuses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
@@ -62,6 +64,7 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
       stats={data?[
         ...(data.tools.register?[{label:'Active records',value:data.counts.active,note:''}]:[]),
         ...(data.tools.requests?[{label:'Open requests',value:data.counts.open,note:''}]:[]),
+        ...(data.tools.inventory&&selected?[{label:'Low-stock items',value:data.counts.lowStock,note:'Below minimum stock'}]:[]),
       ]:[]}/>
     <section className="arts-assets" aria-labelledby="custom-records-title" aria-busy={loading}>
       <header className="arts-assets-heading">
@@ -78,19 +81,19 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
       </div>}
       {data&&!selected&&<p className="arts-assets-message">Ask School Admin to assign you to a campus.</p>}
       {data&&selected&&<>
-        {customToolKeys.every(key=>data.tools[key])&&<div className="arts-assets-tabs" role="group" aria-label="Department tools">
-          {customToolKeys.map(key=><button type="button" className="button" key={key} aria-pressed={data.tool===key}
+        {enabledTools.length>1&&<div className="arts-assets-tabs" role="group" aria-label="Department tools">
+          {enabledTools.map(key=><button type="button" className="button" key={key} aria-pressed={data.tool===key}
           onClick={()=>switchTool(key)}>{data.tools[key]}</button>)}
         </div>}
         <form className="custom-department-search" onSubmit={event=>{event.preventDefault();setQuery(input.trim());setPage(0);setNotice('')}}>
-          <Field label="Search by title or reference"><input type="search" value={input} maxLength={100}
+          <Field label={data.tool==='inventory'?'Search by item name or reference':'Search by title or reference'}><input type="search" value={input} maxLength={100}
             onChange={event=>setInput(event.target.value)}/></Field>
           <button type="submit" className="button">Search</button>
           {query&&<button type="button" className="text-button" onClick={()=>{setInput('');setQuery('');setPage(0)}}>Clear search</button>}
         </form>
         {notice&&<p role="status" className="arts-assets-message">{notice}</p>}
-        {!data.records.length&&<p className="arts-assets-message">{query?'No records match this search.':page>0
-          ?'No records on this page.':'No '+itemWord+'s at this campus yet.'}</p>}
+        {!data.records.length&&<p className="arts-assets-message">{query?'No '+itemWord+'s match this search.':page>0
+          ?'No '+itemWord+'s on this page.':'No '+itemWord+'s at this campus yet.'}</p>}
         {!!data.records.length&&<ul className="arts-assets-list custom-department-list">
           {data.records.map(record=><li key={record.id}>
             <div>
@@ -98,9 +101,15 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
               {record.reference&&<p>Reference {record.reference}</p>}
               {record.notes&&<p className="custom-department-notes">{record.notes}</p>}
               {record.dueOn&&<p>Due <time dateTime={record.dueOn}>{new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(record.dueOn))}</time></p>}
-              <Badge tone={['active','resolved'].includes(record.status)?'sage':record.status==='new'?'sand':'neutral'}>
-                {(customStatuses[data.tool] as Record<string,string>)[record.status]}
-              </Badge>
+              {record.stock&&<dl className="custom-department-stock">
+                <div><dt>On hand</dt><dd>{record.stock.quantity}</dd></div>
+                <div><dt>Minimum</dt><dd>{record.stock.minimum}</dd></div>
+                <div><dt>Condition</dt><dd>{inventoryConditions[record.stock.condition]}</dd></div>
+              </dl>}
+              {record.stock?.low?<Badge tone="sand">Low stock</Badge>:
+                <Badge tone={['active','resolved'].includes(record.status)?'sage':record.status==='new'?'sand':'neutral'}>
+                  {(customStatuses[data.tool] as Record<string,string>)[record.status]}
+                </Badge>}
             </div>
             <button type="button" className="button" aria-label={'Edit '+record.title} disabled={!canEdit}
               onClick={event=>open(event.currentTarget,record)}>Edit</button>
@@ -115,7 +124,7 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
     </section>
     {editor&&<RecordEditor workspaceId={workspaceId} editor={editor} returnFocus={returnFocus}
       onClose={()=>{setEditor(undefined);reload()}} onSaved={()=>{
-        setNotice((editor.tool==='requests'?'Request':'Record')+' saved.');
+        setNotice(({register:'Record',requests:'Request',inventory:'Item'})[editor.tool]+' saved.');
         setEditor(undefined);setQuery('');setInput('');setPage(0);reload();
       }}/>}
   </div>;
@@ -127,15 +136,17 @@ function RecordEditor({workspaceId,editor,returnFocus,onClose,onSaved}:{
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const record=editor.record;
-  const itemWord=editor.tool==='requests'?'request':'record';
+  const itemWord=itemNames[editor.tool];
+  const inventory=editor.tool==='inventory';
   async function save(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
     if(busy)return;
     const values=Object.fromEntries(new FormData(event.currentTarget));
+    const stock=inventory?{quantity:Number(values.quantity),minimumStock:Number(values.minimumStock),condition:values.condition}:{};
     setBusy(true);setError('');
     try{
       await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(15_000),
-        body:JSON.stringify({...values,workspaceId,campusId:editor.campus.id,tool:editor.tool,id:editor.id,
+        body:JSON.stringify({...values,...stock,workspaceId,campusId:editor.campus.id,tool:editor.tool,id:editor.id,
           revision:record?.revision??0,dueOn:values.dueOn||null})});
       onSaved();
     }catch(caught){
@@ -148,8 +159,23 @@ function RecordEditor({workspaceId,editor,returnFocus,onClose,onSaved}:{
     <form className="modal-body" onSubmit={save}>
       <fieldset disabled={busy}>
         <p className="arts-asset-context">{editor.label} · {editor.campus.name}</p>
-        <Field label="Title"><input name="title" required maxLength={120} defaultValue={record?.title}/></Field>
+        <Field label={inventory?'Item name':'Title'}><input name="title" required maxLength={120} defaultValue={record?.title}/></Field>
         <Field label="Reference (optional)"><input name="reference" maxLength={80} defaultValue={record?.reference}/></Field>
+        {inventory&&<>
+          <div className="custom-department-stock-fields">
+            <Field label="Quantity on hand">
+              <input name="quantity" type="number" inputMode="numeric" step="1" min="0" max={maxStockQuantity}
+                required defaultValue={record?.stock?.quantity??0}/>
+            </Field>
+            <Field label="Minimum stock" hint="Set to 0 to turn off the flag.">
+              <input name="minimumStock" type="number" inputMode="numeric" step="1" min="0" max={maxStockQuantity}
+                required defaultValue={record?.stock?.minimum??0}/>
+            </Field>
+          </div>
+          <Field label="Condition"><select name="condition" defaultValue={record?.stock?.condition??'good'}>
+            {Object.entries(inventoryConditions).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+          </select></Field>
+        </>}
         <Field label="Status"><select name="status" defaultValue={record?.status??(editor.tool==='requests'?'new':'active')}>
           {Object.entries(customStatuses[editor.tool]).map(([value,label])=><option key={value} value={value}>{label}</option>)}
         </select></Field>

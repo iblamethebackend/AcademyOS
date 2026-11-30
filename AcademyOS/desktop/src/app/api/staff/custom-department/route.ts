@@ -2,7 +2,7 @@ import type {NextRequest} from 'next/server';
 import {isSameOrigin} from '@/lib/request-origin';
 import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
 import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {customStatuses,isCustomTool} from '@/lib/custom-department';
+import {customStatuses,inventoryConditions,isCustomTool,maxStockQuantity} from '@/lib/custom-department';
 import {workspaceIdPattern} from '@/lib/workspace-roles';
 
 const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
@@ -11,6 +11,10 @@ function text(value:unknown,max:number,required=false){
   const clean=value.trim();
   return clean.length<=max&&(!required||clean.length>0)?clean:null;
 }
+function stockQuantity(value:unknown){
+  return typeof value==='number'&&Number.isInteger(value)&&value>=0&&value<=maxStockQuantity;
+}
+
 function dateValid(value:unknown){
   return typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&
     value>='1900-01-01'&&value<='2100-12-31'&&Number.isFinite(Date.parse(value))&&
@@ -58,13 +62,19 @@ export async function POST(request:NextRequest){
     (dueOn!==null&&(tool!=='requests'||!dateValid(dueOn)))){
     return academicReply({error:'Check the title, reference, status and due date.'},400);
   }
+  const {quantity,minimumStock,condition}=body;
+  if(tool==='inventory'&&(!stockQuantity(quantity)||!stockQuantity(minimumStock)||
+    typeof condition!=='string'||!Object.hasOwn(inventoryConditions,condition))){
+    return academicReply({error:'Enter whole, non-negative quantities and choose a condition.'},400);
+  }
   try{
     const scope=await academicScope(workspaceId,'staff');
     if(scope.failure)return scope.failure;
+    const stock=tool==='inventory'?{p_quantity:quantity,p_minimum_stock:minimumStock,p_condition:condition}:{};
     const {error}=await scope.admin.rpc('academyos_save_custom_department_record',{
       p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
       p_campus:campusId,p_tool:tool,p_id:id,p_expected:revision,p_title:title,p_reference:reference,
-      p_notes:notes.trim(),p_status:status,p_due_on:dueOn,
+      p_notes:notes.trim(),p_status:status,p_due_on:dueOn,...stock,
     });
     return error?failure(error):academicReply({saved:true});
   }catch(error){return failure(error)}
