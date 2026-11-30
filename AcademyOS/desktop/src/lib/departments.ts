@@ -1,21 +1,23 @@
-import {validCustomTools} from './custom-department';
+import {validBookingResources,validCustomTools} from './custom-department';
 import {departmentTemplates,departmentTemplate,type DepartmentRecord} from './department-workspaces';
 // Departments are school-owned configuration; account roles remain separate.
 export function validDepartmentConfiguration(value:unknown):boolean{
  if(!value||typeof value!=='object')return false;
- const state=value as {departments?:unknown;members?:unknown;departmentRecords?:unknown};
+ const state=value as {departments?:unknown;campuses?:unknown;members?:unknown;departmentRecords?:unknown};
  if(state.departments!==undefined&&!Array.isArray(state.departments))return false;
  const departments=(state.departments||[]) as unknown[];
  if(departments.length>100)return false;
  const ids=new Set<string>(),names=new Set<string>();
+ const campusIds=new Set<string>(Array.isArray(state.campuses)?state.campuses.map(campus=>campus?.id):[]);
  for(const item of departments){
   if(!item||typeof item!=='object')return false;
-  const department=item as {id?:unknown;name?:unknown;description?:unknown;templateId?:unknown;customTools?:unknown};
+  const department=item as {id?:unknown;name?:unknown;description?:unknown;templateId?:unknown;customTools?:unknown;bookingResources?:unknown};
   if(typeof department.id!=='string'||!department.id||department.id.length>64||ids.has(department.id))return false;
   if(typeof department.name!=='string'||department.name.trim().length<2||department.name.length>60)return false;
   if(typeof department.description!=='string'||department.description.length>240)return false;
   if(department.templateId!==undefined&&!departmentTemplates.some(t=>t.id===department.templateId))return false;
   if(department.customTools!==undefined&&(department.templateId!=='custom'||!validCustomTools(department.customTools)))return false;
+  if(department.bookingResources!==undefined&&(department.templateId!=='custom'||!validBookingResources(department.bookingResources,campusIds)))return false;
   const name=department.name.trim().replace(/\s+/g,' ').toLowerCase();if(names.has(name))return false;
   ids.add(department.id);names.add(name);
  }

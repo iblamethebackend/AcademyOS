@@ -1,7 +1,8 @@
 'use client';
 
 import {useEffect,useRef,useState,type FormEvent,type RefObject} from 'react';
-import {customStatuses,customToolKeys,inventoryConditions,loanRecipients,maxStockQuantity,type CustomDepartmentSnapshot,type CustomRecord,type CustomTool} from '@/lib/custom-department';
+import {customStatuses,customToolKeys,inventoryConditions,loanRecipients,maxStockQuantity,type CustomBooking,type CustomDepartmentSnapshot,type CustomRecord,type CustomRecordTool,type CustomTool} from '@/lib/custom-department';
+import {BookingAgenda,BookingEditor,type BookingEditorState} from './custom-department-bookings';
 import {WorkspaceSummary} from './role-dashboard/workspace-summary';
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
@@ -9,10 +10,10 @@ import './performing-arts-assets.css';
 import './custom-department-workspace.css';
 
 const endpoint='/api/staff/custom-department';
-const itemNames={register:'record',requests:'request',inventory:'item',loans:'loan'} as const;
+const itemNames={register:'record',requests:'request',inventory:'item',loans:'loan',bookings:'booking'} as const;
 const dateLabel=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeZone:'UTC'});
 type Campus=CustomDepartmentSnapshot['campuses'][number];
-type Editor={id:string;record?:CustomRecord;campus:Campus;tool:Exclude<CustomTool,'loans'>;label:string};
+type Editor={id:string;record?:CustomRecord;campus:Campus;tool:CustomRecordTool;label:string};
 type Movement={id:string;action:'issue'|'return';record:CustomRecord;campus:Campus;today:string};
 
 export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
@@ -23,6 +24,7 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
   const [page,setPage]=useState(0);
   const [editor,setEditor]=useState<Editor>();
   const [movement,setMovement]=useState<Movement>();
+  const [bookingEditor,setBookingEditor]=useState<BookingEditorState>();
   const [notice,setNotice]=useState('');
   const [lastCampuses,setLastCampuses]=useState<Campus[]>([]);
   const returnFocus=useRef<HTMLButtonElement|null>(null);
@@ -42,7 +44,7 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
   useEffect(()=>{if(data)setLastCampuses(data.campuses)},[data]);
 
   function open(button:HTMLButtonElement,record?:CustomRecord){
-    if(!selected||!data||data.tool==='loans'||!canEdit)return;
+    if(!selected||!data||data.tool==='loans'||data.tool==='bookings'||!canEdit)return;
     returnFocus.current=button;
     setNotice('');
     setEditor({id:record?.id??crypto.randomUUID(),record,campus:selected,tool:data.tool,label:data.tools[data.tool]??''});
@@ -53,6 +55,14 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
     returnFocus.current=button;
     setNotice('');
     setMovement({id:action==='issue'?crypto.randomUUID():record.id,action,record,campus:selected,today:data.today});
+  }
+
+  function openBooking(button:HTMLButtonElement,booking?:CustomBooking){
+    if(!selected||!data?.today||!data.calendar||!canEdit)return;
+    returnFocus.current=button;
+    setNotice('');
+    setBookingEditor({id:booking?.id??crypto.randomUUID(),campus:selected,today:data.today,
+      resources:data.calendar.resources,booking});
   }
 
   function switchCampus(value:string){
@@ -79,14 +89,18 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
           {label:'Open loans',value:data.counts.issued,note:''},
           {label:'Overdue loans',value:data.counts.overdue,note:''},
         ]:[]),
+        ...(data.tools.bookings&&selected?[{label:'Bookings today',value:data.counts.bookingsToday??0,note:''}]:[]),
       ]:[]}/>
     <section className="arts-assets" aria-labelledby="custom-records-title" aria-busy={loading}>
       <header className="arts-assets-heading">
         <div><h2 id="custom-records-title">{data?.tools[data.tool]??'Department records'}</h2>{selected&&<p>{selected.name}</p>}</div>
         {selected&&data&&(data.tool==='loans'
           ?<button type="button" className="button primary" disabled={!canEdit} onClick={()=>switchTool('inventory')}>Choose stock to issue</button>
-          :<button type="button" className="button primary" disabled={!canEdit}
-            onClick={event=>open(event.currentTarget)}>Add {itemWord}</button>)}
+          :data.tool==='bookings'
+            ?<button type="button" className="button primary" disabled={!canEdit||!data.calendar?.resources.length}
+              onClick={event=>openBooking(event.currentTarget)}>Book a slot</button>
+            :<button type="button" className="button primary" disabled={!canEdit}
+              onClick={event=>open(event.currentTarget)}>Add {itemWord}</button>)}
       </header>
       {loading&&!data&&<p role="status" className="arts-assets-message">Loading department records…</p>}
       {error&&<div role="alert" className="arts-assets-message">
@@ -102,13 +116,20 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
           onClick={()=>switchTool(key)}>{data.tools[key]}</button>)}
         </div>}
         <form className="custom-department-search" onSubmit={event=>{event.preventDefault();setQuery(input.trim());setPage(0);setNotice('')}}>
-          <Field label={data.tool==='loans'?'Search by item or recipient':data.tool==='inventory'?'Search by item name or reference':'Search by title or reference'}><input type="search" value={input} maxLength={100}
+          <Field label={data.tool==='bookings'?'Search by resource or title':data.tool==='loans'?'Search by item or recipient':data.tool==='inventory'?'Search by item name or reference':'Search by title or reference'}><input type="search" value={input} maxLength={100}
             onChange={event=>setInput(event.target.value)}/></Field>
           <button type="submit" className="button">Search</button>
           {query&&<button type="button" className="text-button" onClick={()=>{setInput('');setQuery('');setPage(0)}}>Clear search</button>}
         </form>
         {notice&&<p role="status" className="arts-assets-message">{notice}</p>}
-        {!data.records.length&&<p className="arts-assets-message">{query?'No '+itemWord+'s match this search.':page>0
+        {data.calendar&&data.today&&<>
+          {!data.calendar.resources.length&&<p className="arts-assets-message">Ask School Admin to add bookable resources at this campus.</p>}
+          {data.calendar.bookings.length>0?<BookingAgenda bookings={data.calendar.bookings} today={data.today}
+            canEdit={canEdit} onCancel={openBooking}/>:data.calendar.resources.length>0&&
+            <p className="arts-assets-message">{query?'No bookings match this search.':page>0
+              ?'No bookings on this page.':'No bookings today or upcoming at this campus.'}</p>}
+        </>}
+        {data.tool!=='bookings'&&!data.records.length&&<p className="arts-assets-message">{query?'No '+itemWord+'s match this search.':page>0
           ?'No '+itemWord+'s on this page.':'No '+itemWord+'s at this campus yet.'}</p>}
         {!!data.records.length&&<ul className="arts-assets-list custom-department-list">
           {data.records.map(record=><li key={record.id}>
@@ -128,7 +149,7 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
               </dl>}
               {record.loan?.overdue?<Badge tone="rose">Overdue</Badge>:record.stock?.low?<Badge tone="sand">Low stock</Badge>:
                 <Badge tone={['active','resolved'].includes(record.status)?'sage':record.status==='new'?'sand':'neutral'}>
-                  {(customStatuses[data.tool] as Record<string,string>)[record.status]}
+                  {(data.tool!=='bookings'&&(customStatuses[data.tool] as Record<string,string>)[record.status])}
                 </Badge>}
             </div>
             <div className="custom-department-row-actions">
@@ -145,7 +166,7 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
             </div>
           </li>)}
         </ul>}
-        {(page>0||data.hasMore)&&<nav aria-label="Department record pages" className="arts-assets-pagination">
+        {(page>0||data.hasMore)&&<nav aria-label={data.tool==='bookings'?'Booking pages':'Department record pages'} className="arts-assets-pagination">
           <button type="button" className="button" disabled={loading||page===0} onClick={()=>setPage(value=>value-1)}>Previous</button>
           <span>Page {page+1}</span>
           <button type="button" className="button" disabled={loading||!data.hasMore} onClick={()=>setPage(value=>value+1)}>Next</button>
@@ -161,6 +182,11 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
       onClose={()=>{setMovement(undefined);reload()}} onSaved={()=>{
         setNotice(movement.action==='issue'?'Stock issued.':'Return recorded.');
         setMovement(undefined);reload();
+      }}/>}
+    {bookingEditor&&<BookingEditor workspaceId={workspaceId} editor={bookingEditor} endpoint={endpoint} returnFocus={returnFocus}
+      onClose={()=>{setBookingEditor(undefined);reload()}} onSaved={()=>{
+        setNotice(bookingEditor.booking?'Booking cancelled.':'Slot booked.');
+        setBookingEditor(undefined);setQuery('');setInput('');setPage(0);reload();
       }}/>}
   </div>;
 }

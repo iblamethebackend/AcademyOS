@@ -116,6 +116,7 @@ export async function PATCH(request:NextRequest){
   if(error?.code==='P0001'&&[
    'A custom department or campus with records cannot be removed or change workspace type.',
    'Return all issued stock before disabling Inventory or Issue and Return.',
+   'Cancel upcoming bookings before disabling the calendar or removing or moving a booked resource.',
   ].includes(error.message))
    return reply({error:error.message},409);
   if(error)return databaseFailure(error.code);

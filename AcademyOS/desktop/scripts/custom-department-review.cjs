@@ -1,6 +1,9 @@
 const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
-const {PGlite} = require(process.env.PGLITE_MODULE || '@electric-sql/pglite');
+const {dirname,join} = require('node:path');
+const pgliteModule = process.env.PGLITE_MODULE || '@electric-sql/pglite';
+const {PGlite} = require(pgliteModule);
+const {btree_gist} = require(join(dirname(require.resolve(pgliteModule)),'contrib','btree_gist.cjs'));
 
 const uuid = n => '00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const school=uuid(1),other=uuid(2),owner=uuid(3);
@@ -21,7 +24,7 @@ const config={
 const deny=(action,code='42501')=>assert.rejects(action,error=>error.code===code);
 
 async function test(){
-  const db=new PGlite();
+  const db=new PGlite({extensions:{btree_gist}});
   try{
     await db.exec([
       'create role anon; create role authenticated; create role service_role bypassrls;',
@@ -288,6 +291,100 @@ async function test(){
     await setConfig(withLoans,13);
     assert.equal((await loanList({revision:13})).records[0].status,'returned');
     console.log('Issue and Return scope, stock guards, idempotency, overdue status and history passed.');
+
+    await returnLoan(officeLoan,{...officeLoanCampus,revision:13});
+    await db.exec('reset role');
+    await db.exec(readFileSync('supabase/migrations/20261203010000_custom_department_booking_calendar.sql','utf8'));
+    const withBookings=structuredClone(withLoans);
+    const room=uuid(500),hall=uuid(501),southRoom=uuid(502);
+    withBookings.departments[0].customTools.bookings='Reservations';
+    withBookings.departments[0].bookingResources=[
+      {id:room,name:'Seminar room',campusId:'north'},
+      {id:hall,name:'Main hall',campusId:'north'},
+      {id:southRoom,name:'South room',campusId:'south'},
+    ];
+    withBookings.departments[1].customTools={bookings:'Office reservations'};
+    // Reusing the same resource id in another department or school must not couple their schedules.
+    withBookings.departments[1].bookingResources=[{id:room,name:'Office meeting room',campusId:'north'}];
+    await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[other,withBookings]);
+    await setConfig(withBookings,14);
+    const northCalendar={revision:14};
+    const southCalendar={member:'south',campus:'south',revision:14};
+    const officeCalendar={member:'otherDept',revision:14};
+    const remoteCalendar={workspace:other,revision:1};
+    const calendar=(opts=northCalendar,query='',page=0)=>read(opts,'bookings',query,page);
+    const calendarToday=(await calendar()).today;
+    const {rows:[{date:tomorrow}]}=await db.query('select ($1::date+1)::text as date',[calendarToday]);
+    const book=(id,opts=northCalendar,{resource=room,date=tomorrow,start='09:00',end='10:00',title='Rehearsal'}={})=>
+      rpc('change_custom_department_booking',['book',id,resource,title,date,start,end],opts);
+    const cancel=(id,opts=northCalendar)=>
+      rpc('change_custom_department_booking',['cancel_booking',id,null,null,null,null,null],opts);
+    const slot=uuid(510),adjacent=uuid(511),conflict=uuid(512),another=uuid(513),afterCancel=uuid(514);
+    assert.deepEqual((await calendar()).calendar.resources.map(resource=>resource.id),[hall,room]);
+    assert.deepEqual((await calendar(southCalendar)).calendar.resources.map(resource=>resource.id),[southRoom]);
+    assert.equal((await read(officeCalendar)).tool,'bookings');
+    assert.equal((await read(northCalendar,'register')).calendar,undefined);
+    const noCampusCalendar=await calendar({member:'noCampus',campus:null,revision:14});
+    assert.deepEqual(noCampusCalendar.calendar.resources,[]);
+    assert.deepEqual(noCampusCalendar.calendar.bookings,[]);
+    await deny(calendar({...northCalendar,campus:'south'}));
+    await deny(book(slot,{...northCalendar,campus:'south'}));
+    await deny(book(slot,{...ownerOnly,revision:14}));
+    await deny(book(slot,northCalendar,{resource:southRoom}),'40001');
+    await deny(book(slot,northCalendar,{start:'10:00',end:'09:00'}),'22023');
+    await deny(book(slot,northCalendar,{date:'2000-01-01'}),'22023');
+    await book(slot);
+    await book(slot);
+    await deny(book(conflict,northCalendar,{start:'08:30',end:'09:30'}),'23P01');
+    await deny(book(conflict,northCalendar,{start:'09:30',end:'10:30'}),'23P01');
+    await deny(book(conflict,northCalendar,{start:'09:00',end:'10:00'}),'23P01');
+    await book(adjacent,northCalendar,{start:'10:00',end:'11:00'});
+    await book(another,northCalendar,{resource:hall});
+    await book(uuid(515),southCalendar,{resource:southRoom});
+    await book(uuid(516),officeCalendar);
+    await book(uuid(517),remoteCalendar);
+    await deny(cancel(slot,southCalendar),'40001');
+    await deny(cancel(slot,officeCalendar),'40001');
+    await deny(cancel(slot,remoteCalendar),'40001');
+    assert.deepEqual((await calendar(northCalendar,'Seminar room')).calendar.bookings.map(booking=>booking.id),[slot,adjacent]);
+    assert.equal((await calendar()).calendar.bookings.length,3);
+    assert.equal((await calendar(southCalendar)).calendar.bookings.length,1);
+    assert.equal((await calendar(officeCalendar)).calendar.bookings[0].resourceName,'Office meeting room');
+    await deny(db.query('select * from public.academyos_custom_department_bookings'));
+    await db.exec('reset role; set role authenticated');
+    await deny(calendar());
+    await deny(book(conflict));
+    await deny(cancel(slot));
+    await db.exec('reset role; set role service_role');
+    const removedResource=structuredClone(withBookings);
+    removedResource.departments[0].bookingResources.shift();
+    await deny(setConfig(removedResource,15),'P0001');
+    const movedResource=structuredClone(withBookings);
+    movedResource.departments[0].bookingResources[0].campusId='south';
+    await deny(setConfig(movedResource,15),'P0001');
+    const disabledCalendar=structuredClone(withBookings);
+    delete disabledCalendar.departments[0].customTools.bookings;
+    await deny(setConfig(disabledCalendar,15),'P0001');
+    await db.exec('set role service_role');
+    await cancel(slot);
+    await cancel(slot);
+    await book(afterCancel,northCalendar,{start:'09:00',end:'10:00'});
+    assert.deepEqual((await calendar(northCalendar,'Seminar room')).calendar.bookings.map(booking=>booking.id),[afterCancel,adjacent]);
+    await cancel(afterCancel);
+    await cancel(adjacent);
+    await cancel(another);
+    await cancel(uuid(515),southCalendar);
+    await setConfig(disabledCalendar,15);
+    await deny(calendar({revision:15}));
+    await deny(book(conflict,{revision:15}));
+    await setConfig(removedResource,16);
+    assert.deepEqual((await calendar({revision:16})).calendar.resources.map(resource=>resource.id),[hall]);
+    assert.deepEqual((await calendar({revision:16})).calendar.bookings,[]);
+    await db.exec('reset role');
+    const {rows}=await db.query('select cancelled_at,cancelled_by from public.academyos_custom_department_bookings where id=$1',[slot]);
+    assert.ok(rows[0].cancelled_at);
+    assert.equal(rows[0].cancelled_by,actors.north);
+    console.log('Booking Calendar upgrade, overlap exclusion, adjacent slots, cancellation and campus isolation passed.');
   }finally{await db.close()}
 }
 test().catch(error=>{console.error(error);process.exitCode=1});

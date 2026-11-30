@@ -287,3 +287,25 @@
   gap: 8px;
   margin-bottom: 6px;
 }
+
+.custom-booking-resource {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr)) auto;
+  align-items: end;
+  gap: 8px 12px;
+}
+
+.custom-booking-resource .field {
+  min-width: 0;
+  margin: 0;
+}
+
+@media (max-width: 520px) {
+  .custom-booking-resource {
+    grid-template-columns: minmax(0,1fr);
+  }
+
+  .custom-booking-resource .text-button {
+    justify-self: start;
+  }
+}

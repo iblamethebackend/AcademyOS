@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import {useState,type FormEvent} from 'react';
-import type {Department} from '@/lib/model';
-import {customToolKeys,customToolNames,type CustomTools} from '@/lib/custom-department';
+import type {Campus,Department} from '@/lib/model';
+import {customToolKeys,customToolNames,maxBookingResources,type BookingResource,type CustomTools} from '@/lib/custom-department';
 import {useSetup} from './setup-context';
 import {Field,Modal} from './ui';
 
@@ -28,6 +28,37 @@ export function CustomToolsEditor({tools,onChange}:{tools:CustomTools;onChange:(
         <input required maxLength={60} value={tools[tool]} onChange={event=>onChange({...tools,[tool]:event.target.value})}/>
       </Field>}
     </div>)}
+  </fieldset>;
+}
+
+export function BookingResourcesEditor({resources,campuses,onChange}:{
+  resources:BookingResource[];campuses:Campus[];onChange:(resources:BookingResource[])=>void;
+}){
+  function update(id:string,change:Partial<BookingResource>){
+    onChange(resources.map(resource=>resource.id===id?{...resource,...change}:resource));
+  }
+
+  return <fieldset className="custom-tools-setup">
+    <legend>Bookable resources</legend>
+    {resources.map((resource,index)=><div className="custom-booking-resource" key={resource.id}>
+      <Field label={'Resource name '+(index+1)}>
+        <input required maxLength={80} value={resource.name} placeholder="e.g. Seminar room"
+          onChange={event=>update(resource.id,{name:event.target.value})}/>
+      </Field>
+      <Field label={'Resource campus '+(index+1)}>
+        <select required value={resource.campusId} onChange={event=>update(resource.id,{campusId:event.target.value})}>
+          <option value="" disabled>Choose a campus</option>
+          {campuses.map(campus=><option key={campus.id} value={campus.id}>{campus.name}</option>)}
+        </select>
+      </Field>
+      <button type="button" className="text-button danger-text" aria-label={'Remove resource '+(resource.name||index+1)}
+        onClick={()=>onChange(resources.filter(item=>item.id!==resource.id))}>Remove</button>
+    </div>)}
+    {!campuses.length&&<p className="muted">Add a campus before setting up resources.</p>}
+    <button type="button" className="button" disabled={!campuses.length||resources.length>=maxBookingResources}
+      onClick={()=>onChange([...resources,{id:crypto.randomUUID(),name:'',campusId:campuses.length===1?campuses[0].id:''}])}>
+      Add resource
+    </button>
   </fieldset>;
 }
 

@@ -23,7 +23,7 @@ function dateValid(value:unknown){
 function failure(error:unknown){
   const {code,message}=(error??{}) as {code?:string;message?:string};
   if(code==='42501')return academicReply({error:message||'An active department and campus assignment is required.'},403);
-  if(code==='40001')return academicReply({error:message||'This record changed. Refresh and try again.'},409);
+  if(code==='40001'||code==='23P01')return academicReply({error:message||'This record changed. Refresh and try again.'},409);
   if(code==='22023')return academicReply({error:message||'Check the record details.'},400);
   return academicReply({error:familyStorageMissing(error)
     ?'Custom department tools will be available after the database update.'
@@ -72,13 +72,36 @@ async function moveStock(body:Record<string,unknown>){
   }catch(error){return failure(error)}
 }
 
+const bookingTime=(value:unknown):value is string=>typeof value==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+
+async function changeBooking(body:Record<string,unknown>){
+  const {workspaceId,campusId,action,id,resourceId,date,startsAt,endsAt}=body;
+  const booking=action==='book';
+  const title=text(body.title,120,true);
+  if(!uuid(workspaceId)||!uuid(id)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||
+    (booking&&(!uuid(resourceId)||!title||!dateValid(date)||!bookingTime(startsAt)||!bookingTime(endsAt)||startsAt>=endsAt))){
+    return academicReply({error:'Choose a resource, booking title, date and valid start and end times.'},400);
+  }
+  try{
+    const scope=await academicScope(workspaceId,'staff');
+    if(scope.failure)return scope.failure;
+    const {error}=await scope.admin.rpc('academyos_change_custom_department_booking',{
+      p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
+      p_campus:campusId,p_action:action,p_id:id,p_resource:booking?resourceId:null,p_title:booking?title:null,
+      p_date:booking?date:null,p_starts_at:booking?startsAt:null,p_ends_at:booking?endsAt:null,
+    });
+    return error?failure(error):academicReply({saved:true});
+  }catch(error){return failure(error)}
+}
+
 export async function POST(request:NextRequest){
   if(!isSameOrigin(request))return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   if(body?.action==='issue'||body?.action==='return')return moveStock(body);
+  if(body?.action==='book'||body?.action==='cancel_booking')return changeBooking(body);
   const {workspaceId,campusId,tool,id,revision,status,notes,dueOn}=body??{};
   const title=text(body?.title,120,true),reference=text(body?.reference,80);
-  if(!uuid(workspaceId)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||!isCustomTool(tool)||tool==='loans'||
+  if(!uuid(workspaceId)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||!isCustomTool(tool)||tool==='loans'||tool==='bookings'||
     !uuid(id)||!Number.isInteger(revision)||revision<0||revision>=2147483647||!title||reference===null||
     typeof status!=='string'||!Object.hasOwn(customStatuses[tool],status)||
     typeof notes!=='string'||notes.length>1200||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(notes)||

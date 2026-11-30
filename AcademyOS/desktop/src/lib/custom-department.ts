@@ -1,10 +1,34 @@
 export const departmentStaffRole='Department staff';
-export const customToolNames={register:'Record register',requests:'Request tracker',inventory:'Inventory',loans:'Issue and Return'} as const;
+export const customToolNames={register:'Record register',requests:'Request tracker',inventory:'Inventory',loans:'Issue and Return',bookings:'Booking Calendar'} as const;
 export type CustomTool=keyof typeof customToolNames;
 export type CustomTools=Partial<Record<CustomTool,string>>;
 export const customToolKeys=Object.keys(customToolNames) as CustomTool[];
 export const defaultCustomTools:CustomTools={register:customToolNames.register,requests:customToolNames.requests};
 export const inventoryConditions={good:'Good',fair:'Fair',damaged:'Damaged'} as const;
+const bookingResourceId=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+export const maxBookingResources=100;
+export type BookingResource={id:string;name:string;campusId:string};
+export type CustomBooking={id:string;title:string;resourceName:string;date:string;startsAt:string;endsAt:string;canCancel:boolean};
+export type CustomRecordTool=Exclude<CustomTool,'loans'|'bookings'>;
+
+export function validBookingResources(value:unknown,campusIds:Set<string>):value is BookingResource[]{
+  if(!Array.isArray(value)||value.length>maxBookingResources)return false;
+  const ids=new Set<string>();
+  const names=new Set<string>();
+  for(const resource of value){
+    if(!resource||typeof resource!=='object'||Array.isArray(resource))return false;
+    const {id,name,campusId}=resource;
+    if(typeof id!=='string'||!bookingResourceId.test(id)||ids.has(id)||
+      typeof name!=='string'||name.length<1||name.length>80||name!==name.trim()||/[\u0000-\u001f\u007f]/.test(name)||
+      typeof campusId!=='string'||!campusIds.has(campusId))return false;
+    const nameKey=JSON.stringify([campusId,name.toLowerCase()]);
+    if(names.has(nameKey))return false;
+    ids.add(id);
+    names.add(nameKey);
+  }
+  return true;
+}
+
 export const loanRecipients={person:'Person',class:'Class',event:'Event'} as const;
 export const maxStockQuantity=2147483647;
 type InventoryCondition=keyof typeof inventoryConditions;
@@ -37,5 +61,6 @@ export type CustomRecord={
 export type CustomDepartmentSnapshot={
   department:string;tools:CustomTools;campuses:{id:string;name:string}[];campusId:string|null;
   tool:CustomTool;records:CustomRecord[];hasMore:boolean;today?:string|null;
-  counts:{active:number;open:number;lowStock:number;issued:number;overdue:number};
+  calendar?:{resources:BookingResource[];bookings:CustomBooking[]};
+  counts:{active:number;open:number;lowStock:number;issued:number;overdue:number;bookingsToday?:number};
 };

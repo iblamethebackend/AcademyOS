@@ -88,3 +88,49 @@
   justify-content: flex-end;
   gap: 6px;
 }
+
+.custom-booking-agenda section {
+  margin-top: 18px;
+}
+
+.custom-booking-agenda h3 {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.custom-booking-agenda li {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 12px 0;
+}
+
+.custom-booking-agenda h4 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.custom-booking-details p,
+.custom-booking-time {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.custom-booking-time {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 520px) {
+  .custom-booking-agenda li {
+    grid-template-columns: minmax(0,1fr) auto;
+  }
+
+  .custom-booking-time {
+    grid-column: 1 / -1;
+  }
+
+  .custom-booking-agenda li > button {
+    padding-inline: 12px;
+  }
+}
