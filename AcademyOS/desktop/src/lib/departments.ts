@@ -1,3 +1,4 @@
+import {validCustomTools} from './custom-department';
 import {departmentTemplates,departmentTemplate,type DepartmentRecord} from './department-workspaces';
 // Departments are school-owned configuration; account roles remain separate.
 export function validDepartmentConfiguration(value:unknown):boolean{
@@ -9,11 +10,12 @@ export function validDepartmentConfiguration(value:unknown):boolean{
  const ids=new Set<string>(),names=new Set<string>();
  for(const item of departments){
   if(!item||typeof item!=='object')return false;
-  const department=item as {id?:unknown;name?:unknown;description?:unknown;templateId?:unknown};
+  const department=item as {id?:unknown;name?:unknown;description?:unknown;templateId?:unknown;customTools?:unknown};
   if(typeof department.id!=='string'||!department.id||department.id.length>64||ids.has(department.id))return false;
   if(typeof department.name!=='string'||department.name.trim().length<2||department.name.length>60)return false;
   if(typeof department.description!=='string'||department.description.length>240)return false;
   if(department.templateId!==undefined&&!departmentTemplates.some(t=>t.id===department.templateId))return false;
+  if(department.customTools!==undefined&&(department.templateId!=='custom'||!validCustomTools(department.customTools)))return false;
   const name=department.name.trim().replace(/\s+/g,' ').toLowerCase();if(names.has(name))return false;
   ids.add(department.id);names.add(name);
  }

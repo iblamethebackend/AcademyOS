@@ -1,0 +1,170 @@
+'use client';
+
+import {useEffect,useRef,useState,type FormEvent,type RefObject} from 'react';
+import {customStatuses,customToolKeys,type CustomDepartmentSnapshot,type CustomRecord,type CustomTool} from '@/lib/custom-department';
+import {WorkspaceSummary} from './role-dashboard/workspace-summary';
+import {Badge,Field,Modal} from './ui';
+import {academicRequest,useAcademicResource} from './use-academic-resource';
+import './performing-arts-assets.css';
+import './custom-department-workspace.css';
+
+const endpoint='/api/staff/custom-department';
+type Campus=CustomDepartmentSnapshot['campuses'][number];
+type Editor={id:string;record?:CustomRecord;campus:Campus;tool:CustomTool;label:string};
+
+export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
+  const [campus,setCampus]=useState('');
+  const [tool,setTool]=useState<CustomTool>();
+  const [input,setInput]=useState('');
+  const [query,setQuery]=useState('');
+  const [page,setPage]=useState(0);
+  const [editor,setEditor]=useState<Editor>();
+  const [notice,setNotice]=useState('');
+  const [lastCampuses,setLastCampuses]=useState<Campus[]>([]);
+  const returnFocus=useRef<HTMLButtonElement|null>(null);
+
+  const params=new URLSearchParams({workspaceId,page:String(page)});
+  if(campus)params.set('campus',campus);
+  if(tool)params.set('tool',tool);
+  if(query)params.set('query',query);
+  const {data,loading,error,reload}=useAcademicResource<CustomDepartmentSnapshot>(endpoint+'?'+params,true);
+  const campuses=data?.campuses??(loading?lastCampuses:[]);
+  const campusId=data?.campusId??(campus||campuses[0]?.id);
+  const selected=campuses.find(item=>item.id===campusId);
+  const canEdit=Boolean(data&&selected&&!loading&&!error);
+  const itemWord=data?.tool==='requests'?'request':'record';
+
+  useEffect(()=>{if(data)setLastCampuses(data.campuses)},[data]);
+
+  function open(button:HTMLButtonElement,record?:CustomRecord){
+    if(!selected||!data||!canEdit)return;
+    returnFocus.current=button;
+    setNotice('');
+    setEditor({id:record?.id??crypto.randomUUID(),record,campus:selected,tool:data.tool,label:data.tools[data.tool]??''});
+  }
+
+  function switchCampus(value:string){
+    setCampus(value);setPage(0);setNotice('');
+  }
+
+  function switchTool(value:CustomTool|undefined){
+    setTool(value);setInput('');setQuery('');setPage(0);setNotice('');
+  }
+
+  return <div id="custom-department" className="app-data-stack custom-department">
+    <WorkspaceSummary context="Custom department overview" title={data?.department??'Department tools'}
+      description="Manage your department’s records and requests."
+      action={campuses.length>0&&<Field label="Campus">
+        <select value={campusId??''} onChange={event=>switchCampus(event.target.value)}>
+          {campuses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
+        </select>
+      </Field>}
+      stats={data?[
+        ...(data.tools.register?[{label:'Active records',value:data.counts.active,note:''}]:[]),
+        ...(data.tools.requests?[{label:'Open requests',value:data.counts.open,note:''}]:[]),
+      ]:[]}/>
+    <section className="arts-assets" aria-labelledby="custom-records-title" aria-busy={loading}>
+      <header className="arts-assets-heading">
+        <div><h2 id="custom-records-title">{data?.tools[data.tool]??'Department records'}</h2>{selected&&<p>{selected.name}</p>}</div>
+        {selected&&data&&<button type="button" className="button primary" disabled={!canEdit}
+          onClick={event=>open(event.currentTarget)}>Add {itemWord}</button>}
+      </header>
+      {loading&&!data&&<p role="status" className="arts-assets-message">Loading department records…</p>}
+      {error&&<div role="alert" className="arts-assets-message">
+        <p>{error}</p><button type="button" className="text-button" onClick={reload}>Retry</button>
+        {(campus||tool)&&<button type="button" className="text-button" onClick={()=>{switchCampus('');switchTool(undefined)}}>
+          Use my current assignments
+        </button>}
+      </div>}
+      {data&&!selected&&<p className="arts-assets-message">Ask School Admin to assign you to a campus.</p>}
+      {data&&selected&&<>
+        {customToolKeys.every(key=>data.tools[key])&&<div className="arts-assets-tabs" role="group" aria-label="Department tools">
+          {customToolKeys.map(key=><button type="button" className="button" key={key} aria-pressed={data.tool===key}
+          onClick={()=>switchTool(key)}>{data.tools[key]}</button>)}
+        </div>}
+        <form className="custom-department-search" onSubmit={event=>{event.preventDefault();setQuery(input.trim());setPage(0);setNotice('')}}>
+          <Field label="Search by title or reference"><input type="search" value={input} maxLength={100}
+            onChange={event=>setInput(event.target.value)}/></Field>
+          <button type="submit" className="button">Search</button>
+          {query&&<button type="button" className="text-button" onClick={()=>{setInput('');setQuery('');setPage(0)}}>Clear search</button>}
+        </form>
+        {notice&&<p role="status" className="arts-assets-message">{notice}</p>}
+        {!data.records.length&&<p className="arts-assets-message">{query?'No records match this search.':page>0
+          ?'No records on this page.':'No '+itemWord+'s at this campus yet.'}</p>}
+        {!!data.records.length&&<ul className="arts-assets-list custom-department-list">
+          {data.records.map(record=><li key={record.id}>
+            <div>
+              <h3>{record.title}</h3>
+              {record.reference&&<p>Reference {record.reference}</p>}
+              {record.notes&&<p className="custom-department-notes">{record.notes}</p>}
+              {record.dueOn&&<p>Due <time dateTime={record.dueOn}>{new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(record.dueOn))}</time></p>}
+              <Badge tone={['active','resolved'].includes(record.status)?'sage':record.status==='new'?'sand':'neutral'}>
+                {(customStatuses[data.tool] as Record<string,string>)[record.status]}
+              </Badge>
+            </div>
+            <button type="button" className="button" aria-label={'Edit '+record.title} disabled={!canEdit}
+              onClick={event=>open(event.currentTarget,record)}>Edit</button>
+          </li>)}
+        </ul>}
+        {(page>0||data.hasMore)&&<nav aria-label="Department record pages" className="arts-assets-pagination">
+          <button type="button" className="button" disabled={loading||page===0} onClick={()=>setPage(value=>value-1)}>Previous</button>
+          <span>Page {page+1}</span>
+          <button type="button" className="button" disabled={loading||!data.hasMore} onClick={()=>setPage(value=>value+1)}>Next</button>
+        </nav>}
+      </>}
+    </section>
+    {editor&&<RecordEditor workspaceId={workspaceId} editor={editor} returnFocus={returnFocus}
+      onClose={()=>{setEditor(undefined);reload()}} onSaved={()=>{
+        setNotice((editor.tool==='requests'?'Request':'Record')+' saved.');
+        setEditor(undefined);setQuery('');setInput('');setPage(0);reload();
+      }}/>}
+  </div>;
+}
+
+function RecordEditor({workspaceId,editor,returnFocus,onClose,onSaved}:{
+  workspaceId:string;editor:Editor;returnFocus:RefObject<HTMLButtonElement|null>;onClose:()=>void;onSaved:()=>void;
+}){
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  const record=editor.record;
+  const itemWord=editor.tool==='requests'?'request':'record';
+  async function save(event:FormEvent<HTMLFormElement>){
+    event.preventDefault();
+    if(busy)return;
+    const values=Object.fromEntries(new FormData(event.currentTarget));
+    setBusy(true);setError('');
+    try{
+      await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(15_000),
+        body:JSON.stringify({...values,workspaceId,campusId:editor.campus.id,tool:editor.tool,id:editor.id,
+          revision:record?.revision??0,dueOn:values.dueOn||null})});
+      onSaved();
+    }catch(caught){
+      setError(caught instanceof Error&&caught.name!=='TimeoutError'?caught.message:'Could not save. Try again.');
+      setBusy(false);
+    }
+  }
+  return <Modal title={(record?'Edit ':'Add ')+itemWord} eyebrow="" className="arts-asset-editor" returnFocus={returnFocus}
+    closeOnBackdrop={!busy} onClose={()=>{if(!busy)onClose()}}>
+    <form className="modal-body" onSubmit={save}>
+      <fieldset disabled={busy}>
+        <p className="arts-asset-context">{editor.label} · {editor.campus.name}</p>
+        <Field label="Title"><input name="title" required maxLength={120} defaultValue={record?.title}/></Field>
+        <Field label="Reference (optional)"><input name="reference" maxLength={80} defaultValue={record?.reference}/></Field>
+        <Field label="Status"><select name="status" defaultValue={record?.status??(editor.tool==='requests'?'new':'active')}>
+          {Object.entries(customStatuses[editor.tool]).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+        </select></Field>
+        {editor.tool==='requests'&&<Field label="Due date (optional)">
+          <input name="dueOn" type="date" min="1900-01-01" max="2100-12-31" defaultValue={record?.dueOn??''}/>
+        </Field>}
+        <Field label="Notes (optional)" hint="Use references for sensitive personal information.">
+          <textarea name="notes" rows={3} maxLength={1200} defaultValue={record?.notes}/>
+        </Field>
+        {error&&<p role="alert" className="error">{error}</p>}
+        <div className="arts-asset-form-actions">
+          <button type="button" className="button" onClick={onClose}>Cancel</button>
+          <button type="submit" className="button primary">{busy?'Saving…':'Save '+itemWord}</button>
+        </div>
+      </fieldset>
+    </form>
+  </Modal>;
+}

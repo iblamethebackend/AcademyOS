@@ -1,3 +1,4 @@
+import {departmentStaffRole,type CustomTools} from './custom-department';
 import {facilitiesRole} from './facilities';
 import {sportsRole} from './sports-pe';
 import {medicalRole} from './medical-room';
@@ -12,9 +13,9 @@ import type {StaffTask,TaskAttachment} from './staff-tasks';
 import type {DepartmentRecord} from './department-workspaces';
 import type {AdditionalWorkspaceRole} from './workspace-roles';
 export const sections=[{id:'overview',label:'Getting started',icon:'grid',description:'Your school, coming together.'},{id:'school',label:'School & campuses',icon:'school',description:'A place to call your own.'},{id:'academics',label:'Academic foundations',icon:'book',description:'Give your year a thoughtful start.'},{id:'people',label:'People & imports',icon:'people',description:'A school is made of its people.'},{id:'branding',label:'School appearance & settings',icon:'palette',description:'Make every detail feel like you.'},{id:'launch',label:'Launch readiness',icon:'spark',description:'A confident first day.'},{id:'lifecycle',label:'Workspace settings',icon:'settings',description:'Your workspace, on your terms.'}];
-export const roles=['Director','Principal','School leader','Campus in-charge','Teacher','Admissions','Student office','Academics','Examinations','Finance','HR','Communications','Transport','Library','Science Labs','Performing Arts',sportsRole,facilitiesRole,'Inventory',medicalRole,counsellorRole,'Health & wellbeing','Front office',hostelRole,schoolItRole,canteenRole,uniformBookStoreRole,alumniRole];
+export const roles=['Director','Principal','School leader','Campus in-charge','Teacher','Admissions','Student office','Academics','Examinations','Finance','HR','Communications','Transport','Library','Science Labs','Performing Arts',sportsRole,facilitiesRole,'Inventory',medicalRole,counsellorRole,'Health & wellbeing','Front office',hostelRole,schoolItRole,canteenRole,uniformBookStoreRole,alumniRole,departmentStaffRole];
 export type Campus={id:string;name:string;city:string;code:string;address?:string;phone?:string;email?:string;inChargeId?:string;staffIds?:string[];studentIds?:string[];photo?:TaskAttachment;photos?:TaskAttachment[];logo?:TaskAttachment};
-export type Department={id:string;name:string;description:string;templateId?:string};
+export type Department={id:string;name:string;description:string;templateId?:string;customTools?:CustomTools};
 export type SubjectTeacher={memberId:string;subject:string};
 export type SchoolClass={id:string;grade:string;section:string;room?:string;campusId?:string;classTeacherId?:string;subjectTeachers?:SubjectTeacher[];studentIds:string[]};
 export type Member={departmentId?:string;id:string;name:string;email:string;role:string;photo?:TaskAttachment;additionalRoles?:AdditionalWorkspaceRole[];status:'Active'|'Invited'|'Revoked'};

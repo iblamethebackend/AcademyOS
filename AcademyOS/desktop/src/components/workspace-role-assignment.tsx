@@ -1,5 +1,6 @@
 'use client';
 
+import {departmentStaffRole} from '@/lib/custom-department';
 import {useEffect,useState,type FormEvent} from 'react';
 import type {Member} from '@/lib/model';
 import {hostelRole} from '@/lib/hostel';
@@ -26,6 +27,7 @@ const descriptions:Record<AdditionalWorkspaceRole,string> = {
   'Facilities & Stores':'Manage maintenance work orders at assigned campuses',
   'School IT':'Manage helpdesk tickets and devices at assigned campuses',
   [canteenRole]:'Manage menus, allergen labels and stock at assigned campuses',
+  [departmentStaffRole]:'Operate the assigned custom department at assigned campuses',
   [alumniRole]:'Manage alumni and events at assigned campuses',
   [uniformBookStoreRole]:'Manage the catalogue and uniform stock at assigned campuses',
   [hostelRole]:'Manage hostel rooms and student bed assignments at assigned campuses',

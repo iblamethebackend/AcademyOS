@@ -94,6 +94,7 @@ export function TeacherProfile({account,onClose}:{account:TeacherAccount;onClose
 
  return <Modal title="My profile" eyebrow="Your account" className="teacher-dialog tr-profile-editor" onClose={()=>{if(!busy)onClose()}} closeOnBackdrop={false}>
   <div className="tr-profile-body">
+  {account.hasCustomDepartment&&<a className="button" href="/staff/department">Department tools</a>}
   <WorkspaceRoleSwitcher workspaceId={account.workspaceId} currentRole={account.member.role} disabled={busy}/>
   <form id={formId} onSubmit={save} aria-busy={busy}>
    <div className="tr-profile-identity">

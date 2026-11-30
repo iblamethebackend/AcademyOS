@@ -47,7 +47,13 @@ export async function GET(){
   if(!result.error&&!result.data&&selected)result=await owned().maybeSingle();
   if(result.error)return databaseFailure(result.error.code);
   if(!result.data)return reply({error:'No school workspace is linked to this account.',code:'NO_WORKSPACE'},404);
-  return reply({workspace:schoolAdminWorkspace(result.data,user.email)});
+  const workspace=schoolAdminWorkspace(result.data,user.email);
+  if(result.data.configuration.departments?.some((department:{templateId?:string})=>department.templateId==='custom')){
+   const {data:locks,error}=await admin.rpc('academyos_custom_department_locks',{p_workspace:result.data.id,p_actor:user.id});
+   if(error&&error.code!=='PGRST202')return databaseFailure(error.code);
+   if(Array.isArray(locks))workspace.lockedDepartmentIds=[...new Set([...workspace.lockedDepartmentIds,...locks])];
+  }
+  return reply({workspace});
  }catch(error){return failure(error,'Unable to connect to school storage.')}
 }
 export async function POST(request:NextRequest){if(!isSameOrigin(request))return reply({error:'Invalid request origin.'},403);try{const value=await identity();if(!value)return reply({error:'Sign in to continue.'},401);const {client,user}=value;const body=await request.json();if(body.action==='select'){if(!slugValid(body.slug||''))return reply({error:'Enter your school workspace code.'},400);const {data,error}=await client.from('academyos_workspaces').select('id').eq('owner_id',user.id).eq('slug',body.slug).maybeSingle();if(error)return databaseFailure(error.code);if(!data)return reply({error:'This account does not have access to that school.'},403);await selectWorkspace(data.id);return reply({ok:true})}
@@ -107,6 +113,8 @@ export async function PATCH(request:NextRequest){
   const {data,error}=await admin.from('academyos_workspaces')
    .update({configuration:schoolAdminConfiguration(current,state,user.email),school_name:state.school.name,revision:body.revision+1,updated_at:new Date().toISOString()})
    .eq('id',selected).eq('owner_id',user.id).eq('revision',body.revision).select('revision').maybeSingle();
+  if(error?.code==='P0001'&&error.message==='A custom department or campus with records cannot be removed or change workspace type.')
+   return reply({error:error.message},409);
   if(error)return databaseFailure(error.code);
   if(!data)return stale();
   return reply({revision:data.revision});

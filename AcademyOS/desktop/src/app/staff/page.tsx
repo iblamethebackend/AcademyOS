@@ -54,6 +54,7 @@ import {HostelBoard} from '@/components/hostel-register';
 import {hostelRole} from '@/lib/hostel';
 import {Canteen} from '@/components/canteen';
 import {canteenRole} from '@/lib/canteen';
+import {CustomDepartmentWorkspace} from '@/components/custom-department-workspace';
 import {AlumniOutreach} from '@/components/alumni-outreach';
 import {alumniRole} from '@/lib/alumni-outreach';
 import {UniformBookStore} from '@/components/uniform-book-store';
@@ -96,6 +97,7 @@ export default async function Page(){
     {id:'transport-incidents',label:'Transport incidents',href:'#transport-incident-inbox',icon:'shield'},
     {id:'medical-room-summary',label:'Medical Room activity',href:'#medical-room-summary',icon:'shield'},
     {id:'counselling-trends',label:'Counselling trends',href:'#counselling-leadership-trends',icon:'chat'}]:[]),
+  ...(account.hasCustomDepartment?[{id:'custom-department',label:'Department tools',href:'#custom-department',icon:'file'}]:[]),
   ...(alumni?[{id:'alumni-upcoming',label:'Upcoming events',href:'#alumni-upcoming',icon:'calendar'},
     {id:'alumni-register',label:'Directory & events',href:'#alumni-register',icon:'people'},
     {id:'alumni-mentoring',label:'Mentoring requests',href:'#alumni-mentoring',icon:'file'}]:[]),
@@ -164,6 +166,7 @@ export default async function Page(){
  {label:'Assigned classes',value:account.classes.length,note:account.department},
  {label:'Open tasks',value:account.tasks.filter(t=>t.status!=='Completed').length,note:'Work awaiting completion'},
  ]}/>}
+  {account.hasCustomDepartment&&<CustomDepartmentWorkspace key={account.workspaceId} workspaceId={account.workspaceId}/>}
   {principal&&<><MedicalRoomSummary workspaceId={account.workspaceId} audience="principal"/><CounsellingLeadershipTrends workspaceId={account.workspaceId} audience="principal"/><TransportIncidentAlerts workspaceId={account.workspaceId} audience="principal"/><TransportIncidentInbox workspaceId={account.workspaceId} audience="principal"/><ApprovalsInbox workspaceId={account.workspaceId} view="principal"/><StorePurchases workspaceId={account.workspaceId} view="principal"/></>}
   {admissions&&<AdmissionsBoard workspaceId={account.workspaceId}/>}
   {finance&&<><FinanceLedger workspaceId={account.workspaceId}/><StorePurchases workspaceId={account.workspaceId} view="finance"/></>}

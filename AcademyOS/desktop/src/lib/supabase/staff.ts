@@ -1,6 +1,7 @@
 import 'server-only';
 import { adminSupabase } from './admin';
 import { classesForMember, schoolClassName } from '@/lib/classes';
+import {hasCustomTools,departmentStaffRole} from '@/lib/custom-department';
 import type { Member } from '@/lib/model';
 import { assignedWorkspaceRoles, operationalRoles, type WorkspaceRoleConfiguration } from '@/lib/workspace-roles';
 
@@ -82,6 +83,8 @@ export async function staffAccount(userId: string, slug?: string, workspaceId?: 
     slug: workspace.slug,
     member: { name: member.name, email: member.email, role },
     department: state.departments?.find(department => department.id === member.departmentId)?.name || 'Not assigned',
+    hasCustomDepartment: (workspace.owner_id!==userId||membership.roles.includes(departmentStaffRole))&&
+      hasCustomTools(state.departments?.find(item=>item.id===member.departmentId)),
     academicYear: state.academic.name,
     campuses: staffCampuses(state,member.id)
       .map(campus => ({ name: campus.name, city: campus.city })),
@@ -107,7 +110,10 @@ export async function directorOverview(userId: string, workspaceId?: string, ema
     campuses: state.campuses.filter(campus => campus.inChargeId === person.id || campus.staffIds?.includes(person.id)).map(campus => campus.name),
     tasks: (state.staffTasks ?? []).filter(task => task.memberId === person.id).map(({ id, title, description, dueDate, status }) => ({ id, title, description, dueDate, status })),
   }));
-  return { workspaceId: workspace.id, school: workspace.school_name, name: member.name, year: state.academic.name, teachers };
+  return { workspaceId: workspace.id, school: workspace.school_name, name: member.name, year: state.academic.name, teachers,
+    hasCustomDepartment:(workspace.owner_id!==userId||membership.roles.includes(departmentStaffRole))&&
+      hasCustomTools(state.departments?.find(item=>item.id===member.departmentId)),
+  };
 }
 
 export type StaffAccount = NonNullable<Awaited<ReturnType<typeof staffAccount>>>;

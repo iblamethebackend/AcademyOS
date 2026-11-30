@@ -1,0 +1,59 @@
+.custom-department {
+  min-width: 0;
+}
+
+.custom-department .app-summary .field {
+  width: min(15rem, 100%);
+  margin: 0;
+}
+
+.custom-department .arts-assets-tabs .button[aria-pressed='true'] {
+  background: var(--app-active, var(--action-soft));
+  border-color: var(--app-accent, var(--action));
+}
+
+.custom-department-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 12px;
+  margin: 12px 0;
+}
+
+.custom-department-search .field {
+  flex: 1 1 15rem;
+  max-width: 28rem;
+  margin: 0;
+}
+
+.custom-department-list > li {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.custom-department-list > li:last-child {
+  border-bottom: 0;
+}
+
+.custom-department-list h3,
+.custom-department-list p {
+  overflow-wrap: anywhere;
+  margin: 0 0 4px;
+  font-size: inherit;
+}
+
+.custom-department-list p {
+  color: var(--muted);
+}
+
+.custom-department-list > li > div {
+  min-width: 0;
+}
+
+.custom-department-notes {
+  white-space: pre-wrap;
+}

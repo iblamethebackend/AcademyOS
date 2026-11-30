@@ -261,3 +261,29 @@
   .department-card,
   .workspace-ui .department-dialog .department-mode > button { transition: none; }
 }
+
+.custom-tools-setup {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.custom-tools-setup legend {
+  font-weight: 600;
+  padding-inline: 6px;
+}
+
+.custom-tools-setup p {
+  margin: 0;
+}
+
+.custom-tools-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}

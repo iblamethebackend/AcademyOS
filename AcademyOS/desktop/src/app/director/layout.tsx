@@ -7,6 +7,6 @@ import './director.css';
 export const metadata = {title:'Director workspace · AcademyOS'};
 
 export default async function Layout({children}:{children:ReactNode}) {
-  const {workspaceId,school,year,name} = await directorWorkspace();
-  return <DirectorFrame workspaceId={workspaceId} school={school} year={year} name={name}>{children}</DirectorFrame>;
+  const {workspaceId,school,year,name,hasCustomDepartment} = await directorWorkspace();
+  return <DirectorFrame workspaceId={workspaceId} school={school} year={year} name={name} hasCustomDepartment={hasCustomDepartment}>{children}</DirectorFrame>;
 }

@@ -1,0 +1,71 @@
+import type {NextRequest} from 'next/server';
+import {isSameOrigin} from '@/lib/request-origin';
+import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
+import {familyStorageMissing} from '@/lib/supabase/family-access';
+import {customStatuses,isCustomTool} from '@/lib/custom-department';
+import {workspaceIdPattern} from '@/lib/workspace-roles';
+
+const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
+function text(value:unknown,max:number,required=false){
+  if(typeof value!=='string'||/[\u0000-\u001f\u007f]/.test(value))return null;
+  const clean=value.trim();
+  return clean.length<=max&&(!required||clean.length>0)?clean:null;
+}
+function dateValid(value:unknown){
+  return typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&
+    value>='1900-01-01'&&value<='2100-12-31'&&Number.isFinite(Date.parse(value))&&
+    new Date(value).toISOString().slice(0,10)===value;
+}
+function failure(error:unknown){
+  const {code,message}=(error??{}) as {code?:string;message?:string};
+  if(code==='42501')return academicReply({error:message||'An active department and campus assignment is required.'},403);
+  if(code==='40001')return academicReply({error:message||'This record changed. Refresh and try again.'},409);
+  if(code==='22023')return academicReply({error:message||'Check the record details.'},400);
+  return academicReply({error:familyStorageMissing(error)
+    ?'Custom department tools will be available after the database update.'
+    :'Department records could not be reached. Try again shortly.'},503);
+}
+
+export async function GET(request:NextRequest){
+  const params=request.nextUrl.searchParams;
+  const workspaceId=params.get('workspaceId'),campus=params.get('campus');
+  const tool=params.get('tool'),query=text(params.get('query')??'',100);
+  const page=params.get('page')??'0';
+  if(!uuid(workspaceId)||(campus!==null&&(!text(campus,64,true)||campus!==campus.trim()))||
+    (tool!==null&&!isCustomTool(tool))||query===null||!/^\d{1,6}$/.test(page)||Number(page)>100000){
+    return academicReply({error:'Choose a valid campus, tool and search.'},400);
+  }
+  try{
+    const scope=await academicScope(workspaceId,'staff');
+    if(scope.failure)return scope.failure;
+    const {data,error}=await scope.admin.rpc('academyos_read_custom_department',{
+      p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
+      p_campus:campus,p_tool:tool,p_query:query,p_page:Number(page),
+    });
+    return error?failure(error):academicReply(data);
+  }catch(error){return failure(error)}
+}
+
+export async function POST(request:NextRequest){
+  if(!isSameOrigin(request))return academicReply({error:'Invalid request origin.'},403);
+  const body=await request.json().catch(()=>null);
+  const {workspaceId,campusId,tool,id,revision,status,notes,dueOn}=body??{};
+  const title=text(body?.title,120,true),reference=text(body?.reference,80);
+  if(!uuid(workspaceId)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||!isCustomTool(tool)||
+    !uuid(id)||!Number.isInteger(revision)||revision<0||revision>=2147483647||!title||reference===null||
+    typeof status!=='string'||!Object.hasOwn(customStatuses[tool],status)||
+    typeof notes!=='string'||notes.length>1200||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(notes)||
+    (dueOn!==null&&(tool!=='requests'||!dateValid(dueOn)))){
+    return academicReply({error:'Check the title, reference, status and due date.'},400);
+  }
+  try{
+    const scope=await academicScope(workspaceId,'staff');
+    if(scope.failure)return scope.failure;
+    const {error}=await scope.admin.rpc('academyos_save_custom_department_record',{
+      p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
+      p_campus:campusId,p_tool:tool,p_id:id,p_expected:revision,p_title:title,p_reference:reference,
+      p_notes:notes.trim(),p_status:status,p_due_on:dueOn,
+    });
+    return error?failure(error):academicReply({saved:true});
+  }catch(error){return failure(error)}
+}

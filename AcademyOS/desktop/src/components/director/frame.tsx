@@ -15,11 +15,12 @@ import {directorGroups,legacyDirectorPage} from './navigation';
 
 const PendingApprovals = createContext<ReturnType<typeof useAcademicResource<ApprovalQueue>>|undefined>(undefined);
 
-export function DirectorFrame({workspaceId,school,year,name,children}:{
+export function DirectorFrame({workspaceId,school,year,name,hasCustomDepartment,children}:{
   workspaceId:string;
   school:string;
   year:string;
   name:string;
+  hasCustomDepartment?:boolean;
   children:ReactNode;
 }) {
   const {theme,toggleTheme} = useTheme();
@@ -47,6 +48,7 @@ export function DirectorFrame({workspaceId,school,year,name,children}:{
     <WorkspaceNavigationShell label="Director workspace" school={school} year={year} groups={groups} avatar={initials} theme={theme}
       account={<div className="modal-body director-account">
         <div><strong>{name}</strong><p>{school} · Director</p></div>
+        {hasCustomDepartment&&<a className="button" href="/staff/department">Department tools</a>}
         <WorkspaceRoleSwitcher workspaceId={workspaceId} currentRole="Director"/>
         <PasswordResetHelp workspaceId={workspaceId}/>
         <button type="button" className="button" role="switch" aria-checked={theme==='dark'} onClick={toggleTheme}>Dark mode</button>
