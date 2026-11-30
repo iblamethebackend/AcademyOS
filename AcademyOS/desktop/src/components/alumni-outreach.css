@@ -74,3 +74,22 @@
 .alumni-editor .arts-asset-form-actions {
   flex-wrap: wrap;
 }
+
+.alumni-mentoring-filter {
+  max-width: 16rem;
+  margin: 12px 0;
+}
+
+.alumni-editor .alumni-mentor-picker {
+  display: block;
+  margin: 0 0 12px;
+  min-inline-size: 0;
+}
+
+.alumni-mentor-picker p {
+  overflow-wrap: anywhere;
+}
+
+.alumni-mentor-picker > .text-button {
+  margin-inline-start: 8px;
+}

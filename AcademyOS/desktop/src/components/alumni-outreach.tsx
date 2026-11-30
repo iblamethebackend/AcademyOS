@@ -2,6 +2,7 @@
 
 import {useEffect,useRef,useState,type FormEvent,type RefObject} from 'react';
 import type {AlumniEvent,AlumniPerson,AlumniSnapshot,AlumniView} from '@/lib/alumni-outreach';
+import {AlumniMentoring} from './alumni-mentoring';
 import {WorkspaceSummary} from './role-dashboard/workspace-summary';
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
@@ -72,7 +73,7 @@ export function AlumniOutreach({workspaceId}:{workspaceId:string}) {
   const hasResults=Boolean(view==='directory'?data?.people.length:data?.events.length);
   return <div className="app-data-stack alumni-outreach">
     <WorkspaceSummary context="Alumni & Outreach overview" title="Alumni & Outreach"
-      description="Manage alumni contacts and events for your campus."
+      description="Manage alumni contacts, events and mentoring for your campus."
       action={campuses.length>0&&<Field label="Campus">
         <select value={activeCampusId??''} onChange={event=>selectCampus(event.target.value)}>
           {campuses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
@@ -147,6 +148,7 @@ export function AlumniOutreach({workspaceId}:{workspaceId:string}) {
         <button type="button" className="button" disabled={loading||!data.hasMore} onClick={()=>setPage(page+1)}>Next</button>
       </nav>}
     </section>
+    {selected&&<AlumniMentoring key={workspaceId+':'+selected.id} workspaceId={workspaceId} campus={selected}/>}
     {editor&&<RecordEditor workspaceId={workspaceId} editor={editor} returnFocus={returnFocus}
       onClose={()=>{setEditor(undefined);reload()}}
       onSaved={message=>{setEditor(undefined);setNotice(message);setSearch('');setQuery('');setPage(0);reload()}}/>}

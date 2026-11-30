@@ -36,6 +36,7 @@ async function test(){
     assert.ok(start>=0);
     await db.exec(approvals.slice(start,approvals.indexOf('$$;',start)+3));
     await db.exec(readFileSync('supabase/migrations/20261202200000_alumni_outreach.sql','utf8'));
+    await db.exec(readFileSync('supabase/migrations/20261202210000_alumni_mentoring.sql','utf8'));
 
     await db.query('insert into public.academyos_workspaces values($1,$3,1,$4),($2,$3,1,$4)',[workspace,other,owner,config]);
     for(const [member,actor] of Object.entries(users)){
@@ -100,19 +101,87 @@ async function test(){
     assert.equal((await read()).people.length,24);
     assert.equal((await read()).hasMore,true);
     assert.equal((await read(undefined,'directory','',1)).people.length,1);
+    const mentoring=(opts,status='all',page=0)=>rpc('read_alumni_mentoring',[status,page],opts);
+    const mentors=(opts,query='',page=0)=>rpc('find_alumni_mentors',[query,page],opts);
+    const saveMentoring=(request,revision,status='requested',mentor=null,opts,topic='Career conversation')=>
+      rpc('save_alumni_mentoring',[request,revision,'Class 11',topic,'Discuss engineering pathways.',status,mentor],opts);
+    const request=id(500);
+    assert.deepEqual((await mentoring()).counts,{waiting:0,active:0});
+    const search=await mentors(undefined,'Engineer');
+    assert.equal(search.mentors.length,12);
+    assert.equal(search.hasMore,true);
+    assert.deepEqual(Object.keys(search.mentors[0]).sort(),['batch','id','name','occupation']);
+    assert.equal((await mentors(undefined,'Engineer',2)).mentors.length,1);
+    assert.deepEqual((await mentors(undefined,'Asha')).mentors,[]);
+    assert.equal((await mentors(undefined,'2019')).mentors.length,12);
+    assert.deepEqual((await mentors(undefined,'%')).mentors,[]);
+    await deny(mentors(undefined,'',-1),'22023');
+    await deny(mentoring(undefined,'missing'),'22023');
+    await deny(mentoring({member:'teacher'}));
+    await deny(mentors({member:'none'}));
+    await deny(mentoring({actor:users.south}));
+    await deny(mentoring({campus:'south'}));
+    await deny(mentors({campus:'south'}));
+    await deny(saveMentoring(request,0,'requested',null,{campus:'south'}));
+    assert.deepEqual((await mentoring({member:'multi'})).requests,[]);
+
+    await saveMentoring(request,0);
+    await saveMentoring(request,0);
+    assert.equal((await mentoring()).requests.length,1);
+    assert.deepEqual((await mentoring()).counts,{waiting:1,active:0});
+    await saveMentoring(id(501),0,'requested',null,{member:'south',campus:'south'});
+    await saveMentoring(id(502),0,'requested',null,{school:other});
+    await deny(saveMentoring(id(501),1),'40001');
+    await deny(saveMentoring(id(502),1),'40001');
+    await deny(saveMentoring(request,1,'matched'),'22023');
+    await deny(saveMentoring(request,1,'matched',id(102)),'22023');
+    await deny(saveMentoring(request,1,'matched',id(103)),'22023');
+    await deny(saveMentoring(request,1,'matched',id(101)),'22023');
+    await saveMentoring(request,1,'matched',id(300));
+    const matched=(await mentoring(undefined,'matched')).requests[0];
+    assert.equal(matched.status,'matched');
+    assert.equal(matched.mentor.id,id(300));
+    assert.equal(matched.mentor.name,'Alumnus 0');
+    assert.deepEqual((await mentoring()).counts,{waiting:0,active:1});
+    await deny(saveMentoring(request,1,'in_progress',id(300)),'40001');
+    await saveMentoring(request,2,'in_progress',id(300));
+    await savePerson(id(300),1,{},undefined,true);
+    assert.equal((await mentoring(undefined,'in_progress')).requests[0].mentor.archived,true);
+    await deny(saveMentoring(request,3,'matched',id(300)),'22023');
+    await saveMentoring(request,3,'completed',id(300));
+    assert.equal((await mentoring(undefined,'completed')).requests[0].mentor.archived,true);
+    assert.deepEqual((await mentoring()).counts,{waiting:0,active:0});
+    assert.deepEqual((await mentoring(undefined,'requested')).requests,[]);
+    await saveMentoring(id(503),0,'requested');
+    await saveMentoring(id(503),1,'cancelled');
+    assert.equal((await mentoring(undefined,'cancelled')).requests[0].mentor,null);
+    for(let i=0;i<25;i++) await saveMentoring(id(600+i),0);
+    assert.equal((await mentoring(undefined,'requested')).hasMore,true);
+    assert.equal((await mentoring(undefined,'requested',1)).requests.length,1);
+
+    await deny(db.query('select * from public.academyos_alumni_mentoring_requests'));
     await deny(db.query('select * from public.academyos_alumni_people'));
     await deny(db.query('select * from public.academyos_alumni_events'));
     for(const deniedRole of ['anon','authenticated']){
       await db.exec('reset role; set role '+deniedRole);
       await deny(read());
+      await deny(mentoring());
+      await deny(mentors());
+      await deny(saveMentoring(request,4,'cancelled'));
     }
     await db.exec('reset role');
+    await deny(db.query(
+      'update public.academyos_alumni_mentoring_requests set mentor_id=$2 where id=$1',[request,id(102)]),'23503');
     config.campuses[0].staffIds=config.campuses[0].staffIds.filter(member=>member!=='north');
     await db.query('update public.academyos_workspaces set configuration=$2,revision=2 where id=$1',[workspace,config]);
     await db.exec('set role service_role');
     await deny(read(), '40001');
     await deny(read({revision:2}));
-    console.log('Alumni directory, event lifecycle, pagination, and access checks passed.');
+    await deny(mentoring(), '40001');
+    await deny(mentoring({revision:2}));
+    await deny(mentors({revision:2}));
+    await deny(saveMentoring(request,4,'cancelled',null,{revision:2}));
+    console.log('Alumni directory, events, mentoring lifecycle, pagination and access checks passed.');
   }finally{await db.close()}
 }
 test().catch(error=>{console.error(error);process.exitCode=1});
