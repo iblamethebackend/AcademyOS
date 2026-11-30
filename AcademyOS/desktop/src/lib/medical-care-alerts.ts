@@ -1,7 +1,10 @@
+import type {CanteenAllergen} from './canteen';
+
 export const careAlertTitleLimit=100;
 export const careAlertInstructionsLimit=500;
 
 export type CareAlert={id:string;title:string;instructions:string};
+export type MedicalCareAlert=CareAlert & {canteenAllergens:CanteenAllergen[]|null};
 export type TeacherCareAlert=CareAlert & {studentName:string;className:string};
 export type CareAlertPage<T extends CareAlert=CareAlert>={records:T[];hasMore:boolean};
 

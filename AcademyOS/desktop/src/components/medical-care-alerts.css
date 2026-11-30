@@ -12,6 +12,19 @@
 .care-alerts-list .text-button,.care-alert-actions { margin-top: 6px; }
 .care-alert-actions { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; }
 .care-alert-actions > span { align-self: center; }
+.care-alert-allergen-editor {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-width: 0;
+}
+.care-alert-allergen-editor legend { padding-inline: 4px; font-weight: 600; }
+.care-alert-allergen-editor .field { margin: 0; }
+.care-alert-allergen-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 4px 12px; }
+.care-alert-allergen-options label { display: flex; align-items: center; gap: 8px; min-height: 36px; }
 .care-alert-actions select { max-width: 100%; }
 @media (max-width: 600px) {
   .care-alerts { --app-control: 44px; }

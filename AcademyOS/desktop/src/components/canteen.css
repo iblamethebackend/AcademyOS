@@ -53,6 +53,33 @@
 .canteen-order-items span { color: var(--muted); font-variant-numeric: tabular-nums; }
 .canteen-order-list .arts-asset-row { align-items: start; }
 .canteen-order-current { margin: 0; }
+.canteen-order-student-link { display: grid; gap: 6px; justify-items: start; }
+.canteen-order-student-link > .text-button { min-height: 36px; }
+.canteen-order-editor .canteen-order-student {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.canteen-order-student legend { padding-inline: 4px; font-weight: 600; }
+.canteen-student-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 12px; }
+.canteen-student-actions .field { flex: 1 1 10rem; }
+.canteen-student-results { display: grid; gap: 6px; max-height: 12rem; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+.canteen-student-results button { width: 100%; justify-content: flex-start; white-space: normal; text-align: start; }
+.canteen-allergen-review {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.canteen-allergen-review[data-needs-review=true] {
+  border-color: var(--app-warning, var(--line));
+  background: color-mix(in srgb, var(--app-warning, var(--action)) 10%, var(--surface));
+}
+.canteen-allergen-review ul { display: grid; gap: 8px; margin: 0; padding-inline-start: 18px; }
+.canteen-allergen-review li span { display: block; }
 .canteen-order-editor .canteen-order-lines { gap: 10px; }
 .canteen-order-lines legend { margin-bottom: 8px; font-weight: 600; }
 .canteen-order-lines > .button { justify-self: start; }

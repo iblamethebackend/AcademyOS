@@ -1,6 +1,6 @@
 import type {NextRequest} from 'next/server';
 import {academicToday} from '@/lib/academic-timetable';
-import {canteenAllergens,canteenMeals,cleanCanteenLabel,isCanteenCampusId} from '@/lib/canteen';
+import {canteenMeals,cleanCanteenLabel,isCanteenCampusId,validCanteenAllergens} from '@/lib/canteen';
 import {isSameOrigin} from '@/lib/request-origin';
 import {validTaskDate} from '@/lib/staff-tasks';
 import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
@@ -11,13 +11,6 @@ const isUuid = (value: unknown): value is string => typeof value==='string' && w
 const isDate = (value: unknown): value is string => validTaskDate(value) && !value.startsWith('0000-');
 const isQuantity = (value: unknown): value is number =>
   typeof value==='number' && value>=0 && value<1_000_000_000 && Number(value.toFixed(3))===value;
-
-function validAllergens(value: unknown) {
-  if (value===null) return true;
-  return Array.isArray(value) && value.length<=Object.keys(canteenAllergens).length
-    && new Set(value).size===value.length
-    && value.every(label=>typeof label==='string' && Object.hasOwn(canteenAllergens,label));
-}
 
 function canteenFailure(error: unknown,kind?: 'dish'|'stock') {
   const {code,message}=(error??{}) as {code?:string;message?:string};
@@ -64,7 +57,7 @@ export async function POST(request: NextRequest) {
   const {date,meal,allergens,quantity,minimum}=body;
   const unit=cleanCanteenLabel(body.unit,32);
   if (kind==='dish') {
-    const validDish=name && typeof meal==='string' && Object.hasOwn(canteenMeals,meal) && validAllergens(allergens);
+    const validDish=name && typeof meal==='string' && Object.hasOwn(canteenMeals,meal) && validCanteenAllergens(allergens);
     if (!isDate(date) || (!archive && !validDish))
       return academicReply({error:'Enter a dish name, meal, date and valid allergen labels.'},400);
   }

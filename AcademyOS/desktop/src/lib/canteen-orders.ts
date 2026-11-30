@@ -1,3 +1,13 @@
+import type {CanteenAllergen} from './canteen';
+
+export type CanteenOrderStudent = {id:string;name:string;reference:string|null};
+export type CanteenOrderReview = {
+  id:string;
+  unclassified:boolean;
+  items:{position:number;name:string;matches:CanteenAllergen[];unverified:boolean}[];
+};
+export type CanteenOrderSave = {saved:true}|{saved:false;review:CanteenOrderReview};
+
 export const canteenOrderStatuses = {
   pending: 'Pending',
   preparing: 'Preparing',

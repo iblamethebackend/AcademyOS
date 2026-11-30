@@ -13,14 +13,24 @@ const staff = {
   unassigned: {actor: uuid(7), role: 'Canteen'},
   owner: {actor: uuid(8), role: 'School Admin'},
   pending: {actor: uuid(9), role: 'Canteen'},
+  medical: {actor: uuid(500), role: 'Medical Room'},
 };
 const configuration = {
   members: Object.entries(staff).map(([id,{role}]) => ({
     id, role, email: id+'@test.example', status: id==='pending'?'Invited':'Active',
   })),
   campuses: [
-    {id:'north',name:'North',staffIds:['north','both','teacher','owner','pending']},
+    {id:'north',name:'North',staffIds:['north','both','teacher','owner','pending','medical']},
     {id:'south',name:'South',staffIds:['south'],inChargeId:'both'},
+  ],
+  classes:[
+    {id:'class-north',campusId:'north',studentIds:['student-north','student-clear']},
+    {id:'class-south',campusId:'south',studentIds:['student-south']},
+  ],
+  students:[
+    {id:'student-north',name:'Asha North',admissionNo:'N01'},
+    {id:'student-south',name:'Asha South',admissionNo:'S01'},
+    {id:'student-clear',name:'Bela North',admissionNo:'N02'},
   ],
   roleAssignments: [{memberId:'both',userId:staff.both.actor,roles:['Canteen']}],
 };
@@ -36,12 +46,20 @@ async function run() {
       create table public.academyos_invitations(workspace_id uuid,user_id uuid,member_id text,email text,status text);
       grant select,update on public.academyos_workspaces,public.academyos_invitations to service_role;
     `);
-    const approvals = readFileSync('supabase/migrations/20261126021900_shared_approvals.sql','utf8');
-    const start = approvals.indexOf('create function public.academyos_approval_campuses(');
-    assert.ok(start>=0);
-    await db.exec(approvals.slice(start,approvals.indexOf('$$;',start)+3));
+    for (const [file,helper] of [
+      ['20261126021900_shared_approvals.sql','academyos_approval_campuses'],
+      ['20261126012000_school_certificates.sql','academyos_certificate_campus'],
+      ['20261130160000_medical_room.sql','academyos_medical_staff_scope'],
+    ]) {
+      const sql=readFileSync('supabase/migrations/'+file,'utf8');
+      const start=sql.indexOf('create function public.'+helper+'(');
+      assert.ok(start>=0,helper);
+      await db.exec(sql.slice(start,sql.indexOf('$$;',start)+3));
+    }
+    await db.exec(readFileSync('supabase/migrations/20261130180000_medical_care_alerts.sql','utf8'));
     await db.exec(readFileSync('supabase/migrations/20261202120000_canteen.sql','utf8'));
     await db.exec(readFileSync('supabase/migrations/20261202130000_canteen_orders.sql','utf8'));
+    await db.exec(readFileSync('supabase/migrations/20261202140000_canteen_allergen_warnings.sql','utf8'));
     await db.query('insert into public.academyos_workspaces values($1,$3,1,$4),($2,$3,1,$4)',
       [school,otherSchool,staff.owner.actor,configuration]);
     for (const [member,{actor}] of Object.entries(staff)) {
@@ -190,9 +208,95 @@ async function run() {
     assert.equal(nextQueuePage.hasMore,false);
     assert.deepEqual(nextQueuePage.orders.map(row=>row.id),[uuid(224)]);
 
+    const findStudents=(member,campus,query)=>
+      rpc(member,'find_canteen_order_students',[campus,query]);
+    assert.deepEqual(await findStudents('north','north','Asha'),[{id:'student-north',name:'Asha North',reference:'N01'}]);
+    assert.deepEqual(await findStudents('north','north','no-match'),[]);
+    await deny(findStudents('north','south','Asha'));
+    await deny(findStudents('teacher','north','Asha'));
+
+    const medical=(action,id,campus='north',student='student-north')=>
+      rpc('medical','change_care_alert',[campus,student,id,action,'Private alert','Private care instructions']);
+    const classify=(member,id,labels,expected=null,campus='north')=>
+      rpc(member,'classify_care_alert_allergens',[campus,'student-north',id,labels,expected]);
+    const alert=uuid(300),unclassified=uuid(301),withdrawn=uuid(302);
+    for (const id of [alert,unclassified,withdrawn]) await medical('publish',id);
+    await classify('medical',alert,['milk']);
+    await classify('medical',withdrawn,['sesame']);
+    await medical('withdraw',withdrawn);
+    await deny(classify('north',alert,['milk'],['milk']));
+    await deny(classify('medical',alert,['milk'],['milk'],'south'));
+    await deny(classify('medical',alert,['milk']),'40001');
+    const medicalAlerts=await rpc('medical','read_medical_care_alerts',['north','student-north',0]);
+    assert.deepEqual(medicalAlerts.records.find(item=>item.id===alert).canteenAllergens,['milk']);
+
+    await dish('north',{id:uuid(303),name:'Porridge',meal:'breakfast',allergens:['milk']});
+    await dish('north',{id:uuid(304),name:'Blend',meal:'breakfast',allergens:['milk']});
+    await dish('north',{id:uuid(305),name:'Blend',meal:'snack',allergens:[]});
+    const linkedId=uuid(310),cleanId=uuid(311);
+    const linkedLines=['porridge','Sesame noodles','Off-menu item','Blend'].map(name=>({name,quantity:1}));
+    const recordStudent=(member,{id=linkedId,student='student-north',lines=linkedLines,prior=null,campus='north',...scope}={})=>
+      rpc(member,'record_student_canteen_order',[campus,id,'Student order',lines,student,today,prior],scope);
+    const changeStudentStatus=(member,status,{id=linkedId,expected=1,prior=null,campus='north',...scope}={})=>
+      rpc(member,'set_canteen_order_status',[campus,id,expected,status,prior,false],scope);
+    await deny(recordStudent('north',{student:'student-south'}));
+    await deny(recordStudent('north',{campus:'south'}));
+    await deny(recordStudent('north',{workspace:otherSchool,student:'not-in-roster'}));
+    const firstReview=await recordStudent('north');
+    assert.equal(firstReview.saved,false);
+    assert.equal(firstReview.review.unclassified,true);
+    assert.deepEqual(firstReview.review.items,[
+      {position:1,name:'porridge',matches:['milk'],unverified:false},
+      {position:3,name:'Off-menu item',matches:[],unverified:true},
+      {position:4,name:'Blend',matches:['milk'],unverified:true},
+    ]);
+    assert.equal((await recordStudent('both',{prior:firstReview.review.id})).saved,false);
+    assert.equal((await recordStudent('north',{prior:firstReview.review.id,
+      lines:linkedLines.slice(1)})).saved,false);
+    await classify('medical',unclassified,[]);
+    const refreshed=await recordStudent('north',{prior:firstReview.review.id});
+    assert.equal(refreshed.saved,false);
+    assert.equal(refreshed.review.unclassified,false);
+    assert.deepEqual(await recordStudent('north',{prior:refreshed.review.id}),{saved:true});
+    assert.deepEqual(await recordStudent('north',{prior:refreshed.review.id}),{saved:true});
+
+    const linkedQueue=(await readOrders('north',{page:1})).orders.find(row=>row.id===linkedId);
+    assert.ok(linkedQueue);
+    assert.ok(!('studentId' in linkedQueue) && !('review' in linkedQueue));
+    await deny(setStatus('north','ready',{id:linkedId}),'40001');
+    await deny(changeStudentStatus('south','ready',{campus:'south'}),'40001');
+    const ready=await changeStudentStatus('north','ready',{prior:refreshed.review.id});
+    assert.equal(ready.saved,false);
+    assert.equal(ready.review.items[0].matches[0],'milk');
+    await medical('withdraw',alert);
+    const withdrawnReview=await changeStudentStatus('north','ready',{prior:ready.review.id});
+    assert.equal(withdrawnReview.saved,false);
+    assert.deepEqual(withdrawnReview.review.items.map(item=>item.position),[3,4]);
+    assert.deepEqual(await changeStudentStatus('north','ready',{prior:withdrawnReview.review.id}),{saved:true});
+
+    const clean=await recordStudent('north',{id:cleanId,student:'student-clear',lines:[{name:'Plain rice',quantity:1}]});
+    assert.equal(clean.saved,false);
+    assert.equal(clean.review.unclassified,false);
+    assert.deepEqual(clean.review.items,[]);
+    await deny(db.query('select * from public.academyos_canteen_allergen_access_log'));
+    await deny(db.query('select canteen_allergens from public.academyos_care_alerts'));
+    await db.exec('reset role');
+    const audit=(await db.query('select purpose,actor_id,order_id,student_ids,alert_ids from public.academyos_canteen_allergen_access_log order by occurred_at')).rows;
+    assert.deepEqual(audit.filter(row=>row.purpose==='student_lookup').map(row=>row.student_ids),[['student-north'],[]]);
+    assert.ok(audit.some(row=>row.order_id===linkedId && row.actor_id===staff.north.actor
+      && row.alert_ids.includes(alert) && row.alert_ids.includes(unclassified)));
+    assert.ok(audit.every(row=>!row.alert_ids.includes(withdrawn)));
+    assert.ok(audit.some(row=>row.order_id===cleanId && row.alert_ids.length===0));
+    const classification=(await db.query("select actor_id from public.academyos_care_alert_audit where purpose='classify_allergens'")).rows;
+    assert.equal(classification.length,3);
+    assert.ok(classification.every(row=>row.actor_id===staff.medical.actor));
+    await db.exec('set role service_role');
+
     await db.exec('reset role; set role authenticated');
     await deny(db.query('select * from public.academyos_canteen_orders'));
     await deny(readOrders('north'));
+    await deny(findStudents('north','north','Asha'));
+    await deny(recordStudent('north'));
     await deny(order('north'));
     await deny(db.query('select * from public.academyos_canteen_dishes'));
     await deny(db.query('select * from public.academyos_canteen_stock'));

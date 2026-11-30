@@ -1,5 +1,5 @@
 import type {NextRequest} from 'next/server';
-import {academicTimezone} from '@/lib/academic-timetable';
+import {academicToday,academicTimezone} from '@/lib/academic-timetable';
 import {cleanCanteenLabel,isCanteenCampusId} from '@/lib/canteen';
 import {canteenOrderStatuses,maxCanteenOrderLines,maxCanteenOrderQuantity,
   type CanteenOrderItem} from '@/lib/canteen-orders';
@@ -54,17 +54,25 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
-  const {workspaceId,campusId,id}=body??{};
+  const {workspaceId,campusId,id,studentId=null,reviewId=null}=body??{};
   const reference=cleanCanteenLabel(body?.reference,100),items=parseItems(body?.items);
-  if (!isUuid(workspaceId) || !isCanteenCampusId(campusId) || !isUuid(id) || !reference || !items)
+  if (!isUuid(workspaceId) || !isCanteenCampusId(campusId) || !isUuid(id) || !reference || !items
+    || (studentId!==null && (typeof studentId!=='string' || studentId!==cleanCanteenLabel(studentId,64))) || (reviewId!==null && !isUuid(reviewId)))
     return academicReply({error:'Enter an order reference and item names with whole-number quantities.'},400);
   try {
     const scope=await academicScope(workspaceId,'canteen');
     if (scope.failure) return scope.failure;
-    const {error}=await scope.admin.rpc('academyos_create_canteen_order',{
+    const orderArgs={
       p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
       p_campus:campusId,p_id:id,p_reference:reference,p_items:items,
-    });
+    };
+    if (studentId!==null) {
+      const {data,error}=await scope.admin.rpc('academyos_record_student_canteen_order',{
+        ...orderArgs,p_student:studentId,p_today:academicToday(scope.state),p_prior_review:reviewId,
+      });
+      return error?orderError(error):academicReply(data);
+    }
+    const {error}=await scope.admin.rpc('academyos_create_canteen_order',orderArgs);
     return error?orderError(error):academicReply({saved:true});
   } catch (error) {return orderError(error)}
 }
@@ -72,18 +80,18 @@ export async function POST(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
-  const {workspaceId,campusId,id,revision,status}=body??{};
+  const {workspaceId,campusId,id,revision,status,reviewId=null}=body??{};
   if (!isUuid(workspaceId) || !isCanteenCampusId(campusId) || !isUuid(id)
     || !Number.isInteger(revision) || revision<1 || revision>=2147483647
-    || typeof status!=='string' || !Object.hasOwn(canteenOrderStatuses,status))
+    || typeof status!=='string' || !Object.hasOwn(canteenOrderStatuses,status) || (reviewId!==null && !isUuid(reviewId)))
     return academicReply({error:'Choose a valid order and status.'},400);
   try {
     const scope=await academicScope(workspaceId,'canteen');
     if (scope.failure) return scope.failure;
-    const {error}=await scope.admin.rpc('academyos_update_canteen_order_status',{
+    const {data,error}=await scope.admin.rpc('academyos_set_canteen_order_status',{
       p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
-      p_campus:campusId,p_id:id,p_expected:revision,p_status:status,
+      p_campus:campusId,p_id:id,p_expected:revision,p_status:status,p_prior_review:reviewId,
     });
-    return error?orderError(error):academicReply({saved:true});
+    return error?orderError(error):academicReply(data);
   } catch (error) {return orderError(error)}
 }

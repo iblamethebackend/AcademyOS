@@ -3,8 +3,10 @@
 import {useId,useRef,useState,type FormEvent,type RefObject} from 'react';
 import type {CanteenCampus} from '@/lib/canteen';
 import {canteenOrderStatuses,maxCanteenOrderLines,maxCanteenOrderQuantity,
-  type CanteenOrder,type CanteenOrderQueue,type CanteenOrderStatus,type CanteenOrderView} from '@/lib/canteen-orders';
+  type CanteenOrder,type CanteenOrderQueue,type CanteenOrderReview,type CanteenOrderSave,
+  type CanteenOrderStatus,type CanteenOrderStudent,type CanteenOrderView} from '@/lib/canteen-orders';
 import {Badge,Field,Modal} from './ui';
+import {CanteenAllergenReview,CanteenOrderStudentPicker} from './canteen-order-allergens';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 
 const endpoint='/api/staff/canteen/orders';
@@ -108,38 +110,47 @@ function OrderEditor({workspaceId,campus,suggestions,editor,returnFocus,onClose,
   const [lines,setLines]=useState([0]);
   const nextLine=useRef(1);
   const [status,setStatus]=useState('');
+  const [linkStudent,setLinkStudent]=useState(false);
+  const [student,setStudent]=useState<CanteenOrderStudent|null>(null);
+  const [review,setReview]=useState<CanteenOrderReview>();
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const suggestionsId=useId();
 
   function addLine() {
+    setReview(undefined);
     const line=nextLine.current++;
     setLines(previous=>[...previous,line]);
   }
 
   async function save(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || (order && !status)) return;
+    if (busy || (order && !status) || (linkStudent && !student)) return;
     const fields=new FormData(event.currentTarget);
     const values=order?{revision:order.revision,status}:{
-      reference:fields.get('reference'),
+      reference:fields.get('reference'),studentId:student?.id??null,
       items:lines.map(line=>({name:fields.get('item-'+line),quantity:Number(fields.get('quantity-'+line))})),
     };
     setBusy(true);
     setError('');
     try {
-      await academicRequest(endpoint,{method:order?'PATCH':'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({workspaceId,campusId:campus.id,id:editor.id,...values})});
-      onSaved(order?'Order status updated.':'Order recorded.');
+      const result=await academicRequest<CanteenOrderSave>(endpoint,{
+        method:order?'PATCH':'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({workspaceId,campusId:campus.id,id:editor.id,reviewId:review?.id??null,...values}),
+      });
+      if (result.saved) onSaved(order?'Order status updated.':'Order recorded.');
+      else setReview(result.review);
     } catch (caught) {
       setError(caught instanceof Error?caught.message:'The order could not be saved.');
     } finally {setBusy(false)}
   }
 
-  const saveLabel=!order?'Record order':status==='completed'?'Complete order':status==='cancelled'?'Cancel order':'Save status';
+  const statusLabel=status==='completed'?'Complete order':status==='cancelled'?'Cancel order':'Save status';
+  const saveLabel=review?(order?'Confirm status update':'Record reviewed order'):
+    order?statusLabel:student?'Check allergens':'Record order';
   return <Modal title={order?'Update order status':'Record order'} eyebrow="" className="arts-asset-editor canteen-editor canteen-order-editor"
     returnFocus={returnFocus} closeOnBackdrop={!busy} onClose={()=>{if (!busy) onClose()}}>
-    <form className="modal-body" onSubmit={save}>
+    <form className="modal-body" onSubmit={save} onChange={()=>setReview(undefined)} data-ph-no-capture autoComplete="off">
       <fieldset disabled={busy}>
         <p className="arts-asset-context"><strong>{campus.name}</strong>{order && ' · '+order.reference}</p>
         {order ? <>
@@ -155,6 +166,13 @@ function OrderEditor({workspaceId,campus,suggestions,editor,returnFocus,onClose,
           </p>}
         </> : <>
           <Field label="Order reference"><input name="reference" maxLength={100} required placeholder="e.g. Counter slip 12"/></Field>
+          <div className="canteen-order-student-link">
+            {linkStudent && <CanteenOrderStudentPicker workspaceId={workspaceId} campusId={campus.id}
+              selected={student} onSelect={next=>{setStudent(next);setReview(undefined)}}/>}
+            <button type="button" className="text-button" onClick={()=>{
+              setLinkStudent(!linkStudent);setStudent(null);setReview(undefined);
+            }}>{linkStudent?'Remove student link':'Link student for allergy check'}</button>
+          </div>
           <fieldset className="canteen-order-lines">
             <legend>Items</legend>
             <datalist id={suggestionsId}>{suggestions.map(name=><option key={name} value={name}/>)}</datalist>
@@ -163,16 +181,17 @@ function OrderEditor({workspaceId,campus,suggestions,editor,returnFocus,onClose,
               <Field label={'Quantity '+(index+1)}><input name={'quantity-'+line} type="number" min={1}
                 max={maxCanteenOrderQuantity} step={1} defaultValue={1} required/></Field>
               {lines.length>1 && <button type="button" className="text-button" aria-label={'Remove item '+(index+1)}
-                onClick={()=>setLines(previous=>previous.filter(id=>id!==line))}>Remove</button>}
+                onClick={()=>{setReview(undefined);setLines(previous=>previous.filter(id=>id!==line))}}>Remove</button>}
             </div>)}
             <button type="button" className="button" disabled={lines.length>=maxCanteenOrderLines}
               onClick={addLine}>Add item</button>
           </fieldset>
         </>}
+        {review && <CanteenAllergenReview review={review}/>}
         {error && <p className="error" role="alert">{error}</p>}
         <div className="arts-asset-form-actions">
           <button type="button" className="button" onClick={onClose}>{status==='cancelled'?'Back':'Cancel'}</button>
-          <button type="submit" className="button primary" disabled={Boolean(order && !status)}>{busy?'Saving…':saveLabel}</button>
+          <button type="submit" className="button primary" disabled={Boolean((order && !status) || (linkStudent && !student))}>{busy?'Saving…':saveLabel}</button>
         </div>
       </fieldset>
     </form>

@@ -37,6 +37,13 @@ export type CanteenMeal = keyof typeof canteenMeals;
 export type CanteenAllergen = keyof typeof canteenAllergens;
 export type CanteenCampus = {id: string; name: string};
 
+export function validCanteenAllergens(value:unknown):value is CanteenAllergen[]|null {
+  if (value===null) return true;
+  return Array.isArray(value) && value.length<=Object.keys(canteenAllergens).length
+    && new Set(value).size===value.length
+    && value.every(label=>typeof label==='string' && Object.hasOwn(canteenAllergens,label));
+}
+
 export type CanteenDish = {
   id: string;
   name: string;
