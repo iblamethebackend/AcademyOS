@@ -23,7 +23,7 @@ const config = {
     {id:'north',name:'North campus',studentIds:['nina','kai','moved','unplaced']},
     {id:'south',name:'South campus',studentIds:['asha','dev']},
   ],
-  students:children.map((id,index)=>({id,grade:['6','Class 6','7','6','Class 6','Grade 6'][index]})),
+  students:children.map((id,index)=>({id,name:'Student '+id,grade:['6','Class 6','7','6','Class 6','Grade 6'][index]})),
   classes:[
     {id:'north-a',grade:'Class 6',section:'A',campusId:'north',studentIds:['nina']},
     {id:'north-b',grade:'6',section:'B',campusId:'north',studentIds:['kai']},
@@ -104,6 +104,7 @@ async function test() {
     await db.query(`insert into public.academyos_family_notices(id,workspace_id,title,body,published_by)
       values($1,$2,'Existing notice','Previously sent to the whole school.',$3)`,[schoolwide,school,director]);
     await db.exec(readFileSync('supabase/migrations/20261203070000_targeted_family_notices.sql','utf8'));
+    await db.exec(readFileSync('supabase/migrations/20261203080000_family_notice_receipts.sql','utf8'));
     await db.exec('set role service_role');
 
     function rpc(name,params){
@@ -119,6 +120,9 @@ async function test() {
     const day=(id,user=guardian,mail=email,revision=1)=>rpc('family_day',[id,user,mail,revision,null,'2026-11-30','2026-11-01','Asia/Kolkata']);
     const ids=async(id,user,mail,revision)=>(await day(id,user,mail,revision)).notices.map(notice=>notice.id);
     const deny=(promise,code)=>assert.rejects(promise,error=>error.code===code);
+    const report=(id,opts={},page=0)=>rpc('read_family_notice_receipts',[...staff(opts),id,page]);
+    const record=(notice,link,{action='read',user=guardian,mail=email,workspace=school,revision=1}={})=>
+      rpc('record_family_notice_receipt',[workspace,revision,link,user,mail,notice,action]);
 
     const setup = await read();
     assert.equal(setup.notices[0].audienceLabel,'Whole school');
@@ -155,6 +159,55 @@ async function test() {
     assert.equal(await day(pendingLink,guardian,'pending@test.example'),null);
     assert.equal(await day(linkIds.nina,guardian,'wrong@test.example'),null);
     assert.equal((await read()).notices.some(notice=>notice.id===rejectedNotice),false);
+    assert.deepEqual(await report(groupNotice),{readCount:0,acknowledgedCount:0,receipts:[],hasMore:false});
+    const unread=(await day(linkIds.nina)).notices.find(notice=>notice.id===groupNotice);
+    assert.equal(unread.readAt,null);
+    assert.equal(unread.acknowledgedAt,null);
+    for(const [notice,link,options] of [
+      [groupNotice,linkIds.kai,{}],
+      [south,linkIds.nina,{action:'acknowledge'}],
+      [groupNotice,linkIds.nina,{mail:'wrong@test.example'}],
+      [groupNotice,studentLink,{}],
+      [groupNotice,pendingLink,{mail:'pending@test.example'}],
+      [foreign,linkIds.nina,{}],
+      [groupNotice,foreignLink,{workspace:otherSchool}],
+    ]){
+      await deny(record(notice,link,options),'42501');
+    }
+    await deny(record(groupNotice,linkIds.nina,{action:'unknown'}),'22023');
+    await deny(record(groupNotice,linkIds.nina,{revision:0}),'40001');
+    await deny(report(groupNotice,{user:teacher,member:'teacher'}),'42501');
+    await deny(report(foreign),'42501');
+    await deny(report(groupNotice,{},-1),'22023');
+
+    const firstRead=await record(groupNotice,linkIds.nina);
+    assert.ok(firstRead.readAt);
+    assert.equal(firstRead.acknowledgedAt,null);
+    assert.deepEqual(await record(groupNotice,linkIds.nina),firstRead);
+    assert.equal((await day(linkIds.nina)).notices.find(notice=>notice.id===groupNotice).readAt,firstRead.readAt);
+    assert.equal((await day(studentLink,studentUser,studentEmail)).notices.find(notice=>notice.id===groupNotice).readAt,null);
+    const acknowledged=await record(groupNotice,linkIds.nina,{action:'acknowledge'});
+    assert.equal(acknowledged.readAt,firstRead.readAt);
+    assert.ok(Date.parse(acknowledged.acknowledgedAt)>=Date.parse(firstRead.readAt));
+    assert.deepEqual(await record(groupNotice,linkIds.nina,{action:'acknowledge'}),acknowledged);
+    assert.deepEqual(await record(groupNotice,linkIds.nina),acknowledged);
+    const studentReceipt=await record(groupNotice,studentLink,{action:'acknowledge',user:studentUser,mail:studentEmail});
+    assert.equal(studentReceipt.readAt,studentReceipt.acknowledgedAt);
+    const groupReport=await report(groupNotice);
+    assert.equal(groupReport.readCount,2);
+    assert.equal(groupReport.acknowledgedCount,2);
+    assert.deepEqual(groupReport.receipts.find(receipt=>receipt.linkId===linkIds.nina),{
+      ...acknowledged,linkId:linkIds.nina,email,role:'guardian',studentName:'Student nina',
+    });
+    assert.equal(groupReport.receipts.find(receipt=>receipt.linkId===studentLink).role,'student');
+
+    await record(schoolwide,linkIds.nina);
+    assert.equal((await day(linkIds.kai)).notices.find(notice=>notice.id===schoolwide).readAt,null);
+    await record(schoolwide,linkIds.kai);
+    assert.equal((await report(schoolwide)).readCount,2);
+    assert.equal((await report(schoolwide)).acknowledgedCount,0);
+    await record(section,linkIds.nina);
+
 
     await db.exec('reset role');
     await db.query("delete from public.academyos_custom_department_group_members where group_id=$1 and student_id='nina'",[group]);
@@ -173,11 +226,15 @@ async function test() {
     await withdraw(section);
     await withdraw(section);
     assert.ok(!(await ids(linkIds.nina)).includes(section));
+    await deny(record(section,linkIds.nina,{action:'acknowledge'}),'42501');
+    assert.equal((await report(section)).readCount,1);
 
     await db.exec('reset role');
     await db.query('update public.academyos_family_links set revoked_at=now() where id=$1',[linkIds.nina]);
     await db.exec('set role service_role');
     assert.equal(await day(linkIds.nina),null);
+    await deny(record(groupNotice,linkIds.nina),'42501');
+    assert.equal((await report(groupNotice)).readCount,2);
     const updated={...config,roleAssignments:[{memberId:'owner',userId:owner,roles:['Director']}]};
     await db.exec('reset role');
     await db.query('update public.academyos_workspaces set configuration=$2,revision=2 where id=$1',[school,updated]);
@@ -186,14 +243,38 @@ async function test() {
     assert.equal(await day(studentLink,studentUser,studentEmail),null);
     assert.ok((await ids(studentLink,studentUser,studentEmail,2)).includes(groupNotice));
     await db.query('select count(*) from public.academyos_family_notice_recipients');
+    // Populate more than one report page without publishing another notice.
+    await db.exec('reset role');
+    for(let i=0;i<25;i++){
+      const link=uuid(500+i),user=uuid(600+i),mail='guardian-'+i+'@test.example';
+      await db.query('insert into auth.users values($1)',[user]);
+      await db.query("insert into public.academyos_family_links(id,workspace_id,student_id,role,email,user_id,accepted_at,consent_version) values ($1,$2,'kai','guardian',$3,$4,now(),'family-portal-v1')",
+        [link,school,mail,user]);
+      await db.exec('set role service_role');
+      await record(schoolwide,link,{user,mail,revision:2});
+      await db.exec('reset role');
+    }
+    await db.exec('set role service_role');
+    const firstPage=await report(schoolwide,{revision:2});
+    const nextPage=await report(schoolwide,{revision:2},1);
+    assert.equal(firstPage.receipts.length,24);
+    assert.equal(firstPage.hasMore,true);
+    assert.equal(nextPage.receipts.length,3);
+    assert.equal(nextPage.readCount,27);
+    assert.equal(nextPage.hasMore,false);
+    assert.equal(new Set([...firstPage.receipts,...nextPage.receipts].map(receipt=>receipt.linkId)).size,27);
+
     for(const role of ['anon','authenticated']){
       await db.exec('reset role; set role '+role);
       await deny(read(),'42501');
       await deny(publish(rejectedNotice,'school',null),'42501');
       await deny(day(studentLink,studentUser,studentEmail,2),'42501');
       await deny(db.query('select * from public.academyos_family_notice_recipients'),'42501');
+      await deny(db.query('select * from public.academyos_family_notice_receipts'),'42501');
+      await deny(record(groupNotice,studentLink,{user:studentUser,mail:studentEmail,revision:2}),'42501');
+      await deny(report(groupNotice,{revision:2}),'42501');
     }
-    console.log('Targeted announcements, guardian and student visibility, publish snapshots, withdrawals and role isolation passed.');
+    console.log('Targeted notices, receipt visibility, idempotent acknowledgements, report pagination and role isolation passed.');
   } finally {
     await db.close();
   }

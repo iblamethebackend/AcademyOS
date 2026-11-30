@@ -83,6 +83,44 @@
 .family-notice-audience .field select { width: 100%; min-width: 0; }
 .family-notice-recipients { overflow-wrap: anywhere; }
 .family-notice-row { grid-template-columns: minmax(0,1fr) auto; }
+.family-notice-item summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 8px;
+  list-style: none;
+}
+.family-notice-item summary::-webkit-details-marker { display: none; }
+.family-notice-item summary > span:first-child { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.family-notice-indicators { display: flex; align-items: center; gap: 6px; }
+.family-notice-indicators svg { flex: none; color: var(--muted); }
+.family-notice-item details[open] .family-notice-indicators svg { rotate: 180deg; }
+.family-notice-item .badge.notice-new { background: var(--action-soft); color: var(--action); }
+.family-notice-item summary .badge { white-space: nowrap; }
+.family-notice-item .family-long { margin-block: 12px; }
+.family-notice-response { display: grid; justify-items: start; gap: 8px; }
+.family-notice-receipts-dialog { overflow-wrap: anywhere; }
+.family-notice-receipts-title { font-weight: 600; }
+.family-notice-receipts-summary, .family-notice-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.family-notice-receipts-summary { justify-content: space-between; }
+.family-notice-receipts-summary .family-stats {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 18px;
+  margin: 0;
+}
+.family-notice-receipt-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 8px 16px;
+}
+@media (max-width: 540px) {
+  .family-notice-receipt-row { grid-template-columns: minmax(0,1fr); }
+}
 .family-shell :is(a,button,input,select,summary):focus-visible, .family-admin :is(a,button,input,select,textarea):focus-visible {
   outline: 2px solid var(--app-accent, var(--action));
   outline-offset: 3px;

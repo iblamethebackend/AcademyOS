@@ -5,6 +5,12 @@ export type FamilyStudent = {name: string; grade: string; className: string; cam
 export type FamilyChoice = {id:string; role:FamilyRole; school:string; student:FamilyStudent | null};
 export type FamilyPeriod = {id:string; subject:string; startsAt:string; endsAt:string; room:string; teacher:string; covered:boolean};
 export type FamilyNotice = {id:string; title:string; body:string; date:string};
+export type FamilyNoticeReceipt = {readAt:string|null; acknowledgedAt:string|null};
+export type FamilyPortalNotice = FamilyNotice & FamilyNoticeReceipt;
+export type FamilyNoticeReceiptsView = {
+  readCount:number; acknowledgedCount:number; hasMore:boolean; timezone:string;
+  receipts:{linkId:string; email:string; role:FamilyRole; studentName:string|null; readAt:string; acknowledgedAt:string|null}[];
+};
 export const familyNoticeAudienceLabels = {
   school:'Whole school',campus:'Campus',grade:'Grade',section:'Section',group:'Custom group',
 } as const;
@@ -20,7 +26,7 @@ export type FamilyDay = {
   periods:FamilyPeriod[];
   homework:{id:string;title:string;subject:string;instructions:string;dueDate:string;
     status:'published'|'closed';progress:'not_received'|'received'|'graded'}[];
-  notices:FamilyNotice[];
+  notices:FamilyPortalNotice[];
 };
 export type FamilyAdminLink = {id:string; email:string; role:FamilyRole; status:'Active' | 'Awaiting acceptance' | 'Account removed'};
 export const familyRoleLabels = {guardian:'Parent / guardian',student:'Student'};

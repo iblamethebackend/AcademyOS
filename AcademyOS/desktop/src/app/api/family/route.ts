@@ -55,10 +55,32 @@ export async function GET(request:NextRequest) {
   }
 }
 
+async function recordNoticeReceipt(link:unknown,notice:unknown,action:'read'|'acknowledge') {
+  if (typeof link!=='string' || !workspaceIdPattern.test(link) ||
+      typeof notice!=='string' || !workspaceIdPattern.test(notice))
+    return academicReply({error:'Choose a valid student link and notice.'},400);
+  const unavailable=()=>academicReply({error:'This notice is unavailable for this student link.'},404);
+  try {
+    const user = await verifiedIdentity();
+    if (!user) return academicReply({error:'Sign in with a verified email to continue.'},401);
+    const [access] = await readFamilyLinks(user,link);
+    if (!access?.choice.student) return unavailable();
+    const {data,error} = await adminSupabase().rpc('academyos_record_family_notice_receipt',{
+      p_workspace:access.link.workspace_id,p_revision:access.revision,p_link:link,p_user:user.id,
+      p_email:familyEmail(user.email),p_notice:notice,p_action:action,
+    });
+    if (error?.code==='42501') return unavailable();
+    return error ? familyError(error) : academicReply(data);
+  } catch (error) {
+    return familyError(error);
+  }
+}
+
 export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body = await request.json().catch(()=>null);
   const id = body?.link;
+  if (body?.action==='read' || body?.action==='acknowledge') return recordNoticeReceipt(id,body.notice,body.action);
   if (typeof id!=='string' || !workspaceIdPattern.test(id) || body?.accepted!==true)
     return academicReply({error:'Confirm your use of the school portal.'},400);
   try {

@@ -1,9 +1,10 @@
 'use client';
 
-import {useState,type FormEvent} from 'react';
-import {familyNoticeAudienceLabels,type FamilyNoticeAdminView,type FamilyNoticeAudienceKind} from '@/lib/family-portals';
+import {useRef,useState,type FormEvent} from 'react';
+import {familyNoticeAudienceLabels,type FamilyNotice,type FamilyNoticeAdminView,type FamilyNoticeAudienceKind} from '@/lib/family-portals';
 import {dateLabel} from '@/lib/teacher/model';
 import {Field} from './ui';
+import {DirectorNoticeReceipts} from './director-notice-receipts';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './family-portal.css';
 
@@ -20,6 +21,8 @@ export function DirectorFamilyNotices({workspaceId}:{workspaceId:string}) {
   const [error,setError] = useState('');
   const [message,setMessage] = useState('');
   const [busy,setBusy] = useState(false);
+  const [receiptNotice,setReceiptNotice] = useState<FamilyNotice|null>(null);
+  const receiptTrigger = useRef<HTMLButtonElement>(null);
 
   const audiences = resource.data?.audiences ?? [];
   const targets = audiences.filter(audience=>audience.kind===audienceKind && audience.key!==null);
@@ -96,7 +99,16 @@ export function DirectorFamilyNotices({workspaceId}:{workspaceId:string}) {
       {withdrawId===notice.id ? <div className="family-admin-actions">
         <button className="button" type="button" disabled={busy} onClick={()=>{setWithdrawId('');setError('')}}>Keep notice</button>
         <button className="button primary" type="button" disabled={busy} onClick={()=>void write('withdraw',notice.id)}>Confirm withdrawal</button>
-      </div> : <button className="button" type="button" disabled={busy || !!id || !!withdrawId} onClick={()=>{setWithdrawId(notice.id);setError('')}}>Withdraw</button>}
+      </div> : <div className="family-admin-actions">
+        <button className="button" type="button" aria-haspopup="dialog" aria-label={'View receipts for '+notice.title}
+          disabled={busy} onClick={event=>{
+          receiptTrigger.current=event.currentTarget;
+          setReceiptNotice(notice);
+        }}>View receipts</button>
+        <button className="button" type="button" disabled={busy || !!id || !!withdrawId} onClick={()=>{setWithdrawId(notice.id);setError('')}}>Withdraw</button>
+      </div>}
     </li>)}</ul> : <p>No family notices published yet.</p>)}
+    {receiptNotice&&<DirectorNoticeReceipts workspaceId={workspaceId} notice={receiptNotice}
+      returnFocus={receiptTrigger} onClose={()=>setReceiptNotice(null)}/>}
   </section>;
 }

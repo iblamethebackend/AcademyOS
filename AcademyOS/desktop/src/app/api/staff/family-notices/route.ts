@@ -21,16 +21,26 @@ type NoticeRows = Omit<FamilyNoticeAdminView,'notices'> & {
 };
 
 export async function GET(request:NextRequest) {
-  const workspaceId = request.nextUrl.searchParams.get('workspaceId') ?? '';
+  const params = request.nextUrl.searchParams;
+  const workspaceId = params.get('workspaceId') ?? '';
+  const notice = params.get('notice');
+  const page = params.get('page') ?? '0';
   if (!workspaceIdPattern.test(workspaceId)) return academicReply({error:'Choose a valid school.'},400);
+  if (notice!==null && (!workspaceIdPattern.test(notice) || !/^\d{1,5}$/.test(page) || Number(page)>10000))
+    return academicReply({error:'Choose a valid notice and receipts page.'},400);
   try {
     const scope = await academicScope(workspaceId,'director');
     if (scope.failure) return scope.failure;
-    const {data,error} = await scope.admin.rpc('academyos_read_family_notices',{
-      p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
-    });
-    if (error) throw error;
+    const args = {p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId};
     const zone = academicTimezone(scope.state);
+    if (notice) {
+      const {data,error} = await scope.admin.rpc('academyos_read_family_notice_receipts',{
+        ...args,p_notice:notice,p_page:Number(page),
+      });
+      return error ? failure(error) : academicReply({...data,timezone:zone});
+    }
+    const {data,error} = await scope.admin.rpc('academyos_read_family_notices',args);
+    if (error) throw error;
     const result = data as NoticeRows;
     return academicReply({
       audiences:result.audiences,
