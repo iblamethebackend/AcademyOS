@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import {useState,type FormEvent} from 'react';
 import type {Campus,Department} from '@/lib/model';
-import {customToolKeys,customToolNames,maxBookingResources,type BookingResource,type CustomTools} from '@/lib/custom-department';
+import {customToolKeys,customToolNames,maxBookingResources,maxPipelineStages,type BookingResource,type CustomTools,type PipelineStage} from '@/lib/custom-department';
 import {useSetup} from './setup-context';
 import {Field,Modal} from './ui';
 
@@ -59,6 +59,38 @@ export function BookingResourcesEditor({resources,campuses,onChange}:{
       onClick={()=>onChange([...resources,{id:crypto.randomUUID(),name:'',campusId:campuses.length===1?campuses[0].id:''}])}>
       Add resource
     </button>
+  </fieldset>;
+}
+
+export function PipelineStagesEditor({stages,onChange}:{
+  stages:PipelineStage[];onChange:(stages:PipelineStage[])=>void;
+}){
+  function move(index:number,direction:-1|1){
+    const next=[...stages];
+    const target=index+direction;
+    [next[index],next[target]]=[next[target],next[index]];
+    onChange(next);
+  }
+
+  return <fieldset className="custom-tools-setup">
+    <legend>Pipeline stages</legend>
+    <p className="muted">Add and reorder stages here. Move any cases out of a stage before removing it.</p>
+    {stages.map((stage,index)=><div className="custom-pipeline-stage" key={stage.id}>
+      <Field label={'Stage '+(index+1)+' name'}>
+        <input required maxLength={60} value={stage.name} onChange={event=>
+          onChange(stages.map(item=>item.id===stage.id?{...item,name:event.target.value}:item))}/>
+      </Field>
+      <div className="custom-pipeline-stage-actions">
+        <button type="button" className="button" aria-label={'Move stage '+(index+1)+' up'}
+          disabled={index===0} onClick={()=>move(index,-1)}>Up</button>
+        <button type="button" className="button" aria-label={'Move stage '+(index+1)+' down'}
+          disabled={index===stages.length-1} onClick={()=>move(index,1)}>Down</button>
+        <button type="button" className="text-button danger-text" aria-label={'Remove stage '+(index+1)}
+          disabled={stages.length<=2} onClick={()=>onChange(stages.filter(item=>item.id!==stage.id))}>Remove</button>
+      </div>
+    </div>)}
+    <button type="button" className="button" disabled={stages.length>=maxPipelineStages}
+      onClick={()=>onChange([...stages,{id:crypto.randomUUID(),name:''}])}>Add stage</button>
   </fieldset>;
 }
 

@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect,useRef,useState,type FormEvent,type RefObject} from 'react';
-import {customStatuses,customToolKeys,inventoryConditions,loanRecipients,maxStockQuantity,type CustomBooking,type CustomDepartmentSnapshot,type CustomRecord,type CustomRecordTool,type CustomTool} from '@/lib/custom-department';
+import {customStatuses,customToolKeys,inventoryConditions,loanRecipients,maxStockQuantity,type CustomBooking,type CustomDepartmentSnapshot,type CustomRecord,type CustomRecordTool,type CustomTool,type PipelineStage} from '@/lib/custom-department';
 import {BookingAgenda,BookingEditor,type BookingEditorState} from './custom-department-bookings';
 import {WorkspaceSummary} from './role-dashboard/workspace-summary';
 import {Badge,Field,Modal} from './ui';
@@ -10,10 +10,12 @@ import './performing-arts-assets.css';
 import './custom-department-workspace.css';
 
 const endpoint='/api/staff/custom-department';
-const itemNames={register:'record',requests:'request',inventory:'item',loans:'loan',bookings:'booking'} as const;
+const itemNames={register:'record',requests:'request',inventory:'item',loans:'loan',bookings:'booking',pipeline:'case'} as const;
 const dateLabel=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeZone:'UTC'});
 type Campus=CustomDepartmentSnapshot['campuses'][number];
-type Editor={id:string;record?:CustomRecord;campus:Campus;tool:CustomRecordTool;label:string};
+type Editor={id:string;record?:CustomRecord;campus:Campus;label:string}&(
+  {tool:CustomRecordTool;stages?:never}|{tool:'pipeline';stages:PipelineStage[]}
+);
 type Movement={id:string;action:'issue'|'return';record:CustomRecord;campus:Campus;today:string};
 
 export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
@@ -40,6 +42,7 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
   const canEdit=Boolean(data&&selected&&!loading&&!error);
   const itemWord=data?itemNames[data.tool]:'record';
   const enabledTools=customToolKeys.filter(key=>data?.tools[key]);
+  const stageNames=new Map(data?.pipelineStages?.map(stage=>[stage.id,stage.name]));
 
   useEffect(()=>{if(data)setLastCampuses(data.campuses)},[data]);
 
@@ -47,7 +50,10 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
     if(!selected||!data||data.tool==='loans'||data.tool==='bookings'||!canEdit)return;
     returnFocus.current=button;
     setNotice('');
-    setEditor({id:record?.id??crypto.randomUUID(),record,campus:selected,tool:data.tool,label:data.tools[data.tool]??''});
+    const context={id:record?.id??crypto.randomUUID(),record,campus:selected,label:data.tools[data.tool]??''};
+    if(data.tool==='pipeline'){
+      if(data.pipelineStages?.length)setEditor({...context,tool:data.tool,stages:data.pipelineStages});
+    }else setEditor({...context,tool:data.tool});
   }
 
   function openMovement(button:HTMLButtonElement,action:Movement['action'],record:CustomRecord){
@@ -99,7 +105,8 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
           :data.tool==='bookings'
             ?<button type="button" className="button primary" disabled={!canEdit||!data.calendar?.resources.length}
               onClick={event=>openBooking(event.currentTarget)}>Book a slot</button>
-            :<button type="button" className="button primary" disabled={!canEdit}
+            :<button type="button" className="button primary"
+              disabled={!canEdit||(data.tool==='pipeline'&&!data.pipelineStages?.length)}
               onClick={event=>open(event.currentTarget)}>Add {itemWord}</button>)}
       </header>
       {loading&&!data&&<p role="status" className="arts-assets-message">Loading department records…</p>}
@@ -115,6 +122,9 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
           {enabledTools.map(key=><button type="button" className="button" key={key} aria-pressed={data.tool===key}
           onClick={()=>switchTool(key)}>{data.tools[key]}</button>)}
         </div>}
+        {data.pipelineStages&&<dl className="custom-pipeline-counts" aria-label="Cases by stage">
+          {data.pipelineStages.map(stage=><div key={stage.id}><dt>{stage.name}</dt><dd>{stage.count}</dd></div>)}
+        </dl>}
         <form className="custom-department-search" onSubmit={event=>{event.preventDefault();setQuery(input.trim());setPage(0);setNotice('')}}>
           <Field label={data.tool==='bookings'?'Search by resource or title':data.tool==='loans'?'Search by item or recipient':data.tool==='inventory'?'Search by item name or reference':'Search by title or reference'}><input type="search" value={input} maxLength={100}
             onChange={event=>setInput(event.target.value)}/></Field>
@@ -149,7 +159,8 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
               </dl>}
               {record.loan?.overdue?<Badge tone="rose">Overdue</Badge>:record.stock?.low?<Badge tone="sand">Low stock</Badge>:
                 <Badge tone={['active','resolved'].includes(record.status)?'sage':record.status==='new'?'sand':'neutral'}>
-                  {(data.tool!=='bookings'&&(customStatuses[data.tool] as Record<string,string>)[record.status])}
+                  {data.tool==='pipeline'?stageNames.get(record.status):
+                    data.tool!=='bookings'&&(customStatuses[data.tool] as Record<string,string>)[record.status]}
                 </Badge>}
             </div>
             <div className="custom-department-row-actions">
@@ -160,8 +171,9 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
                   {record.stock&&record.stock.quantity>0&&record.status==='active'&&data.tools.loans&&
                     <button type="button" className="button" disabled={!canEdit} aria-label={'Issue stock for '+record.title}
                       onClick={event=>openMovement(event.currentTarget,'issue',record)}>Issue stock</button>}
-                  <button type="button" className="button" aria-label={'Edit '+record.title} disabled={!canEdit}
-                    onClick={event=>open(event.currentTarget,record)}>Edit</button>
+                  <button type="button" className="button" disabled={!canEdit}
+                    aria-label={(data.tool==='pipeline'?'Move ':'Edit ')+record.title}
+                    onClick={event=>open(event.currentTarget,record)}>{data.tool==='pipeline'?'Move case':'Edit'}</button>
                 </>}
             </div>
           </li>)}
@@ -175,7 +187,8 @@ export function CustomDepartmentWorkspace({workspaceId}:{workspaceId:string}){
     </section>
     {editor&&<RecordEditor workspaceId={workspaceId} editor={editor} returnFocus={returnFocus}
       onClose={()=>{setEditor(undefined);reload()}} onSaved={()=>{
-        setNotice(({register:'Record',requests:'Request',inventory:'Item'})[editor.tool]+' saved.');
+        setNotice(editor.tool==='pipeline'&&editor.record?'Case moved.':
+          ({register:'Record',requests:'Request',inventory:'Item',pipeline:'Case'})[editor.tool]+' saved.');
         setEditor(undefined);setQuery('');setInput('');setPage(0);reload();
       }}/>}
     {movement&&<MovementEditor workspaceId={workspaceId} movement={movement} returnFocus={returnFocus}
@@ -199,15 +212,19 @@ function RecordEditor({workspaceId,editor,returnFocus,onClose,onSaved}:{
   const record=editor.record;
   const itemWord=itemNames[editor.tool];
   const inventory=editor.tool==='inventory';
+  const pipeline=editor.tool==='pipeline';
+  const [stage,setStage]=useState(record?.status??editor.stages?.[0]?.id??'');
+  const moving=pipeline&&!!record;
   async function save(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
     if(busy)return;
     const values=Object.fromEntries(new FormData(event.currentTarget));
     const stock=inventory?{quantity:Number(values.quantity),minimumStock:Number(values.minimumStock),condition:values.condition}:{};
+    const action=pipeline?{action:moving?'move_case':'add_case',stageId:stage}:{};
     setBusy(true);setError('');
     try{
       await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(15_000),
-        body:JSON.stringify({...values,...stock,workspaceId,campusId:editor.campus.id,tool:editor.tool,id:editor.id,
+        body:JSON.stringify({...values,...stock,...action,workspaceId,campusId:editor.campus.id,tool:editor.tool,id:editor.id,
           revision:record?.revision??0,dueOn:values.dueOn||null})});
       onSaved();
     }catch(caught){
@@ -215,13 +232,15 @@ function RecordEditor({workspaceId,editor,returnFocus,onClose,onSaved}:{
       setBusy(false);
     }
   }
-  return <Modal title={(record?'Edit ':'Add ')+itemWord} eyebrow="" className="arts-asset-editor" returnFocus={returnFocus}
+  return <Modal title={(moving?'Move ':record?'Edit ':'Add ')+itemWord} eyebrow="" className="arts-asset-editor" returnFocus={returnFocus}
     closeOnBackdrop={!busy} onClose={()=>{if(!busy)onClose()}}>
     <form className="modal-body" onSubmit={save}>
       <fieldset disabled={busy}>
         <p className="arts-asset-context">{editor.label} · {editor.campus.name}</p>
-        <Field label={inventory?'Item name':'Title'}><input name="title" required maxLength={120} defaultValue={record?.title}/></Field>
-        <Field label="Reference (optional)"><input name="reference" maxLength={80} defaultValue={record?.reference}/></Field>
+        {moving?<p><strong>{record.title}</strong></p>:<>
+          <Field label={inventory?'Item name':pipeline?'Case title':'Title'}><input name="title" required maxLength={120} defaultValue={record?.title}/></Field>
+          <Field label="Reference (optional)"><input name="reference" maxLength={80} defaultValue={record?.reference}/></Field>
+        </>}
         {inventory&&<>
           <div className="custom-department-stock-fields">
             <Field label="Quantity on hand">
@@ -237,19 +256,25 @@ function RecordEditor({workspaceId,editor,returnFocus,onClose,onSaved}:{
             {Object.entries(inventoryConditions).map(([value,label])=><option key={value} value={value}>{label}</option>)}
           </select></Field>
         </>}
-        <Field label="Status"><select name="status" defaultValue={record?.status??(editor.tool==='requests'?'new':'active')}>
+        {editor.tool==='pipeline'?<Field label={moving?'Move to stage':'Stage'}>
+          <select required value={stage} onChange={event=>setStage(event.target.value)}>
+            {editor.stages.map(item=><option value={item.id} key={item.id}>{item.name}</option>)}
+          </select>
+        </Field>:<Field label="Status"><select name="status" defaultValue={record?.status??(editor.tool==='requests'?'new':'active')}>
           {Object.entries(customStatuses[editor.tool]).map(([value,label])=><option key={value} value={value}>{label}</option>)}
-        </select></Field>
+        </select></Field>}
         {editor.tool==='requests'&&<Field label="Due date (optional)">
           <input name="dueOn" type="date" min="1900-01-01" max="2100-12-31" defaultValue={record?.dueOn??''}/>
         </Field>}
-        <Field label="Notes (optional)" hint="Use references for sensitive personal information.">
+        {!pipeline&&<Field label="Notes (optional)" hint="Use references for sensitive personal information.">
           <textarea name="notes" rows={3} maxLength={1200} defaultValue={record?.notes}/>
-        </Field>
+        </Field>}
         {error&&<p role="alert" className="error">{error}</p>}
         <div className="arts-asset-form-actions">
           <button type="button" className="button" onClick={onClose}>Cancel</button>
-          <button type="submit" className="button primary">{busy?'Saving…':'Save '+itemWord}</button>
+          <button type="submit" className="button primary" disabled={moving&&stage===record.status}>
+            {busy?'Saving…':moving?'Move case':'Save '+itemWord}
+          </button>
         </div>
       </fieldset>
     </form>

@@ -94,14 +94,35 @@ async function changeBooking(body:Record<string,unknown>){
   }catch(error){return failure(error)}
 }
 
+async function changeCase(body:Record<string,unknown>){
+  const {workspaceId,campusId,id,stageId,revision}=body;
+  const adding=body.action==='add_case';
+  const title=adding?text(body.title,120,true):null;
+  const reference=adding?text(body.reference,80):null;
+  if(!uuid(workspaceId)||!uuid(id)||!uuid(stageId)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||
+    (adding?(!title||reference===null):(typeof revision!=='number'||!Number.isInteger(revision)||revision<1||revision>=2147483647))){
+    return academicReply({error:'Check the case details and choose a valid stage.'},400);
+  }
+  try{
+    const scope=await academicScope(workspaceId,'staff');
+    if(scope.failure)return scope.failure;
+    const {error}=await scope.admin.rpc('academyos_change_custom_department_case',{
+      p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
+      p_campus:campusId,p_id:id,p_stage:stageId,p_expected:adding?0:revision,p_title:title,p_reference:reference,
+    });
+    return error?failure(error):academicReply({saved:true});
+  }catch(error){return failure(error)}
+}
+
 export async function POST(request:NextRequest){
   if(!isSameOrigin(request))return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   if(body?.action==='issue'||body?.action==='return')return moveStock(body);
   if(body?.action==='book'||body?.action==='cancel_booking')return changeBooking(body);
+  if(body?.action==='add_case'||body?.action==='move_case')return changeCase(body);
   const {workspaceId,campusId,tool,id,revision,status,notes,dueOn}=body??{};
   const title=text(body?.title,120,true),reference=text(body?.reference,80);
-  if(!uuid(workspaceId)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||!isCustomTool(tool)||tool==='loans'||tool==='bookings'||
+  if(!uuid(workspaceId)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||!isCustomTool(tool)||tool==='loans'||tool==='bookings'||tool==='pipeline'||
     !uuid(id)||!Number.isInteger(revision)||revision<0||revision>=2147483647||!title||reference===null||
     typeof status!=='string'||!Object.hasOwn(customStatuses[tool],status)||
     typeof notes!=='string'||notes.length>1200||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(notes)||

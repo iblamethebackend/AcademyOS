@@ -117,6 +117,7 @@ export async function PATCH(request:NextRequest){
    'A custom department or campus with records cannot be removed or change workspace type.',
    'Return all issued stock before disabling Inventory or Issue and Return.',
    'Cancel upcoming bookings before disabling the calendar or removing or moving a booked resource.',
+   'Move all cases out of a pipeline stage before removing it.',
   ].includes(error.message))
    return reply({error:error.message},409);
   if(error)return databaseFailure(error.code);

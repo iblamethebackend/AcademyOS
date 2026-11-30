@@ -134,3 +134,35 @@
     padding-inline: 12px;
   }
 }
+
+.custom-pipeline-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,8.5rem),1fr));
+  margin: 16px 0;
+  gap: 8px;
+}
+
+.custom-pipeline-counts > div {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.custom-pipeline-counts dt {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.custom-pipeline-counts dd {
+  margin: 4px 0 0;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+
+.custom-department-list .badge {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

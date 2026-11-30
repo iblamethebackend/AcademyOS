@@ -309,3 +309,22 @@
     justify-self: start;
   }
 }
+
+.custom-pipeline-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 12px;
+}
+
+.custom-pipeline-stage .field {
+  flex: 1 1 11rem;
+  margin: 0;
+}
+
+.custom-pipeline-stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
