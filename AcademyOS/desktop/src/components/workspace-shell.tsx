@@ -81,7 +81,8 @@ export function WorkspaceShell({ children, ownerAccount }: { children: ReactNode
   const owner = state.members.find(member => email ? member.email.toLowerCase() === email.toLowerCase() : member.role === schoolAdminRole || member.role === 'School leader');
   const name = owner?.name || email || 'School owner';
   const initials = name.split(/\s+/).filter(Boolean).map(word => word[0]).slice(0, 2).join('').toUpperCase();
-  const unreadActivity = useActivityUnread(state.school.slug + ':' + (email || ''), state.activity, panel === 'activity');
+  const activityScope = state.school.slug + ':' + (email || '');
+  const {hasUnread,seenIds,markSeen} = useActivityUnread(activityScope, state.activity);
   const close = () => setPanel('');
   function openInvite(event: MouseEvent<HTMLButtonElement>) {
     inviteTrigger.current = event.currentTarget;
@@ -151,13 +152,14 @@ export function WorkspaceShell({ children, ownerAccount }: { children: ReactNode
     search={<SearchTrigger ref={searchButton} commandKey aria-label="Search school workspace" aria-haspopup="dialog" aria-expanded={panel === 'search'} aria-controls={panel === 'search' ? 'workspace-search-panel' : undefined} onClick={() => { setQuery(''); setPanel('search'); }}>Search school workspace</SearchTrigger>}
     actions={<AnimatedBackground enableHover value={panel || undefined} transition={dashboardIndicator}>
       <button data-id="invite" ref={topInviteButton} className="app-icon-button app-optional-action" type="button" title="Invite a teammate" aria-label="Invite a teammate" aria-haspopup="dialog" aria-expanded={panel === 'invite' && inviteTrigger.current === topInviteButton.current} aria-controls={panel === 'invite' ? 'workspace-invite-panel' : undefined} onClick={openInvite}><Icon name="plus" size={18}/></button>
-      <button data-id="activity" className="app-icon-button" type="button" title="Notifications" aria-label="Workspace activity" ref={activityButton} aria-haspopup="dialog" aria-expanded={panel === 'activity'} aria-controls={panel === 'activity' ? 'workspace-activity-popup' : undefined} onClick={() => setPanel(value => value === 'activity' ? '' : 'activity')}><Icon name="bell" size={18}/>{unreadActivity && <i/>}</button>
+      <button data-id="activity" className="app-icon-button" type="button" title="Notifications" aria-label="Workspace activity" ref={activityButton} aria-haspopup="dialog" aria-expanded={panel === 'activity'} aria-controls={panel === 'activity' ? 'workspace-activity-popup' : undefined} onClick={() => setPanel(value => value === 'activity' ? '' : 'activity')}><Icon name="bell" size={18}/>{hasUnread && <i/>}</button>
       <button data-id="help" className="app-icon-button app-optional-action" type="button" title="Help" aria-label="Workspace help" aria-haspopup="dialog" onClick={() => setPanel('help')}><Icon name="help" size={18}/></button>
       <button data-id="profile" className="app-icon-button app-avatar" type="button" title="Account" aria-label="Open owner profile" aria-haspopup="dialog" aria-expanded={panel === 'profile'} aria-controls={panel === 'profile' ? 'workspace-profile-panel' : undefined} ref={profileButton} onClick={() => setPanel('profile')}>{initials}</button>
     </AnimatedBackground>}
     overlays={<>
       <div className={'toast ws-toast ' + (showToast ? 'show' : '')} role="status" aria-live="polite">{showToast && <><Icon name="check" size={17}/>{toast}</>}</div>
-      {panel === 'activity' && <WorkspaceActivityPopup activity={state.activity} anchor={activityButton} onClose={close}/>}
+      {panel === 'activity' && seenIds && <WorkspaceActivityPopup key={activityScope} activity={state.activity}
+        seenIds={seenIds} markSeen={markSeen} anchor={activityButton} onClose={close}/>}
       {panel === 'invite' && <WorkspaceInvite onClose={close} dialogId="workspace-invite-panel" returnFocus={inviteTrigger}
         anchor={inviteTrigger.current === topInviteButton.current ? topInviteButton : undefined}/>}
       {panel === 'profile' && <Modal className="workspace-profile-dialog workspace-floating-panel" title="Your account" eyebrow="" mobileSheet returnFocus={profileButton}
