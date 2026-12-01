@@ -2,8 +2,9 @@
 
 import {useState,type FormEvent} from 'react';
 import {
-  admissionDocumentKeys,admissionDocumentLabels,admissionDocumentStatusLabels,admissionLabels,admissionStages,
-  type Admission,type AdmissionBoard,type AdmissionSeatCategory,type AdmissionSection,type AdmissionStage,type AdmissionSummary,
+  admissionActivityFilters,admissionDocumentKeys,admissionDocumentLabels,admissionDocumentStatusLabels,admissionLabels,
+  admissionResponseChannels,admissionResponseTime,admissionStages,type Admission,type AdmissionBoard,
+  type AdmissionResponseMetrics,type AdmissionSeatCategory,type AdmissionSection,type AdmissionSummary,
 } from '@/lib/admissions';
 import {dateLabel} from '@/lib/teacher/model';
 import {Field,Modal} from './ui';
@@ -16,31 +17,39 @@ const advance = {
   enquiry:'Mark applied',applied:'Record interaction',interaction:'Record offer',offered:'Verify fee receipt',fee_verified:'Enroll student',
   admitted:'',withdrawn:'',
 };
-type Edit = {action:'create';id:string} | {action:'advance'|'documents'|'follow_up'|'withdraw';record:Admission};
+type Edit = {action:'create';id:string} | {action:'advance'|'documents'|'first_response'|'follow_up'|'withdraw';record:Admission};
 
 function missingDocuments(record:Admission) {
   return admissionDocumentKeys.filter(document=>!record.document_checklist[document]);
 }
 
 export function AdmissionsOverview({workspaceId}:{workspaceId:string}) {
-  const resource = useAcademicResource<{summary:AdmissionSummary;classes:AdmissionSection[]}>(path+'?'+new URLSearchParams({workspaceId,view:'director'}));
+  const resource = useAcademicResource<{summary:AdmissionSummary;classes:AdmissionSection[];responseMetrics:AdmissionResponseMetrics}>(path+'?'+new URLSearchParams({workspaceId,view:'director'}));
   return <section className="staff-card admissions-panel" id="director-admissions" aria-labelledby="director-admissions-title">
     <h2 id="director-admissions-title">Applications by stage</h2>
     {resource.loading && <p role="status">Loading admissions totals…</p>}
     {resource.error && <p role="alert">{resource.error} <button type="button" className="text-button" onClick={resource.reload}>Retry</button></p>}
-    {resource.data && (resource.data.summary.some(stage=>stage.total>0)
-      ? <AdmissionsCounts summary={resource.data.summary}/>
-      : <p>No admissions recorded yet. Applications appear here as the admissions team adds them.</p>)}
-    {resource.data && <AdmissionsSeatMatrix sections={resource.data.classes}/>}
+    {resource.data && <>
+      <AdmissionsCounts summary={resource.data.summary} responseMetrics={resource.data.responseMetrics}/>
+      <AdmissionsSeatMatrix sections={resource.data.classes}/>
+    </>}
   </section>;
 }
 
-function AdmissionsCounts({summary}:{summary:AdmissionSummary}) {
+function AdmissionsCounts({summary,responseMetrics}:{summary:AdmissionSummary;responseMetrics:AdmissionResponseMetrics}) {
   const counts = new Map(summary.map(item=>[item.stage,item.total]));
-  return <dl className="admissions-counts">
-    {admissionStages.map(stage=><div key={stage}><dt>{admissionLabels[stage]}</dt><dd>{counts.get(stage) ?? 0}</dd></div>)}
-    <div><dt>Follow-ups due</dt><dd>{summary.reduce((total,item)=>total+item.due,0)}</dd></div>
-  </dl>;
+  const {newToday,overdueEnquiries,averageResponseSeconds} = responseMetrics;
+  return <>
+    <dl className="admissions-counts" aria-label="Enquiry activity">
+      <div><dt>New enquiries today</dt><dd>{newToday}</dd></div>
+      <div><dt>Follow-ups due</dt><dd>{summary.reduce((total,item)=>total+item.due,0)}</dd></div>
+      <div><dt>Unanswered for 24 hours</dt><dd className={overdueEnquiries?'admissions-response-flag':undefined}>{overdueEnquiries}</dd></div>
+      <div><dt>Average first response today</dt><dd>{averageResponseSeconds===null?'—':admissionResponseTime(averageResponseSeconds)}</dd></div>
+    </dl>
+    <dl className="admissions-counts admissions-stage-counts" aria-label="Applications by stage">
+      {admissionStages.map(stage=><div key={stage}><dt>{admissionLabels[stage]}</dt><dd>{counts.get(stage) ?? 0}</dd></div>)}
+    </dl>
+  </>;
 }
 
 export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
@@ -74,9 +83,17 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
       })});
       setEdit(undefined);
       if (creating) {setPage(0);setStage('');}
-      else if (page && stage && data?.records.length===1 && (edit.action==='advance' || edit.action==='withdraw')) setPage(page-1);
+      else if (page && data?.records.length===1 && stage && stage!=='new_today') {
+        const leavesFilter = edit.action==='withdraw' ||
+          edit.action==='advance' && (stage!=='follow_ups_due' || edit.record.stage==='fee_verified') ||
+          edit.action==='first_response' && stage==='overdue_enquiries' ||
+          edit.action==='follow_up' && stage==='follow_ups_due' &&
+            (!values.followUpOn || String(values.followUpOn)>data.today);
+        if (leavesFilter) setPage(page-1);
+      }
       setMessage(creating?'Enquiry added.':edit.action==='withdraw'?'Application withdrawn.'
         :edit.action==='documents'?'Document checklist saved.':edit.action==='follow_up'?'Follow-up updated.'
+        :edit.action==='first_response'?'First response logged.'
         :edit.record.stage==='fee_verified'?'Student enrolled in the selected section.':'Application updated.');
       resource.reload();
     } catch (caught) {
@@ -96,15 +113,21 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
     {resource.loading && <p role="status">Loading admissions…</p>}
     {resource.error && <p role="alert">{resource.error} <button type="button" className="text-button" onClick={resource.reload}>Retry</button></p>}
     {data && <>
-      <AdmissionsCounts summary={data.summary}/>
+      <AdmissionsCounts summary={data.summary} responseMetrics={data.responseMetrics}/>
       <AdmissionsSeatMatrix sections={data.classes}/>
       {!data.grades.length && <p>Configure grades in the academic year before adding enquiries.</p>}
-      <Field label="Application stage"><select value={stage} onChange={event=>{setStage(event.target.value);setPage(0)}}>
+      <Field label="Filter applications"><select value={stage} onChange={event=>{setStage(event.target.value);setPage(0)}}>
         <option value="">All stages</option>
-        {admissionStages.map(value=><option key={value} value={value}>{admissionLabels[value]}</option>)}
+        <optgroup label="Enquiry activity">
+          {Object.entries(admissionActivityFilters).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+        </optgroup>
+        <optgroup label="Application stage">
+          {admissionStages.map(value=><option key={value} value={value}>{admissionLabels[value]}</option>)}
+        </optgroup>
       </select></Field>
       {data.records.length ? <ul className="admissions-list">{data.records.map(record=><AdmissionRow key={record.id} record={record}
-        today={data.today} choose={choose}/>)}</ul> : <p>{stage ? 'No applications at this stage.' : 'Add the first enquiry to start tracking admissions.'}</p>}
+        today={data.today} responseCutoff={data.responseCutoff} choose={choose}/>)}</ul>
+        : <p>{stage ? 'No applications match this filter.' : 'Add the first enquiry to start tracking admissions.'}</p>}
       {(page>0 || data.hasMore) && <div className="admissions-actions">
         <button type="button" className="button" disabled={!page} onClick={()=>setPage(page-1)}>Previous</button>
         <span>Page {page+1}</span>
@@ -116,12 +139,23 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
   </section>;
 }
 
-function AdmissionRow({record,today,choose}:{record:Admission;today:string;choose:(edit:Edit)=>void}) {
+function AdmissionRow({record,today,responseCutoff,choose}:{
+  record:Admission;today:string;responseCutoff:string;choose:(edit:Edit)=>void;
+}) {
+  const createdAt = Date.parse(record.created_at);
+  const responseTime = record.first_response_at
+    ? admissionResponseTime((Date.parse(record.first_response_at)-createdAt)/1000)
+    : null;
+  const overdue = record.stage==='enquiry' && !responseTime && createdAt<=Date.parse(responseCutoff);
   const missing = missingDocuments(record).length;
   const open = Boolean(advance[record.stage]);
   return <li>
     <details>
       <summary><strong>{record.student_name}</strong> <span>{record.grade} · {admissionLabels[record.stage]}</span>
+        {overdue && <small className="admissions-response-flag">Unanswered for 24 hours</small>}
+        {responseTime && record.first_response_channel && <small>
+          First response in {responseTime} · {admissionResponseChannels[record.first_response_channel]}
+        </small>}
         {record.follow_up_on && <small>{record.follow_up_on<=today?'Follow-up due':'Follow up'} · {dateLabel(record.follow_up_on)}</small>}
         {open && record.stage!=='enquiry' && <small className={missing?'admissions-document-flag':undefined}>
           {missing ? missing+(missing===1?' document missing':' documents missing') : 'All checklist documents received'}
@@ -141,6 +175,8 @@ function AdmissionRow({record,today,choose}:{record:Admission;today:string;choos
       </dl>
       {open && <div className="admissions-actions">
         <button type="button" className="button primary" onClick={()=>choose({action:'advance',record})}>{advance[record.stage]}</button>
+        {!record.first_response_at && <button type="button" className="button"
+          onClick={()=>choose({action:'first_response',record})}>Log first response</button>}
         <button type="button" className="button" onClick={()=>choose({action:'documents',record})}>Update checklist</button>
         <button type="button" className="button" onClick={()=>choose({action:'follow_up',record})}>Schedule follow-up</button>
         <button type="button" className="text-button" onClick={()=>choose({action:'withdraw',record})}>Withdraw</button>
@@ -163,6 +199,7 @@ function AdmissionForm({edit,data,busy,error,save,close,reload}:{
   const missing = enrolling && record ? missingDocuments(record) : [];
   const title = edit.action==='create' ? 'New enquiry' : edit.action==='advance' ? advance[edit.record.stage]
     : edit.action==='documents' ? 'Update document checklist'
+    : edit.action==='first_response' ? 'Log first response'
     : edit.action==='withdraw' ? 'Withdraw application?' : 'Schedule follow-up';
   return <Modal title={title} eyebrow="" onClose={close} closeOnBackdrop={!busy}>
     <form className="modal-body admissions-form" onSubmit={save}>
@@ -181,6 +218,13 @@ function AdmissionForm({edit,data,busy,error,save,close,reload}:{
           <Field label="Next follow-up" hint="Leave blank to clear the follow-up date."><input name="followUpOn" type="date" defaultValue={record?.follow_up_on ?? ''}/></Field>}
         {edit.action==='advance' && record?.stage==='offered' &&
           <Field label="Finance receipt reference" hint="Use the reference from a payment Finance has already verified."><input name="receiptReference" minLength={3} maxLength={100} required/></Field>}
+        {edit.action==='first_response' &&
+          <Field label="Contact method" hint="Saving records the current time as the first response.">
+            <select name="channel" defaultValue="" required>
+              <option value="">Choose a method</option>
+              {Object.entries(admissionResponseChannels).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+            </select>
+          </Field>}
         {edit.action==='documents' && admissionDocumentKeys.map(document=>
           <Field key={document} label={admissionDocumentLabels[document]}>
             <select name={document} defaultValue={edit.record.document_checklist[document] ?? 'missing'}>

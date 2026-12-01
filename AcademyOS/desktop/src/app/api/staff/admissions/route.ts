@@ -1,7 +1,8 @@
 import type {NextRequest} from 'next/server';
-import {academicToday} from '@/lib/academic-timetable';
+import {academicToday,academicTimezone} from '@/lib/academic-timetable';
 import {
-  admissionDocumentKeys,admissionDocumentStatusLabels,admissionStages,type AdmissionBoard,type AdmissionDocumentChecklist,
+  admissionActivityFilters,admissionDocumentKeys,admissionDocumentStatusLabels,admissionResponseChannels,admissionResponseDeadlineMs,admissionStages,
+  type AdmissionBoard,type AdmissionDocumentChecklist,type AdmissionResponseMetrics,
   type AdmissionSection,type AdmissionStage,type AdmissionSummary,
 } from '@/lib/admissions';
 import {classSeats,schoolClassName} from '@/lib/classes';
@@ -28,10 +29,12 @@ export async function GET(request:NextRequest) {
   const params = request.nextUrl.searchParams;
   const workspaceId = params.get('workspaceId') ?? '';
   const stage = params.get('stage');
+  const overdue = stage==='overdue_enquiries';
+  const followUps = stage==='follow_ups_due';
   const page = Number(params.get('page') ?? '0');
   const director = params.get('view')==='director';
   if (!workspaceIdPattern.test(workspaceId) || !Number.isInteger(page) || page<0 || page>10000 ||
-      (stage!==null && !admissionStages.includes(stage as AdmissionStage)))
+      (stage!==null && !Object.hasOwn(admissionActivityFilters,stage) && !admissionStages.includes(stage as AdmissionStage)))
     return academicReply({error:'Choose a valid admissions view.'},400);
   try {
     const scope = await academicScope(workspaceId,director?'director':'admissions');
@@ -42,24 +45,46 @@ export async function GET(request:NextRequest) {
       campusId:cls.campusId ?? '',campus:campuses.get(cls.campusId ?? '') ?? 'Unassigned campus',
       ...classSeats(cls),
     }));
-    const today = academicToday(scope.state);
-    const summary = scope.admin.rpc('academyos_admissions_summary',{p_workspace:workspaceId,p_today:today});
+    const asOf = new Date();
+    const today = academicToday(scope.state,asOf);
+    const asOfTime = asOf.toISOString();
+    const responseCutoff = new Date(asOf.getTime()-admissionResponseDeadlineMs).toISOString();
+    const totals = Promise.all([
+      scope.admin.rpc('academyos_admissions_summary',{p_workspace:workspaceId,p_today:today}),
+      scope.admin.rpc('academyos_admissions_response_metrics',{
+        p_workspace:workspaceId,p_timezone:academicTimezone(scope.state),p_as_of:asOfTime,
+      }),
+    ]).then(([rollup,metrics])=>{
+      if (rollup.error) throw rollup.error;
+      if (metrics.error) throw metrics.error;
+      const {dayStartsAt,...responseMetrics} = metrics.data as AdmissionResponseMetrics & {dayStartsAt:string|null};
+      return {dayStartsAt,summary:(rollup.data ?? []) as AdmissionSummary,responseMetrics};
+    });
     if (director) {
-      const {data,error} = await summary;
-      if (error) throw error;
-      return academicReply({summary:data ?? [],classes});
+      const {summary,responseMetrics} = await totals;
+      return academicReply({summary,responseMetrics,classes});
     }
 
     let records = scope.admin.from('academyos_admissions')
-      .select('id,student_name,guardian_name,guardian_email,grade,source,stage,follow_up_on,receipt_reference,admission_number,revision,document_checklist')
+      .select('id,student_name,guardian_name,guardian_email,grade,source,stage,follow_up_on,receipt_reference,admission_number,revision,document_checklist,created_at,first_response_at,first_response_channel')
       .eq('workspace_id',workspaceId);
-    if (stage) records = records.eq('stage',stage);
-    const [rollup,list] = await Promise.all([summary,records.order('created_at',{ascending:false}).order('id',{ascending:false})
-      .range(page*pageSize,page*pageSize+pageSize)]);
-    if (rollup.error) throw rollup.error;
+    if (overdue) {
+      records = records.eq('stage','enquiry').is('first_response_at',null).lte('created_at',responseCutoff);
+    } else if (followUps) {
+      records = records.lte('follow_up_on',today).not('stage','in','(admitted,withdrawn)').order('follow_up_on');
+    } else if (stage==='new_today') {
+      const {dayStartsAt} = await totals;
+      records = records.gte('created_at',dayStartsAt ?? asOfTime).lte('created_at',asOfTime);
+    } else if (stage) {
+      records = records.eq('stage',stage);
+    }
+    const [{summary,responseMetrics},list] = await Promise.all([
+      totals,records.order('created_at',{ascending:overdue}).order('id',{ascending:overdue})
+        .range(page*pageSize,page*pageSize+pageSize),
+    ]);
     if (list.error) throw list.error;
     const result: AdmissionBoard = {
-      summary:(rollup.data ?? []) as AdmissionSummary,today,
+      summary,responseMetrics,today,responseCutoff,
       records:(list.data ?? []).slice(0,pageSize),hasMore:(list.data?.length ?? 0)>pageSize && page<10000,
       grades:scope.state.academic.grades,classes,
     };
@@ -80,7 +105,7 @@ export async function POST(request:NextRequest) {
   const body = await request.json().catch(()=>null);
   const {workspaceId,id,revision,action} = body ?? {};
   if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) || typeof id!=='string' || !workspaceIdPattern.test(id) ||
-      !['create','advance','documents','follow_up','withdraw'].includes(action) || !Number.isInteger(revision) || revision>2147483646 ||
+      !['create','advance','documents','first_response','follow_up','withdraw'].includes(action) || !Number.isInteger(revision) || revision>2147483646 ||
       (action==='create' ? revision!==0 : revision<1)) return academicReply({error:'Choose a valid admissions action.'},400);
   const form = body.values ?? {};
   const followUpOn = form.followUpOn || null;
@@ -109,6 +134,11 @@ export async function POST(request:NextRequest) {
         if (status==='received' || status==='verified') documentChecklist[key] = status;
       }
       values = {documentChecklist};
+    } else if (action==='first_response') {
+      const channel:unknown = form.channel;
+      if (typeof channel!=='string' || !Object.hasOwn(admissionResponseChannels,channel))
+        return academicReply({error:'Choose how you first responded.'},400);
+      values = {channel};
     } else if (action==='advance') {
       const receiptReference = text(form.receiptReference ?? '',100,3);
       const classId = text(form.classId ?? '',64,1);

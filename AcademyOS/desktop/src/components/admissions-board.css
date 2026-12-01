@@ -8,6 +8,7 @@
   display: grid; grid-template-columns: repeat(auto-fit, minmax(106px,1fr)); gap: 14px;
   margin: 14px 0; padding: 12px 0; border-block: 1px solid var(--line);
 }
+.admissions-stage-counts { border-block-start: 0; padding-block-start: 0; }
 .admissions-counts dt { color: var(--muted); font-size: .875rem; }
 .admissions-counts dd { margin: 3px 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
 .admissions-seat-matrix { margin-block: 18px; }
@@ -33,7 +34,7 @@
 .admissions-checklist { margin: 0 0 14px; max-width: 28rem; }
 .admissions-checklist > div { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; padding-block: 5px; }
 .admissions-checklist dd { margin: 0; font-weight: 550; }
-.admissions-document-flag { color: var(--app-warning-ink, var(--app-warning)); font-weight: 650; }
+.admissions-document-flag, .admissions-response-flag { color: var(--app-warning-ink, var(--app-warning)); font-weight: 650; }
 .admissions-document-warning {
   margin: 0 0 14px;
   padding: 12px 14px;
