@@ -14,6 +14,7 @@ import {
   AdmissionAppointmentForm,AdmissionsAppointments,AppointmentTime,type AppointmentEdit,type AppointmentPeriod,
 } from './admissions-appointments';
 import {AdmissionOfferForm,AdmissionOfferRegister,OfferPdfLink,type OfferEdit} from './admission-offers';
+import {AdmissionsFamilyOnboarding} from './admissions-family-onboarding';
 import {AdmissionsSeatMatrix} from './admissions-seat-matrix';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './admissions-board.css';
@@ -270,6 +271,7 @@ function AdmissionRow({record,workspaceId,today,responseCutoff,choose,refresh}:{
           </button>}
         </div>}
       </section>}
+      {record.stage==='admitted' && <AdmissionsFamilyOnboarding workspaceId={workspaceId} admissionId={record.id}/>}
       <h3 className="admissions-checklist-heading">Document checklist</h3>
       <dl className="admissions-checklist">
         {admissionDocumentKeys.map(document=>{

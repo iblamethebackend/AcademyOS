@@ -62,7 +62,7 @@ export function AdmissionOfferForm({edit,campuses,busy,error,save,close,reload}:
         {request && <Field label="Reason for the exception" hint="A Principal for this campus or a Director will review the request.">
           <textarea name="reason" minLength={5} maxLength={300} rows={3} required/>
         </Field>}
-        {!request && !approved && <label className="admissions-offer-check">
+        {!request && !approved && <label className="admissions-confirmation">
           <input type="checkbox" name="standard" value="true" required/>
           <span>This offer meets our school’s normal admissions criteria.</span>
         </label>}

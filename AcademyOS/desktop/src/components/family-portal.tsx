@@ -5,6 +5,7 @@ import {familyRoleLabels,type FamilyChoice,type FamilyDay} from '@/lib/family-po
 import {dateLabel} from '@/lib/teacher/model';
 import {DashIcon as Icon} from './dashboard-icons';
 import {Badge} from './ui';
+import {FamilyStudentAccessConsent} from './family-student-access-consent';
 import {FamilySchoolNotices} from './family-school-notices';
 import {SchoolCalendar} from './school-calendar';
 import {FamilyPermissionSlips} from './calendar-permission-slips';
@@ -67,6 +68,8 @@ export function FamilyPortal() {
         setSelected(choice.id);
         setReview(previous=>({link:choice.id,camp,attempt:(previous?.attempt??0)+1}));
       }}/>)}
+    {current?.role==='guardian' && current.student &&
+      <FamilyStudentAccessConsent key={current.id} link={current.id} child={current.student.name}/>}
     {current && <StudentDay review={review?.link===current.id?review:undefined} key={current.id} link={current.id} child={current.student!.name} guardian={current.role==='guardian'}/>}
   </>;
 }

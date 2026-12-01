@@ -22,10 +22,16 @@
 }
 .admissions-appointment-list li > div { min-width: 0; overflow-wrap: anywhere; }
 .admissions-appointment-list span { display: block; font-size: .875rem; }
+.admissions-family-onboarding { margin-block: 14px; padding: 12px 0; border-block: 1px solid var(--line); }
+.admissions-family-onboarding summary { font-weight: 650; }
+.admissions-family-content { margin-top: 12px; }
+.admissions-family-content .admissions-appointment-list .badge { display: inline-flex; margin-top: 4px; }
+.admissions-family-content .admissions-appointment-list small { display: block; margin-top: 4px; }
+.admissions-family-code code { overflow-wrap: anywhere; user-select: all; }
 .admissions-offer-register { margin-block: 18px; padding: 12px 0; border-block: 1px solid var(--line); }
 .admissions-offer-register summary { font-weight: 650; cursor: pointer; }
-.admissions-offer-check { display: flex; gap: 8px; align-items: baseline; margin-block: 12px; }
-.admissions-offer-check input { flex-shrink: 0; }
+.admissions-confirmation { display: flex; gap: 8px; align-items: baseline; margin-block: 12px; }
+.admissions-confirmation input { flex-shrink: 0; }
 .admissions-seat-matrix { margin-block: 18px; }
 .admissions-seat-matrix h3 { margin: 0 0 8px; font-size: 1rem; }
 .admissions-seat-filters { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 10px; }

@@ -24,11 +24,12 @@ export async function GET(request:NextRequest) {
     if (scope.failure) return scope.failure;
     const student = scope.state.students.find(item=>item.id===studentId);
     if (!student) return academicReply({error:'This student record no longer exists.'},404);
-    const {data,error} = await scope.admin.from('academyos_family_links').select('id,email,role,user_id,accepted_at')
+    const {data,error} = await scope.admin.from('academyos_family_links').select('id,email,role,user_id,accepted_at,source_admission')
       .eq('workspace_id',workspaceId).eq('student_id',studentId).is('revoked_at',null).order('approved_at');
     if (error) throw error;
     const links:FamilyAdminLink[] = (data ?? []).map(item=>({
-      id:item.id,email:item.email,role:item.role,status:item.accepted_at ? item.user_id ? 'Active' : 'Account removed' : 'Awaiting acceptance',
+      id:item.id,email:item.email,role:item.role,status:item.accepted_at ? item.user_id ? 'Active' : 'Account removed'
+        : item.source_admission ? 'Managed in Admissions' : 'Awaiting acceptance',
     }));
     return academicReply({links,guardian:familyEligible(scope.state,student,'guardian'),student:familyEligible(scope.state,student,'student')});
   } catch (error) {
@@ -58,10 +59,11 @@ export async function POST(request:NextRequest) {
     if (!familyEligible(scope.state,student,body.role))
       return academicReply({error:'This student is ineligible for the selected portal under the school settings.'},400);
     if(action==='resend'){
-      const {data,error}=await scope.admin.from('academyos_family_links').select('id').eq('id',id).eq('workspace_id',workspaceId)
+      const {data,error}=await scope.admin.from('academyos_family_links').select('id,source_admission').eq('id',id).eq('workspace_id',workspaceId)
        .eq('student_id',studentId).eq('email',email).eq('role',body.role).is('accepted_at',null).is('revoked_at',null).maybeSingle();
       if(error)throw error;
       if(!data)return academicReply({error:'Only a pending family invitation can be resent.'},409);
+      if(data.source_admission)return academicReply({error:'Generate a new code for this invitation in Admissions.'},409);
     }
     const inviteCode=newInviteCode();
     const {error} = await scope.admin.rpc('academyos_issue_family_code',{

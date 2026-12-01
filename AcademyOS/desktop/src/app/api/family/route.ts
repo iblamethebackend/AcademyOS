@@ -6,6 +6,7 @@ import {schoolDate,validTaskDate} from '@/lib/staff-tasks';
 import {academicReply} from '@/lib/supabase/academic-timetable';
 import {adminSupabase} from '@/lib/supabase/admin';
 import {familyStorageMissing,readFamilyLinks} from '@/lib/supabase/family-access';
+import {verifiedAccountEmail} from '@/lib/supabase/account-onboarding';
 import {serverSupabase} from '@/lib/supabase/server';
 import {workspaceIdPattern} from '@/lib/workspace-roles';
 
@@ -18,7 +19,7 @@ function familyError(error:unknown) {
 
 async function verifiedIdentity() {
   const {data:{user},error} = await (await serverSupabase()).auth.getUser();
-  return !error && user?.email_confirmed_at && familyEmail(user.email) ? user : null;
+  return !error && user && familyEmail(verifiedAccountEmail(user)) ? user : null;
 }
 
 export async function GET(request:NextRequest) {

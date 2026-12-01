@@ -53,7 +53,7 @@ export type FamilyDay = {
     status:'published'|'closed';progress:'not_received'|'received'|'graded'}[];
   notices:FamilyPortalNotice[];
 };
-export type FamilyAdminLink = {id:string; email:string; role:FamilyRole; status:'Active' | 'Awaiting acceptance' | 'Account removed'};
+export type FamilyAdminLink = {id:string; email:string; role:FamilyRole; status:'Active' | 'Awaiting acceptance' | 'Account removed' | 'Managed in Admissions'};
 export const familyRoleLabels = {guardian:'Parent / guardian',student:'Student'};
 
 export function familyEmail(value: unknown) {

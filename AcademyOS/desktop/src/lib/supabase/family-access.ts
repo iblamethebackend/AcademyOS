@@ -16,7 +16,7 @@ export function familyStorageMissing(error:unknown) {
 }
 
 function availableLinks(user:User) {
-  return adminSupabase().from('academyos_family_links').select(fields)
+  return adminSupabase().from('academyos_visible_family_links').select(fields)
     .eq('email',familyEmail(user.email)).is('revoked_at',null)
     .or('accepted_at.is.null,user_id.eq.'+user.id);
 }
