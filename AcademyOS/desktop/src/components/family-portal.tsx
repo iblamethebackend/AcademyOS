@@ -14,7 +14,7 @@ import {ParentTeacherMessaging} from './parent-teacher-messaging';
 import {StudentLeaveRequests} from './student-leave-requests';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import {GuardianFeeStatement} from './fee-ledger';
-import {GuardianCertificates} from './certificate-requests';
+import {GuardianCertificates,StudentDocuments} from './certificate-requests';
 import {FamilyReportCards} from './report-cards';
 import {FamilyLibrary} from './family-library';
 import {FamilyTransport} from './family-transport';
@@ -123,7 +123,7 @@ function StudentDay({link,guardian,child,review}:{link:string;guardian:boolean;c
       {guardian&&<a href="#parent-teacher-messages">Messages</a>}
       {guardian&&<a href="#parent-teacher-meetings" aria-label="Parent–teacher meetings">Meetings</a>}
       <a href="#family-report-cards">Report cards</a><a href="#family-library">Library</a>
-      {!guardian&&<a href="#family-wellbeing">Wellbeing check-in</a>}
+      {!guardian&&<><a href="#family-documents">My documents</a><a href="#family-wellbeing">Wellbeing check-in</a></>}
       {guardian && <><a href="#family-counselling-summaries">Counselling summaries</a><a href="#family-ride-alerts">Ride alerts</a><a href="#family-transport">Transport</a><a href="#family-hostel-boarding">Hostel and Boarding</a><a href="#family-medical-visits">Medical Room</a><a href="#family-camp-consent">Vaccination consent</a><a href="#family-camp-history">Camp history</a><a href="#family-health-profile">Health profile</a><a href="#family-fees">Fees</a><a href="#family-certificates">Certificates</a></>}
     </nav>
     {guardian && <><FamilyVaccinationAlert link={link} onView={camp=>{
@@ -169,6 +169,7 @@ function StudentDay({link,guardian,child,review}:{link:string;guardian:boolean;c
     {guardian && <><FamilyTransport link={link}/><FamilyHostelBoarding link={link}/><FamilyMedicalVisits key={link} link={link}/><FamilyCampConsent key={review?.attempt??0} target={review?.camp} link={link} child={child}/><FamilyCampHistory link={link} open={campHistory.open} camp={campHistory.camp}
       onToggle={open=>setCampHistory({open,camp:''})}/><FamilyHealthProfile link={link}/></>}
     <FamilyReportCards link={link}/>
+    {!guardian && <StudentDocuments link={link}/>}
     <FamilyLibrary link={link} guardian={guardian}/>
     {guardian && <><GuardianFeeStatement link={link}/><GuardianCertificates link={link}/></>}
   </>;

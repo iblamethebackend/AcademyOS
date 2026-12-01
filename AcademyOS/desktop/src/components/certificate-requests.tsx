@@ -3,7 +3,7 @@
 import {useState,type FormEvent} from 'react';
 import {
   certificateKinds,certificateStages,type CertificateAction,type CertificateQueue,
-  type CertificateRecord,type CertificateStaffView,
+  type CertificateRecord,type CertificateStaffView,type StudentIdCard,
 } from '@/lib/certificates';
 import {dateLabel} from '@/lib/teacher/model';
 import {Badge,Field,Modal} from './ui';
@@ -45,6 +45,20 @@ export function GuardianCertificates({link}:{link:string}) {
   return <CertificateRequests endpoint={guardianEndpoint} filters={{link}} view="guardian"/>;
 }
 
+export function StudentDocuments({link}:{link:string}) {
+  const url = '/api/family/student-id-card?'+new URLSearchParams({link});
+  const {data,error,loading,reload} = useAcademicResource<{card:StudentIdCard|null}>(url);
+  return <section className="family-panel certificate-panel" id="family-documents" aria-labelledby="family-documents-title">
+    <h2 id="family-documents-title">My documents</h2>
+    {loading && <p role="status">Loading your ID card…</p>}
+    {error && <p role="alert" className="error">{error} <button className="text-button" type="button" onClick={reload}>Retry</button></p>}
+    {data && (data.card ? <div className="certificate-heading">
+      <div><h3>Student ID card</h3><p>{data.card.serial} · Issued {dateLabel(data.card.issuedOn)}</p></div>
+      <a className="button" href={url+'&print=1'} target="_blank" rel="noreferrer">Open ID card</a>
+    </div> : <p>Your school hasn’t issued an ID card yet.</p>)}
+  </section>;
+}
+
 function CertificateRequests({endpoint,filters,view}:{endpoint:string;filters:Record<string,string>;view:QueueView}) {
   const [page,setPage] = useState(0);
   const [editor,setEditor] = useState<Editor>();
@@ -73,7 +87,7 @@ function CertificateRequests({endpoint,filters,view}:{endpoint:string;filters:Re
         ...Object.fromEntries(new FormData(event.currentTarget)),...filters,
         id:editor.id,revision:editor.record?.revision ?? 0,action:editor.action,
       })});
-      setMessage(actions[editor.action].success);
+      setMessage(editor.action==='issue' && editor.record?.kind==='id_card' ? 'Student ID card issued.' : actions[editor.action].success);
       if (editor.action==='request') setPage(0);
       setEditor(undefined);
       resource.reload();
@@ -112,7 +126,9 @@ function CertificateRequests({endpoint,filters,view}:{endpoint:string;filters:Re
         <div className="certificate-actions">
           {view==='finance' && !record.finance && <button className="button" type="button" onClick={()=>open('clear_finance',record)}>Confirm fee clearance</button>}
           {view==='library' && !record.library && <button className="button" type="button" onClick={()=>open('clear_library',record)}>Confirm library clearance</button>}
-          {view==='office' && record.stage==='approved' && <button className="button primary" type="button" onClick={()=>open('issue',record)}>Issue certificate</button>}
+          {view==='office' && record.stage==='approved' && <button className="button primary" type="button" onClick={()=>open('issue',record)}>
+            {record.kind==='id_card'?'Issue ID card':'Issue certificate'}
+          </button>}
           {view==='office' && ['teacher_review','clearance','approval','approved'].includes(record.stage) &&
             <button className="text-button" type="button" onClick={()=>open('cancel',record)}>Cancel request</button>}
           {record.serial && <a className="button" href={query+'&print='+encodeURIComponent(record.id)} target="_blank" rel="noreferrer">
@@ -126,16 +142,17 @@ function CertificateRequests({endpoint,filters,view}:{endpoint:string;filters:Re
         <button className="button" type="button" disabled={!data.hasMore||page===10000||resource.loading} onClick={()=>setPage(page+1)}>Next</button>
       </div>}
     </>}
-    {editor && data && <CertificateEditor editor={editor} data={data} busy={busy} error={error} onSave={save}
+    {editor && data && <CertificateEditor editor={editor} data={data} view={view} busy={busy} error={error} onSave={save}
       onClose={()=>{if (!busy) setEditor(undefined)}}/>}
   </section>;
 }
 
-function CertificateEditor({editor,data,busy,error,onSave,onClose}:{
-  editor:Editor;data:CertificateQueue;busy:boolean;error:string;onSave:(event:FormEvent<HTMLFormElement>)=>void;onClose:()=>void;
+function CertificateEditor({editor,data,view,busy,error,onSave,onClose}:{
+  editor:Editor;data:CertificateQueue;view:QueueView;busy:boolean;error:string;onSave:(event:FormEvent<HTMLFormElement>)=>void;onClose:()=>void;
 }) {
   const {action,record} = editor;
-  const title = actions[action].label;
+  const idCard = record?.kind==='id_card';
+  const title = action==='issue' && idCard ? 'Issue ID card' : actions[action].label;
   return <Modal title={title} eyebrow="" onClose={onClose} closeOnBackdrop={!busy}>
     <form className="modal-body certificate-form" onSubmit={onSave}>
       <fieldset disabled={busy}>
@@ -147,7 +164,8 @@ function CertificateEditor({editor,data,busy,error,onSave,onClose}:{
           </select></Field>}
           <Field label="Certificate type"><select name="kind" required defaultValue="">
             <option value="" disabled>Choose a certificate</option>
-            {Object.entries(certificateKinds).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+            {Object.entries(certificateKinds).filter(([value])=>view==='office'||value!=='id_card')
+              .map(([value,label])=><option key={value} value={value}>{label}</option>)}
           </select></Field>
           <Field label="Reason for request (optional)"><textarea name="note" rows={3} maxLength={300}/></Field>
         </>}
@@ -156,7 +174,7 @@ function CertificateEditor({editor,data,busy,error,onSave,onClose}:{
           ?'Return any open library loans before clearing this certificate request.'
           :'Confirm that you have reviewed the student’s library record.'}</p>}
         {action==='issue' && <>
-          <p>The register will assign a certificate number and save the student details as of today.</p>
+          <p>The register will assign {idCard?'an ID card number':'a certificate number'} and save the student details as of today.</p>
           {record?.kind==='transfer' && <Field label="Leaving date"><input name="departureOn" type="date" max={data.today} required/></Field>}
         </>}
         {action==='cancel' && <p>The register will keep this request in its history as cancelled.</p>}

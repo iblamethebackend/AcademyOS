@@ -4,7 +4,7 @@ import {academicToday,academicTimezone} from '@/lib/academic-timetable';
 import {
   certificateActions,certificateKinds,certificateRoles,certificateSerial,
   type CertificateAction,type CertificateKind,type CertificateQueue,type CertificateRecord,type CertificateStaffView,
-  type ClassCertificateQueue,type ClassCertificateReview,
+  type ClassCertificateQueue,type ClassCertificateReview,type StudentIdCard,
 } from '@/lib/certificates';
 import {familyEmail} from '@/lib/family-portals';
 import {escapeDocumentText as escapeHtml,privatePrintDocument} from '@/lib/print-document';
@@ -30,6 +30,7 @@ type CertificateRow = {
 };
 type IssuedCertificate = {kind:CertificateKind; serial:number; issued_on:string; departure_on:string|null; approver:string; approver_role:'Principal'|'Director';
   document:{school:string;campus:string;name:string;grade:string;admissionNo:string;schoolYear:string}};
+type StudentIdCardDocument = Pick<IssuedCertificate,'serial'|'issued_on'|'document'>;
 
 export async function certificateScope(workspaceOrLink:string,view:CertificateScope['view']):Promise<
   {scope:CertificateScope; failure?:never}|{failure:ReturnType<typeof academicReply>; scope?:never}
@@ -63,6 +64,36 @@ export function certificateError(error:unknown) {
   if (familyStorageMissing(error) || code==='42703' || code==='PGRST204')
     return academicReply({error:'Certificates are waiting for the school database update.'},503);
   return academicReply({error:'Certificates could not be reached. Try again shortly.'},503);
+}
+
+export async function readStudentIdCard(request:NextRequest) {
+  const params = request.nextUrl.searchParams;
+  const link = params.get('link') ?? '';
+  const print = params.get('print');
+  if (!workspaceIdPattern.test(link) || (print!==null && print!=='1'))
+    return academicReply({error:'Choose a valid student ID card.'},400);
+
+  const {data:{user},error:authError} = await (await serverSupabase()).auth.getUser();
+  const email = familyEmail(user?.email);
+  if (authError || !user?.email_confirmed_at || !email)
+    return academicReply({error:'Sign in with a verified student account to see your ID card.'},401);
+  const [access] = await readFamilyLinks(user,link);
+  if (!access?.choice.student || access.link.role!=='student')
+    return academicReply({error:'This student ID card is unavailable.'},404);
+
+  const {data,error} = await adminSupabase().rpc('academyos_read_student_id_card',{
+    p_link:link,p_user:user.id,p_email:email,p_revision:access.revision,
+  });
+  if (error) throw error;
+  const result = data as {card:StudentIdCardDocument|null}|null;
+  if (!result || (print && !result.card))
+    return academicReply({error:'This student ID card is unavailable.'},404);
+  const card = result.card;
+  if (print && card) return printStudentIdCard(card);
+  const summary:StudentIdCard|null = card
+    ? {serial:certificateSerial('id_card',card.serial),issuedOn:card.issued_on}
+    : null;
+  return academicReply({card:summary});
 }
 
 const pageSize = 20;
@@ -142,7 +173,7 @@ export async function readCertificateQueue(request:NextRequest,scope:Certificate
       return academicReply({error:'This certificate is unavailable.'},404);
     let query = table().select('kind,serial,issued_on,departure_on,approver,approver_role,document')
       .eq('workspace_id',scope.workspace).eq('id',id).eq('status','issued');
-    if (scope.guardian) query = query.eq('student_id',scope.guardian.student);
+    if (scope.guardian) query = query.eq('student_id',scope.guardian.student).neq('kind','id_card');
     if (scope.campusIds) query = query.in('campus_id',scope.campusIds);
     const {data,error} = await query.maybeSingle();
     if (error) throw error;
@@ -164,11 +195,12 @@ export async function readCertificateQueue(request:NextRequest,scope:Certificate
   let query = table().select(fieldList+(scope.view==='office'||scope.view==='principal'
     ?',note,approver,approver_role,decision_note,class_review_note':scope.guardian?',decision_note,class_review_note':''))
     .eq('workspace_id',scope.workspace);
-  if (scope.guardian) query = query.eq('student_id',scope.guardian.student);
+  if (scope.guardian) query = query.eq('student_id',scope.guardian.student).neq('kind','id_card');
   if (scope.campusIds) query = query.in('campus_id',scope.campusIds);
   if (scope.view==='finance') query = query.eq('status','requested').is('finance_at',null);
   if (scope.view==='library') query = query.eq('status','requested').is('library_at',null);
-  if (scope.view==='finance' || scope.view==='library') query = query.or('class_review.is.null,class_review.eq.approved');
+  if (scope.view==='finance' || scope.view==='library')
+    query = query.neq('kind','id_card').or('class_review.is.null,class_review.eq.approved');
   const {data,error} = await query.order('requested_at',{ascending:false}).order('id',{ascending:false})
     .range(page*pageSize,page*pageSize+pageSize);
   if (error) throw error;
@@ -178,7 +210,7 @@ export async function readCertificateQueue(request:NextRequest,scope:Certificate
   result.records = records.slice(0,pageSize).map((row):CertificateRecord=>({
     id:row.id,kind:row.kind,revision:row.revision,
     stage:row.class_review==='declined' ? 'teacher_declined' : row.status!=='requested' ? row.status
-      : row.class_review==='pending' ? 'teacher_review' : row.finance_at&&row.library_at?'approval':'clearance',
+      : row.class_review==='pending' ? 'teacher_review' : row.kind==='id_card'||(row.finance_at&&row.library_at)?'approval':'clearance',
     classReview:row.class_review,classReviewNote:row.class_review_note,
     ...(scope.guardian ? {} : {student:row.student_label,admissionNo:row.admission_number,
       campus:scope.state.campuses.find(campus=>campus.id===row.campus_id)?.name}),
@@ -202,6 +234,8 @@ export async function writeCertificate(scope:CertificateScope,body:Record<string
   if (action==='request' && (typeof kind!=='string' || !Object.hasOwn(certificateKinds,kind) ||
       (!scope.guardian && (typeof studentId!=='string' || !scope.state.students.some(student=>student.id===studentId)))))
     return academicReply({error:'Choose a student and certificate type.'},400);
+  if (action==='request' && kind==='id_card' && scope.view!=='office')
+    return academicReply({error:'Only Front Office can request a student ID card.'},403);
   if (action==='issue' && departureOn && (!validTaskDate(departureOn) || departureOn<'0001-01-01'))
     return academicReply({error:'Choose a valid leaving date.'},400);
   const {error} = await adminSupabase().rpc('academyos_update_certificate',{
@@ -213,13 +247,14 @@ export async function writeCertificate(scope:CertificateScope,body:Record<string
   return error ? certificateError(error) : academicReply({saved:true});
 }
 
-const certificateDescriptions: Record<CertificateKind,string> = {
+const certificateDescriptions: Record<Exclude<CertificateKind,'id_card'>,string> = {
   transfer:'This certifies that the student shown below attended this school and left on the date recorded.',
   bonafide:'This certifies that the student shown below is enrolled at this school for the academic year stated.',
   character:'This certifies that, according to the school’s records, the student named below demonstrated good conduct during their time at this school.',
 };
 
 function printCertificate(record:IssuedCertificate) {
+  if (record.kind==='id_card') return printStudentIdCard(record);
   const {school,campus,name,grade,admissionNo,schoolYear} = record.document;
   const title = certificateKinds[record.kind];
   const serial = certificateSerial(record.kind,record.serial);
@@ -238,4 +273,29 @@ function printCertificate(record:IssuedCertificate) {
   <dl><dt>Student</dt><dd>${escapeHtml(name)}</dd><dt>Admission number</dt><dd>${escapeHtml(admissionNo)}</dd>
   <dt>Grade</dt><dd>${escapeHtml(grade)}</dd><dt>Academic year</dt><dd>${escapeHtml(schoolYear)}</dd>${leaving}</dl>
   <footer>Approved by ${escapeHtml(record.approver)}, ${escapeHtml(record.approver_role ?? 'Principal')}</footer></main></body></html>`);
+}
+
+function printStudentIdCard(record:StudentIdCardDocument) {
+  const {school,campus,name,grade,admissionNo,schoolYear} = record.document;
+  const serial = certificateSerial('id_card',record.serial);
+  return privatePrintDocument(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+  <title>Student ID card · ${serial}</title><style>
+  body{box-sizing:border-box;margin:0 auto;padding:18px;max-width:540px;font:14px/1.4 system-ui,sans-serif;color:#18181b}
+  main{box-sizing:border-box;width:86mm;min-height:54mm;max-width:100%;padding:4mm;border:1px solid #54505e;
+   border-top:3px solid #5638b5;border-radius:3mm;display:grid;align-content:space-between;gap:3mm;overflow-wrap:anywhere}
+  header,footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 8px}
+  header p,footer,p{margin:0} header p,dt,footer{color:#45414e} header p,footer{font-size:9pt}
+  h1{font-size:10pt;font-weight:600;margin:0} h2{font-size:14pt;line-height:1.15;margin:0 0 5px}
+  dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px;margin:0}
+  dt{font-size:8pt} dd{font-size:9pt;font-weight:600;margin:0}
+  footer{border-top:1px solid #77727f;padding-top:2mm}
+  .print-help{margin-bottom:16px}
+  @page{margin:12mm}
+  @media print{body{padding:0;margin:0;max-width:none} .print-help{display:none} main{break-inside:avoid}}
+  </style></head><body><p class="print-help">Use your browser’s Print command to print or save a PDF. Select Actual size to print the card.</p>
+  <main><header><div><strong>${escapeHtml(school)}</strong><p>${escapeHtml(campus)}</p></div><h1>Student ID card</h1></header>
+  <div><h2>${escapeHtml(name)}</h2><dl><div><dt>Admission number</dt><dd>${escapeHtml(admissionNo)}</dd></div>
+  <div><dt>Grade</dt><dd>${escapeHtml(grade)}</dd></div>
+  <div><dt>Academic year</dt><dd>${escapeHtml(schoolYear)}</dd></div></dl></div>
+  <footer><strong>${serial}</strong><span>Issued ${escapeHtml(record.issued_on)}</span></footer></main></body></html>`);
 }

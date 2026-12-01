@@ -4,15 +4,15 @@ const { join } = require('node:path');
 const { PGlite } = require(process.env.PGLITE_MODULE || '@electric-sql/pglite');
 
 const uuid = n => '00000000-0000-4000-8000-' + String(n).padStart(12,'0');
-const [school, foreign, owner, teacher, otherTeacher, principal, office, finance, library, parent, link] =
-  Array.from({length:11},(_,i)=>uuid(i+1));
+const [school, foreign, owner, teacher, otherTeacher, principal, office, finance, library, parent, link,
+  student,studentLink,otherStudent,otherStudentLink] = Array.from({length:15},(_,i)=>uuid(i+1));
 const parentEmail = 'parent@example.test';
 const members = [
   ['teacher',teacher,'Teacher'],['other',otherTeacher,'Teacher'],['principal',principal,'Principal'],
   ['office',office,'Front office'],['finance',finance,'Finance'],['library',library,'Library'],
 ];
 const configuration = {
-  brand:{parentPortal:true},
+  brand:{parentPortal:true,studentPortal:true},
   academic:{name:'2026–27'},
   campuses:[
     {id:'north',name:'North campus',staffIds:['principal'],studentIds:['unassigned']},
@@ -98,6 +98,10 @@ async function check() {
     await db.exec('reset role');
     await db.exec(migration('20261203170000_class_teacher_certificate_review'));
     await db.exec(migration('20261203220000_character_certificates'));
+    await db.query('insert into auth.users values($1,$2,now()),($3,$4,now())',
+      [student,'nina@example.test',otherStudent,'kai@example.test']);
+    await db.query("insert into public.academyos_family_links values($1,$2,'nina',$3,'nina@example.test','student',now(),null)," +
+      "($4,$2,'kai',$5,'kai@example.test','student',now(),null)",[studentLink,school,student,otherStudentLink,otherStudent]);
     await db.exec('set role service_role');
     assert.equal((await row(30)).class_review,null);
     assert.equal((await row(30)).revision,2);
@@ -211,7 +215,62 @@ async function check() {
     assert.equal(character.departure_on,null);
     assert.equal(character.document.admissionNo,'A1');
 
+    await db.exec('reset role');
+    await db.exec(migration('20261203230000_student_id_cards'));
+    await db.exec('set role service_role');
+    const readCard = (linkId=studentLink,actor=student,email='nina@example.test',revision=1) =>
+      rpc('read_student_id_card',[linkId,actor,email,revision]);
+    const idCardRequest = {studentId:'nina',kind:'id_card'};
+    await deny(write(46,0,'guardian','request',{link,email:parentEmail,kind:'id_card'}),'42501');
+    await write(46,0,'office','request',idCardRequest);
+    await write(46,0,'office','request',idCardRequest);
+    await deny(write(47,0,'office','request',idCardRequest),'23505');
+    assert.equal((await row(46)).class_review,null);
+    const cardApproval = (await pendingLeadership()).items.find(item=>item.id===uuid(46));
+    assert.equal(cardApproval?.title,'Student ID card');
+    assert.match(cardApproval.at,/^\d{4}-\d{2}-\d{2}/);
+    assert.deepEqual(await readCard(),{card:null});
+    assert.equal(await readCard(otherStudentLink),null);
+    assert.equal(await readCard(studentLink,student,'incorrect@example.test'),null);
+    assert.equal(await readCard(link,parent,parentEmail),null);
+    await deny(write(46,1,'finance','clear_finance'),'22023',/unavailable/);
+    await deny(write(46,1,'library','clear_library'),'22023',/unavailable/);
+    await deny(write(46,1,'office','issue'),'22023',/unavailable/);
+    await write(48,0,'office','request',{studentId:'uma',kind:'id_card'});
+    await deny(write(48,1,'principal','approve'),'42501');
+
+    await write(46,1,'principal','approve');
+    assert.deepEqual(await readCard(),{card:null});
+    await fee(49,'charge',{studentId:'nina',title:'Existing fee',amount:50,dueOn:'2026-12-01'});
+    await write(46,2,'office','issue');
+    await deny(write(46,2,'office','issue'),'40001');
+    const idCard = await row(46);
+    assert.equal(idCard.serial,4);
+    assert.equal(idCard.status,'issued');
+    assert.equal(idCard.decided_by,principal);
+    assert.equal(idCard.approver,'principal');
+    assert.equal(idCard.approver_role,'Principal');
+    assert.equal(idCard.finance_at,null);
+    assert.equal(idCard.library_at,null);
+    const cardHistory = await rpc('approvals_inbox',[school,1,principal,'Principal','principal','history',0]);
+    const cardDecision = cardHistory.items.find(item=>item.targetId===uuid(46));
+    assert.equal(cardDecision?.title,'Student ID card');
+    assert.equal(cardDecision.actorName,'principal');
+    assert.equal((await readCard()).card.document.admissionNo,'A1');
+    assert.deepEqual(await readCard(otherStudentLink,otherStudent,'kai@example.test'),{card:null});
+
+    await write(50,0,'office','request',idCardRequest);
+    assert.equal((await readCard()).card.serial,4);
+    await write(50,1,'principal','approve');
+    await write(50,2,'office','issue');
+    assert.equal((await readCard()).card.serial,5);
+    await db.exec('reset role');
+    await db.query('update public.academyos_family_links set revoked_at=now() where id=$1',[studentLink]);
+    await db.exec('set role service_role');
+    assert.equal(await readCard(),null);
+
     await db.exec('set role authenticated');
+    await deny(readCard(),'42501');
     await deny(read(),'42501');
     await deny(review(primaryScope,33,2,'approved'),'42501');
     await deny(db.query('select class_review_note from public.academyos_certificates'),'42501');
@@ -227,7 +286,7 @@ async function check() {
     assert.deepEqual((await read([school,2,otherTeacher,'other','6a'],true)).records.map(item=>item.id),[uuid(38),uuid(33),uuid(31)]);
     assert.deepEqual((await read([school,2,otherTeacher,'other','7a'],true)).records,[]);
     await deny(review([school,2,otherTeacher,'other','7a'],34,1,'approved'),'42501');
-    console.log('Certificate review, scope, legacy clearance, final approval, issuance and character-certificate regressions passed.');
+    console.log('Certificate review, scope, legacy clearance, final approval, issuance and student ID card regressions passed.');
   } finally {
     await db.close();
   }

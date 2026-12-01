@@ -2,6 +2,7 @@ export const certificateKinds = {
   transfer:'Transfer certificate',
   bonafide:'Bonafide certificate',
   character:'Character certificate',
+  id_card:'Student ID card',
 };
 export type CertificateKind = keyof typeof certificateKinds;
 export const certificateRoles = {office:'Front office',finance:'Finance',library:'Library',principal:'Principal',director:'Director'};
@@ -38,10 +39,13 @@ export type CertificateQueue = {
   records:CertificateRecord[]; today:string; hasMore:boolean; campusMissing?:boolean; students?:{id:string;name:string;admissionNo:string}[];
 };
 
+export type StudentIdCard = {serial:string;issuedOn:string};
+
 const certificateSerialPrefixes: Record<CertificateKind,string> = {
   transfer:'TC-',
   bonafide:'BF-',
   character:'CC-',
+  id_card:'ID-',
 };
 
 export function certificateSerial(kind:CertificateKind,serial:number) {
