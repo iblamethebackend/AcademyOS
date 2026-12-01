@@ -3,10 +3,11 @@
 import {useState,type FormEvent} from 'react';
 import {
   admissionDocumentKeys,admissionDocumentLabels,admissionDocumentStatusLabels,admissionLabels,admissionStages,
-  type Admission,type AdmissionBoard,type AdmissionStage,type AdmissionSummary,
+  type Admission,type AdmissionBoard,type AdmissionSeatCategory,type AdmissionSection,type AdmissionStage,type AdmissionSummary,
 } from '@/lib/admissions';
 import {dateLabel} from '@/lib/teacher/model';
 import {Field,Modal} from './ui';
+import {AdmissionsSeatMatrix} from './admissions-seat-matrix';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './admissions-board.css';
 
@@ -22,7 +23,7 @@ function missingDocuments(record:Admission) {
 }
 
 export function AdmissionsOverview({workspaceId}:{workspaceId:string}) {
-  const resource = useAcademicResource<{summary:AdmissionSummary}>(path+'?'+new URLSearchParams({workspaceId,view:'director'}));
+  const resource = useAcademicResource<{summary:AdmissionSummary;classes:AdmissionSection[]}>(path+'?'+new URLSearchParams({workspaceId,view:'director'}));
   return <section className="staff-card admissions-panel" id="director-admissions" aria-labelledby="director-admissions-title">
     <h2 id="director-admissions-title">Applications by stage</h2>
     {resource.loading && <p role="status">Loading admissions totals…</p>}
@@ -30,6 +31,7 @@ export function AdmissionsOverview({workspaceId}:{workspaceId:string}) {
     {resource.data && (resource.data.summary.some(stage=>stage.total>0)
       ? <AdmissionsCounts summary={resource.data.summary}/>
       : <p>No admissions recorded yet. Applications appear here as the admissions team adds them.</p>)}
+    {resource.data && <AdmissionsSeatMatrix sections={resource.data.classes}/>}
   </section>;
 }
 
@@ -95,6 +97,7 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
     {resource.error && <p role="alert">{resource.error} <button type="button" className="text-button" onClick={resource.reload}>Retry</button></p>}
     {data && <>
       <AdmissionsCounts summary={data.summary}/>
+      <AdmissionsSeatMatrix sections={data.classes}/>
       {!data.grades.length && <p>Configure grades in the academic year before adding enquiries.</p>}
       <Field label="Application stage"><select value={stage} onChange={event=>{setStage(event.target.value);setPage(0)}}>
         <option value="">All stages</option>
@@ -150,9 +153,13 @@ function AdmissionForm({edit,data,busy,error,save,close,reload}:{
   edit:Edit; data:AdmissionBoard; busy:boolean; error:string;
   save:(event:FormEvent<HTMLFormElement>)=>void;close:()=>void;reload:()=>void;
 }) {
+  const [seatCategory,setSeatCategory] = useState<AdmissionSeatCategory>('general');
   const record = edit.action==='create' ? undefined : edit.record;
   const enrolling = edit.action==='advance' && record?.stage==='fee_verified';
   const classes = enrolling ? data.classes.filter(cls=>cls.grade===record?.grade) : [];
+  const hasRteSeats = classes.some(cls=>cls.rteReserved>0);
+  const seatsField = seatCategory==='rte' ? 'rteAvailable' : 'generalAvailable';
+  const hasAvailableSection = classes.some(cls=>cls[seatsField]>0);
   const missing = enrolling && record ? missingDocuments(record) : [];
   const title = edit.action==='create' ? 'New enquiry' : edit.action==='advance' ? advance[edit.record.stage]
     : edit.action==='documents' ? 'Update document checklist'
@@ -185,8 +192,20 @@ function AdmissionForm({edit,data,busy,error,save,close,reload}:{
           <ul>{missing.map(document=><li key={document}>{admissionDocumentLabels[document]}</li>)}</ul>
         </div>}
         {enrolling && (classes.length ? <>
-          <Field label="Class and section"><select name="classId" defaultValue="" required><option value="">Choose a section</option>
-            {classes.map(cls=><option key={cls.id} value={cls.id}>{cls.name}</option>)}
+          {hasRteSeats && <Field label="Seat type"><select name="seatCategory" value={seatCategory}
+            onChange={event=>setSeatCategory(event.target.value==='rte'?'rte':'general')}>
+            <option value="general">General</option>
+            <option value="rte">Reserved RTE</option>
+          </select></Field>}
+          {!hasAvailableSection && <p className="admissions-document-flag">
+            {seatCategory==='rte'?'No reserved RTE seats are available for this grade.':'No general seats are available for this grade.'}
+          </p>}
+          <Field label="Class and section"><select key={seatCategory} name="classId" defaultValue="" required>
+            <option value="">Choose a section</option>
+            {classes.map(cls=><option key={cls.id} value={cls.id} disabled={cls[seatsField]===0}>
+              {cls.name} · {cls.campus} · {cls.full?'Full':cls.capacity===null&&seatCategory==='general'
+                ?'Capacity not set':cls[seatsField]+' available'}
+            </option>)}
           </select></Field>
           <Field label="Admission number"><input name="admissionNumber" maxLength={64} required/></Field>
           <p>Enrollment adds the student directly to this section’s roster.</p>
@@ -196,7 +215,7 @@ function AdmissionForm({edit,data,busy,error,save,close,reload}:{
       {error && <p role="alert" className="error">{error} <button className="text-button" type="button" onClick={reload}>Reload applications</button></p>}
       <div className="form-actions">
         <button className="button" type="button" onClick={close} disabled={busy}>Cancel</button>
-        <button className="button primary" type="submit" disabled={busy || enrolling && !classes.length}>
+        <button className="button primary" type="submit" disabled={busy || enrolling && !hasAvailableSection}>
           {busy?'Saving…':edit.action==='create'?'Save enquiry':edit.action==='documents'?'Save checklist'
             :edit.action==='withdraw'?'Withdraw application':title}
         </button>

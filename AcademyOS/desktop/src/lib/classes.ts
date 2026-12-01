@@ -1,13 +1,51 @@
 import type {Member,SchoolClass,State,Student} from './model';
 
 // Classes are school-owned configuration, stored in the workspace document
-// like departments and staff tasks. A class is one grade + section group with
+// like departments and staff tasks. Each campus, grade, section and stream defines a class with
 // a roster of existing student records, an optional class teacher and
 // optional subject teachers drawn from the staff roster.
 
 const text=(value:unknown,max:number,min=0):value is string=>typeof value==='string'&&value.length<=max&&value.trim().length>=min;
 const key=(value:string)=>value.trim().replace(/\s+/g,' ').toLowerCase();
-export const schoolClassName=(schoolClass:Pick<SchoolClass,'grade'|'section'>)=>`${schoolClass.grade.trim()} ${schoolClass.section.trim()}`.trim();
+export const schoolClassName=(schoolClass:Pick<SchoolClass,'grade'|'section'|'stream'>)=>
+ [schoolClass.grade.trim(),schoolClass.section.trim(),schoolClass.stream?.trim()].filter(Boolean).join(' ');
+
+const classScopeKey=(schoolClass:SchoolClass)=>JSON.stringify([
+ schoolClass.campusId||'',key(schoolClass.grade),key(schoolClass.section),key(schoolClass.stream||''),
+]);
+
+export const maxClassSeats = 1000;
+
+export function classSeats(schoolClass:SchoolClass) {
+ const capacity=schoolClass.seatCapacity ?? null;
+ const limit=capacity ?? maxClassSeats;
+ const occupied=(schoolClass.studentIds ?? []).length;
+ const rteReserved=schoolClass.rteReservedSeats ?? 0;
+ const rteOccupied=(schoolClass.rteStudentIds ?? []).length;
+ const open=Math.max(0,limit-occupied);
+ return {
+  capacity,occupied,available:capacity===null?null:open,rteReserved,
+  generalAvailable:Math.max(0,Math.min(open,limit-rteReserved-occupied+rteOccupied)),
+  rteAvailable:Math.max(0,Math.min(open,rteReserved-rteOccupied)),
+  full:open===0,
+ };
+}
+
+function classSeatError(schoolClass:SchoolClass,roster:string[]) {
+ const capacity=schoolClass.seatCapacity;
+ const reserved=schoolClass.rteReservedSeats===undefined?0:schoolClass.rteReservedSeats;
+ const rteRoster=schoolClass.rteStudentIds===undefined?[]:schoolClass.rteStudentIds;
+ if(capacity!==undefined&&(!Number.isInteger(capacity)||capacity<0||capacity>maxClassSeats))
+  return 'Enter a whole-number seat capacity from 0 to 1,000.';
+ if(!Number.isInteger(reserved)||reserved<0||reserved>(capacity??0))
+  return 'Reserved RTE seats must fit within the configured seat capacity.';
+ if(!Array.isArray(rteRoster)||new Set(rteRoster).size!==rteRoster.length||rteRoster.some(id=>!roster.includes(id)))
+  return 'Choose RTE seats only for students selected for this class.';
+ if(rteRoster.length>reserved)
+  return 'This class has more RTE students than reserved RTE seats.';
+ if(roster.length-rteRoster.length>(capacity??maxClassSeats)-reserved)
+  return 'This class has more general-seat students than its general seat capacity.';
+}
 
 export function validClassConfiguration(value:unknown):boolean{
  if(!value||typeof value!=='object')return false;
@@ -22,14 +60,15 @@ export function validClassConfiguration(value:unknown):boolean{
   if(!text(schoolClass.id,64,1)||ids.has(schoolClass.id))return false;
   ids.add(schoolClass.id);
   if(!text(schoolClass.grade,40,1)||!text(schoolClass.section,20,1))return false;
-  const name=key(schoolClass.grade)+'|'+key(schoolClass.section);
-  if(names.has(name))return false;
-  names.add(name);
+  if(schoolClass.stream!==undefined&&!text(schoolClass.stream,40,1))return false;
   if(schoolClass.room!==undefined&&!text(schoolClass.room,60))return false;
   if(schoolClass.campusId!==undefined&&schoolClass.campusId!==''&&!campusIds.has(schoolClass.campusId))return false;
+  const name=classScopeKey(schoolClass);
+  if(names.has(name))return false;
+  names.add(name);
   if(schoolClass.classTeacherId!==undefined&&schoolClass.classTeacherId!==''&&!memberIds.has(schoolClass.classTeacherId))return false;
   const roster=schoolClass.studentIds===undefined?[]:schoolClass.studentIds;
-  if(!Array.isArray(roster)||roster.length>1000||new Set(roster).size!==roster.length)return false;
+  if(!Array.isArray(roster)||roster.length>maxClassSeats||new Set(roster).size!==roster.length||classSeatError(schoolClass,roster))return false;
   for(const studentId of roster){
    if(typeof studentId!=='string'||!studentIds.has(studentId)||assignedStudents.has(studentId))return false;
    assignedStudents.add(studentId);
@@ -52,6 +91,7 @@ function normalise(schoolClass:SchoolClass):SchoolClass{
   ...schoolClass,
   grade:schoolClass.grade.trim().replace(/\s+/g,' '),
   section:schoolClass.section.trim().replace(/\s+/g,' '),
+  stream:schoolClass.stream?.trim().replace(/\s+/g,' ')||undefined,
   room:(schoolClass.room||'').trim()||undefined,
   campusId:schoolClass.campusId||undefined,
   classTeacherId:schoolClass.classTeacherId||undefined,
@@ -63,7 +103,10 @@ function normalise(schoolClass:SchoolClass):SchoolClass{
 export function saveClass(state:State,schoolClass:SchoolClass):State{
  const saved=normalise(schoolClass);
  const classes=state.classes||[];
- if(classes.some(item=>item.id!==saved.id&&key(item.grade)===key(saved.grade)&&key(item.section)===key(saved.section)))throw new Error(`A class for ${schoolClassName(saved)} already exists.`);
+ if(classes.some(item=>item.id!==saved.id&&classScopeKey(item)===classScopeKey(saved)))
+  throw new Error('This campus already has a class with the same grade, section and stream.');
+ const seatError=classSeatError(saved,saved.studentIds);
+ if(seatError)throw new Error(seatError);
  const taken=new Map<string,string>();
  for(const item of classes){if(item.id===saved.id)continue;for(const studentId of item.studentIds||[])taken.set(studentId,schoolClassName(item))}
  const conflict=saved.studentIds.find(studentId=>taken.has(studentId));

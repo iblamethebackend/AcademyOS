@@ -2,9 +2,9 @@ import type {NextRequest} from 'next/server';
 import {academicToday} from '@/lib/academic-timetable';
 import {
   admissionDocumentKeys,admissionDocumentStatusLabels,admissionStages,type AdmissionBoard,type AdmissionDocumentChecklist,
-  type AdmissionStage,type AdmissionSummary,
+  type AdmissionSection,type AdmissionStage,type AdmissionSummary,
 } from '@/lib/admissions';
-import {schoolClassName} from '@/lib/classes';
+import {classSeats,schoolClassName} from '@/lib/classes';
 import {familyEmail} from '@/lib/family-portals';
 import {isSameOrigin} from '@/lib/request-origin';
 import {validTaskDate} from '@/lib/staff-tasks';
@@ -36,12 +36,18 @@ export async function GET(request:NextRequest) {
   try {
     const scope = await academicScope(workspaceId,director?'director':'admissions');
     if (scope.failure) return scope.failure;
+    const campuses = new Map(scope.state.campuses.map(campus=>[campus.id,campus.name]));
+    const classes:AdmissionSection[] = (scope.state.classes ?? []).map(cls=>({
+      id:cls.id,name:schoolClassName(cls),grade:cls.grade,section:cls.section,stream:cls.stream ?? '',
+      campusId:cls.campusId ?? '',campus:campuses.get(cls.campusId ?? '') ?? 'Unassigned campus',
+      ...classSeats(cls),
+    }));
     const today = academicToday(scope.state);
     const summary = scope.admin.rpc('academyos_admissions_summary',{p_workspace:workspaceId,p_today:today});
     if (director) {
       const {data,error} = await summary;
       if (error) throw error;
-      return academicReply({summary:data ?? []});
+      return academicReply({summary:data ?? [],classes});
     }
 
     let records = scope.admin.from('academyos_admissions')
@@ -55,7 +61,7 @@ export async function GET(request:NextRequest) {
     const result: AdmissionBoard = {
       summary:(rollup.data ?? []) as AdmissionSummary,today,
       records:(list.data ?? []).slice(0,pageSize),hasMore:(list.data?.length ?? 0)>pageSize && page<10000,
-      grades:scope.state.academic.grades,classes:(scope.state.classes ?? []).map(cls=>({id:cls.id,name:schoolClassName(cls),grade:cls.grade})),
+      grades:scope.state.academic.grades,classes,
     };
     return academicReply(result);
   } catch (error) {
@@ -109,7 +115,10 @@ export async function POST(request:NextRequest) {
       const admissionNumber = text(form.admissionNumber ?? '',64,1);
       if (form.receiptReference!==undefined && !receiptReference)
         return academicReply({error:'Enter a valid receipt reference from Finance.'},400);
-      values = {receiptReference,classId,admissionNumber};
+      const seatCategory:unknown = form.seatCategory;
+      if (seatCategory!==undefined && seatCategory!=='general' && seatCategory!=='rte')
+        return academicReply({error:'Choose a valid admission seat type.'},400);
+      values = {receiptReference,classId,admissionNumber,seatCategory};
     }
     const {error} = await scope.admin.rpc('academyos_update_admission',{
       p_workspace:workspaceId,p_setup_revision:scope.revision,p_id:id,p_revision:revision,p_actor:scope.userId,p_action:action,p_values:values,

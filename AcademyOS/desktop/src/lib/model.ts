@@ -18,7 +18,11 @@ export const roles=['Director','Principal','School leader','Campus in-charge','T
 export type Campus={id:string;name:string;city:string;code:string;address?:string;phone?:string;email?:string;inChargeId?:string;staffIds?:string[];studentIds?:string[];photo?:TaskAttachment;photos?:TaskAttachment[];logo?:TaskAttachment};
 export type Department={id:string;name:string;description:string;templateId?:string;customTools?:CustomTools;bookingResources?:BookingResource[];pipelineStages?:PipelineStage[];requestApproverIds?:string[]};
 export type SubjectTeacher={memberId:string;subject:string};
-export type SchoolClass={id:string;grade:string;section:string;room?:string;campusId?:string;classTeacherId?:string;subjectTeachers?:SubjectTeacher[];studentIds:string[]};
+export type SchoolClass={
+ id:string;grade:string;section:string;stream?:string;room?:string;campusId?:string;
+ classTeacherId?:string;subjectTeachers?:SubjectTeacher[];studentIds:string[];
+ seatCapacity?:number;rteReservedSeats?:number;rteStudentIds?:string[];
+};
 export type Member={departmentId?:string;id:string;name:string;email:string;role:string;photo?:TaskAttachment;additionalRoles?:AdditionalWorkspaceRole[];status:'Active'|'Invited'|'Revoked'};
 export type Student={id:string;name:string;admissionNo:string;grade:string};
 export type School={name:string;legalName:string;slug:string;email:string;phone:string;board:string;timezone:string;language:string;address:string};

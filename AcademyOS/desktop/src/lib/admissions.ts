@@ -1,3 +1,5 @@
+import type {classSeats} from './classes';
+
 export const admissionLabels = {
   enquiry:'Enquiry',applied:'Applied',interaction:'Interaction',offered:'Offered',
   fee_verified:'Fee verified',admitted:'Admitted',withdrawn:'Withdrawn',
@@ -24,7 +26,11 @@ export type Admission = {
   document_checklist:AdmissionDocumentChecklist;
 };
 export type AdmissionSummary = {stage:AdmissionStage; total:number; due:number}[];
+export type AdmissionSeatCategory = 'general'|'rte';
+export type AdmissionSection = ReturnType<typeof classSeats> & {
+  id:string;name:string;grade:string;section:string;stream:string;campusId:string;campus:string;
+};
 export type AdmissionBoard = {
   summary:AdmissionSummary; today:string; records:Admission[]; hasMore:boolean;
-  grades:string[]; classes:{id:string;name:string;grade:string}[];
+  grades:string[]; classes:AdmissionSection[];
 };

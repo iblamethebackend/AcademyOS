@@ -6,11 +6,18 @@ import {useSetup} from './setup-context';
 import {Badge,Empty,Field,Modal,SectionTitle} from './ui';
 import {Icon} from './icons';
 import {id,type SchoolClass} from '@/lib/model';
-import {assignableStudents,memberName,removeClass,saveClass,schoolClassName} from '@/lib/classes';
+import {assignableStudents,classSeats,maxClassSeats,memberName,removeClass,saveClass,schoolClassName} from '@/lib/classes';
 
-type Draft={id?:string;grade:string;section:string;room:string;campusId:string;classTeacherId:string;subjectTeachers:{memberId:string;subject:string}[];studentIds:string[]};
+type Draft={
+ id?:string;grade:string;section:string;stream:string;room:string;campusId:string;classTeacherId:string;
+ subjectTeachers:{memberId:string;subject:string}[];studentIds:string[];
+ seatCapacity:string;rteReservedSeats:string;rteStudentIds:string[];
+};
 
-const emptyDraft=(grade=''):Draft=>({grade,section:'',room:'',campusId:'',classTeacherId:'',subjectTeachers:[],studentIds:[]});
+const emptyDraft=(grade=''):Draft=>({
+ grade,section:'',stream:'',room:'',campusId:'',classTeacherId:'',subjectTeachers:[],studentIds:[],
+ seatCapacity:'',rteReservedSeats:'',rteStudentIds:[],
+});
 
 export function WorkspaceClasses({initialClass}:{initialClass?:string}={}){
  const {state,update,saving,storageError}=useSetup();
@@ -24,12 +31,29 @@ export function WorkspaceClasses({initialClass}:{initialClass?:string}={}){
  const [studentQuery,setStudentQuery]=useState('');
 
  function openNew(){setError('');setStudentQuery('');setDraft(emptyDraft(state.academic.grades[0]||''))}
- function openEdit(schoolClass:SchoolClass){setError('');setStudentQuery('');setDraft({id:schoolClass.id,grade:schoolClass.grade,section:schoolClass.section,room:schoolClass.room||'',campusId:schoolClass.campusId||'',classTeacherId:schoolClass.classTeacherId||'',subjectTeachers:(schoolClass.subjectTeachers||[]).map(teacher=>({...teacher})),studentIds:[...(schoolClass.studentIds||[])]})}
+ function openEdit(schoolClass:SchoolClass){
+  setError('');
+  setStudentQuery('');
+  setDraft({
+   id:schoolClass.id,grade:schoolClass.grade,section:schoolClass.section,stream:schoolClass.stream||'',room:schoolClass.room||'',
+   campusId:schoolClass.campusId||'',classTeacherId:schoolClass.classTeacherId||'',
+   subjectTeachers:(schoolClass.subjectTeachers||[]).map(teacher=>({...teacher})),studentIds:[...(schoolClass.studentIds||[])],
+   seatCapacity:String(schoolClass.seatCapacity??''),rteReservedSeats:String(schoolClass.rteReservedSeats??''),
+   rteStudentIds:[...(schoolClass.rteStudentIds??[])],
+  });
+ }
 
  function save(event:FormEvent){
   event.preventDefault();
   if(!draft||saving||storageError)return;
-  const schoolClass:SchoolClass={id:draft.id||id(),grade:draft.grade,section:draft.section,room:draft.room,campusId:draft.campusId||undefined,classTeacherId:draft.classTeacherId||undefined,subjectTeachers:draft.subjectTeachers.filter(teacher=>teacher.memberId&&teacher.subject.trim()),studentIds:draft.studentIds};
+  const schoolClass:SchoolClass={
+   id:draft.id||id(),grade:draft.grade,section:draft.section,stream:draft.stream,room:draft.room,
+   campusId:draft.campusId||undefined,classTeacherId:draft.classTeacherId||undefined,
+   subjectTeachers:draft.subjectTeachers.filter(teacher=>teacher.memberId&&teacher.subject.trim()),studentIds:draft.studentIds,
+   seatCapacity:draft.seatCapacity===''?undefined:Number(draft.seatCapacity),
+   rteReservedSeats:draft.rteReservedSeats===''?undefined:Number(draft.rteReservedSeats),
+   rteStudentIds:draft.rteStudentIds.length?draft.rteStudentIds:undefined,
+  };
   try{saveClass(state,schoolClass)}catch(e){setError((e as Error).message);return}
   update(s=>saveClass(s,schoolClass),`Class ${schoolClassName(schoolClass)} saved.`,false);
   setDraft(null);
@@ -52,11 +76,14 @@ export function WorkspaceClasses({initialClass}:{initialClass?:string}={}){
   {visibleClasses.length?<div className="wc-grid">{visibleClasses.map(schoolClass=>{
    const teacherName=memberName(state,schoolClass.classTeacherId);
    const campus=state.campuses.find(item=>item.id===schoolClass.campusId);
+   const seats=classSeats(schoolClass);
    return <article className="wc-card" key={schoolClass.id}>
     <div className="wc-card-head"><h3>{schoolClassName(schoolClass)}</h3><Badge>{schoolClass.studentIds.length} {schoolClass.studentIds.length===1?'student':'students'}</Badge></div>
     <dl className="wc-meta">
      <div><dt>Class teacher</dt><dd>{teacherName||'Not assigned'}</dd></div>
      {campus&&<div><dt>Campus</dt><dd>{campus.name}</dd></div>}
+     {seats.capacity!==null&&<div><dt>Admission seats</dt><dd>{seats.full?'Full':seats.available+' available'} · {seats.capacity} total</dd></div>}
+     {seats.rteReserved>0&&<div><dt>RTE seats</dt><dd>{seats.rteAvailable} of {seats.rteReserved} available</dd></div>}
      {schoolClass.room&&<div><dt>Room</dt><dd>{schoolClass.room}</dd></div>}
      {!!schoolClass.subjectTeachers?.length&&<div><dt>Subject teachers</dt><dd>{schoolClass.subjectTeachers.map(teacher=>`${memberName(state,teacher.memberId)} · ${teacher.subject}`).join('; ')}</dd></div>}
     </dl>
@@ -80,6 +107,12 @@ export function WorkspaceClasses({initialClass}:{initialClass?:string}={}){
       <option value="">Any campus</option>
       {state.campuses.map(campus=><option key={campus.id} value={campus.id}>{campus.name}</option>)}
      </select></Field>
+     <Field label="Stream (optional)"><input value={draft.stream} onChange={e=>setDraft({...draft,stream:e.target.value})}
+      maxLength={40} placeholder="Science"/></Field>
+     <Field label="Seat capacity" hint="Leave blank if your school hasn’t set a limit."><input type="number" min={0} max={maxClassSeats}
+      step={1} value={draft.seatCapacity} onChange={e=>setDraft({...draft,seatCapacity:e.target.value})}/></Field>
+     <Field label="Reserved RTE seats" hint="These seats are part of the total capacity."><input type="number" min={0} max={maxClassSeats}
+      step={1} value={draft.rteReservedSeats} onChange={e=>setDraft({...draft,rteReservedSeats:e.target.value})}/></Field>
      <Field label="Class teacher (optional)"><select value={draft.classTeacherId} onChange={e=>setDraft({...draft,classTeacherId:e.target.value})}>
       <option value="">Not assigned yet</option>
       {state.members.map(member=><option key={member.id} value={member.id}>{member.name} · {member.role}</option>)}
@@ -105,10 +138,21 @@ export function WorkspaceClasses({initialClass}:{initialClass?:string}={}){
      <GooeySearch className="wc-search" type="search" aria-label="Search students" placeholder="Search by name, admission number or grade" value={studentQuery} onChange={e=>setStudentQuery(e.target.value)}/>
      {candidates.length?<div className="wc-students">{candidates.map(student=>{
       const checked=draft.studentIds.includes(student.id);
-      return <label key={student.id} className={'wc-student'+(checked?' checked':'')}>
-       <input type="checkbox" checked={checked} onChange={()=>setDraft({...draft,studentIds:checked?draft.studentIds.filter(studentId=>studentId!==student.id):[...draft.studentIds,student.id]})}/>
-       <span><strong>{student.name}</strong><small>{student.admissionNo} · {student.grade}</small></span>
-      </label>})}</div>
+      const rte=draft.rteStudentIds.includes(student.id);
+      return <div key={student.id} className={'wc-student'+(checked?' checked':'')}>
+       <label className="wc-roster-choice">
+        <input type="checkbox" checked={checked} onChange={()=>setDraft({...draft,
+         studentIds:checked?draft.studentIds.filter(studentId=>studentId!==student.id):[...draft.studentIds,student.id],
+         rteStudentIds:checked?draft.rteStudentIds.filter(studentId=>studentId!==student.id):draft.rteStudentIds,
+        })}/>
+        <span><strong>{student.name}</strong><small>{student.admissionNo} · {student.grade}</small></span>
+       </label>
+       {checked&&(Number(draft.rteReservedSeats)>0||rte)&&<label className="wc-rte-choice">
+        <input type="checkbox" checked={rte} aria-label={'RTE seat for '+student.name} onChange={()=>setDraft({...draft,
+         rteStudentIds:rte?draft.rteStudentIds.filter(studentId=>studentId!==student.id):[...draft.rteStudentIds,student.id],
+        })}/> RTE seat
+       </label>}
+      </div>})}</div>
      :<p className="muted small">{state.students.length?'No unassigned students match your search.':'There are no student records yet. Import students from People & invitations first.'}</p>}
      {placedElsewhere>0&&<p className="muted small">{placedElsewhere} {placedElsewhere===1?'student is':'students are'} already placed in another class and cannot be selected here.</p>}
     </div>
