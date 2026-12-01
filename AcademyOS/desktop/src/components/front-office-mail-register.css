@@ -1,0 +1,26 @@
+.mail-register { display: grid; gap: 14px; min-width: 0; scroll-margin-block-start: 16px; }
+.mail-register :is(h2,h3,p) { margin: 0; overflow-wrap: anywhere; }
+.mail-register-row,.mail-register-search,.mail-register-actions,.mail-register-dialog .form-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.mail-register-row { justify-content: space-between; }
+.mail-register-row > div { min-width: 0; }
+.mail-register-search { align-items: end; }
+.mail-register-search .field { flex: 1 1 210px; max-width: 38rem; }
+.mail-register-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr));
+  gap: 8px 12px;
+}
+.mail-register .field,.mail-register-form .field { margin: 0; min-width: 0; }
+.mail-register .field :is(input,select),.mail-register-form :is(input,select,textarea) {
+  width: 100%; min-width: 0; font-size: 1rem;
+}
+.mail-register-form { display: grid; gap: 12px; }
+.mail-register-list { list-style: none; margin: 0; padding: 0; }
+.mail-register-list > li { display: grid; gap: 6px; padding-block: 12px; border-block-start: 1px solid var(--app-line,var(--line)); }
+.mail-register-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+dialog.modal.mail-register-dialog .modal-head h2 { color: var(--app-text,var(--ink)); }
