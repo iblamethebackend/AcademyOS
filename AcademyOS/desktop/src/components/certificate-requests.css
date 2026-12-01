@@ -7,7 +7,17 @@
 .certificate-list h3 { margin: 0; font-size: 1rem; }
 .certificate-list p { margin: 5px 0; }
 .certificate-list small,.certificate-clearance { color: var(--muted); }
-.certificate-note { white-space: pre-wrap; }
+.certificate-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+.class-certificate-panel { display: grid; gap: 14px; padding: clamp(16px, 3vw, 24px); }
+.class-certificate-panel h2 { font-size: 1.125rem; }
+.class-certificate-filter {
+  padding-inline: 10px;
+  color: inherit;
+  background: var(--app-surface, var(--surface));
+  border: 1px solid var(--app-line, var(--line));
+  border-radius: 8px;
+}
+.certificate-form .form-actions { flex-wrap: wrap; }
 .certificate-actions:not(:empty) { margin-top: 10px; }
 .certificate-form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .certificate-form textarea { width: 100%; }

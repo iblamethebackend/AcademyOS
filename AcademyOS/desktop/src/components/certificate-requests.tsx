@@ -105,13 +105,15 @@ function CertificateRequests({endpoint,filters,view}:{endpoint:string;filters:Re
           {record.finance?'Finance cleared':'Finance pending'} · {record.library?'Library cleared':'Library pending'}
         </p>}
         {record.note && <p className="certificate-note">{record.note}</p>}
+        {record.classReview==='approved' && <p>Approved by class teacher</p>}
+        {record.classReviewNote && <p className="certificate-note"><strong>Class teacher’s note</strong> {record.classReviewNote}</p>}
         {record.approver && <p>{record.stage==='declined'?'Reviewed by':'Approved by'} {record.approver}{record.approverRole?', '+record.approverRole:''}</p>}
         {record.decisionNote && <p className="certificate-note">{record.decisionNote}</p>}
         <div className="certificate-actions">
           {view==='finance' && !record.finance && <button className="button" type="button" onClick={()=>open('clear_finance',record)}>Confirm fee clearance</button>}
           {view==='library' && !record.library && <button className="button" type="button" onClick={()=>open('clear_library',record)}>Confirm library clearance</button>}
           {view==='office' && record.stage==='approved' && <button className="button primary" type="button" onClick={()=>open('issue',record)}>Issue certificate</button>}
-          {view==='office' && ['clearance','approval','approved'].includes(record.stage) &&
+          {view==='office' && ['teacher_review','clearance','approval','approved'].includes(record.stage) &&
             <button className="text-button" type="button" onClick={()=>open('cancel',record)}>Cancel request</button>}
           {record.serial && <a className="button" href={query+'&print='+encodeURIComponent(record.id)} target="_blank" rel="noreferrer">
             Open {record.serial} for printing

@@ -8,14 +8,27 @@ export const certificateActions: Record<CertificateStaffView|'guardian',readonly
   principal:['approve','decline'],director:[],guardian:['request'],
 };
 export const certificateStages = {
+  teacher_review:'Awaiting class teacher review',teacher_declined:'Declined by class teacher',
   clearance:'Awaiting clearance',approval:'Awaiting approval',approved:'Ready to issue',
   declined:'Declined',issued:'Issued',cancelled:'Cancelled',
 };
 export type CertificateStage = keyof typeof certificateStages;
+export type ClassCertificateDecision = 'approved'|'declined';
+export type ClassCertificateReview = 'pending'|ClassCertificateDecision;
+export const classCertificateReviewLabels = {
+  pending:certificateStages.teacher_review,approved:'Approved by class teacher',declined:certificateStages.teacher_declined,
+};
+export type ClassCertificateQueue = {
+  records:(Pick<CertificateRecord,'id'|'kind'|'revision'|'requestedOn'|'student'|'admissionNo'|'note'> & {
+    classReview:ClassCertificateReview; classReviewNote:string|null;
+  })[];
+  hasMore:boolean;
+};
 export type CertificateRecord = {
   id:string; kind:CertificateKind; stage:CertificateStage; revision:number; requestedOn:string; issuedOn:string|null;
   student?:string; admissionNo?:string; campus?:string; serial:string|null; finance:boolean; library:boolean;
   note?:string; approver?:string|null; approverRole?:'Principal'|'Director'; decisionNote?:string|null;
+  classReview?:ClassCertificateReview|null; classReviewNote?:string|null;
 };
 export type CertificateQueue = {
   records:CertificateRecord[]; today:string; hasMore:boolean; campusMissing?:boolean; students?:{id:string;name:string;admissionNo:string}[];

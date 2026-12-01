@@ -6,6 +6,7 @@ import type { ClassTeacherOverview, DailyClassMark } from '@/lib/class-teacher';
 import { DashIcon as Icon } from '../dashboard-icons';
 import { ParentTeacherMessaging } from '../parent-teacher-messaging';
 import { StudentLeaveRequests } from '../student-leave-requests';
+import { ClassCertificateRequests } from './class-certificate-requests';
 import type { TeacherAccount } from './teacher-context';
 import { TeacherBadge, TeacherEmpty, TeacherPanel } from './teacher-ui';
 import './connected-my-class.css';
@@ -36,6 +37,7 @@ export function ConnectedMyClass({ account }: { account: TeacherAccount }) {
       </select>
     </label>}
     <StudentLeaveRequests key={selected.id+'-leave'} workspaceId={account.workspaceId} classId={selected.id}/>
+    <ClassCertificateRequests key={selected.id+'-certificates'} workspaceId={account.workspaceId} classId={selected.id}/>
     <ParentTeacherMessaging key={selected.id+'-messages'} workspaceId={account.workspaceId} classId={selected.id}/>
     <ClassOverview key={selected.id} assignment={selected} workspaceId={account.workspaceId}/>
   </div>;

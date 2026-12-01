@@ -4,13 +4,14 @@ import {academicToday,academicTimezone} from '@/lib/academic-timetable';
 import {
   certificateActions,certificateKinds,certificateRoles,certificateSerial,
   type CertificateAction,type CertificateKind,type CertificateQueue,type CertificateRecord,type CertificateStaffView,
+  type ClassCertificateQueue,type ClassCertificateReview,
 } from '@/lib/certificates';
 import {familyEmail} from '@/lib/family-portals';
 import {escapeDocumentText as escapeHtml,privatePrintDocument} from '@/lib/print-document';
 import {schoolDate,validTaskDate} from '@/lib/staff-tasks';
 import type {WorkspaceRoleConfiguration} from '@/lib/workspace-roles';
 import {workspaceIdPattern} from '@/lib/workspace-roles';
-import {academicReply} from './academic-timetable';
+import {academicReply,academicScope} from './academic-timetable';
 import {adminSupabase} from './admin';
 import {familyStorageMissing,readFamilyLinks} from './family-access';
 import {serverSupabase} from './server';
@@ -25,7 +26,7 @@ type CertificateRow = {
   id:string; campus_id:string; student_label:string; admission_number:string; kind:CertificateKind; note:string;
   status:'requested'|'approved'|'declined'|'issued'|'cancelled'; revision:number; requested_at:string;
   finance_at:string|null; library_at:string|null; approver:string|null; approver_role:'Principal'|'Director'; decision_note:string|null;
-  issued_on:string|null; serial:number|null;
+  issued_on:string|null; serial:number|null; class_review:ClassCertificateReview|null; class_review_note?:string|null;
 };
 type IssuedCertificate = {kind:CertificateKind; serial:number; issued_on:string; departure_on:string|null; approver:string; approver_role:'Principal'|'Director';
   document:{school:string;campus:string;name:string;grade:string;admissionNo:string;schoolYear:string}};
@@ -59,13 +60,78 @@ export function certificateError(error:unknown) {
   if (code==='23505') return academicReply({error:'An open request for this certificate already exists. Reload the register.'},409);
   if (code==='42501') return academicReply({error:'This request is outside your approval assignment.'},403);
   if (code==='22023' && message) return academicReply({error:message},400);
-  if (familyStorageMissing(error)) return academicReply({error:'Certificates are waiting for the school database update.'},503);
+  if (familyStorageMissing(error) || code==='42703' || code==='PGRST204')
+    return academicReply({error:'Certificates are waiting for the school database update.'},503);
   return academicReply({error:'Certificates could not be reached. Try again shortly.'},503);
 }
 
 const pageSize = 20;
 const table = ()=>adminSupabase().from('academyos_certificates');
-const fieldList = 'id,campus_id,student_label,admission_number,kind,status,revision,requested_at,finance_at,library_at,issued_on,serial';
+const fieldList = 'id,campus_id,student_label,admission_number,kind,status,revision,requested_at,finance_at,library_at,issued_on,serial,class_review';
+
+type ClassCertificateRow = Pick<CertificateRow,'id'|'student_label'|'admission_number'|'kind'|'note'|'revision'|'requested_at'> & {
+  class_review:ClassCertificateReview; class_review_note:string|null;
+};
+
+async function classCertificateScope(workspace:unknown,classId:unknown) {
+  if (typeof workspace!=='string' || !workspaceIdPattern.test(workspace) ||
+      typeof classId!=='string' || !classId || classId.length>64) {
+    return {failure:academicReply({error:'Choose a valid class.'},400)};
+  }
+  const scope = await academicScope(workspace,'teacher');
+  if (scope.failure) return {failure:scope.failure};
+  return {admin:scope.admin,state:scope.state,args:{
+    p_workspace:workspace,p_setup_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,p_class:classId,
+  }};
+}
+
+export async function readClassCertificates(request:NextRequest) {
+  const params = request.nextUrl.searchParams;
+  const page = Number(params.get('page') ?? '0');
+  const view = params.get('review') ?? 'pending';
+  if (!Number.isInteger(page) || page<0 || page>10000 || (view!=='pending' && view!=='reviewed')) {
+    return academicReply({error:'Choose a valid certificate requests page.'},400);
+  }
+  try {
+    const scope = await classCertificateScope(params.get('workspaceId'),params.get('classId'));
+    if (scope.failure) return scope.failure;
+    const {data,error} = await scope.admin.rpc('academyos_read_class_certificates',{
+      ...scope.args,p_reviewed:view==='reviewed',p_page:page,
+    });
+    if (error) return certificateError(error);
+    const query = data as {records:ClassCertificateRow[]; hasMore:boolean};
+    const zone = academicTimezone(scope.state);
+    const result:ClassCertificateQueue = {hasMore:query.hasMore,records:query.records.map(row=>({
+      id:row.id,kind:row.kind,revision:row.revision,student:row.student_label,admissionNo:row.admission_number,
+      requestedOn:schoolDate(zone,new Date(row.requested_at)),note:row.note,
+      classReview:row.class_review,classReviewNote:row.class_review_note,
+    }))};
+    return academicReply(result);
+  } catch (error) {
+    return certificateError(error);
+  }
+}
+
+export async function reviewClassCertificate(request:NextRequest) {
+  const {workspaceId,classId,id,revision,decision,note} = (await request.json().catch(()=>null)) ?? {};
+  const text = typeof note==='string' ? note.trim() : '';
+  if (typeof id!=='string' || !workspaceIdPattern.test(id) ||
+      !Number.isInteger(revision) || revision<1 || revision>2147483646 ||
+      (decision!=='approved' && decision!=='declined') || (note!=null && typeof note!=='string') ||
+      text.length>300 || text.includes('\0')) {
+    return academicReply({error:'Choose a valid decision and keep the note within 300 characters.'},400);
+  }
+  try {
+    const scope = await classCertificateScope(workspaceId,classId);
+    if (scope.failure) return scope.failure;
+    const {error} = await scope.admin.rpc('academyos_review_class_certificate',{
+      ...scope.args,p_id:id,p_revision:revision,p_decision:decision,p_note:text || null,
+    });
+    return error ? certificateError(error) : academicReply({saved:true});
+  } catch (error) {
+    return certificateError(error);
+  }
+}
 
 export async function readCertificateQueue(request:NextRequest,scope:CertificateScope) {
   const params = request.nextUrl.searchParams;
@@ -95,12 +161,14 @@ export async function readCertificateQueue(request:NextRequest,scope:Certificate
     ...(scope.view==='office' ? {students:scope.state.students.map(({id,name,admissionNo})=>({id,name,admissionNo}))} : {}),
   };
   if (scope.campusIds?.length===0) return academicReply({...result,campusMissing:true});
-  let query = table().select(fieldList+(scope.view==='office'||scope.view==='principal'?',note,approver,approver_role,decision_note':scope.guardian?',decision_note':''))
+  let query = table().select(fieldList+(scope.view==='office'||scope.view==='principal'
+    ?',note,approver,approver_role,decision_note,class_review_note':scope.guardian?',decision_note,class_review_note':''))
     .eq('workspace_id',scope.workspace);
   if (scope.guardian) query = query.eq('student_id',scope.guardian.student);
   if (scope.campusIds) query = query.in('campus_id',scope.campusIds);
   if (scope.view==='finance') query = query.eq('status','requested').is('finance_at',null);
   if (scope.view==='library') query = query.eq('status','requested').is('library_at',null);
+  if (scope.view==='finance' || scope.view==='library') query = query.or('class_review.is.null,class_review.eq.approved');
   const {data,error} = await query.order('requested_at',{ascending:false}).order('id',{ascending:false})
     .range(page*pageSize,page*pageSize+pageSize);
   if (error) throw error;
@@ -109,7 +177,9 @@ export async function readCertificateQueue(request:NextRequest,scope:Certificate
   result.hasMore = records.length>pageSize;
   result.records = records.slice(0,pageSize).map((row):CertificateRecord=>({
     id:row.id,kind:row.kind,revision:row.revision,
-    stage:row.status==='requested' ? row.finance_at&&row.library_at?'approval':'clearance' : row.status,
+    stage:row.class_review==='declined' ? 'teacher_declined' : row.status!=='requested' ? row.status
+      : row.class_review==='pending' ? 'teacher_review' : row.finance_at&&row.library_at?'approval':'clearance',
+    classReview:row.class_review,classReviewNote:row.class_review_note,
     ...(scope.guardian ? {} : {student:row.student_label,admissionNo:row.admission_number,
       campus:scope.state.campuses.find(campus=>campus.id===row.campus_id)?.name}),
     requestedOn:schoolDate(zone,new Date(row.requested_at)),issuedOn:row.issued_on,
