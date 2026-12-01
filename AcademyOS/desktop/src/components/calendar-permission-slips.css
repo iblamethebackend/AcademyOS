@@ -1,0 +1,31 @@
+.permission-slip-panel,.permission-slip-dialog { overflow-wrap: anywhere; }
+.permission-slip-body { display: grid; gap: 14px; }
+.permission-slip-body .field { margin: 0; min-width: 0; }
+.permission-slip-body .field :is(input,textarea) { width: 100%; min-width: 0; font-size: 1rem; }
+.permission-slip-heading,.permission-slip-actions,.permission-slip-dialog .form-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+}
+.permission-slip-heading { justify-content: space-between; }
+.permission-slip-summary { display: grid; gap: 2px; }
+.permission-slip-summary p,.permission-slip-heading p { color: var(--app-muted, var(--muted)); }
+.permission-slip-list { margin: 0; padding: 0; list-style: none; }
+.permission-slip-list > li { padding-block: 10px; border-block-start: 1px solid var(--app-line, var(--line)); }
+dialog.modal.permission-slip-dialog .modal-head h2,
+dialog.modal.permission-slip-dialog .permission-slip-instructions { color: var(--app-text, var(--ink)); }
+.permission-slip-instructions { white-space: pre-wrap; }
+.permission-slip-classes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 4px 12px;
+  min-width: 0;
+  max-block-size: 13rem;
+  overflow: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--app-line, var(--line));
+  border-radius: 8px;
+}
+.permission-slip-classes label { display: flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
+.permission-slip-classes input { margin: 0; flex-shrink: 0; }

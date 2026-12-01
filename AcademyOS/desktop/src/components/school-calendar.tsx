@@ -4,6 +4,7 @@ import {useEffect,useId,useRef,useState,type FormEvent} from 'react';
 import {ChevronLeft,ChevronRight,Plus} from 'lucide-react';
 import {shiftSchoolDate} from '@/lib/academic-timetable';
 import type {CalendarExam} from '@/lib/exam-datesheets';
+import {CalendarPermissionSlipDialog} from './calendar-permission-slips';
 import type {CalendarMeeting} from '@/lib/parent-teacher-meetings';
 import {firstCalendarMonth,lastCalendarMonth,parseCalendarEvent,schoolCalendarKinds,
   type CalendarEventInput,type SchoolCalendarData,type SchoolCalendarEvent} from '@/lib/school-calendar';
@@ -64,6 +65,7 @@ export function SchoolCalendar({workspaceId,manage,link,refresh}:CalendarProps) 
   const [month,setMonth]=useState<string>();
   const [selectedDate,setSelectedDate]=useState<string>();
   const [editor,setEditor]=useState<Editor>();
+  const [permissionEvent,setPermissionEvent]=useState<SchoolCalendarEvent>();
   const [timed,setTimed]=useState(false);
   const [confirmCancel,setConfirmCancel]=useState(false);
   const [busy,setBusy]=useState(false);
@@ -211,6 +213,11 @@ export function SchoolCalendar({workspaceId,manage,link,refresh}:CalendarProps) 
                 <Badge tone="neutral">{item.label}</Badge>
                 {manage&&item.event&&<button className="button" type="button" aria-label={'Edit '+item.title}
                   onClick={event=>openEditor(event.currentTarget,item.event)}>Edit</button>}
+                {manage&&item.event?.kind==='event'&&<button className="button" type="button"
+                  aria-label={'Permission slip for '+item.title} onClick={event=>{
+                    trigger.current=event.currentTarget;
+                    setPermissionEvent(item.event);
+                  }}>Permission slip</button>}
               </div>
             </li>)}</ul>
           </li>)}
@@ -218,6 +225,8 @@ export function SchoolCalendar({workspaceId,manage,link,refresh}:CalendarProps) 
         {(data.events.some(event=>event.startsAt)||!!data.exams?.length||!!data.meetings?.length)&&<small className="school-calendar-zone">Times shown in {data.timezone.replaceAll('_',' ')}.</small>}
       </div>
     </div>}
+    {permissionEvent&&workspaceId&&manage&&<CalendarPermissionSlipDialog workspaceId={workspaceId} event={permissionEvent.id}
+      title={permissionEvent.title} returnFocus={trigger} onClose={()=>setPermissionEvent(undefined)}/>}
     {editor&&data&&<Modal title={editor.revision?'Edit event':'Add event'} eyebrow="" className="school-calendar-dialog"
       closeOnBackdrop={!busy} returnFocus={trigger} onClose={closeEditor}>
       <form className="modal-body school-calendar-form" onSubmit={submit}>
