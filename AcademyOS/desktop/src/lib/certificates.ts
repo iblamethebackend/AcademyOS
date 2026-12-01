@@ -1,4 +1,8 @@
-export const certificateKinds = {transfer:'Transfer certificate',bonafide:'Bonafide certificate'};
+export const certificateKinds = {
+  transfer:'Transfer certificate',
+  bonafide:'Bonafide certificate',
+  character:'Character certificate',
+};
 export type CertificateKind = keyof typeof certificateKinds;
 export const certificateRoles = {office:'Front office',finance:'Finance',library:'Library',principal:'Principal',director:'Director'};
 export type CertificateStaffView = keyof typeof certificateRoles;
@@ -34,6 +38,12 @@ export type CertificateQueue = {
   records:CertificateRecord[]; today:string; hasMore:boolean; campusMissing?:boolean; students?:{id:string;name:string;admissionNo:string}[];
 };
 
+const certificateSerialPrefixes: Record<CertificateKind,string> = {
+  transfer:'TC-',
+  bonafide:'BF-',
+  character:'CC-',
+};
+
 export function certificateSerial(kind:CertificateKind,serial:number) {
-  return (kind==='transfer'?'TC-':'BF-') + String(serial).padStart(6,'0');
+  return certificateSerialPrefixes[kind] + String(serial).padStart(6,'0');
 }

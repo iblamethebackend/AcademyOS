@@ -213,13 +213,18 @@ export async function writeCertificate(scope:CertificateScope,body:Record<string
   return error ? certificateError(error) : academicReply({saved:true});
 }
 
+const certificateDescriptions: Record<CertificateKind,string> = {
+  transfer:'This certifies that the student shown below attended this school and left on the date recorded.',
+  bonafide:'This certifies that the student shown below is enrolled at this school for the academic year stated.',
+  character:'This certifies that, according to the school’s records, the student named below demonstrated good conduct during their time at this school.',
+};
+
 function printCertificate(record:IssuedCertificate) {
   const {school,campus,name,grade,admissionNo,schoolYear} = record.document;
   const title = certificateKinds[record.kind];
   const serial = certificateSerial(record.kind,record.serial);
   const leaving = record.departure_on ? '<dt>Leaving date</dt><dd>'+escapeHtml(record.departure_on)+'</dd>' : '';
-  const description = record.kind==='transfer' ? 'This certifies that the student shown below attended this school and left on the date recorded.'
-    : 'This certifies that the student shown below is enrolled at this school for the academic year stated.';
+  const description = certificateDescriptions[record.kind];
   return privatePrintDocument(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
   <title>${title} · ${serial}</title><style>
   body{margin:0 auto;padding:28px;max-width:720px;font:16px/1.55 system-ui,sans-serif;color:#18181b}

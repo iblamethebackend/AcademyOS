@@ -97,6 +97,7 @@ async function check() {
     await write(31,0,'office','request',{studentId:'sam',kind:'bonafide'});
     await db.exec('reset role');
     await db.exec(migration('20261203170000_class_teacher_certificate_review'));
+    await db.exec(migration('20261203220000_character_certificates'));
     await db.exec('set role service_role');
     assert.equal((await row(30)).class_review,null);
     assert.equal((await row(30)).revision,2);
@@ -163,6 +164,53 @@ async function check() {
     assert.equal((await row(34)).status,'issued');
     assert.equal((await row(34)).serial,2);
 
+    const characterRequest = {...parentRequest,kind:'character'};
+    await deny(write(38,0,'guardian','request',characterRequest,foreign),'22023',/linked to your account/);
+    await write(38,0,'guardian','request',{...characterRequest,studentId:'sam'});
+    await write(38,0,'guardian','request',characterRequest);
+    assert.equal((await row(38)).student_id,'nina');
+    await deny(write(39,0,'office','request',{studentId:'nina',kind:'character'}),'23505');
+    await write(39,0,'office','request',{studentId:'kai',kind:'character'});
+    assert.equal((await row(39)).class_review,'pending');
+    assert.equal((await read()).records[0].kind,'character');
+    await deny(review(otherScope,38,1,'approved'),'42501');
+    await deny(write(38,1,'office','issue'),'22023',classRequired);
+    await review(primaryScope,38,1,'approved');
+    await deny(write(38,2,'principal','approve'),'22023',/unavailable/);
+
+    const fee = (id,action,values) => rpc('write_fee',[school,1,finance,uuid(id),action,values]);
+    await fee(40,'charge',{studentId:'nina',title:'Library service fee',amount:50,dueOn:'2026-12-01'});
+    await deny(write(38,2,'finance','clear_finance'),'22023',/outstanding fee balance/);
+    await fee(41,'receipt',{chargeId:uuid(40),amount:50,method:'cash',reference:''});
+    await write(38,2,'finance','clear_finance');
+
+    const circulation = (id,action,values={}) =>
+      rpc('update_library',[school,1,library,action,uuid(id),'2026-12-01',values]);
+    await circulation(42,'add_book',{title:'Library test book'});
+    await circulation(43,'add_copy',{bookId:uuid(42),code:'CHAR-01'});
+    const checkout = {copyId:uuid(43),studentId:'nina',dueOn:'2026-12-10'};
+    await circulation(44,'checkout',checkout);
+    await deny(write(38,3,'library','clear_library'),'22023',/open library loans/);
+    await circulation(44,'return');
+    await write(38,3,'library','clear_library');
+    const characterApproval = (await pendingLeadership()).items.find(item=>item.id===uuid(38));
+    assert.equal(characterApproval?.title,'Character certificate');
+    await deny(write(38,4,'office','issue'),'22023',/unavailable/);
+    await write(38,4,'principal','approve');
+    const history = await rpc('approvals_inbox',[school,1,principal,'Principal','principal','history',0]);
+    assert.equal(history.items.find(item=>item.targetId===uuid(38))?.title,'Character certificate');
+
+    await circulation(45,'checkout',checkout);
+    await deny(write(38,5,'office','issue'),'22023',/open library loans/);
+    await circulation(45,'return');
+    await write(38,5,'office','issue');
+    await deny(write(38,5,'office','issue'),'40001');
+    const character = await row(38);
+    assert.equal(character.status,'issued');
+    assert.equal(character.serial,3);
+    assert.equal(character.departure_on,null);
+    assert.equal(character.document.admissionNo,'A1');
+
     await db.exec('set role authenticated');
     await deny(read(),'42501');
     await deny(review(primaryScope,33,2,'approved'),'42501');
@@ -176,10 +224,10 @@ async function check() {
     await db.exec('set role service_role');
     await deny(read(),'40001');
     await deny(read([school,2,teacher,'teacher','6a']),'42501');
-    assert.deepEqual((await read([school,2,otherTeacher,'other','6a'],true)).records.map(item=>item.id),[uuid(33),uuid(31)]);
+    assert.deepEqual((await read([school,2,otherTeacher,'other','6a'],true)).records.map(item=>item.id),[uuid(38),uuid(33),uuid(31)]);
     assert.deepEqual((await read([school,2,otherTeacher,'other','7a'],true)).records,[]);
     await deny(review([school,2,otherTeacher,'other','7a'],34,1,'approved'),'42501');
-    console.log('Certificate review, scope, legacy clearance, final approval and issuance regressions passed.');
+    console.log('Certificate review, scope, legacy clearance, final approval, issuance and character-certificate regressions passed.');
   } finally {
     await db.close();
   }
