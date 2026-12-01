@@ -11,6 +11,7 @@ import {DemoSignOut} from '@/components/demo-session-gate';
 import {StaffWorkspaceFrame} from '@/components/staff-workspace-frame';
 import {PeriodSubstitutions} from '@/components/period-substitutions';
 import {FrontOfficeAuthorisedPickup} from '@/components/authorised-pickup';
+import {OfficeVisitorLog} from '@/components/office-visitor-log';
 import {AdmissionsBoard} from '@/components/admissions-board';
 import {FinanceLedger} from '@/components/fee-ledger';
 import {StaffCertificates} from '@/components/certificate-requests';
@@ -167,7 +168,8 @@ export default async function Page(){
   ...(certificates?[{id:'certificates',label:'Certificates',href:'#staff-certificates',icon:'file'}]:[]),
   ...(reports?[{id:'report-cards',label:reports==='exams'?'Report cards':'Campus report cards',href:'#staff-report-cards',icon:'chart'}]:[]),
   ...(admissions?[{id:'admissions',label:'Admissions',href:'#staff-admissions',icon:'addperson'}]:[]),
-  ...(office?[{id:'authorised-pickup',label:'Authorised pickup',href:'#staff-authorised-pickup',icon:'people'},
+  ...(office?[{id:'visitors',label:'Visitor log',href:'#staff-visitors',icon:'people'},
+    {id:'authorised-pickup',label:'Authorised pickup',href:'#staff-authorised-pickup',icon:'people'},
     {id:'substitutions',label:'Substitutions',href:'#period-substitutions',icon:'calendar'}]:[]),
   {id:'work',label:'Assigned work',href:'#assigned-work',icon:'file'},
   {id:'directory',label:'School directory',href:'#school-directory',icon:'people'},
@@ -182,6 +184,7 @@ export default async function Page(){
   {account.hasCustomDepartment&&<CustomDepartmentWorkspace key={account.workspaceId} workspaceId={account.workspaceId}/>}
   {principal&&<><MedicalRoomSummary workspaceId={account.workspaceId} audience="principal"/><CounsellingLeadershipTrends workspaceId={account.workspaceId} audience="principal"/><TransportIncidentAlerts workspaceId={account.workspaceId} audience="principal"/><TransportIncidentInbox workspaceId={account.workspaceId} audience="principal"/><ApprovalsInbox workspaceId={account.workspaceId} view="principal"/><StorePurchases workspaceId={account.workspaceId} view="principal"/></>}
   {(office||principal)&&<FamilyNoticeApprovalPanel workspaceId={account.workspaceId} view={office?'office':'principal'}/>}
+  {office&&<OfficeVisitorLog key={'visitors-'+account.workspaceId} workspaceId={account.workspaceId}/>}
   {office&&<FrontOfficeAuthorisedPickup key={'pickup-'+account.workspaceId} workspaceId={account.workspaceId}/>}
   {admissions&&<AdmissionsBoard workspaceId={account.workspaceId}/>}
   {finance&&<><FinanceLedger workspaceId={account.workspaceId}/><StorePurchases workspaceId={account.workspaceId} view="finance"/></>}
