@@ -87,7 +87,7 @@ export async function staffAccount(userId: string, slug?: string, workspaceId?: 
       hasCustomTools(state.departments?.find(item=>item.id===member.departmentId)),
     academicYear: state.academic.name,
     campuses: staffCampuses(state,member.id)
-      .map(campus => ({ name: campus.name, city: campus.city })),
+      .map(campus => ({ id: campus.id, name: campus.name, city: campus.city })),
     classes: classes.map(({ schoolClass, role: teachingRole, subjects, students }) => ({
       id: schoolClass.id, name: schoolClassName(schoolClass), grade: schoolClass.grade, section: schoolClass.section,
       room: schoolClass.room || '', campus: state.campuses.find(campus => campus.id === schoolClass.campusId)?.name || '',

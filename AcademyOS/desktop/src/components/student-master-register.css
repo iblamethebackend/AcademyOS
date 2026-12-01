@@ -1,0 +1,28 @@
+.student-register,.student-register-detail { min-width: 0; overflow-wrap: anywhere; }
+.student-register h2 { margin-block: 0 12px; }
+.student-register-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
+.student-register-controls .field { flex: 1 1 14rem; min-width: 0; margin: 0; }
+.student-register-controls form { flex: 1 1 24rem; }
+.student-register-controls input,.student-register-controls select { min-width: 0; width: 100%; }
+.student-register-list { list-style: none; padding: 0; margin-block: 12px; }
+.student-register-list li {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+  gap: 8px 16px; padding-block: 12px; border-block-start: 1px solid var(--line);
+}
+.student-register-list li > div { min-width: 0; }
+.student-register-meta { display: block; color: var(--muted); font-size: .875rem; }
+.student-register-numbers { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; }
+.student-register-numbers dt { color: var(--muted); font-size: .813rem; }
+.student-register-numbers dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; font-weight: 550; }
+.student-register-detail > .student-register-numbers { margin-block: 12px; }
+.student-register-detail section { border-block-start: 1px solid var(--line); margin-block-start: 16px; padding-block-start: 12px; }
+.student-register-detail section h3 { margin: 0 0 8px; font-size: 1rem; }
+.student-register-picker { margin-block-start: 12px; }
+.student-register-picker > .student-register-controls:last-child { margin-block-start: 12px; }
+:is(.student-register,.student-register-detail) :is(button,input,select):focus-visible {
+  outline: 2px solid var(--app-accent); outline-offset: 2px;
+}
+@media (max-width: 580px) {
+  :is(.student-register,.student-register-detail) :is(button,input,select) { min-height: 44px; }
+  :is(.student-register,.student-register-detail) :is(input,select) { font-size: 16px; }
+}

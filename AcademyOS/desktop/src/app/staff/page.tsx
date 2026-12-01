@@ -14,6 +14,7 @@ import {FrontOfficeAuthorisedPickup} from '@/components/authorised-pickup';
 import {OfficeVisitorLog} from '@/components/office-visitor-log';
 import {FrontOfficeMailRegister} from '@/components/front-office-mail-register';
 import {AdmissionsBoard} from '@/components/admissions-board';
+import {StudentMasterRegister} from '@/components/student-master-register';
 import {FinanceLedger} from '@/components/fee-ledger';
 import {StaffCertificates} from '@/components/certificate-requests';
 import {StaffReportCards} from '@/components/report-cards';
@@ -168,7 +169,8 @@ export default async function Page(){
     {id:'facilities-assets',label:'Asset register & service',href:'#facilities-assets',icon:'grid'}]:[]),
   ...(certificates?[{id:'certificates',label:'Certificates',href:'#staff-certificates',icon:'file'}]:[]),
   ...(reports?[{id:'report-cards',label:reports==='exams'?'Report cards':'Campus report cards',href:'#staff-report-cards',icon:'chart'}]:[]),
-  ...(admissions?[{id:'admissions',label:'Admissions',href:'#staff-admissions',icon:'addperson'}]:[]),
+  ...(admissions?[{id:'admissions',label:'Admissions',href:'#staff-admissions',icon:'addperson'},
+    {id:'student-master-register',label:'Student Master Register',href:'#student-master-register',icon:'people'}]:[]),
   ...(office?[{id:'visitors',label:'Visitor log',href:'#staff-visitors',icon:'people'},
     {id:'mail-register',label:'Inward and dispatch',href:'#staff-mail-register',icon:'file'},
     {id:'authorised-pickup',label:'Authorised pickup',href:'#staff-authorised-pickup',icon:'people'},
@@ -189,7 +191,8 @@ export default async function Page(){
   {office&&<OfficeVisitorLog key={'visitors-'+account.workspaceId} workspaceId={account.workspaceId}/>}
   {office&&<FrontOfficeMailRegister key={'mail-'+account.workspaceId} workspaceId={account.workspaceId}/>}
   {office&&<FrontOfficeAuthorisedPickup key={'pickup-'+account.workspaceId} workspaceId={account.workspaceId}/>}
-  {admissions&&<AdmissionsBoard workspaceId={account.workspaceId}/>}
+  {admissions&&<><AdmissionsBoard workspaceId={account.workspaceId}/>
+    <StudentMasterRegister key={account.workspaceId} workspaceId={account.workspaceId} campuses={account.campuses}/></>}
   {finance&&<><FinanceLedger workspaceId={account.workspaceId}/><StorePurchases workspaceId={account.workspaceId} view="finance"/></>}
   {library&&<LibraryCirculation workspaceId={account.workspaceId}/>}
   {labs&&<ScienceLabs key={account.workspaceId} workspaceId={account.workspaceId}/>}
