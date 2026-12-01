@@ -1,5 +1,5 @@
 import 'server-only';
-import {approvalActions,approvalReasonRequired,approvalRoles,type ApprovalAction,type ApprovalView,type ApprovalWorkflow} from '@/lib/approvals';
+import {approvalActions,approvalReasonRequired,approvalRoles,type ApprovalAction,type ApprovalView,type ReviewWorkflow} from '@/lib/approvals';
 import {academicToday} from '@/lib/academic-timetable';
 import {workspaceIdPattern,type WorkspaceRoleConfiguration} from '@/lib/workspace-roles';
 import {academicReply} from './academic-timetable';
@@ -30,7 +30,7 @@ export function approvalError(error:unknown) {
   return academicReply({error:'Approvals could not be reached. Try again shortly.'},503);
 }
 
-export async function decideApproval(scope:ApprovalScope,body:Record<string,unknown>,workflow:ApprovalWorkflow) {
+export async function decideApproval(scope:ApprovalScope,body:Record<string,unknown>,workflow:ReviewWorkflow) {
   const {id,revision,action} = body;
   const actions:readonly ApprovalAction[] = approvalActions[workflow];
   if (typeof id!=='string' || !workspaceIdPattern.test(id) || !Number.isInteger(revision) || typeof revision!=='number' ||
@@ -39,11 +39,15 @@ export async function decideApproval(scope:ApprovalScope,body:Record<string,unkn
   const note = typeof body.note==='string' ? body.note.trim() : '';
   if (note.length>300 || note.includes('\0') || (approvalReasonRequired(action as ApprovalAction)&&note.length<5))
     return academicReply({error:'Enter a brief reason between 5 and 300 characters.'},400);
-  const fn = workflow==='certificate'?'academyos_update_certificate':'academyos_update_report_run';
-  const {error} = await adminSupabase().rpc(fn,{
+  const args = {
     p_workspace:scope.workspaceId,p_setup_revision:scope.revision,p_id:id,p_revision:revision,
     p_actor:scope.userId,p_member:scope.memberId,p_role:approvalRoles[scope.view],p_action:action,
-    p_values:{note,reason:note,today:academicToday(scope.state)},
-  });
+  };
+  const admin = adminSupabase();
+  const {error} = workflow==='admission_offer'
+    ? await admin.rpc('academyos_decide_admission_offer',{...args,p_note:note})
+    : await admin.rpc(workflow==='certificate'?'academyos_update_certificate':'academyos_update_report_run',{
+      ...args,p_values:{note,reason:note,today:academicToday(scope.state)},
+    });
   return error ? approvalError(error) : academicReply({saved:true});
 }

@@ -12,6 +12,7 @@ const config:NextConfig={
  serverExternalPackages:['pdfkit'],
  outputFileTracingIncludes:{
   '/api/staff/hr/payslips':['./src/lib/fonts/NotoSansDevanagari.ttf'],
+  '/api/staff/admissions/offers':['./src/lib/fonts/NotoSansDevanagari.ttf'],
  },
  env:{NEXT_PUBLIC_APP_VERSION:appVersion},
  async headers() {

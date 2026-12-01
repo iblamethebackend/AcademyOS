@@ -7,22 +7,28 @@ import {
   type Admission,type AdmissionAppointmentKind,type AdmissionAppointmentQueue,type AdmissionBoard,
   type AdmissionResponseMetrics,type AdmissionSeatCategory,type AdmissionSection,type AdmissionSummary,
 } from '@/lib/admissions';
+import {admissionOfferNumber,admissionOffersPath,type AdmissionOfferRegister as OfferRegister} from '@/lib/admission-offers';
 import {dateLabel} from '@/lib/teacher/model';
 import {Field,Modal} from './ui';
 import {
   AdmissionAppointmentForm,AdmissionsAppointments,AppointmentTime,type AppointmentEdit,type AppointmentPeriod,
 } from './admissions-appointments';
+import {AdmissionOfferForm,AdmissionOfferRegister,OfferPdfLink,type OfferEdit} from './admission-offers';
 import {AdmissionsSeatMatrix} from './admissions-seat-matrix';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './admissions-board.css';
 
 const path = '/api/staff/admissions';
 const advance = {
-  enquiry:'Mark applied',applied:'',interaction:'Record offer',offered:'Verify fee receipt',fee_verified:'Enroll student',
+  enquiry:'Mark applied',applied:'',interaction:'',offered:'Verify fee receipt',fee_verified:'Enroll student',
   admitted:'',withdrawn:'',
 };
 type ApplicationEdit = {action:'create';id:string} | {action:'advance'|'documents'|'first_response'|'follow_up'|'withdraw';record:Admission};
-type Edit = ApplicationEdit | AppointmentEdit;
+type Edit = ApplicationEdit | AppointmentEdit | OfferEdit;
+
+function isOfferEdit(edit:Edit): edit is OfferEdit {
+  return edit.action==='issue_offer' || edit.action==='request_offer_exception';
+}
 
 function isAppointmentEdit(edit:Edit): edit is AppointmentEdit {
   return edit.action==='schedule_appointment' || edit.action==='record_appointment_outcome';
@@ -66,6 +72,8 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
   const [page,setPage] = useState(0);
   const [appointmentPeriod,setAppointmentPeriod] = useState<AppointmentPeriod>('upcoming');
   const [appointmentPage,setAppointmentPage] = useState(0);
+  const [registerOpen,setRegisterOpen] = useState(false);
+  const [registerPage,setRegisterPage] = useState(0);
   const [edit,setEdit] = useState<Edit>();
   const [error,setError] = useState('');
   const [message,setMessage] = useState('');
@@ -76,6 +84,9 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
   const queue = useAcademicResource<AdmissionAppointmentQueue>(path+'?'+new URLSearchParams({
     workspaceId,view:'appointments',period:appointmentPeriod,page:String(appointmentPage),
   }));
+  const register = useAcademicResource<OfferRegister>(registerOpen
+    ? admissionOffersPath+'?'+new URLSearchParams({workspaceId,page:String(registerPage)})
+    : undefined);
   const data = resource.data;
 
   function choose(next?: Edit) {
@@ -94,14 +105,19 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
     const values = Object.fromEntries(new FormData(event.currentTarget));
     if (appointmentAction && edit.appointment) values.appointmentId=edit.appointment.id;
     try {
-      await academicRequest(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-        workspaceId,action:edit.action,id:creating ? edit.id : edit.record.id,revision:creating ? 0 : edit.record.revision,values,
-      })});
+      const offerAction = isOfferEdit(edit);
+      const action = edit.action==='issue_offer'?'issue':edit.action==='request_offer_exception'?'request_exception':edit.action;
+      await academicRequest(offerAction?admissionOffersPath:path,{
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+          workspaceId,action,id:creating?edit.id:edit.record.id,revision:creating?0:edit.record.revision,values,
+        }),
+      });
       setEdit(undefined);
       if (creating) {setPage(0);setStage('');}
       else if (page && data?.records.length===1 && stage && stage!=='new_today') {
         const leavesFilter = edit.action==='withdraw' ||
           appointmentAction && stage==='applied' && edit.record.stage==='applied' ||
+          edit.action==='issue_offer' && stage==='interaction' ||
           edit.action==='advance' && (stage!=='follow_ups_due' || edit.record.stage==='fee_verified') ||
           edit.action==='first_response' && stage==='overdue_enquiries' ||
           edit.action==='follow_up' && stage==='follow_ups_due' &&
@@ -109,9 +125,12 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
         if (leavesFilter) setPage(page-1);
       }
       if (appointmentAction) setAppointmentPage(0);
+      if (edit.action==='issue_offer') {setRegisterPage(0);register.reload()}
       setMessage(creating?'Enquiry added.':edit.action==='withdraw'?'Application withdrawn.'
         :edit.action==='schedule_appointment'?edit.appointment?'Appointment rescheduled.':'Appointment scheduled.'
         :edit.action==='record_appointment_outcome'?'Outcome recorded.'
+        :edit.action==='issue_offer'?'Offer letter issued.'
+        :edit.action==='request_offer_exception'?'Offer exception sent for review.'
         :edit.action==='documents'?'Document checklist saved.':edit.action==='follow_up'?'Follow-up updated.'
         :edit.action==='first_response'?'First response logged.'
         :edit.record.stage==='fee_verified'?'Student enrolled in the selected section.':'Application updated.');
@@ -142,6 +161,8 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
       <AdmissionsCounts summary={data.summary} responseMetrics={data.responseMetrics}/>
       <AdmissionsAppointments queue={queue} timezone={data.timezone} period={appointmentPeriod} page={appointmentPage}
         onPeriod={period=>{setAppointmentPeriod(period);setAppointmentPage(0)}} onPage={setAppointmentPage} choose={choose}/>
+      <AdmissionOfferRegister workspaceId={workspaceId} open={registerOpen} onOpen={setRegisterOpen}
+        register={register} page={registerPage} onPage={setRegisterPage}/>
       <AdmissionsSeatMatrix sections={data.classes}/>
       {!data.grades.length && <p>Configure grades in the academic year before adding enquiries.</p>}
       <Field label="Filter applications"><select value={stage} onChange={event=>{setStage(event.target.value);setPage(0)}}>
@@ -154,7 +175,7 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
         </optgroup>
       </select></Field>
       {data.records.length ? <ul className="admissions-list">{data.records.map(record=><AdmissionRow key={record.id} record={record}
-        today={data.today} responseCutoff={data.responseCutoff} choose={choose}/>)}</ul>
+        workspaceId={workspaceId} today={data.today} responseCutoff={data.responseCutoff} choose={choose} refresh={resource.reload}/>)}</ul>
         : <p>{stage ? 'No applications match this filter.' : 'Add the first enquiry to start tracking admissions.'}</p>}
       {(page>0 || data.hasMore) && <div className="admissions-actions">
         <button type="button" className="button" disabled={!page} onClick={()=>setPage(page-1)}>Previous</button>
@@ -162,14 +183,16 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
         <button type="button" className="button" disabled={!data.hasMore} onClick={()=>setPage(page+1)}>Next</button>
       </div>}
     </>}
-    {edit && data && (isAppointmentEdit(edit)
+    {edit && data && (isOfferEdit(edit)
+      ? <AdmissionOfferForm edit={edit} campuses={data.campuses} {...formProps}/>
+      : isAppointmentEdit(edit)
       ? <AdmissionAppointmentForm edit={edit} timezone={data.timezone} {...formProps}/>
       : <AdmissionForm edit={edit} data={data} {...formProps}/>)}
   </section>;
 }
 
-function AdmissionRow({record,today,responseCutoff,choose}:{
-  record:Admission;today:string;responseCutoff:string;choose:(edit:Edit)=>void;
+function AdmissionRow({record,workspaceId,today,responseCutoff,choose,refresh}:{
+  record:Admission;workspaceId:string;today:string;responseCutoff:string;choose:(edit:Edit)=>void;refresh:()=>void;
 }) {
   const createdAt = Date.parse(record.created_at);
   const responseTime = record.first_response_at
@@ -178,11 +201,14 @@ function AdmissionRow({record,today,responseCutoff,choose}:{
   const overdue = record.stage==='enquiry' && !responseTime && createdAt<=Date.parse(responseCutoff);
   const missing = missingDocuments(record).length;
   const open = record.stage!=='admitted' && record.stage!=='withdrawn';
-  const canManageAppointments = record.stage==='applied' || record.stage==='interaction';
+  const offer = record.offer;
+  const appointmentsLocked = offer?.status==='pending' || offer?.status==='approved';
+  const canManageAppointments = (record.stage==='applied' || record.stage==='interaction') && !appointmentsLocked;
   const appointments = record.appointments ?? [];
   const availableKinds = (Object.keys(admissionAppointmentKinds) as AdmissionAppointmentKind[])
     .filter(kind=>!appointments.some(item=>item.kind===kind && item.outcome!=='no_show'));
   const canOffer = admissionOfferReady(appointments);
+  const needsReview = Boolean(offer) || appointments.some(item=>item.outcome==='not_recommended');
   return <li>
     <details>
       <summary><strong>{record.student_name}</strong> <span>{record.grade} · {admissionLabels[record.stage]}</span>
@@ -222,6 +248,28 @@ function AdmissionRow({record,today,responseCutoff,choose}:{
         </div>}
         {record.stage==='interaction' && !canOffer && <p>Complete at least one interview or test and record all scheduled outcomes before making an offer.</p>}
       </section>}
+      {(record.stage==='interaction' || offer?.status==='issued') && <section aria-label="Admission offer">
+        <h3 className="admissions-checklist-heading">Admission offer</h3>
+        {offer?.status==='issued' && offer.serial && <div className="admissions-actions">
+          <strong>{admissionOfferNumber(offer.serial)}</strong>
+          <OfferPdfLink workspaceId={workspaceId} admission={record.id} serial={offer.serial}/>
+        </div>}
+        {record.stage==='interaction' && offer?.status==='pending' && <div className="admissions-actions">
+          <p>Awaiting Principal or Director approval.</p>
+          <button type="button" className="text-button" onClick={refresh}>Check for a decision</button>
+        </div>}
+        {record.stage==='interaction' && canOffer && !offer && needsReview &&
+          <p>A not-recommended assessment needs approval before an offer can be issued.</p>}
+        {record.stage==='interaction' && offer?.status==='declined' && <p>Exception declined{offer.decision_note?'. '+offer.decision_note:'.'}</p>}
+        {record.stage==='interaction' && canOffer && offer?.status!=='pending' && <div className="admissions-actions">
+          {(!needsReview || offer?.status==='approved') && <button type="button" className="button primary"
+            onClick={()=>choose({action:'issue_offer',record})}>{offer?.status==='approved'?'Issue approved offer letter':'Issue offer letter'}</button>}
+          {offer?.status!=='approved' && <button type="button" className="button"
+            onClick={()=>choose({action:'request_offer_exception',record})}>
+            {offer?.status==='declined'?'Request review again':'Request exception approval'}
+          </button>}
+        </div>}
+      </section>}
       <h3 className="admissions-checklist-heading">Document checklist</h3>
       <dl className="admissions-checklist">
         {admissionDocumentKeys.map(document=>{
@@ -231,7 +279,7 @@ function AdmissionRow({record,today,responseCutoff,choose}:{
         })}
       </dl>
       {open && <div className="admissions-actions">
-        {advance[record.stage] && <button type="button" className="button primary" disabled={record.stage==='interaction' && !canOffer}
+        {advance[record.stage] && <button type="button" className="button primary"
           onClick={()=>choose({action:'advance',record})}>{advance[record.stage]}</button>}
         {!record.first_response_at && <button type="button" className="button"
           onClick={()=>choose({action:'first_response',record})}>Log first response</button>}

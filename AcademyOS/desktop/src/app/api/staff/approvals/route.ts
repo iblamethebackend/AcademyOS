@@ -1,6 +1,6 @@
 import type {NextRequest} from 'next/server';
 import {academicTimezone} from '@/lib/academic-timetable';
-import {approvalRoles,approvalTabs,approvalWorkflows,type ApprovalView} from '@/lib/approvals';
+import {approvalActions,approvalRoles,approvalTabs,type ApprovalView} from '@/lib/approvals';
 import {isSameOrigin} from '@/lib/request-origin';
 import {academicReply} from '@/lib/supabase/academic-timetable';
 import {adminSupabase} from '@/lib/supabase/admin';
@@ -35,7 +35,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body = await request.json().catch(()=>null);
   if (!approvalView(body?.view) || typeof body.workspaceId!=='string' || typeof body.workflow!=='string' ||
-      !Object.hasOwn(approvalWorkflows,body.workflow)) return academicReply({error:'Choose a valid approval.'},400);
+      !Object.hasOwn(approvalActions,body.workflow)) return academicReply({error:'Choose a valid approval.'},400);
   try {
     const access = await approvalScope(body.workspaceId,body.view);
     return access.failure ?? await decideApproval(access.scope,body,body.workflow);

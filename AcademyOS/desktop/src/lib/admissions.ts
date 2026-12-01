@@ -1,4 +1,5 @@
 import type {classSeats} from './classes';
+import type {AdmissionOfferState} from './admission-offers';
 
 export const admissionLabels = {
   enquiry:'Enquiry',applied:'Applied',interaction:'Interaction',offered:'Offered',
@@ -60,7 +61,7 @@ export function admissionOfferReady(appointments:AdmissionAppointment[]) {
 export type Admission = {
   id:string; student_name:string; guardian_name:string; guardian_email:string; grade:string; source:string;
   stage:AdmissionStage; follow_up_on:string|null; receipt_reference:string|null; admission_number:string|null; revision:number;
-  document_checklist:AdmissionDocumentChecklist; appointments:AdmissionAppointment[];
+  document_checklist:AdmissionDocumentChecklist; appointments:AdmissionAppointment[]; offer:AdmissionOfferState|null;
   created_at:string;first_response_at:string|null;first_response_channel:AdmissionResponseChannel|null;
 };
 export type AdmissionSummary = {stage:AdmissionStage; total:number; due:number}[];
@@ -71,5 +72,5 @@ export type AdmissionSection = ReturnType<typeof classSeats> & {
 export type AdmissionBoard = {
   summary:AdmissionSummary; responseMetrics:AdmissionResponseMetrics; today:string; timezone:string; responseCutoff:string;
   records:Admission[]; hasMore:boolean;
-  grades:string[]; classes:AdmissionSection[];
+  grades:string[]; classes:AdmissionSection[]; campuses:{id:string;name:string}[];
 };

@@ -86,7 +86,7 @@ export async function GET(request:NextRequest) {
     }
 
     let records = scope.admin.from('academyos_admissions')
-      .select(`id,student_name,guardian_name,guardian_email,grade,source,stage,follow_up_on,receipt_reference,admission_number,revision,document_checklist,created_at,first_response_at,first_response_channel,appointments:academyos_admission_appointments(${appointmentFields},outcome,notes)`)
+      .select(`id,student_name,guardian_name,guardian_email,grade,source,stage,follow_up_on,receipt_reference,admission_number,revision,document_checklist,created_at,first_response_at,first_response_channel,appointments:academyos_admission_appointments(${appointmentFields},outcome,notes),offer:academyos_admission_offers(status,campus_id,decision_note,serial)`)
       .eq('workspace_id',workspaceId);
     if (overdue) {
       records = records.eq('stage','enquiry').is('first_response_at',null).lte('created_at',responseCutoff);
@@ -105,8 +105,11 @@ export async function GET(request:NextRequest) {
     if (list.error) throw list.error;
     const result: AdmissionBoard = {
       summary,responseMetrics,today,timezone,responseCutoff,
-      records:(list.data ?? []).slice(0,pageSize),hasMore:(list.data?.length ?? 0)>pageSize && page<10000,
-      grades:scope.state.academic.grades,classes,
+      records:(list.data ?? []).slice(0,pageSize).map(({offer,...record})=>({
+        ...record,offer:Array.isArray(offer) ? offer[0] ?? null : offer ?? null,
+      })),
+      hasMore:(list.data?.length ?? 0)>pageSize && page<10000,
+      grades:scope.state.academic.grades,classes,campuses:scope.state.campuses.map(({id,name})=>({id,name})),
     };
     return academicReply(result);
   } catch (error) {

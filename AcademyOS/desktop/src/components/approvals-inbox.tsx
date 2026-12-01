@@ -1,7 +1,7 @@
 'use client';
 
 import {useState,type FormEvent} from 'react';
-import {approvalActionLabels,approvalHistoryLabels,approvalReasonRequired,approvalTabs,approvalWorkflows,
+import {approvalActionLabels,approvalHistoryLabels,approvalReasonRequired,approvalTabs,
   type ApprovalAction,type ApprovalItem,type ApprovalQueue,type ApprovalTab,type ApprovalView} from '@/lib/approvals';
 import {StaffPreview} from './report-cards';
 import {Badge,Field,Modal} from './ui';
@@ -13,6 +13,12 @@ const savedMessages:Record<ApprovalAction,string> = {
   approve:'Certificate approved.',decline:'Certificate declined.',publish:'Report cards published.',
   return:'Report cards returned for changes.',withdraw:'Report cards withdrawn.',
 };
+
+function decisionLabel(item:ApprovalItem,action:ApprovalAction) {
+  return item.workflow==='admission_offer' && (action==='approve'||action==='decline')
+    ? action==='approve'?'Approve offer exception':'Decline offer exception'
+    : approvalActionLabels[action];
+}
 
 export function ApprovalsInbox({workspaceId,view,pendingPage}:{
   workspaceId:string;
@@ -50,7 +56,10 @@ export function ApprovalsInbox({workspaceId,view,pendingPage}:{
       await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         workspaceId,view,id:item.targetId ?? item.id,workflow:item.workflow,revision:item.revision,action,note,
       })});
-      setEditor(undefined);setPreview('');setMessage(savedMessages[action]);
+      setEditor(undefined);setPreview('');
+      setMessage(item.workflow==='admission_offer'
+        ? action==='approve'?'Offer exception approved.':'Offer exception declined.'
+        : savedMessages[action]);
       if (page) setPage(0);
       resource.reload();
       if (pendingPage && !shared) pendingPage.reload();
@@ -91,8 +100,8 @@ export function ApprovalsInbox({workspaceId,view,pendingPage}:{
                 <button type="button" className="button primary" onClick={()=>open(item,'publish')}>Publish report cards</button>
                 <button type="button" className="button" onClick={()=>open(item,'return')}>Return for changes</button>
               </> : <>
-                <button type="button" className="button primary" onClick={()=>open(item,'approve')}>Approve certificate</button>
-                <button type="button" className="button" onClick={()=>open(item,'decline')}>Decline certificate</button>
+                <button type="button" className="button primary" onClick={()=>open(item,'approve')}>{decisionLabel(item,'approve')}</button>
+                <button type="button" className="button" onClick={()=>open(item,'decline')}>{decisionLabel(item,'decline')}</button>
               </>}
             </div>}
             {isHistory && item.canWithdraw && item.targetId && item.revision!==null &&
@@ -110,15 +119,17 @@ export function ApprovalsInbox({workspaceId,view,pendingPage}:{
         <button type="button" className="button" disabled={!inbox.hasMore||page===10000||resource.loading} onClick={()=>change(tab,page+1)}>Next</button>
       </div>}
     </>}
-    {editor && <Modal title={approvalActionLabels[editor.action]} eyebrow="" onClose={()=>{if (!busy) setEditor(undefined)}} closeOnBackdrop={!busy}>
+    {editor && <Modal title={decisionLabel(editor.item,editor.action)} eyebrow="" onClose={()=>{if (!busy) setEditor(undefined)}} closeOnBackdrop={!busy}>
       <form className="modal-body approval-form" onSubmit={save}>
         <fieldset disabled={busy}>
           <p><strong>{editor.item.title}</strong> · {editor.item.subject}</p>
-          {editor.action==='approve' && <p>Front Office can issue the numbered certificate after approval.</p>}
+          {editor.action==='approve' && <p>{editor.item.workflow==='admission_offer'
+            ? 'Admissions can issue the numbered offer letter after approval.'
+            : 'Front Office can issue the numbered certificate after approval.'}</p>}
           {editor.action==='publish' && <p>Linked students and guardians will be able to view and print their report cards.</p>}
           {editor.action==='return' && <p>Examinations can prepare a replacement draft after reviewing your feedback.</p>}
           {editor.action==='withdraw' && <p>The report cards will be removed from family portals and kept in the school’s history.</p>}
-          {approvalReasonRequired(editor.action) && <Field label={editor.action==='decline'?'Reason for the family'
+          {approvalReasonRequired(editor.action) && <Field label={editor.action==='decline'?editor.item.workflow==='admission_offer'?'Reason for Admissions':'Reason for the family'
             : editor.action==='return'?'Changes for Examinations':'Reason for withdrawal'}>
             <textarea name="note" rows={3} minLength={5} maxLength={300} required/>
           </Field>}
@@ -126,7 +137,7 @@ export function ApprovalsInbox({workspaceId,view,pendingPage}:{
         {error && <p className="error" role="alert">{error}</p>}
         <div className="form-actions">
           <button className="button" type="button" onClick={()=>setEditor(undefined)} disabled={busy}>Close</button>
-          <button className="button primary" type="submit" disabled={busy}>{busy?'Saving…':approvalActionLabels[editor.action]}</button>
+          <button className="button primary" type="submit" disabled={busy}>{busy?'Saving…':decisionLabel(editor.item,editor.action)}</button>
         </div>
       </form>
     </Modal>}
