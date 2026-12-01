@@ -1,3 +1,5 @@
+export const staffCertificatesPath = '/api/staff/certificates';
+
 export const certificateKinds = {
   transfer:'Transfer certificate',
   bonafide:'Bonafide certificate',

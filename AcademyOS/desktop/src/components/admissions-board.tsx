@@ -15,6 +15,7 @@ import {
 } from './admissions-appointments';
 import {AdmissionOfferForm,AdmissionOfferRegister,OfferPdfLink,type OfferEdit} from './admission-offers';
 import {AdmissionsFamilyOnboarding} from './admissions-family-onboarding';
+import {AdmissionsStudentIdCard} from './admissions-student-id-card';
 import {AdmissionsSeatMatrix} from './admissions-seat-matrix';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './admissions-board.css';
@@ -195,6 +196,7 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
 function AdmissionRow({record,workspaceId,today,responseCutoff,choose,refresh}:{
   record:Admission;workspaceId:string;today:string;responseCutoff:string;choose:(edit:Edit)=>void;refresh:()=>void;
 }) {
+  const [expanded,setExpanded] = useState(false);
   const createdAt = Date.parse(record.created_at);
   const responseTime = record.first_response_at
     ? admissionResponseTime((Date.parse(record.first_response_at)-createdAt)/1000)
@@ -211,7 +213,7 @@ function AdmissionRow({record,workspaceId,today,responseCutoff,choose,refresh}:{
   const canOffer = admissionOfferReady(appointments);
   const needsReview = Boolean(offer) || appointments.some(item=>item.outcome==='not_recommended');
   return <li>
-    <details>
+    <details onToggle={event=>setExpanded(event.currentTarget.open)}>
       <summary><strong>{record.student_name}</strong> <span>{record.grade} · {admissionLabels[record.stage]}</span>
         {overdue && <small className="admissions-response-flag">Unanswered for 24 hours</small>}
         {responseTime && record.first_response_channel && <small>
@@ -272,6 +274,7 @@ function AdmissionRow({record,workspaceId,today,responseCutoff,choose,refresh}:{
         </div>}
       </section>}
       {record.stage==='admitted' && <AdmissionsFamilyOnboarding workspaceId={workspaceId} admissionId={record.id}/>}
+      {record.stage==='admitted' && expanded && <AdmissionsStudentIdCard workspaceId={workspaceId} admissionId={record.id}/>}
       <h3 className="admissions-checklist-heading">Document checklist</h3>
       <dl className="admissions-checklist">
         {admissionDocumentKeys.map(document=>{

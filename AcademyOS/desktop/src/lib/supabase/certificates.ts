@@ -20,7 +20,7 @@ import {staffCampuses,staffMembership} from './staff';
 type CertificateScope = {
   view:CertificateStaffView|'guardian'; role:typeof certificateRoles[CertificateStaffView]|'guardian';
   workspace:string; state:WorkspaceRoleConfiguration; revision:number; userId:string;
-  member?:string; campusIds?:string[]; guardian?:{link:string;student:string;email:string};
+  member?:string; campusIds?:string[]; officeCampusIds?:string[]; guardian?:{link:string;student:string;email:string};
 };
 type CertificateRow = {
   id:string; campus_id:string; student_label:string; admission_number:string; kind:CertificateKind; note:string;
@@ -50,9 +50,11 @@ export async function certificateScope(workspaceOrLink:string,view:CertificateSc
   const role = certificateRoles[view];
   const access = await staffMembership(user.id,undefined,workspaceOrLink,{email:user.email,requiredRole:role});
   if (!access) return {failure:academicReply({error:'An active '+role+' assignment is required for this view.'},403)};
-  const campusIds = view==='principal' ? staffCampuses(access.state,access.member.id).map(campus=>campus.id) : undefined;
+  const assignments = view==='principal' || view==='office'
+    ? staffCampuses(access.state,access.member.id).map(campus=>campus.id) : undefined;
   return {scope:{view,role,workspace:workspaceOrLink,state:access.state,revision:access.workspace.revision,
-    userId:user.id,member:access.member.id,campusIds}};
+    userId:user.id,member:access.member.id,campusIds:view==='principal'?assignments:undefined,
+    officeCampusIds:view==='office'?assignments:undefined}};
 }
 
 export function certificateError(error:unknown) {
@@ -167,6 +169,10 @@ export async function reviewClassCertificate(request:NextRequest) {
 export async function readCertificateQueue(request:NextRequest,scope:CertificateScope) {
   const params = request.nextUrl.searchParams;
   const id = params.get('print');
+  // Front Office has a school-wide certificate register. Student ID cards are campus-scoped.
+  const officeCardFilter = scope.officeCampusIds?.length
+    ? 'kind.neq.id_card,campus_id.in.('+scope.officeCampusIds.map(campus=>JSON.stringify(campus)).join(',')+')'
+    : scope.officeCampusIds ? 'kind.neq.id_card' : undefined;
   const page = Number(params.get('page') ?? '0');
   if (id!==null) {
     if (!workspaceIdPattern.test(id) || !['office','principal','guardian'].includes(scope.view) || scope.campusIds?.length===0)
@@ -175,6 +181,7 @@ export async function readCertificateQueue(request:NextRequest,scope:Certificate
       .eq('workspace_id',scope.workspace).eq('id',id).eq('status','issued');
     if (scope.guardian) query = query.eq('student_id',scope.guardian.student).neq('kind','id_card');
     if (scope.campusIds) query = query.in('campus_id',scope.campusIds);
+    if (officeCardFilter) query = query.or(officeCardFilter);
     const {data,error} = await query.maybeSingle();
     if (error) throw error;
     return data ? printCertificate(data as IssuedCertificate) : academicReply({error:'This certificate is unavailable.'},404);
@@ -197,6 +204,7 @@ export async function readCertificateQueue(request:NextRequest,scope:Certificate
     .eq('workspace_id',scope.workspace);
   if (scope.guardian) query = query.eq('student_id',scope.guardian.student).neq('kind','id_card');
   if (scope.campusIds) query = query.in('campus_id',scope.campusIds);
+  if (officeCardFilter) query = query.or(officeCardFilter);
   if (scope.view==='finance') query = query.eq('status','requested').is('finance_at',null);
   if (scope.view==='library') query = query.eq('status','requested').is('library_at',null);
   if (scope.view==='finance' || scope.view==='library')
@@ -236,6 +244,21 @@ export async function writeCertificate(scope:CertificateScope,body:Record<string
     return academicReply({error:'Choose a student and certificate type.'},400);
   if (action==='request' && kind==='id_card' && scope.view!=='office')
     return academicReply({error:'Only Front Office can request a student ID card.'},403);
+  if (scope.officeCampusIds && action==='request' && kind==='id_card') {
+    const {data,error} = await adminSupabase().rpc('academyos_certificate_campus',{
+      p_config:scope.state,p_student:studentId,
+    });
+    if (error) throw error;
+    if (!data || !scope.officeCampusIds.includes(data.id))
+      return academicReply({error:'Choose a student at one of your assigned campuses.'},403);
+  }
+  if (scope.officeCampusIds && (action==='issue' || action==='cancel')) {
+    const {data,error} = await table().select('kind,campus_id').eq('workspace_id',scope.workspace).eq('id',id).maybeSingle();
+    if (error) throw error;
+    if (!data) return academicReply({error:'This certificate request changed. Reload the register and try again.'},409);
+    if (data.kind==='id_card' && !scope.officeCampusIds.includes(data.campus_id))
+      return academicReply({error:'This student ID card is unavailable.'},404);
+  }
   if (action==='issue' && departureOn && (!validTaskDate(departureOn) || departureOn<'0001-01-01'))
     return academicReply({error:'Choose a valid leaving date.'},400);
   const {error} = await adminSupabase().rpc('academyos_update_certificate',{

@@ -28,6 +28,9 @@
 .admissions-family-content .admissions-appointment-list .badge { display: inline-flex; margin-top: 4px; }
 .admissions-family-content .admissions-appointment-list small { display: block; margin-top: 4px; }
 .admissions-family-code code { overflow-wrap: anywhere; user-select: all; }
+.admissions-id-card { margin-block: 14px; padding-block-end: 14px; border-block-end: 1px solid var(--line); }
+.admissions-id-card h3 { margin: 0; font-size: .95rem; }
+.admissions-id-card > .admissions-actions + .admissions-actions { margin-block-start: 8px; }
 .admissions-offer-register { margin-block: 18px; padding: 12px 0; border-block: 1px solid var(--line); }
 .admissions-offer-register summary { font-weight: 650; cursor: pointer; }
 .admissions-confirmation { display: flex; gap: 8px; align-items: baseline; margin-block: 12px; }

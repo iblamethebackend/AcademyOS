@@ -1,8 +1,9 @@
 'use client';
 
-import {useState,type FormEvent} from 'react';
+import {useEffect,useState,type FormEvent} from 'react';
+import {studentIdCardChanged} from '@/lib/admissions-id-card';
 import {
-  certificateKinds,certificateStages,type CertificateAction,type CertificateQueue,
+  certificateKinds,certificateStages,staffCertificatesPath,type CertificateAction,type CertificateQueue,
   type CertificateRecord,type CertificateStaffView,type StudentIdCard,
 } from '@/lib/certificates';
 import {dateLabel} from '@/lib/teacher/model';
@@ -10,7 +11,6 @@ import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './certificate-requests.css';
 
-const staffEndpoint = '/api/staff/certificates';
 const guardianEndpoint = '/api/family/certificates';
 const queueTitles = {office:'Certificate register',finance:'Finance clearance',library:'Library clearance',
   principal:'Campus certificates',guardian:'Certificate requests'};
@@ -26,7 +26,7 @@ type EditAction = Exclude<CertificateAction,'approve'|'decline'>;
 type Editor = {id:string;action:EditAction;record?:CertificateRecord};
 
 export function CertificateOverview({workspaceId}:{workspaceId:string}) {
-  const resource = useAcademicResource<{pending:number}>(staffEndpoint+'?'+new URLSearchParams({workspaceId,view:'director'}));
+  const resource = useAcademicResource<{pending:number}>(staffCertificatesPath+'?'+new URLSearchParams({workspaceId,view:'director'}));
   return <section className="staff-card certificate-panel" id="director-certificates" aria-labelledby="director-certificates-title">
     <h2 id="director-certificates-title">Requests awaiting review</h2>
     {resource.loading && <p role="status">Loading certificate counts…</p>}
@@ -38,7 +38,7 @@ export function CertificateOverview({workspaceId}:{workspaceId:string}) {
 }
 
 export function StaffCertificates({workspaceId,view}:{workspaceId:string;view:Exclude<QueueView,'guardian'>}) {
-  return <CertificateRequests endpoint={staffEndpoint} filters={{workspaceId,view}} view={view}/>;
+  return <CertificateRequests endpoint={staffCertificatesPath} filters={{workspaceId,view}} view={view}/>;
 }
 
 export function GuardianCertificates({link}:{link:string}) {
@@ -70,6 +70,19 @@ function CertificateRequests({endpoint,filters,view}:{endpoint:string;filters:Re
   const data = resource.data;
   const id = view==='guardian'?'family-certificates':'staff-certificates';
   const canRequest = view==='office'||view==='guardian';
+  const {reload} = resource;
+  const workspaceId = filters.workspaceId;
+  useEffect(()=>{
+    if (view!=='office') return;
+    function refresh(event:Event) {
+      if (event instanceof CustomEvent && event.detail===workspaceId) {
+        setPage(0);
+        reload();
+      }
+    }
+    window.addEventListener(studentIdCardChanged,refresh);
+    return ()=>window.removeEventListener(studentIdCardChanged,refresh);
+  },[reload,view,workspaceId]);
 
   function open(action:EditAction,record?:CertificateRecord) {
     setError('');
@@ -83,14 +96,17 @@ function CertificateRequests({endpoint,filters,view}:{endpoint:string;filters:Re
     setError('');
     setMessage('');
     try {
+      const fields = Object.fromEntries(new FormData(event.currentTarget));
       await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-        ...Object.fromEntries(new FormData(event.currentTarget)),...filters,
+        ...fields,...filters,
         id:editor.id,revision:editor.record?.revision ?? 0,action:editor.action,
       })});
       setMessage(editor.action==='issue' && editor.record?.kind==='id_card' ? 'Student ID card issued.' : actions[editor.action].success);
       if (editor.action==='request') setPage(0);
       setEditor(undefined);
-      resource.reload();
+      if (view==='office' && (fields.kind==='id_card' || editor.record?.kind==='id_card'))
+        window.dispatchEvent(new CustomEvent(studentIdCardChanged,{detail:workspaceId}));
+      else reload();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'The certificate could not be updated.');
     } finally {setBusy(false)}

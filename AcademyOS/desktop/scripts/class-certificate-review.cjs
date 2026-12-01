@@ -287,6 +287,98 @@ async function check() {
     assert.deepEqual((await read([school,2,otherTeacher,'other','7a'],true)).records,[]);
     await deny(review([school,2,otherTeacher,'other','7a'],34,1,'approved'),'42501');
     console.log('Certificate review, scope, legacy clearance, final approval, issuance and student ID card regressions passed.');
+
+    await db.exec('reset role');
+    await db.exec(migration('20261126004114_connected_admissions'));
+    await db.exec('revoke all on function public.academyos_school_calendar_staff_scope(uuid,integer,uuid,text,boolean) from public,anon,authenticated,service_role;');
+    await db.exec(migration('20261204060000_admissions_id_card_handoff'));
+    const [enrolled,otherCampus,notEnrolled,foreignAdmission,admissionsStaff] = [60,61,62,63,64].map(uuid);
+    const intake = structuredClone(configuration);
+    intake.members.push({id:'admissions',name:'Admissions staff',role:'Admissions',status:'Active',email:'admissions@example.test'});
+    intake.campuses[0].staffIds.push('office','admissions');
+    intake.classes[0].studentIds.push(enrolled,notEnrolled);
+    intake.classes[2].studentIds.push(otherCampus);
+    for (const [id,name,admissionNo] of [[enrolled,'Enrolled Student','A60'],[otherCampus,'Other Campus Student','A61'],
+      [notEnrolled,'Pending Student','A62']]) intake.students.push({id,name,grade:'Class 6',admissionNo});
+    await db.query('update public.academyos_workspaces set configuration=$2,revision=3 where id=$1',[school,intake]);
+    await db.query("insert into auth.users values($1,'admissions@example.test',now())",[admissionsStaff]);
+    await db.query("insert into public.academyos_invitations values($1,'admissions',$2,'admissions@example.test','accepted')",
+      [school,admissionsStaff]);
+    for (const [id,workspace,stage,classId,admissionNo] of [[enrolled,school,'admitted','6a','A60'],
+      [otherCampus,school,'admitted','7a','A61'],[notEnrolled,school,'applied',null,null],[foreignAdmission,foreign,'admitted','6a','A63']]) {
+      await db.query(
+        'insert into public.academyos_admissions(id,workspace_id,student_name,guardian_name,guardian_email,grade,stage,'+
+        "receipt_reference,enrolled_class_id,admission_number) values($1,$2,'Application name','Guardian','guardian@example.test',"+
+        "'Class 6',$3,case when $3='admitted' then 'Existing record' end,$4,$5)",[id,workspace,stage,classId,admissionNo],
+      );
+    }
+
+    const handoff = (admission=enrolled,request=null,actor=office,member='office',note=null,revision=3) =>
+      rpc('admissions_id_card',[school,revision,actor,member,admission,request,note]);
+    await db.exec('set role authenticated');
+    await deny(handoff(),'42501');
+    await db.exec('set role service_role');
+    assert.deepEqual(await handoff(),{
+      available:true,student:'Enrolled Student',admissionNo:'A60',grade:'Class 6',campus:'North campus',
+      canRequest:true,hasOtherCampusRequest:false,card:null,
+    });
+    assert.deepEqual(await handoff(otherCampus),{available:false});
+    await deny(handoff(otherCampus,uuid(65)),'42501');
+    assert.equal(await handoff(notEnrolled,uuid(65)),null);
+    assert.equal(await handoff(foreignAdmission,uuid(65)),null);
+    await deny(handoff(enrolled,null,office,'office',null,2),'40001');
+    await deny(handoff(enrolled,uuid(65),teacher,'teacher'),'42501');
+    assert.equal((await handoff(enrolled,null,admissionsStaff,'admissions')).canRequest,false);
+    await deny(handoff(enrolled,uuid(65),admissionsStaff,'admissions'),'42501');
+    await deny(handoff(enrolled,uuid(65),office,'office','a'.repeat(301)),'22023');
+
+    const requested = await handoff(enrolled,uuid(65),office,'office','Ready for review');
+    assert.equal(requested.canRequest,false);
+    assert.deepEqual(requested.card,{id:uuid(65),status:'requested',serial:null,issuedOn:null});
+    const savedRequest = await row(65);
+    assert.equal(savedRequest.student_id,enrolled);
+    assert.equal(savedRequest.student_label,'Enrolled Student');
+    assert.equal(savedRequest.admission_number,'A60');
+    assert.equal(savedRequest.campus_id,'north');
+    assert.equal(savedRequest.note,'Ready for review');
+    assert.equal(savedRequest.requested_by,office);
+    assert.deepEqual(await handoff(enrolled,uuid(65),office,'office','Ready for review'),requested);
+    await deny(handoff(enrolled,uuid(66)),'23505');
+    await deny(write(66,0,'office','request',{studentId:enrolled,kind:'id_card'},school,3),'23505');
+
+    await write(65,1,'principal','decline',{note:'Please check the school record'},school,3);
+    assert.equal((await handoff()).card.status,'declined');
+    assert.equal((await handoff()).canRequest,true);
+    await handoff(enrolled,uuid(66));
+    await write(66,1,'office','cancel',{},school,3);
+    assert.equal((await handoff()).card.status,'cancelled');
+    assert.equal((await handoff()).canRequest,true);
+
+    await write(67,0,'office','request',{studentId:enrolled,kind:'id_card'},school,3);
+    assert.equal((await handoff()).card.id,uuid(67));
+    await write(67,1,'principal','approve',{},school,3);
+    assert.equal((await handoff()).card.status,'approved');
+    await write(67,2,'office','issue',{},school,3);
+    const issuedCard = await handoff();
+    assert.equal(issuedCard.card.status,'issued');
+    assert.equal(issuedCard.card.serial,(await row(67)).serial);
+    assert.equal(issuedCard.card.issuedOn,'2026-12-01');
+    assert.equal(issuedCard.canRequest,false);
+    await deny(handoff(enrolled,uuid(68)),'23505');
+
+    await write(68,0,'office','request',{studentId:otherCampus,kind:'id_card'},school,3);
+    await db.exec('reset role');
+    intake.classes[0].studentIds.push(otherCampus);
+    intake.classes[2].studentIds=[];
+    await db.query('update public.academyos_workspaces set configuration=$2,revision=4 where id=$1',[school,intake]);
+    await db.exec('set role service_role');
+    const moved = await handoff(otherCampus,null,office,'office',null,4);
+    assert.equal(moved.hasOtherCampusRequest,true);
+    assert.equal(moved.card,null);
+    assert.equal(moved.canRequest,false);
+    await deny(handoff(otherCampus,uuid(69),office,'office',null,4),'23505');
+    console.log('Admissions ID card scope, prefilled request, duplicate protection, retry, approval and issuance passed.');
+
   } finally {
     await db.close();
   }
