@@ -10,6 +10,7 @@ import {familyEmail} from '@/lib/family-portals';
 import {isSameOrigin} from '@/lib/request-origin';
 import {validTaskDate} from '@/lib/staff-tasks';
 import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
+import {admissionSiblingFlags} from '@/lib/supabase/admission-sibling-priority';
 import {workspaceIdPattern} from '@/lib/workspace-roles';
 
 const pageSize = 20;
@@ -103,10 +104,12 @@ export async function GET(request:NextRequest) {
         .range(page*pageSize,page*pageSize+pageSize),
     ]);
     if (list.error) throw list.error;
+    const rows = (list.data ?? []).slice(0,pageSize);
+    const priority = await admissionSiblingFlags(workspaceId,rows.map(row=>row.id));
     const result: AdmissionBoard = {
       summary,responseMetrics,today,timezone,responseCutoff,
-      records:(list.data ?? []).slice(0,pageSize).map(({offer,...record})=>({
-        ...record,offer:Array.isArray(offer) ? offer[0] ?? null : offer ?? null,
+      records:rows.map(({offer,...record})=>({
+        ...record,siblingPriority:priority.get(record.id) ?? null,offer:Array.isArray(offer) ? offer[0] ?? null : offer ?? null,
       })),
       hasMore:(list.data?.length ?? 0)>pageSize && page<10000,
       grades:scope.state.academic.grades,classes,campuses:scope.state.campuses.map(({id,name})=>({id,name})),

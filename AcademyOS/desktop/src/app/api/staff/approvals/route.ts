@@ -1,9 +1,10 @@
 import type {NextRequest} from 'next/server';
 import {academicTimezone} from '@/lib/academic-timetable';
-import {approvalActions,approvalRoles,approvalTabs,type ApprovalView} from '@/lib/approvals';
+import {approvalActions,approvalRoles,approvalTabs,type ApprovalItem,type ApprovalView} from '@/lib/approvals';
 import {isSameOrigin} from '@/lib/request-origin';
 import {academicReply} from '@/lib/supabase/academic-timetable';
 import {adminSupabase} from '@/lib/supabase/admin';
+import {admissionSiblingFlags} from '@/lib/supabase/admission-sibling-priority';
 import {approvalError,approvalScope,decideApproval} from '@/lib/supabase/approvals';
 
 function approvalView(value:unknown):value is ApprovalView {
@@ -25,7 +26,13 @@ export async function GET(request:NextRequest) {
       p_workspace:scope.workspaceId,p_setup_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId,
       p_role:approvalRoles[view],p_tab:tab,p_page:page,
     });
-    return error ? approvalError(error) : academicReply({...data,timezone:academicTimezone(scope.state)});
+    if (error) return approvalError(error);
+    const items = data.items as ApprovalItem[];
+    // The inbox RPC already scopes pending offers to the authorized reviewer and campus.
+    const pendingOffers = tab==='history' ? [] : items.filter(item=>item.workflow==='admission_offer');
+    const flags = await admissionSiblingFlags(scope.workspaceId,pendingOffers.map(item=>item.id));
+    return academicReply({...data,items:items.map(item=>item.workflow==='admission_offer' && flags.has(item.id)
+      ? {...item,siblingPriority:flags.get(item.id)} : item),timezone:academicTimezone(scope.state)});
   } catch (error) {
     return approvalError(error);
   }

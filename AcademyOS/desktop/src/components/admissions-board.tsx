@@ -16,6 +16,8 @@ import {
 import {AdmissionOfferForm,AdmissionOfferRegister,OfferPdfLink,type OfferEdit} from './admission-offers';
 import {AdmissionsFamilyOnboarding} from './admissions-family-onboarding';
 import {AdmissionsStudentIdCard} from './admissions-student-id-card';
+import {AdmissionsSiblingPriority} from './admissions-sibling-priority';
+import {SiblingPriorityBadge} from './sibling-priority-badge';
 import {AdmissionsSeatMatrix} from './admissions-seat-matrix';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './admissions-board.css';
@@ -82,7 +84,7 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
   const [busy,setBusy] = useState(false);
   const params = new URLSearchParams({workspaceId,page:String(page)});
   if (stage) params.set('stage',stage);
-  const resource = useAcademicResource<AdmissionBoard>(path+'?'+params);
+  const resource = useAcademicResource<AdmissionBoard>(path+'?'+params,true);
   const queue = useAcademicResource<AdmissionAppointmentQueue>(path+'?'+new URLSearchParams({
     workspaceId,view:'appointments',period:appointmentPeriod,page:String(appointmentPage),
   }));
@@ -215,6 +217,7 @@ function AdmissionRow({record,workspaceId,today,responseCutoff,choose,refresh}:{
   return <li>
     <details onToggle={event=>setExpanded(event.currentTarget.open)}>
       <summary><strong>{record.student_name}</strong> <span>{record.grade} · {admissionLabels[record.stage]}</span>
+        <SiblingPriorityBadge status={record.siblingPriority}/>
         {overdue && <small className="admissions-response-flag">Unanswered for 24 hours</small>}
         {responseTime && record.first_response_channel && <small>
           First response in {responseTime} · {admissionResponseChannels[record.first_response_channel]}
@@ -273,6 +276,8 @@ function AdmissionRow({record,workspaceId,today,responseCutoff,choose,refresh}:{
           </button>}
         </div>}
       </section>}
+      {expanded && (open || record.siblingPriority) && <AdmissionsSiblingPriority workspaceId={workspaceId}
+        admissionId={record.id} applicant={record.student_name} refresh={refresh}/>}
       {record.stage==='admitted' && <AdmissionsFamilyOnboarding workspaceId={workspaceId} admissionId={record.id}/>}
       {record.stage==='admitted' && expanded && <AdmissionsStudentIdCard workspaceId={workspaceId} admissionId={record.id}/>}
       <h3 className="admissions-checklist-heading">Document checklist</h3>

@@ -1,6 +1,7 @@
 import type {FormEvent} from 'react';
 import {admissionOfferNumber,admissionOffersPath,type AdmissionOfferRegister as OfferRegister} from '@/lib/admission-offers';
 import type {Admission,AdmissionBoard} from '@/lib/admissions';
+import {SiblingPriorityBadge} from './sibling-priority-badge';
 import {dateLabel} from '@/lib/teacher/model';
 import {Field,Modal} from './ui';
 
@@ -52,6 +53,8 @@ export function AdmissionOfferForm({edit,campuses,busy,error,save,close,reload}:
   return <Modal title={title} eyebrow="" onClose={close} closeOnBackdrop={!busy}>
     <form className="modal-body admissions-form" onSubmit={save}>
       <p><strong>{record.student_name}</strong> · {record.grade}</p>
+      {record.siblingPriority && <div><SiblingPriorityBadge status={record.siblingPriority}/>
+        <p>Review sibling priority alongside the school’s offer criteria.</p></div>}
       <fieldset disabled={busy}>
         {approved
           ? <p>Approved campus · {campus?.name ?? 'Campus unavailable'}</p>

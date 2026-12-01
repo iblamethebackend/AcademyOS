@@ -6,6 +6,7 @@ import {approvalActionLabels,approvalHistoryLabels,approvalReasonRequired,approv
 import {StaffPreview} from './report-cards';
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {SiblingPriorityBadge} from './sibling-priority-badge';
 import './approvals.css';
 
 const endpoint = '/api/staff/approvals';
@@ -91,6 +92,7 @@ export function ApprovalsInbox({workspaceId,view,pendingPage}:{
               {item.action ? <Badge tone="neutral">{approvalHistoryLabels[item.action]}</Badge>
                 : item.overdue ? <Badge tone="neutral">Overdue</Badge> : null}
             </div>
+            <SiblingPriorityBadge status={item.siblingPriority}/>
             {item.actorRole && <p>{item.actorName ? item.actorName+' · ' : ''}{item.actorRole}</p>}
             {item.note && <p className="approval-note">{item.note}</p>}
             {!isHistory && <div className="approval-actions">
@@ -123,6 +125,7 @@ export function ApprovalsInbox({workspaceId,view,pendingPage}:{
       <form className="modal-body approval-form" onSubmit={save}>
         <fieldset disabled={busy}>
           <p><strong>{editor.item.title}</strong> · {editor.item.subject}</p>
+          <SiblingPriorityBadge status={editor.item.siblingPriority}/>
           {editor.action==='approve' && <p>{editor.item.workflow==='admission_offer'
             ? 'Admissions can issue the numbered offer letter after approval.'
             : 'Front Office can issue the numbered certificate after approval.'}</p>}

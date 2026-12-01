@@ -143,7 +143,105 @@ async function run() {
     await advance(legacy,1,{receiptReference:'EXISTING-REF'});
     assert.equal((await application(legacy)).stage,'fee_verified');
 
+    await db.exec('reset role');
+    const calendarSql = readFileSync(join(__dirname,'..','supabase','migrations','20261203120000_shared_school_calendar.sql'),'utf8');
+    const scopeStart = calendarSql.indexOf('create function public.academyos_school_calendar_staff_scope(');
+    await db.exec(calendarSql.slice(scopeStart,calendarSql.indexOf('$$;',scopeStart)+3));
+    await migrate('20261204070000_student_master_register');
+    await migrate('20261204080000_admissions_sibling_priority');
+
+    const [candidate,unreviewed,southOffice,withdrawn] = [uuid(20),uuid(21),uuid(22),uuid(23)];
+    const schoolRoster = structuredClone(configuration);
+    schoolRoster.campuses[0].staffIds.push('office');
+    schoolRoster.campuses[1].staffIds.push('south-office');
+    schoolRoster.members.push({id:'south-office',role:'Front office',email:'south-office@example.test',status:'Active'});
+    schoolRoster.students=[
+      {id:'north-sibling',name:'North Student',grade:'Class 4',admissionNo:'N-401'},
+      {id:'south-sibling',name:'South Student',grade:'Class 4',admissionNo:'S-401'},
+      {id:unreviewed,name:'Self',grade:'Class 4',admissionNo:'N-402'},
+    ];
+    schoolRoster.classes=[
+      {id:'north',campusId:'north',grade:'Class 4',section:'A',studentIds:['north-sibling',unreviewed],seatCapacity:2},
+      {id:'south',campusId:'south',grade:'Class 4',section:'B',studentIds:['south-sibling'],seatCapacity:2,rteReservedSeats:1},
+    ];
+    await db.query('update public.academyos_workspaces set configuration=$2 where id=$1',[school,schoolRoster]);
+    await db.query("insert into auth.users values($1,'south-office@example.test',now())",[southOffice]);
+    await db.query("insert into public.academyos_invitations values($1,'south-office',$2,'south-office@example.test','accepted')",
+      [school,southOffice]);
+    await seed(candidate,school);
+    await seed(unreviewed,school,'enquiry');
+    await seed(withdrawn,school,'withdrawn');
+
+    const north={actor:office,member:'office'};
+    const south={actor:southOffice,member:'south-office'};
+    const readSibling = (id,staff=north) => rpc('read_admission_sibling',[school,1,staff.actor,staff.member,id]);
+    const writeSibling = (id,revision,studentId,staff=north) =>
+      rpc('write_admission_sibling',[school,1,staff.actor,staff.member,id,revision,studentId?'confirm':'clear',studentId]);
+    const flags = async (ids,workspace=school) => (await db.query(
+      'select * from public.academyos_admission_sibling_flags($1,$2)',[workspace,ids])).rows;
+
+    await db.exec('set role service_role');
+    await deny(db.query('select * from public.academyos_admission_sibling_confirmations'),'42501');
+    assert.deepEqual(await flags([candidate]),[]);
+    assert.equal(await readSibling(foreignApp),null);
+    await deny(readSibling(candidate,{actor:principal,member:'north-lead'}),'42501');
+    await deny(writeSibling(foreignApp,1,'north-sibling'),'40001');
+    await deny(writeSibling(withdrawn,1,'north-sibling'),'40001');
+    await deny(writeSibling(candidate,1,'missing-student'),'42501');
+    await deny(writeSibling(candidate,1,'south-sibling'),'42501');
+    await deny(writeSibling(unreviewed,1,unreviewed),'22023');
+    await writeSibling(unreviewed,1,'south-sibling',south);
+    assert.equal((await readSibling(unreviewed,south)).sibling.name,'South Student');
+    await writeSibling(unreviewed,2,null,south);
+    assert.deepEqual(await flags([unreviewed]),[]);
+
+    await writeSibling(candidate,1,'north-sibling');
+    await writeSibling(candidate,2,'north-sibling');
+    assert.equal((await application(candidate)).revision,2);
+    await deny(writeSibling(candidate,1,null),'40001');
+    await deny(writeSibling(candidate,2,null,south),'42501');
+    assert.deepEqual(await readSibling(candidate,south),{
+      revision:2,status:'confirmed',sibling:null,campusMissing:false,canEdit:false,
+    });
+    assert.equal((await readSibling(candidate)).sibling.admissionNo,'N-401');
+    assert.deepEqual(await flags([candidate,foreignApp]),[{admission_id:candidate,status:'confirmed'}]);
+    assert.deepEqual(await flags([candidate],foreign),[]);
+
+    await assessment(candidate,2,'not_recommended');
+    await deny(save(candidate,3,'issue',normal),'22023',/approval/);
+    await save(candidate,3,'request_exception',{campusId:'north',reason:'Existing school criteria still require review.'});
+    assert.equal((await readSibling(candidate)).canEdit,false);
+    await deny(writeSibling(candidate,4,null),'40001',/locked/);
+    assert.ok((await inbox(actors[1])).items.some(item=>item.id===candidate));
+    assert.ok(!(await inbox(actors[3])).items.some(item=>item.id===candidate));
+    await deny(decide(candidate,1,actors[3],'approve'),'42501',/campus/);
+    await decide(candidate,1,actors[1],'approve');
+    await deny(writeSibling(candidate,4,null),'40001',/locked/);
+    await save(candidate,4,'issue',normal);
+    assert.equal((await offer(candidate)).document.campus,'North campus');
+    assert.equal((await offer(candidate)).document.sibling,undefined);
+    await advance(candidate,5,{receiptReference:'EXISTING-REF'});
+    await deny(advance(candidate,6,{classId:'north',seatCategory:'general',admissionNumber:'N-403'}),'22023',/section is full/);
+    await deny(advance(candidate,6,{classId:'south',seatCategory:'general',admissionNumber:'N-403'}),'22023',/no general seats/);
+    assert.equal((await application(candidate)).stage,'fee_verified');
+
+    await db.exec('reset role');
+    schoolRoster.classes[0].studentIds=[unreviewed];
+    await db.query('update public.academyos_workspaces set revision=2,configuration=$2 where id=$1',[school,schoolRoster]);
+    await db.exec('set role service_role');
+    assert.deepEqual(await flags([candidate]),[{admission_id:candidate,status:'needs_recheck'}]);
+    await db.exec('reset role');
+    const events=(await db.query('select action,student_ids from public.academyos_student_register_events')).rows;
+    assert.ok(events.some(event=>event.action==='view'&&event.student_ids.includes('north-sibling')));
+    const confirmations=(await db.query(
+      'select admission_id,cleared_by,cleared_at from public.academyos_admission_sibling_confirmations')).rows;
+    assert.equal(confirmations.length,2);
+    assert.equal(confirmations.find(row=>row.admission_id===unreviewed).cleared_by,southOffice);
+    assert.ok(confirmations.find(row=>row.admission_id===unreviewed).cleared_at);
     await db.exec('set role authenticated');
+    await deny(flags([candidate]),'42501');
+    await deny(readSibling(candidate),'42501');
+    await deny(writeSibling(candidate,6,null),'42501');
     await deny(offer(standard),'42501');
     await deny(save(foreignApp,2,'issue',normal,{workspace:foreign}),'42501');
     await deny(decide(exception,1,actors[2],'approve'),'42501');
@@ -152,5 +250,5 @@ async function run() {
   }
 }
 
-run().then(()=>console.log('Offer numbering, approval routing, school isolation, immutable issue details and legacy admissions passed.'))
+run().then(()=>console.log('Offer approvals, sibling priority and campus scope, unchanged seat limits and RTE rules, and legacy admissions passed.'))
   .catch(error=>{console.error(error);process.exitCode=1});

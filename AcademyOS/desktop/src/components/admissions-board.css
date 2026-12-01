@@ -28,6 +28,17 @@
 .admissions-family-content .admissions-appointment-list .badge { display: inline-flex; margin-top: 4px; }
 .admissions-family-content .admissions-appointment-list small { display: block; margin-top: 4px; }
 .admissions-family-code code { overflow-wrap: anywhere; user-select: all; }
+.admissions-sibling { margin-block: 14px; padding-block: 12px; border-block-start: 1px solid var(--line); }
+.admissions-sibling h3 { margin: 0; font-size: .95rem; }
+.admissions-sibling-search { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.admissions-sibling-search .field { flex: 1 1 13rem; min-width: 0; margin: 0; }
+.admissions-sibling-search input { width: 100%; }
+.admissions-sibling-matches { list-style: none; padding: 0; margin-block: 12px; }
+.admissions-sibling-matches li {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 8px 12px; padding-block: 10px; border-block-start: 1px solid var(--line); overflow-wrap: anywhere;
+}
+.admissions-sibling-matches span { display: block; font-size: .875rem; color: var(--muted); }
 .admissions-id-card { margin-block: 14px; padding-block-end: 14px; border-block-end: 1px solid var(--line); }
 .admissions-id-card h3 { margin: 0; font-size: .95rem; }
 .admissions-id-card > .admissions-actions + .admissions-actions { margin-block-start: 8px; }
@@ -72,5 +83,5 @@
 .admissions-panel :is(a,button,select,summary):focus-visible { outline: 2px solid var(--app-accent); outline-offset: 3px; }
 @media (max-width: 580px) {
   :is(.admissions-panel,.admissions-form) :is(select,button) { min-height: 44px; }
-  :is(.admissions-panel,.admissions-form) select { font-size: 16px; }
+  :is(.admissions-panel,.admissions-form) select, .admissions-sibling-search input { font-size: 16px; }
 }

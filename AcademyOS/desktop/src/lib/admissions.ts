@@ -1,3 +1,4 @@
+import type {AdmissionSiblingStatus} from './admission-sibling-priority';
 import type {classSeats} from './classes';
 import type {AdmissionOfferState} from './admission-offers';
 
@@ -59,6 +60,7 @@ export function admissionOfferReady(appointments:AdmissionAppointment[]) {
 }
 
 export type Admission = {
+  siblingPriority?:AdmissionSiblingStatus|null;
   id:string; student_name:string; guardian_name:string; guardian_email:string; grade:string; source:string;
   stage:AdmissionStage; follow_up_on:string|null; receipt_reference:string|null; admission_number:string|null; revision:number;
   document_checklist:AdmissionDocumentChecklist; appointments:AdmissionAppointment[]; offer:AdmissionOfferState|null;
