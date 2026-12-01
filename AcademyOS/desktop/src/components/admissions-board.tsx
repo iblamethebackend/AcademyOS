@@ -2,22 +2,31 @@
 
 import {useState,type FormEvent} from 'react';
 import {
-  admissionActivityFilters,admissionDocumentKeys,admissionDocumentLabels,admissionDocumentStatusLabels,admissionLabels,
-  admissionResponseChannels,admissionResponseTime,admissionStages,type Admission,type AdmissionBoard,
+  admissionActivityFilters,admissionAppointmentKinds,admissionAppointmentOutcomes,admissionDocumentKeys,admissionDocumentLabels,
+  admissionDocumentStatusLabels,admissionLabels,admissionOfferReady,admissionResponseChannels,admissionResponseTime,admissionStages,
+  type Admission,type AdmissionAppointmentKind,type AdmissionAppointmentQueue,type AdmissionBoard,
   type AdmissionResponseMetrics,type AdmissionSeatCategory,type AdmissionSection,type AdmissionSummary,
 } from '@/lib/admissions';
 import {dateLabel} from '@/lib/teacher/model';
 import {Field,Modal} from './ui';
+import {
+  AdmissionAppointmentForm,AdmissionsAppointments,AppointmentTime,type AppointmentEdit,type AppointmentPeriod,
+} from './admissions-appointments';
 import {AdmissionsSeatMatrix} from './admissions-seat-matrix';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './admissions-board.css';
 
 const path = '/api/staff/admissions';
 const advance = {
-  enquiry:'Mark applied',applied:'Record interaction',interaction:'Record offer',offered:'Verify fee receipt',fee_verified:'Enroll student',
+  enquiry:'Mark applied',applied:'',interaction:'Record offer',offered:'Verify fee receipt',fee_verified:'Enroll student',
   admitted:'',withdrawn:'',
 };
-type Edit = {action:'create';id:string} | {action:'advance'|'documents'|'first_response'|'follow_up'|'withdraw';record:Admission};
+type ApplicationEdit = {action:'create';id:string} | {action:'advance'|'documents'|'first_response'|'follow_up'|'withdraw';record:Admission};
+type Edit = ApplicationEdit | AppointmentEdit;
+
+function isAppointmentEdit(edit:Edit): edit is AppointmentEdit {
+  return edit.action==='schedule_appointment' || edit.action==='record_appointment_outcome';
+}
 
 function missingDocuments(record:Admission) {
   return admissionDocumentKeys.filter(document=>!record.document_checklist[document]);
@@ -55,6 +64,8 @@ function AdmissionsCounts({summary,responseMetrics}:{summary:AdmissionSummary;re
 export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
   const [stage,setStage] = useState('');
   const [page,setPage] = useState(0);
+  const [appointmentPeriod,setAppointmentPeriod] = useState<AppointmentPeriod>('upcoming');
+  const [appointmentPage,setAppointmentPage] = useState(0);
   const [edit,setEdit] = useState<Edit>();
   const [error,setError] = useState('');
   const [message,setMessage] = useState('');
@@ -62,6 +73,9 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
   const params = new URLSearchParams({workspaceId,page:String(page)});
   if (stage) params.set('stage',stage);
   const resource = useAcademicResource<AdmissionBoard>(path+'?'+params);
+  const queue = useAcademicResource<AdmissionAppointmentQueue>(path+'?'+new URLSearchParams({
+    workspaceId,view:'appointments',period:appointmentPeriod,page:String(appointmentPage),
+  }));
   const data = resource.data;
 
   function choose(next?: Edit) {
@@ -76,7 +90,9 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
     setError('');
     setMessage('');
     const creating = edit.action==='create';
+    const appointmentAction = isAppointmentEdit(edit);
     const values = Object.fromEntries(new FormData(event.currentTarget));
+    if (appointmentAction && edit.appointment) values.appointmentId=edit.appointment.id;
     try {
       await academicRequest(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         workspaceId,action:edit.action,id:creating ? edit.id : edit.record.id,revision:creating ? 0 : edit.record.revision,values,
@@ -85,23 +101,33 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
       if (creating) {setPage(0);setStage('');}
       else if (page && data?.records.length===1 && stage && stage!=='new_today') {
         const leavesFilter = edit.action==='withdraw' ||
+          appointmentAction && stage==='applied' && edit.record.stage==='applied' ||
           edit.action==='advance' && (stage!=='follow_ups_due' || edit.record.stage==='fee_verified') ||
           edit.action==='first_response' && stage==='overdue_enquiries' ||
           edit.action==='follow_up' && stage==='follow_ups_due' &&
             (!values.followUpOn || String(values.followUpOn)>data.today);
         if (leavesFilter) setPage(page-1);
       }
+      if (appointmentAction) setAppointmentPage(0);
       setMessage(creating?'Enquiry added.':edit.action==='withdraw'?'Application withdrawn.'
+        :edit.action==='schedule_appointment'?edit.appointment?'Appointment rescheduled.':'Appointment scheduled.'
+        :edit.action==='record_appointment_outcome'?'Outcome recorded.'
         :edit.action==='documents'?'Document checklist saved.':edit.action==='follow_up'?'Follow-up updated.'
         :edit.action==='first_response'?'First response logged.'
         :edit.record.stage==='fee_verified'?'Student enrolled in the selected section.':'Application updated.');
       resource.reload();
+      queue.reload();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'This application could not be saved.');
     } finally {
       setBusy(false);
     }
   }
+
+  const formProps = {
+    busy,error,save,close:()=>{if (!busy) choose()},
+    reload:()=>{choose();resource.reload();queue.reload()},
+  };
 
   return <section className="staff-card admissions-panel" id="staff-admissions" aria-labelledby="admissions-title">
     <div className="admissions-heading">
@@ -114,6 +140,8 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
     {resource.error && <p role="alert">{resource.error} <button type="button" className="text-button" onClick={resource.reload}>Retry</button></p>}
     {data && <>
       <AdmissionsCounts summary={data.summary} responseMetrics={data.responseMetrics}/>
+      <AdmissionsAppointments queue={queue} timezone={data.timezone} period={appointmentPeriod} page={appointmentPage}
+        onPeriod={period=>{setAppointmentPeriod(period);setAppointmentPage(0)}} onPage={setAppointmentPage} choose={choose}/>
       <AdmissionsSeatMatrix sections={data.classes}/>
       {!data.grades.length && <p>Configure grades in the academic year before adding enquiries.</p>}
       <Field label="Filter applications"><select value={stage} onChange={event=>{setStage(event.target.value);setPage(0)}}>
@@ -134,8 +162,9 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
         <button type="button" className="button" disabled={!data.hasMore} onClick={()=>setPage(page+1)}>Next</button>
       </div>}
     </>}
-    {edit && data && <AdmissionForm edit={edit} data={data} busy={busy} error={error} save={save}
-      close={()=>{if (!busy) choose()}} reload={()=>{choose();resource.reload()}}/>}
+    {edit && data && (isAppointmentEdit(edit)
+      ? <AdmissionAppointmentForm edit={edit} timezone={data.timezone} {...formProps}/>
+      : <AdmissionForm edit={edit} data={data} {...formProps}/>)}
   </section>;
 }
 
@@ -148,7 +177,12 @@ function AdmissionRow({record,today,responseCutoff,choose}:{
     : null;
   const overdue = record.stage==='enquiry' && !responseTime && createdAt<=Date.parse(responseCutoff);
   const missing = missingDocuments(record).length;
-  const open = Boolean(advance[record.stage]);
+  const open = record.stage!=='admitted' && record.stage!=='withdrawn';
+  const canManageAppointments = record.stage==='applied' || record.stage==='interaction';
+  const appointments = record.appointments ?? [];
+  const availableKinds = (Object.keys(admissionAppointmentKinds) as AdmissionAppointmentKind[])
+    .filter(kind=>!appointments.some(item=>item.kind===kind && item.outcome!=='no_show'));
+  const canOffer = admissionOfferReady(appointments);
   return <li>
     <details>
       <summary><strong>{record.student_name}</strong> <span>{record.grade} · {admissionLabels[record.stage]}</span>
@@ -165,6 +199,29 @@ function AdmissionRow({record,today,responseCutoff,choose}:{
       {record.source && <p>Source · {record.source}</p>}
       {record.receipt_reference && <p>Receipt reference · {record.receipt_reference}</p>}
       {record.admission_number && <p>Admission number · {record.admission_number}</p>}
+      {(canManageAppointments || appointments.length>0) && <section aria-label="Application appointments">
+        <h3 className="admissions-checklist-heading">Appointments</h3>
+        {appointments.length>0 && <ul className="admissions-appointment-list">
+          {[...appointments].sort((a,b)=>a.starts_at.localeCompare(b.starts_at)).map(appointment=><li key={appointment.id}>
+            <div>
+              <strong>{admissionAppointmentKinds[appointment.kind]}</strong>
+              <span><AppointmentTime startsAt={appointment.starts_at}/>{appointment.location && <> · {appointment.location}</>}</span>
+              <span>{appointment.outcome?admissionAppointmentOutcomes[appointment.outcome]:'Scheduled'}</span>
+              {appointment.notes && <p>{appointment.notes}</p>}
+            </div>
+            {canManageAppointments && !appointment.outcome && <div className="admissions-actions">
+              <button type="button" className="button" onClick={()=>choose({action:'schedule_appointment',record,appointment})}>Reschedule</button>
+              <button type="button" className="button" onClick={()=>choose({action:'record_appointment_outcome',record,appointment})}>Record outcome</button>
+            </div>}
+          </li>)}
+        </ul>}
+        {canManageAppointments && availableKinds.length>0 && <div className="admissions-actions">
+          <button type="button" className="button" onClick={()=>choose({action:'schedule_appointment',record,kinds:availableKinds})}>Schedule interview or test</button>
+          <button type="button" className="text-button"
+            onClick={()=>choose({action:'record_appointment_outcome',record,kinds:availableKinds})}>Record past appointment</button>
+        </div>}
+        {record.stage==='interaction' && !canOffer && <p>Complete at least one interview or test and record all scheduled outcomes before making an offer.</p>}
+      </section>}
       <h3 className="admissions-checklist-heading">Document checklist</h3>
       <dl className="admissions-checklist">
         {admissionDocumentKeys.map(document=>{
@@ -174,7 +231,8 @@ function AdmissionRow({record,today,responseCutoff,choose}:{
         })}
       </dl>
       {open && <div className="admissions-actions">
-        <button type="button" className="button primary" onClick={()=>choose({action:'advance',record})}>{advance[record.stage]}</button>
+        {advance[record.stage] && <button type="button" className="button primary" disabled={record.stage==='interaction' && !canOffer}
+          onClick={()=>choose({action:'advance',record})}>{advance[record.stage]}</button>}
         {!record.first_response_at && <button type="button" className="button"
           onClick={()=>choose({action:'first_response',record})}>Log first response</button>}
         <button type="button" className="button" onClick={()=>choose({action:'documents',record})}>Update checklist</button>
@@ -186,7 +244,7 @@ function AdmissionRow({record,today,responseCutoff,choose}:{
 }
 
 function AdmissionForm({edit,data,busy,error,save,close,reload}:{
-  edit:Edit; data:AdmissionBoard; busy:boolean; error:string;
+  edit:ApplicationEdit; data:AdmissionBoard; busy:boolean; error:string;
   save:(event:FormEvent<HTMLFormElement>)=>void;close:()=>void;reload:()=>void;
 }) {
   const [seatCategory,setSeatCategory] = useState<AdmissionSeatCategory>('general');

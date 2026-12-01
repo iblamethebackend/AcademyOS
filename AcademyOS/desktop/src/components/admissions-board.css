@@ -11,6 +11,17 @@
 .admissions-stage-counts { border-block-start: 0; padding-block-start: 0; }
 .admissions-counts dt { color: var(--muted); font-size: .875rem; }
 .admissions-counts dd { margin: 3px 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.admissions-appointments { margin-block: 18px; }
+.admissions-appointments h3 { margin: 0; font-size: 1rem; }
+.admissions-appointments small, .admissions-appointment-list span { color: var(--muted); }
+.admissions-appointments .field { margin: 0; min-width: 0; }
+.admissions-appointment-list { list-style: none; margin: 8px 0; padding: 0; }
+.admissions-panel .admissions-appointment-list li {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 8px 12px; padding: 10px 0; border-top: 1px solid var(--line);
+}
+.admissions-appointment-list li > div { min-width: 0; overflow-wrap: anywhere; }
+.admissions-appointment-list span { display: block; font-size: .875rem; }
 .admissions-seat-matrix { margin-block: 18px; }
 .admissions-seat-matrix h3 { margin: 0 0 8px; font-size: 1rem; }
 .admissions-seat-filters { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 10px; }

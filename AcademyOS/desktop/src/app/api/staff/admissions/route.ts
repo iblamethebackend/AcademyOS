@@ -1,7 +1,7 @@
 import type {NextRequest} from 'next/server';
 import {academicToday,academicTimezone} from '@/lib/academic-timetable';
 import {
-  admissionActivityFilters,admissionDocumentKeys,admissionDocumentStatusLabels,admissionResponseChannels,admissionResponseDeadlineMs,admissionStages,
+  admissionActivityFilters,admissionAppointmentKinds,admissionAppointmentOutcomes,admissionDocumentKeys,admissionDocumentStatusLabels,admissionResponseChannels,admissionResponseDeadlineMs,admissionStages,
   type AdmissionBoard,type AdmissionDocumentChecklist,type AdmissionResponseMetrics,
   type AdmissionSection,type AdmissionStage,type AdmissionSummary,
 } from '@/lib/admissions';
@@ -13,6 +13,7 @@ import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
 import {workspaceIdPattern} from '@/lib/workspace-roles';
 
 const pageSize = 20;
+const appointmentFields = 'id,kind,starts_at,location';
 
 function failure(error:unknown) {
   const {code,message} = (error ?? {}) as {code?:string;message?:string};
@@ -33,26 +34,45 @@ export async function GET(request:NextRequest) {
   const followUps = stage==='follow_ups_due';
   const page = Number(params.get('page') ?? '0');
   const director = params.get('view')==='director';
+  const appointments = params.get('view')==='appointments';
   if (!workspaceIdPattern.test(workspaceId) || !Number.isInteger(page) || page<0 || page>10000 ||
       (stage!==null && !Object.hasOwn(admissionActivityFilters,stage) && !admissionStages.includes(stage as AdmissionStage)))
     return academicReply({error:'Choose a valid admissions view.'},400);
   try {
     const scope = await academicScope(workspaceId,director?'director':'admissions');
     if (scope.failure) return scope.failure;
+    const asOf = new Date();
+    const today = academicToday(scope.state,asOf);
+    const timezone = academicTimezone(scope.state);
+    if (appointments) {
+      const time = new Intl.DateTimeFormat('en-GB',{
+        timeZone:timezone,hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit',
+      }).format(asOf);
+      const schoolNow = today+'T'+time;
+      const queue = scope.admin.from('academyos_admission_appointments')
+        .select(`${appointmentFields},application:academyos_admissions!inner(id,student_name,grade,revision,stage)`)
+        .eq('application.workspace_id',workspaceId).in('application.stage',['applied','interaction']).is('outcome',null);
+      const {data,error} = await (params.get('period')==='outcomes_due'
+        ? queue.lte('starts_at',schoolNow)
+        : queue.gt('starts_at',schoolNow))
+        .order('starts_at').order('id').range(page*pageSize,page*pageSize+pageSize);
+      if (error) throw error;
+      return academicReply({
+        records:(data ?? []).slice(0,pageSize),hasMore:(data?.length ?? 0)>pageSize && page<10000,
+      });
+    }
     const campuses = new Map(scope.state.campuses.map(campus=>[campus.id,campus.name]));
     const classes:AdmissionSection[] = (scope.state.classes ?? []).map(cls=>({
       id:cls.id,name:schoolClassName(cls),grade:cls.grade,section:cls.section,stream:cls.stream ?? '',
       campusId:cls.campusId ?? '',campus:campuses.get(cls.campusId ?? '') ?? 'Unassigned campus',
       ...classSeats(cls),
     }));
-    const asOf = new Date();
-    const today = academicToday(scope.state,asOf);
     const asOfTime = asOf.toISOString();
     const responseCutoff = new Date(asOf.getTime()-admissionResponseDeadlineMs).toISOString();
     const totals = Promise.all([
       scope.admin.rpc('academyos_admissions_summary',{p_workspace:workspaceId,p_today:today}),
       scope.admin.rpc('academyos_admissions_response_metrics',{
-        p_workspace:workspaceId,p_timezone:academicTimezone(scope.state),p_as_of:asOfTime,
+        p_workspace:workspaceId,p_timezone:timezone,p_as_of:asOfTime,
       }),
     ]).then(([rollup,metrics])=>{
       if (rollup.error) throw rollup.error;
@@ -66,7 +86,7 @@ export async function GET(request:NextRequest) {
     }
 
     let records = scope.admin.from('academyos_admissions')
-      .select('id,student_name,guardian_name,guardian_email,grade,source,stage,follow_up_on,receipt_reference,admission_number,revision,document_checklist,created_at,first_response_at,first_response_channel')
+      .select(`id,student_name,guardian_name,guardian_email,grade,source,stage,follow_up_on,receipt_reference,admission_number,revision,document_checklist,created_at,first_response_at,first_response_channel,appointments:academyos_admission_appointments(${appointmentFields},outcome,notes)`)
       .eq('workspace_id',workspaceId);
     if (overdue) {
       records = records.eq('stage','enquiry').is('first_response_at',null).lte('created_at',responseCutoff);
@@ -84,7 +104,7 @@ export async function GET(request:NextRequest) {
     ]);
     if (list.error) throw list.error;
     const result: AdmissionBoard = {
-      summary,responseMetrics,today,responseCutoff,
+      summary,responseMetrics,today,timezone,responseCutoff,
       records:(list.data ?? []).slice(0,pageSize),hasMore:(list.data?.length ?? 0)>pageSize && page<10000,
       grades:scope.state.academic.grades,classes,
     };
@@ -104,8 +124,10 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body = await request.json().catch(()=>null);
   const {workspaceId,id,revision,action} = body ?? {};
+  const appointment = action==='schedule_appointment' || action==='record_appointment_outcome';
   if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) || typeof id!=='string' || !workspaceIdPattern.test(id) ||
-      !['create','advance','documents','first_response','follow_up','withdraw'].includes(action) || !Number.isInteger(revision) || revision>2147483646 ||
+      (!appointment && !['create','advance','documents','first_response','follow_up','withdraw'].includes(action)) ||
+      !Number.isInteger(revision) || revision>2147483646 ||
       (action==='create' ? revision!==0 : revision<1)) return academicReply({error:'Choose a valid admissions action.'},400);
   const form = body.values ?? {};
   const followUpOn = form.followUpOn || null;
@@ -115,6 +137,31 @@ export async function POST(request:NextRequest) {
   try {
     const scope = await academicScope(workspaceId,'admissions');
     if (scope.failure) return scope.failure;
+    if (appointment) {
+      const {appointmentId,kind,startsAt} = form;
+      const scheduling = action==='schedule_appointment';
+      if (appointmentId!==undefined && (typeof appointmentId!=='string' || !workspaceIdPattern.test(appointmentId)))
+        return academicReply({error:'Choose a valid appointment.'},400);
+      if (!appointmentId && (typeof kind!=='string' || !Object.hasOwn(admissionAppointmentKinds,kind)))
+        return academicReply({error:'Choose an interview or entrance test.'},400);
+      const withTime = scheduling || !appointmentId;
+      const location = withTime ? text(form.location ?? '',160) : undefined;
+      if (withTime && (typeof startsAt!=='string' ||
+        !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d$/.test(startsAt) ||
+        !validTaskDate(startsAt.slice(0,10)) || startsAt<'0001-01-01T00:00' || location===undefined))
+        return academicReply({error:'Enter a valid date, time and location.'},400);
+      const outcome:unknown = form.outcome;
+      const notes = scheduling ? undefined : text(form.notes ?? '',1000);
+      if (!scheduling && (typeof outcome!=='string' || !Object.hasOwn(admissionAppointmentOutcomes,outcome) || notes===undefined))
+        return academicReply({error:'Choose an outcome and use at most 1,000 characters for notes.'},400);
+      const {error} = await scope.admin.rpc('academyos_save_admission_appointment',{
+        p_workspace:workspaceId,p_setup_revision:scope.revision,p_admission:id,p_revision:revision,
+        p_actor:scope.userId,p_action:action,p_timezone:academicTimezone(scope.state),
+        p_values:{appointmentId,kind:appointmentId?undefined:kind,startsAt:withTime?startsAt:undefined,
+          location,outcome:scheduling?undefined:outcome,notes},
+      });
+      return error ? failure(error) : academicReply({saved:true});
+    }
     let values: Record<string,unknown> = {followUpOn};
     if (action==='create') {
       const studentName = text(form.studentName,120,2);
