@@ -1,6 +1,9 @@
 import type {NextRequest} from 'next/server';
 import {academicToday} from '@/lib/academic-timetable';
-import {admissionStages,type AdmissionBoard,type AdmissionStage,type AdmissionSummary} from '@/lib/admissions';
+import {
+  admissionDocumentKeys,admissionDocumentStatusLabels,admissionStages,type AdmissionBoard,type AdmissionDocumentChecklist,
+  type AdmissionStage,type AdmissionSummary,
+} from '@/lib/admissions';
 import {schoolClassName} from '@/lib/classes';
 import {familyEmail} from '@/lib/family-portals';
 import {isSameOrigin} from '@/lib/request-origin';
@@ -16,7 +19,7 @@ function failure(error:unknown) {
   if (code==='23505') return academicReply({error:'This admission number is already in use.'},409);
   if (code==='22023' && message) return academicReply({error:message},400);
   if (code==='23514') return academicReply({error:'Check the admissions details.'},400);
-  if (code==='PGRST202' || code==='PGRST205' || code==='42P01')
+  if (code==='PGRST202' || code==='PGRST205' || code==='42P01' || code==='42703')
     return academicReply({error:'Admissions is waiting for the school database update.'},503);
   return academicReply({error:'Admissions could not be reached. Try again shortly.'},503);
 }
@@ -42,7 +45,7 @@ export async function GET(request:NextRequest) {
     }
 
     let records = scope.admin.from('academyos_admissions')
-      .select('id,student_name,guardian_name,guardian_email,grade,source,stage,follow_up_on,receipt_reference,admission_number,revision')
+      .select('id,student_name,guardian_name,guardian_email,grade,source,stage,follow_up_on,receipt_reference,admission_number,revision,document_checklist')
       .eq('workspace_id',workspaceId);
     if (stage) records = records.eq('stage',stage);
     const [rollup,list] = await Promise.all([summary,records.order('created_at',{ascending:false}).order('id',{ascending:false})
@@ -71,7 +74,7 @@ export async function POST(request:NextRequest) {
   const body = await request.json().catch(()=>null);
   const {workspaceId,id,revision,action} = body ?? {};
   if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) || typeof id!=='string' || !workspaceIdPattern.test(id) ||
-      !['create','advance','follow_up','withdraw'].includes(action) || !Number.isInteger(revision) || revision>2147483646 ||
+      !['create','advance','documents','follow_up','withdraw'].includes(action) || !Number.isInteger(revision) || revision>2147483646 ||
       (action==='create' ? revision!==0 : revision<1)) return academicReply({error:'Choose a valid admissions action.'},400);
   const form = body.values ?? {};
   const followUpOn = form.followUpOn || null;
@@ -91,6 +94,15 @@ export async function POST(request:NextRequest) {
       if (!studentName || !guardianName || !email || !grade || source===undefined || !scope.state.academic.grades.includes(grade))
         return academicReply({error:'Enter the student’s name, guardian’s name, a valid contact email and the requested grade.'},400);
       values = {studentName,guardianName,email,grade,source,followUpOn};
+    } else if (action==='documents') {
+      const documentChecklist:AdmissionDocumentChecklist = {};
+      for (const key of admissionDocumentKeys) {
+        const status:unknown = form[key];
+        if (typeof status!=='string' || !Object.hasOwn(admissionDocumentStatusLabels,status))
+          return academicReply({error:'Choose a valid status for each admission document.'},400);
+        if (status==='received' || status==='verified') documentChecklist[key] = status;
+      }
+      values = {documentChecklist};
     } else if (action==='advance') {
       const receiptReference = text(form.receiptReference ?? '',100,3);
       const classId = text(form.classId ?? '',64,1);

@@ -1,7 +1,10 @@
 'use client';
 
 import {useState,type FormEvent} from 'react';
-import {admissionLabels,admissionStages,type Admission,type AdmissionBoard,type AdmissionStage,type AdmissionSummary} from '@/lib/admissions';
+import {
+  admissionDocumentKeys,admissionDocumentLabels,admissionDocumentStatusLabels,admissionLabels,admissionStages,
+  type Admission,type AdmissionBoard,type AdmissionStage,type AdmissionSummary,
+} from '@/lib/admissions';
 import {dateLabel} from '@/lib/teacher/model';
 import {Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
@@ -12,7 +15,11 @@ const advance = {
   enquiry:'Mark applied',applied:'Record interaction',interaction:'Record offer',offered:'Verify fee receipt',fee_verified:'Enroll student',
   admitted:'',withdrawn:'',
 };
-type Edit = {action:'create';id:string} | {action:'advance'|'follow_up'|'withdraw';record:Admission};
+type Edit = {action:'create';id:string} | {action:'advance'|'documents'|'follow_up'|'withdraw';record:Admission};
+
+function missingDocuments(record:Admission) {
+  return admissionDocumentKeys.filter(document=>!record.document_checklist[document]);
+}
 
 export function AdmissionsOverview({workspaceId}:{workspaceId:string}) {
   const resource = useAcademicResource<{summary:AdmissionSummary}>(path+'?'+new URLSearchParams({workspaceId,view:'director'}));
@@ -65,9 +72,10 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
       })});
       setEdit(undefined);
       if (creating) {setPage(0);setStage('');}
-      else if (page && stage && data?.records.length===1 && edit.action!=='follow_up') setPage(page-1);
+      else if (page && stage && data?.records.length===1 && (edit.action==='advance' || edit.action==='withdraw')) setPage(page-1);
       setMessage(creating?'Enquiry added.':edit.action==='withdraw'?'Application withdrawn.'
-        :edit.action==='follow_up'?'Follow-up updated.':edit.record.stage==='fee_verified'?'Student enrolled in the selected section.':'Application updated.');
+        :edit.action==='documents'?'Document checklist saved.':edit.action==='follow_up'?'Follow-up updated.'
+        :edit.record.stage==='fee_verified'?'Student enrolled in the selected section.':'Application updated.');
       resource.reload();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'This application could not be saved.');
@@ -92,22 +100,8 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
         <option value="">All stages</option>
         {admissionStages.map(value=><option key={value} value={value}>{admissionLabels[value]}</option>)}
       </select></Field>
-      {data.records.length ? <ul className="admissions-list">{data.records.map(record=><li key={record.id}>
-        <details>
-          <summary><strong>{record.student_name}</strong> <span>{record.grade} · {admissionLabels[record.stage]}</span>
-            {record.follow_up_on && <small>{record.follow_up_on<=data.today?'Follow-up due':'Follow up'} · {dateLabel(record.follow_up_on)}</small>}
-          </summary>
-          <p>{record.guardian_name} · {record.guardian_email}</p>
-          {record.source && <p>Source · {record.source}</p>}
-          {record.receipt_reference && <p>Receipt reference · {record.receipt_reference}</p>}
-          {record.admission_number && <p>Admission number · {record.admission_number}</p>}
-          {advance[record.stage] && <div className="admissions-actions">
-            <button type="button" className="button primary" onClick={()=>choose({action:'advance',record})}>{advance[record.stage]}</button>
-            <button type="button" className="button" onClick={()=>choose({action:'follow_up',record})}>Schedule follow-up</button>
-            <button type="button" className="text-button" onClick={()=>choose({action:'withdraw',record})}>Withdraw</button>
-          </div>}
-        </details>
-      </li>)}</ul> : <p>{stage ? 'No applications at this stage.' : 'Add the first enquiry to start tracking admissions.'}</p>}
+      {data.records.length ? <ul className="admissions-list">{data.records.map(record=><AdmissionRow key={record.id} record={record}
+        today={data.today} choose={choose}/>)}</ul> : <p>{stage ? 'No applications at this stage.' : 'Add the first enquiry to start tracking admissions.'}</p>}
       {(page>0 || data.hasMore) && <div className="admissions-actions">
         <button type="button" className="button" disabled={!page} onClick={()=>setPage(page-1)}>Previous</button>
         <span>Page {page+1}</span>
@@ -119,6 +113,39 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
   </section>;
 }
 
+function AdmissionRow({record,today,choose}:{record:Admission;today:string;choose:(edit:Edit)=>void}) {
+  const missing = missingDocuments(record).length;
+  const open = Boolean(advance[record.stage]);
+  return <li>
+    <details>
+      <summary><strong>{record.student_name}</strong> <span>{record.grade} · {admissionLabels[record.stage]}</span>
+        {record.follow_up_on && <small>{record.follow_up_on<=today?'Follow-up due':'Follow up'} · {dateLabel(record.follow_up_on)}</small>}
+        {open && record.stage!=='enquiry' && <small className={missing?'admissions-document-flag':undefined}>
+          {missing ? missing+(missing===1?' document missing':' documents missing') : 'All checklist documents received'}
+        </small>}
+      </summary>
+      <p>{record.guardian_name} · {record.guardian_email}</p>
+      {record.source && <p>Source · {record.source}</p>}
+      {record.receipt_reference && <p>Receipt reference · {record.receipt_reference}</p>}
+      {record.admission_number && <p>Admission number · {record.admission_number}</p>}
+      <h3 className="admissions-checklist-heading">Document checklist</h3>
+      <dl className="admissions-checklist">
+        {admissionDocumentKeys.map(document=>{
+          const status = record.document_checklist[document] ?? 'missing';
+          return <div key={document}><dt>{admissionDocumentLabels[document]}</dt>
+            <dd className={status==='missing'?'admissions-document-flag':undefined}>{admissionDocumentStatusLabels[status]}</dd></div>;
+        })}
+      </dl>
+      {open && <div className="admissions-actions">
+        <button type="button" className="button primary" onClick={()=>choose({action:'advance',record})}>{advance[record.stage]}</button>
+        <button type="button" className="button" onClick={()=>choose({action:'documents',record})}>Update checklist</button>
+        <button type="button" className="button" onClick={()=>choose({action:'follow_up',record})}>Schedule follow-up</button>
+        <button type="button" className="text-button" onClick={()=>choose({action:'withdraw',record})}>Withdraw</button>
+      </div>}
+    </details>
+  </li>;
+}
+
 function AdmissionForm({edit,data,busy,error,save,close,reload}:{
   edit:Edit; data:AdmissionBoard; busy:boolean; error:string;
   save:(event:FormEvent<HTMLFormElement>)=>void;close:()=>void;reload:()=>void;
@@ -126,7 +153,9 @@ function AdmissionForm({edit,data,busy,error,save,close,reload}:{
   const record = edit.action==='create' ? undefined : edit.record;
   const enrolling = edit.action==='advance' && record?.stage==='fee_verified';
   const classes = enrolling ? data.classes.filter(cls=>cls.grade===record?.grade) : [];
+  const missing = enrolling && record ? missingDocuments(record) : [];
   const title = edit.action==='create' ? 'New enquiry' : edit.action==='advance' ? advance[edit.record.stage]
+    : edit.action==='documents' ? 'Update document checklist'
     : edit.action==='withdraw' ? 'Withdraw application?' : 'Schedule follow-up';
   return <Modal title={title} eyebrow="" onClose={close} closeOnBackdrop={!busy}>
     <form className="modal-body admissions-form" onSubmit={save}>
@@ -145,6 +174,16 @@ function AdmissionForm({edit,data,busy,error,save,close,reload}:{
           <Field label="Next follow-up" hint="Leave blank to clear the follow-up date."><input name="followUpOn" type="date" defaultValue={record?.follow_up_on ?? ''}/></Field>}
         {edit.action==='advance' && record?.stage==='offered' &&
           <Field label="Finance receipt reference" hint="Use the reference from a payment Finance has already verified."><input name="receiptReference" minLength={3} maxLength={100} required/></Field>}
+        {edit.action==='documents' && admissionDocumentKeys.map(document=>
+          <Field key={document} label={admissionDocumentLabels[document]}>
+            <select name={document} defaultValue={edit.record.document_checklist[document] ?? 'missing'}>
+              {Object.entries(admissionDocumentStatusLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+            </select>
+          </Field>)}
+        {missing.length>0 && <div className="admissions-document-warning">
+          <strong>Missing admission documents</strong>
+          <ul>{missing.map(document=><li key={document}>{admissionDocumentLabels[document]}</li>)}</ul>
+        </div>}
         {enrolling && (classes.length ? <>
           <Field label="Class and section"><select name="classId" defaultValue="" required><option value="">Choose a section</option>
             {classes.map(cls=><option key={cls.id} value={cls.id}>{cls.name}</option>)}
@@ -158,7 +197,8 @@ function AdmissionForm({edit,data,busy,error,save,close,reload}:{
       <div className="form-actions">
         <button className="button" type="button" onClick={close} disabled={busy}>Cancel</button>
         <button className="button primary" type="submit" disabled={busy || enrolling && !classes.length}>
-          {busy?'Saving…':edit.action==='create'?'Save enquiry':edit.action==='withdraw'?'Withdraw application':title}
+          {busy?'Saving…':edit.action==='create'?'Save enquiry':edit.action==='documents'?'Save checklist'
+            :edit.action==='withdraw'?'Withdraw application':title}
         </button>
       </div>
     </form>
