@@ -8,6 +8,7 @@ import {Badge} from './ui';
 import {FamilySchoolNotices} from './family-school-notices';
 import {SchoolCalendar} from './school-calendar';
 import {FamilyPermissionSlips} from './calendar-permission-slips';
+import {FamilyAuthorisedPickup} from './authorised-pickup';
 import {ParentTeacherMeetings} from './parent-teacher-meetings';
 import {ParentTeacherMessaging} from './parent-teacher-messaging';
 import {StudentLeaveRequests} from './student-leave-requests';
@@ -118,6 +119,7 @@ function StudentDay({link,guardian,child,review}:{link:string;guardian:boolean;c
       <a href="#family-attendance">Attendance</a>{guardian && <a href="#family-leave">Leave</a>}<a href="#family-timetable">Timetable</a>
       <a href="#family-homework">Homework</a><a href="#family-notices">Notices</a><a href="#school-calendar">Calendar</a>
       {guardian&&<a href="#family-permission-slips">Permission slips</a>}
+      {guardian&&<a href="#family-authorised-pickup">Authorised pickup</a>}
       {guardian&&<a href="#parent-teacher-messages">Messages</a>}
       {guardian&&<a href="#parent-teacher-meetings" aria-label="Parent–teacher meetings">Meetings</a>}
       <a href="#family-report-cards">Report cards</a><a href="#family-library">Library</a>
@@ -163,6 +165,7 @@ function StudentDay({link,guardian,child,review}:{link:string;guardian:boolean;c
     {guardian&&<ParentTeacherMeetings link={link} onChanged={()=>setCalendarRefresh(value=>value+1)}/>}
     <SchoolCalendar link={link} refresh={calendarRefresh}/>
     {guardian&&<FamilyPermissionSlips link={link} child={child}/>}
+    {guardian&&<FamilyAuthorisedPickup link={link} child={child}/>}
     {guardian && <><FamilyTransport link={link}/><FamilyHostelBoarding link={link}/><FamilyMedicalVisits key={link} link={link}/><FamilyCampConsent key={review?.attempt??0} target={review?.camp} link={link} child={child}/><FamilyCampHistory link={link} open={campHistory.open} camp={campHistory.camp}
       onToggle={open=>setCampHistory({open,camp:''})}/><FamilyHealthProfile link={link}/></>}
     <FamilyReportCards link={link}/>

@@ -1,0 +1,25 @@
+.authorised-pickup-panel { display: grid; gap: 14px; min-width: 0; scroll-margin-block-start: 16px; }
+.authorised-pickup-panel :is(h2,h3,p) { margin: 0; overflow-wrap: anywhere; }
+.pickup-row,.pickup-search,.pickup-dialog .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+.pickup-row { justify-content: space-between; }
+.pickup-row > div { min-width: 0; overflow-wrap: anywhere; }
+.pickup-search { align-items: end; }
+.pickup-search .field { flex: 1 1 250px; margin: 0; min-width: 0; max-width: 36rem; }
+.pickup-search input { width: 100%; font-size: 1rem; }
+.pickup-form { display: grid; gap: 14px; }
+.pickup-form .field { margin: 0; min-width: 0; }
+.pickup-form input { width: 100%; min-width: 0; font-size: 1rem; }
+.pickup-list { margin: 0; padding: 0; list-style: none; }
+.pickup-list > li {
+  padding-block: 11px;
+  border-block-start: 1px solid var(--app-line,var(--line));
+  overflow-wrap: anywhere;
+}
+.pickup-list > li:last-child { padding-block-end: 0; }
+dialog.modal.pickup-dialog .modal-head h2 { color: var(--app-text,var(--ink)); }
+.pickup-dialog h3 { font-size: 1rem; }
