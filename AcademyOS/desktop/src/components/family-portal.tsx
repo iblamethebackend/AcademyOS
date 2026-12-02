@@ -66,13 +66,13 @@ export function FamilyPortal({account}:{account:{name:string;email:string}}) {
       }}/>)}
     </section>}
     {current?.role==='guardian'&&active.filter(choice=>choice.role==='guardian').map(choice=>
-      <FamilyConsentReminders key={choice.id} link={choice.id} child={choice.student!.name} onReview={camp=>{
+      <FamilyConsentReminders key={"reminders-"+choice.id} link={choice.id} child={choice.student!.name} onReview={camp=>{
         setSelected(choice.id);
         setReview(previous=>({link:choice.id,camp,attempt:(previous?.attempt??0)+1}));
       }}/>)}
     {current?.role==='guardian' && current.student &&
-      <FamilyStudentAccessConsent key={current.id} link={current.id} child={current.student.name}/>}
-    {current && <StudentDay review={review?.link===current.id?review:undefined} key={current.id} link={current.id} child={current.student!.name} guardian={current.role==='guardian'}/>}
+      <FamilyStudentAccessConsent key={"consent-"+current.id} link={current.id} child={current.student.name}/>}
+    {current && <StudentDay review={review?.link===current.id?review:undefined} key={"day-"+current.id} link={current.id} child={current.student!.name} guardian={current.role==='guardian'}/>}
   </FamilyPortalFrame>;
 }
 

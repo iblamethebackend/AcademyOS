@@ -38,6 +38,16 @@ async function settle(page) {
   await page.waitForTimeout(400);
 }
 
+// A client-side redirect or refresh landing mid-navigation aborts page.goto; retry once before failing.
+async function visit(page, url, timeout) {
+  try { return await page.goto(url, {waitUntil: 'load', timeout}); }
+  catch (error) {
+    if (!/ERR_ABORTED|interrupted by another navigation/.test(error.message)) throw error;
+    await page.waitForTimeout(1500);
+    return page.goto(url, {waitUntil: 'load', timeout});
+  }
+}
+
 async function overflow(page) {
   return page.evaluate(() => {
     const issues = [];
@@ -86,9 +96,14 @@ async function checkRole(account) {
     let where = 'sign-in';
     const fail = message => failures.push(`[${viewport.name}] ${where}: ${message}`);
     page.on('pageerror', error => fail('page error ' + error.message.split('\n')[0].slice(0, 200)));
-    page.on('console', message => {
+    page.on('console', async message => {
       if (message.type() !== 'error') return;
-      const text = message.text();
+      let text = message.text();
+      // React logs format strings ("... key, `%s` ..."); substitute the arguments so failures name the culprit.
+      if (text.includes('%s')) {
+        const values = await Promise.all(message.args().slice(1).map(arg => arg.jsonValue().catch(() => '?')));
+        for (const value of values) text = text.replace('%s', String(value).trim().split('\n')[0].slice(0, 80));
+      }
       if (!ignoredConsole.some(pattern => pattern.test(text))) fail('console error ' + text.split('\n')[0].slice(0, 200));
     });
     page.on('response', response => {
@@ -103,7 +118,7 @@ async function checkRole(account) {
         if (landed !== account.home && !landed.startsWith(account.home + '/')) fail(`landed on ${landed}, expected ${account.home}`);
         storageState = await context.storageState();
       } else {
-        await page.goto(base + account.home, {waitUntil: 'load', timeout: 120000});
+        await visit(page, base + account.home, 120000);
       }
       where = account.home;
       await page.locator('.app-shell .app-content').first().waitFor({state: 'visible', timeout: 120000});
@@ -122,7 +137,7 @@ async function checkRole(account) {
           if (!found) fail(`anchor ${item.href} has no matching section`);
           await page.waitForTimeout(250);
         } else if (item.href.startsWith('/')) {
-          const response = await page.goto(base + item.href, {waitUntil: 'load', timeout: 180000});
+          const response = await visit(page, base + item.href, 180000);
           if (response && response.status() >= 400) fail(`document ${item.href} -> ${response.status()}`);
           const path = new URL(page.url()).pathname;
           if (path.startsWith('/login')) fail(`${item.href} redirected to ${path}`);

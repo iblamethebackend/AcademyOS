@@ -45,7 +45,7 @@ export function HrRegister({workspaceId}:{workspaceId:string}) {
   );
   const {data}=resource;
   return <>
-    <HrDocuments key={documentStaff?'staff:'+documentStaff.id:'all'} workspaceId={workspaceId}
+    <HrDocuments key={documentStaff?'documents:'+documentStaff.id:'documents'} workspaceId={workspaceId}
       staff={documentStaff} onClearSelection={()=>setDocumentStaff(undefined)}/>
     <section id="hr-register" className="arts-assets" aria-labelledby="hr-register-title">
     <header className="arts-assets-heading">
@@ -91,9 +91,9 @@ export function HrRegister({workspaceId}:{workspaceId:string}) {
     {editor&&<HrEditor workspaceId={workspaceId} editor={editor} onClose={()=>setEditor(undefined)}
       onSaved={()=>{setEditor(undefined);setMessage('Staff record saved.');resource.reload()}}/>}
     </section>
-    <HrAppraisals key={appraisalStaff?.id??'all'} workspaceId={workspaceId}
+    <HrAppraisals key={'appraisals:'+(appraisalStaff?.id??'all')} workspaceId={workspaceId}
       staff={appraisalStaff} onClearSelection={()=>setAppraisalStaff(undefined)}/>
-    <HrStaffExits key={exitingStaff?.id??'all'} workspaceId={workspaceId}
+    <HrStaffExits key={'exits:'+(exitingStaff?.id??'all')} workspaceId={workspaceId}
       staff={exitingStaff} onClearSelection={()=>setExitingStaff(undefined)}/>
   </>;
 }
