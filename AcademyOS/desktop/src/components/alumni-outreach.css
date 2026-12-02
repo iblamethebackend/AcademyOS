@@ -8,8 +8,8 @@
 }
 
 .alumni-outreach .arts-assets-tabs .button[aria-pressed='true'] {
-  background: var(--app-active, var(--action-soft));
-  border-color: var(--app-accent, var(--action));
+  background: var(--app-active);
+  border-color: var(--app-accent);
 }
 
 .alumni-search {
@@ -28,7 +28,7 @@
 
 .alumni-list > li {
   padding: 14px 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--app-line);
 }
 
 .alumni-list > li:last-child {
@@ -54,7 +54,7 @@
 
 .alumni-row p {
   margin: 0 0 4px;
-  color: var(--muted);
+  color: var(--app-muted);
 }
 
 .alumni-row p:last-of-type {

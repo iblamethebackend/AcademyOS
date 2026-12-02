@@ -7,9 +7,9 @@
   gap: 4px;
   width: min(11rem, 100%);
   font-variant-numeric: tabular-nums;
-  color: var(--muted);
+  color: var(--app-muted);
 }
-.hostel-room-occupancy meter { width: 100%; accent-color: var(--app-accent, var(--action)); }
+.hostel-room-occupancy meter { width: 100%; accent-color: var(--app-accent); }
 .hostel-student-results { max-height: min(18rem, 32dvh); overflow-y: auto; }
 .hostel-editor .arts-asset-form-actions { margin-top: 4px; }
 .hostel-incident-detail { display: grid; gap: 20px; }
@@ -30,7 +30,7 @@
 .hostel-incident-form {
   padding: 12px;
   margin-block: 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--app-line);
   border-radius: 12px;
 }
 .hostel-roll-call .app-metrics { margin-block: 14px; }
@@ -39,9 +39,9 @@
   margin-block: 14px;
 }
 .hostel-attendance-mark[aria-pressed=true] {
-  background: var(--action-soft);
-  color: var(--ink);
-  border-color: var(--app-accent, var(--action));
+  background: var(--app-active);
+  color: var(--app-text);
+  border-color: var(--app-accent);
 }
 .hostel-attendance-mark[aria-disabled=true] { cursor: default; }
 .hostel-attendance-feedback {
@@ -62,18 +62,18 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-block: 1px solid var(--line);
+  border-block: 1px solid var(--app-line);
 }
 .hostel-menu-meal { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px; }
 .hostel-menu-meal:first-child { padding-inline-start: 0; }
-.hostel-menu-meal + .hostel-menu-meal { border-inline-start: 1px solid var(--line); }
+.hostel-menu-meal + .hostel-menu-meal { border-inline-start: 1px solid var(--app-line); }
 .hostel-menu-meal h4 { margin: 0; font-size: .95rem; }
 .hostel-menu-meal > .button { align-self: flex-start; margin-top: auto; }
 .hostel-menu-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 600px) {
   .hostel-menu-meals { grid-template-columns: 1fr; }
   .hostel-menu-meal { padding-inline: 0; }
-  .hostel-menu-meal + .hostel-menu-meal { border-inline-start: 0; border-top: 1px solid var(--line); }
+  .hostel-menu-meal + .hostel-menu-meal { border-inline-start: 0; border-top: 1px solid var(--app-line); }
 }
 @media (max-width: 850px) {
   .hostel-workspace .app-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -1,9 +1,9 @@
 .safety-audit-details { flex: 1 0 100%; min-width: 0; }
-.safety-audit-details details { margin: 4px 0 10px; color: var(--muted); font-size: .875rem; }
+.safety-audit-details details { margin: 4px 0 10px; color: var(--app-muted); font-size: 13px; }
 .safety-audit-details summary { cursor: pointer; }
 .safety-audit-details details ul { padding-inline-start: 20px; }
-.safety-finding { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; border-top: 1px solid var(--line); padding: 12px 0 2px; }
+.safety-finding { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; border-top: 1px solid var(--app-line); padding: 12px 0 2px; }
 .safety-finding + .safety-finding { margin-top: 10px; }
-.safety-finding h4 { margin: 0; font-size: .9375rem; line-height: 1.35; }
-.safety-audit-editor fieldset.safety-check { padding: 10px 12px 12px; border: 1px solid var(--line); border-radius: 10px; }
-.safety-check legend { padding: 0 5px; font-size: .875rem; font-weight: 600; }
+.safety-finding h4 { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.35; }
+.safety-audit-editor fieldset.safety-check { padding: 10px 12px 12px; border: 1px solid var(--app-line); border-radius: var(--app-control-radius, 8px); }
+.safety-check legend { padding: 0 5px; font-size: 13px; font-weight: 600; }

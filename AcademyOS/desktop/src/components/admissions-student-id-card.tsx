@@ -1,3 +1,4 @@
+import { AppLoading } from './ui/workspace-data';
 import {useEffect,useState,type FormEvent} from 'react';
 import {admissionIdCardPath,studentIdCardChanged,type AdmissionIdCard} from '@/lib/admissions-id-card';
 import {certificateStages,staffCertificatesPath} from '@/lib/certificates';
@@ -60,7 +61,7 @@ export function AdmissionsStudentIdCard({workspaceId,admissionId}:{workspaceId:s
         {card ? certificateStages[card.stage] : details.hasOtherCampusRequest ? 'Active request' : 'Not requested'}
       </Badge>}
     </div>
-    {loading && !data && <p role="status">Loading ID card status…</p>}
+    {loading && !data && <AppLoading label="Loading ID card status…"/>}
     {error && <p role="alert">{error} <button type="button" className="text-button" onClick={reload}>Retry</button></p>}
     {saved && <p role="status">ID card request submitted for approval.</p>}
     {data && !data.available && <p>ID card status is available to staff assigned to this student’s campus.</p>}

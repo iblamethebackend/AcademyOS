@@ -11,7 +11,7 @@
 }
 .hr-payroll-summary strong, .hr-payroll-actions strong { font-variant-numeric: tabular-nums; }
 .hr-payroll-summary strong { font-size: 1.25rem; }
-.hr-payroll-summary p, .hr-payroll-summary > div > span:not(.badge) { color: var(--muted); }
+.hr-payroll-summary p, .hr-payroll-summary > div > span:not(.badge) { color: var(--app-muted); }
 
 .hr-payroll-row .arts-asset-main { flex-basis: 11rem; }
 .hr-payroll-counts {
@@ -22,7 +22,7 @@
   font-size: .8125rem;
 }
 .hr-payroll-row .hr-payroll-counts { flex: 1 1 17rem; }
-.hr-payroll-counts dt { color: var(--muted); }
+.hr-payroll-counts dt { color: var(--app-muted); }
 .hr-payroll-counts dd {
   margin: 2px 0 0;
   font-weight: 650;
@@ -35,7 +35,7 @@
   gap: 8px;
   min-width: 0;
   max-width: 100%;
-  color: var(--muted);
+  color: var(--app-muted);
   font-size: .8125rem;
   overflow-wrap: anywhere;
 }

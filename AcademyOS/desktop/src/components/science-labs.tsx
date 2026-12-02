@@ -9,7 +9,7 @@ import {Badge,Field,Modal} from './ui';
 import {LabEquipmentPlan,LabPracticalChoice,LabPracticalFields,SessionTitle} from './lab-practicals';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './science-labs.css';
-import {AppLoading} from './ui/workspace-data';
+import {AppError,AppLoading,AppToast} from './ui/workspace-data';
 
 const actionCopy:Record<LabAction,[title:string,button:string,success:string]> = {
   request_booking:['Request a lab slot','Send request','Lab slot requested.'],
@@ -128,9 +128,9 @@ export function ScienceLabs({workspaceId,teacher=false,computer=false,campusId}:
       {(Object.keys(staffLabViews) as LabView[]).map(view=><button key={view} type="button" className="button" aria-pressed={tab===view}
         onClick={()=>{if (view!==tab) {setTab(view);setPage(0);setMessage('');setQuery('')}}}>{staffLabViews[view]}</button>)}
     </nav>}
-    {message && <p className="science-lab-message" role="status">{message}</p>}
-    {resource.error && <p className="error" role="alert">{resource.error} <button className="text-button" type="button" onClick={resource.reload}>Retry</button></p>}
-    {resource.loading && !data && <p className="science-lab-message" role="status">Loading lab records…</p>}
+    <AppToast message={message||undefined}/>
+    {resource.error && <AppError message={resource.error} onRetry={resource.reload}/>}
+    {resource.loading && !data && <AppLoading label="Loading lab records…" variant="skeleton"/>}
     {data && <>
       {!teacher && !data.campuses.length && <p className="science-lab-message">Ask your School Admin to assign you to a campus to manage its labs.</p>}
       {!teacher && data.campuses.length>0 && !data.rooms.length && <p className="science-lab-message">Add a lab so teachers at its campus can request a slot.</p>}

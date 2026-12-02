@@ -1,5 +1,6 @@
 'use client';
 
+import { AppLoading } from './ui/workspace-data';
 import {useState,type FormEvent} from 'react';
 import {appraisalFilters,type AppraisalFilter,type AppraisalPage,type StaffAppraisal} from '@/lib/hr-appraisals';
 import {dateLabel} from '@/lib/teacher/model';
@@ -47,7 +48,7 @@ export function HrAppraisals({workspaceId,staff,onClearSelection}:{
     {message&&<p role="status" className="arts-assets-message">{message}</p>}
     {error&&<p role="alert" className="error">{error}{' '}
       <button type="button" className="text-button" onClick={reload}>Reload appraisals</button></p>}
-    {loading&&!data&&<p role="status" className="arts-assets-message">Loading appraisals…</p>}
+    {loading&&!data&&<AppLoading label="Loading appraisals…"/>}
     {staff&&data?.assigned&&!data.eligibleCampuses.length&&<p className="arts-assets-message">
       To start an appraisal, choose another active staff member who shares one of your assigned campuses.
     </p>}

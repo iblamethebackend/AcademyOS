@@ -70,7 +70,7 @@ export function StaffReportCards({workspaceId,view}:{workspaceId:string;view:Exc
         onClick={()=>open('draft')}>Prepare report cards</button>}
     </div>
     {message && <p role="status">{message}</p>}
-    {resource.loading && !queue && <p role="status">Loading report cards…</p>}
+    {resource.loading && !queue && <AppLoading label="Loading report cards…"/>}
     {resource.error && <p className="error" role="alert">{resource.error} <button className="text-button" onClick={resource.reload}>Retry</button></p>}
     {queue && <>
       {queue.reports.length ? <ul className="report-list">{queue.reports.map(run=><li key={run.id}>

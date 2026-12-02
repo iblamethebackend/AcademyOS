@@ -1,3 +1,4 @@
+import { AppLoading } from './ui/workspace-data';
 import {useState,type FormEvent} from 'react';
 import {admissionSiblingPath,type AdmissionSiblingConfirmation} from '@/lib/admission-sibling-priority';
 import {studentRegisterPath,studentRegisterSearchLimit,type StudentRegisterRow,type StudentRegisterSearch} from '@/lib/student-register';
@@ -44,7 +45,7 @@ export function AdmissionsSiblingPriority({workspaceId,admissionId,applicant,ref
       <SiblingPriorityBadge status={data?.status}/>
     </div>
     {notice && <p role="status">{notice}</p>}
-    {confirmation.loading && !data && <p role="status">Loading sibling confirmation…</p>}
+    {confirmation.loading && !data && <AppLoading label="Loading sibling confirmation…"/>}
     {confirmation.error && <p role="alert">{confirmation.error}{' '}
       <button type="button" className="text-button" onClick={confirmation.reload}>Retry</button>
     </p>}
@@ -113,7 +114,7 @@ function EnrolledSiblingPicker({workspaceId,busy,onConfirm,onCancel}:{
       </Field>
       <button type="submit" className="button" disabled={busy}>Search</button>
     </form>
-    {results.loading && <p role="status">Searching assigned campuses…</p>}
+    {results.loading && <AppLoading label="Searching assigned campuses…"/>}
     {results.error && <p role="alert">{results.error}{' '}
       <button type="button" className="text-button" onClick={results.reload}>Retry</button>
     </p>}

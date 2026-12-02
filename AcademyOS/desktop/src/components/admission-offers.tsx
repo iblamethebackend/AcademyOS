@@ -1,3 +1,4 @@
+import { AppLoading } from './ui/workspace-data';
 import type {FormEvent} from 'react';
 import {admissionOfferNumber,admissionOffersPath,type AdmissionOfferRegister as OfferRegister} from '@/lib/admission-offers';
 import type {Admission,AdmissionBoard} from '@/lib/admissions';
@@ -21,7 +22,7 @@ export function AdmissionOfferRegister({workspaceId,open,onOpen,register,page,on
   const data = register.data;
   return <details className="admissions-offer-register" open={open} onToggle={event=>onOpen(event.currentTarget.open)}>
     <summary>Offer register</summary>
-    {register.loading && <p role="status">Loading issued offers…</p>}
+    {register.loading && <AppLoading label="Loading issued offers…"/>}
     {register.error && <p role="alert">{register.error} <button type="button" className="text-button" onClick={register.reload}>Retry</button></p>}
     {data && (data.records.length ? <ul className="admissions-appointment-list">
       {data.records.map(offer=><li key={offer.admission_id}>

@@ -6,6 +6,7 @@ import {canteenOrderStatuses,maxCanteenOrderLines,maxCanteenOrderQuantity,
   type CanteenOrder,type CanteenOrderQueue,type CanteenOrderReview,type CanteenOrderSave,
   type CanteenOrderStatus,type CanteenOrderStudent,type CanteenOrderView} from '@/lib/canteen-orders';
 import {Badge,Field,Modal} from './ui';
+import {AppError,AppLoading,AppToast} from './ui/workspace-data';
 import {CanteenAllergenReview,CanteenOrderStudentPicker} from './canteen-order-allergens';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 
@@ -53,16 +54,16 @@ export function CanteenOrders({workspaceId,campus,suggestions}:{
       <button type="button" className="button primary" disabled={!data || loading || Boolean(error)}
         onClick={event=>openEditor(event.currentTarget)}>Record order</button>
     </header>
-    <div className="arts-assets-tabs canteen-order-views" role="group" aria-label="Order views">
+    <div className="dept-tab-row"><div className="arts-assets-tabs canteen-order-views" role="group" aria-label="Order views">
       <button type="button" className="button" aria-pressed={view==='open'} onClick={()=>changeView('open')}>Open orders</button>
       <button type="button" className="button" aria-pressed={view==='closed'} onClick={()=>changeView('closed')}>Order history</button>
+    </div>
       {data && <button type="button" className="text-button canteen-order-refresh" disabled={loading}
         onClick={()=>{setNotice('');reload()}}>Refresh orders</button>}
     </div>
-    {notice && <p className="arts-assets-message" role="status">{notice}</p>}
-    {error && <p role="alert" className="error">{error}{' '}
-      <button type="button" className="text-button" onClick={reload}>Retry</button></p>}
-    {loading && !data && <p className="arts-assets-message" role="status">Loading orders…</p>}
+    <AppToast message={notice||undefined}/>
+    {error && <AppError message={error} onRetry={reload}/>}
+    {loading && !data && <AppLoading label="Loading orders…" variant="skeleton"/>}
     {data && !data.orders.length && <p className="arts-assets-message">
       {page>0?'No orders on this page.':view==='open'?'No open orders at this campus.':'No completed or cancelled orders yet.'}
     </p>}

@@ -1,5 +1,6 @@
 'use client';
 
+import { AppLoading } from './ui/workspace-data';
 import {useRef,useState,type FormEvent,type RefObject} from 'react';
 import {
   isMentoringStatus,mentoringStatuses,type AlumniMentor,type MentorSearch,type MentoringRegister,type MentoringRequest,type MentoringStatus,
@@ -51,7 +52,7 @@ export function AlumniMentoring({workspaceId,campus}:{workspaceId:string;campus:
       </Field>
     </div>
     {notice&&<p role="status" className="arts-assets-message">{notice}</p>}
-    {loading&&!data&&<p role="status" className="arts-assets-message">Loading mentoring requests…</p>}
+    {loading&&!data&&<AppLoading label="Loading mentoring requests…"/>}
     {error&&<div className="arts-assets-message" role="alert">
       <p>{error}</p><button type="button" className="text-button" onClick={reload}>Retry</button>
     </div>}
@@ -182,7 +183,7 @@ function MentorPicker({workspaceId,campus,choose}:{workspaceId:string;campus:str
       </Field>
       <button type="button" className="button" onClick={search}>Search</button>
     </div>
-    {loading&&<p role="status">Looking up alumni…</p>}
+    {loading&&<AppLoading label="Looking up alumni…"/>}
     {error&&<div role="alert"><p>{error}</p><button type="button" className="text-button" onClick={reload}>Retry</button></div>}
     {data&&!data.mentors.length&&<p>{query?'No active alumni match this search.':'No active alumni are registered at this campus.'}</p>}
     {!!data?.mentors.length&&<ul className="arts-assets-list alumni-list">

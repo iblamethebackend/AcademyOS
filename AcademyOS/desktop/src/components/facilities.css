@@ -1,6 +1,6 @@
 .facilities-order { align-items: flex-start; }
 .facilities-note { white-space: pre-wrap; }
-.facilities-order details { margin-top: 8px; color: var(--muted); font-size: .875rem; }
+.facilities-order details { margin-top: 8px; color: var(--app-muted); font-size: 13px; }
 .facilities-order summary { cursor: pointer; }
 .facilities-order details ul { padding-inline-start: 16px; margin: 6px 0 0; }
 .facilities-summary { margin-top: 12px; }
@@ -11,7 +11,7 @@
   gap: 8px 16px;
   margin: 0;
 }
-.facilities-summary dt { color: var(--muted); overflow-wrap: anywhere; }
+.facilities-summary dt { color: var(--app-muted); overflow-wrap: anywhere; }
 .facilities-summary dd { margin: 2px 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) { .facilities-summary dl { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 

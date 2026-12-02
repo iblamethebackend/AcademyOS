@@ -1,5 +1,6 @@
 'use client';
 
+import { AppLoading } from './ui/workspace-data';
 import {useEffect,useState,type FormEvent} from 'react';
 import {
   probationActions,probationFilters,probationStatus,
@@ -57,7 +58,7 @@ export function HrProbation({workspaceId,refresh}:{workspaceId:string;refresh:nu
       </select>}
     </div>
     {message&&<p className="arts-assets-message" role="status">{message}</p>}
-    {loading&&!data&&<p className="arts-assets-message" role="status">Loading probation reviews…</p>}
+    {loading&&!data&&<AppLoading label="Loading probation reviews…"/>}
     {error&&<p className="error" role="alert">{error}{' '}
       <button type="button" className="text-button" onClick={()=>{setCampus('');resetList();reload()}}>Reload reviews</button></p>}
     {data&&!data.records.length&&<div className="arts-assets-message">

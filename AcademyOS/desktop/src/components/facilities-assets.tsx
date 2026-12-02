@@ -9,6 +9,7 @@ import {dateLabel} from '@/lib/teacher/model';
 import {FacilitiesError} from './facilities';
 import {SportsPagination} from './sports-pe';
 import {Badge,Field,Modal} from './ui';
+import {AppLoading,AppToast} from './ui/workspace-data';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 import './facilities.css';
@@ -77,9 +78,9 @@ export function FacilitiesAssets({workspaceId}:{workspaceId:string}) {
     </div>
     {assetFilter && <p className="arts-assets-message">Showing service for {assetFilter.name}{' '}
       <button type="button" className="text-button" onClick={()=>{setAssetFilter(undefined);setPage(0)}}>Clear asset filter</button></p>}
-    {message && <p role="status" className="arts-assets-message">{message}</p>}
+    <AppToast message={message||undefined}/>
     <FacilitiesError error={resource.error} onRetry={resource.reload}/>
-    {resource.loading&&!data && <p role="status" className="arts-assets-message">Loading {views[view].toLowerCase()}…</p>}
+    {resource.loading&&!data && <AppLoading label={'Loading '+views[view].toLowerCase()+'…'}/>}
     {data && (data.records.length?<ul className="arts-assets-list" aria-label={views[view]}>
       {data.records.map(record=><li key={record.id} className="arts-asset-row">
         {'assetId' in record?<>
@@ -228,7 +229,7 @@ export function DirectorFacilitiesAssets({workspaceId}:{workspaceId:string}) {
       <div><h2 id="director-facilities-assets-title">Asset service by campus</h2><p>Active assets, equipment out of service, and maintenance due.</p></div>
     </header>
     <FacilitiesError error={resource.error} onRetry={resource.reload}/>
-    {resource.loading&&!data && <p className="arts-assets-message" role="status">Loading asset service totals…</p>}
+    {resource.loading&&!data&&<AppLoading label="Loading asset service totals…"/>}
     {data && (data.records.length?<ul className="arts-assets-list facilities-summary facilities-asset-summary" aria-label="Campus asset service totals">
       {data.records.map(item=><li className="arts-asset-row" key={item.campusId}>
         <div className="arts-asset-main"><h3>{campusNames.get(item.campusId)}</h3></div>

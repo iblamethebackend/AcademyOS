@@ -6,6 +6,7 @@ import {sportsCalendarChanged,type SportsAction,type SportsBookingAction,type Sp
   type SportsCampusSummary,type SportsFixture,type SportsPage,type SportsRosterMember,type SportsStudent,type SportsTeam,
 } from '@/lib/sports-pe';
 import {Badge,Field,Modal} from './ui';
+import {AppError,AppLoading,AppToast} from './ui/workspace-data';
 import {Card,DataTable} from './ui/workspace-surface';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
@@ -39,7 +40,7 @@ export function saveSports(workspaceId:string,action:SportsAction|SportsBookingA
 }
 
 export function SportsError({error,reload}:{error?:string;reload:()=>void}) {
-  return error?<p role="alert" className="error">{error} <button type="button" className="text-button" onClick={reload}>Retry</button></p>:null;
+  return error?<AppError message={error} onRetry={reload}/>:null;
 }
 
 export function SportsPagination({page,hasMore,onChange,loading}:{
@@ -109,8 +110,8 @@ export function SportsBoard({workspaceId}:{workspaceId:string}) {
           ?? (campus && <option value={campus}>{campusName}</option>)}
       </select>
     </div>
-    {message && <p role="status" className="arts-assets-message">{message}</p>}
-    {resource.loading && !data && <p role="status" className="arts-assets-message">Loading {views[view].toLowerCase()}…</p>}
+    <AppToast message={message||undefined}/>
+    {resource.loading && !data && <AppLoading label={'Loading '+views[view].toLowerCase()+'…'}/>}
     <SportsError error={resource.error} reload={resource.reload}/>
     {resource.error && campus && <button type="button" className="text-button" onClick={()=>{setCampus('');setPage(0)}}>Clear campus filter</button>}
     {data && (data.records.length ? <ul className="arts-assets-list" aria-label={views[view]}>
@@ -276,11 +277,11 @@ function SportsRoster({workspaceId,team,onChanged,onClose}:{
           <button className="button primary" type="submit" disabled={!student||matches.loading||search!==query.trim()}>Add student</button>
         </fieldset>
       </form>
-      {message && <p role="status">{message}</p>}
+      <AppToast message={message||undefined}/>
       {error && <p className="error" role="alert">{error}</p>}
       <h3>Current roster</h3>
       <SportsError error={roster.error} reload={roster.reload}/>
-      {roster.loading && !roster.data && <p role="status">Loading roster…</p>}
+      {roster.loading && !roster.data&&<AppLoading label="Loading roster…"/>}
       {roster.data && (roster.data.records.length?<ul className="arts-assets-list" aria-label="Current roster">
         {roster.data.records.map(item=><li key={item.id} className="arts-ensemble-member">
           <span>{item.name??'Student no longer assigned to this campus'}</span>
@@ -305,7 +306,7 @@ export function DirectorSportsSummary({workspaceId}:{workspaceId:string}) {
   const names=new Map(data?.campuses.map(campus=>[campus.id,campus.name]));
 
   return <Card title="Campus activity">
-    {resource.loading && !data && <p role="status">Loading sports activity…</p>}
+    {resource.loading && !data&&<AppLoading label="Loading sports activity…"/>}
     <SportsError error={resource.error} reload={resource.reload}/>
     {data && (data.records.length?<>
       <div className="sports-summary-table">

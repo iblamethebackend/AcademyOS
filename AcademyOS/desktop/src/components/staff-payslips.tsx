@@ -1,5 +1,6 @@
 'use client';
 
+import { AppLoading } from './ui/workspace-data';
 import {useState} from 'react';
 import {Download,FileText} from 'lucide-react';
 import {payslipApprovalDate,payslipBreakdown,payslipMonth,payslipsEndpoint,type PayslipPage} from '@/lib/hr-payslips';
@@ -37,7 +38,7 @@ export function StaffPayslips({workspaceId,title='My payslips'}:{workspaceId:str
 
   return <div id="staff-payslips" className="staff-payslips" data-ph-no-capture>
     <Card title={title}>
-      {loading&&<p role="status">Loading payslips…</p>}
+      {loading&&<AppLoading label="Loading payslips…"/>}
       {error&&<div role="alert">
         <p>{error}</p>
         <button type="button" className="button" onClick={reload}>Try again</button>

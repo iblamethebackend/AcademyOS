@@ -1,5 +1,5 @@
 .transport-record { align-items: flex-start; }
-.transport-details { margin-top: 8px; color: var(--muted); font-size: .875rem; }
+.transport-details { margin-top: 8px; color: var(--app-muted); font-size: .875rem; }
 .transport-details summary { cursor: pointer; }
 .transport-details :is(ol,ul) { margin: 6px 0 0; padding-inline-start: 22px; }
 .transport-details li + li { margin-top: 6px; }
@@ -7,7 +7,7 @@
 .transport-document-fields { display: grid; gap: 12px; padding-top: 10px; }
 .transport-stop-list { display: grid; gap: 12px; }
 .transport-stop-list h3 { margin: 0; font-size: 1rem; }
-.transport-editor fieldset.transport-stop { padding: 10px 12px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.transport-editor fieldset.transport-stop { padding: 10px 12px 12px; border: 1px solid var(--app-line); border-radius: 10px; }
 .transport-stop legend { padding: 0 5px; font-size: .875rem; font-weight: 600; }
 .transport-stop-list > button { justify-self: start; }
 @media (max-width: 430px) {
@@ -23,7 +23,7 @@
 .transport-trip-active { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; justify-content: space-between; }
 .transport-trip-active .field { flex: 1 1 12rem; min-width: 0; }
 .transport-trip-heading { font-size: 1rem; margin: 0; }
-.transport-trip-confirm { padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.transport-trip-confirm { padding: 12px; border: 1px solid var(--app-line); border-radius: 10px; }
 .transport-trip-confirm p { margin: 0 0 8px; }
 .transport-trip-roster .arts-asset-main { flex-basis: 11rem; }
 
@@ -35,14 +35,14 @@
   gap: 8px 16px;
   margin-top: 14px;
   padding: 12px 14px;
-  border: 1px solid color-mix(in srgb, var(--line), var(--app-warning) 45%);
+  border: 1px solid color-mix(in srgb, var(--app-line), var(--app-warning) 45%);
   border-radius: 10px;
-  background: color-mix(in srgb, var(--surface), var(--app-warning) 11%);
+  background: color-mix(in srgb, var(--app-surface), var(--app-warning) 11%);
 }
 .transport-expiry-alert[data-overdue=true] {
-  border-color: color-mix(in srgb, var(--line), var(--app-danger) 45%);
-  background: color-mix(in srgb, var(--surface), var(--app-danger) 10%);
+  border-color: color-mix(in srgb, var(--app-line), var(--app-danger) 45%);
+  background: color-mix(in srgb, var(--app-surface), var(--app-danger) 10%);
 }
-.transport-expiry-alert p,.transport-compliance-heading p { color: var(--muted); }
+.transport-expiry-alert p,.transport-compliance-heading p { color: var(--app-muted); }
 .transport-compliance-heading { margin: 16px 0 10px; }
 .transport-compliance-heading h3 { font-size: 1rem; }

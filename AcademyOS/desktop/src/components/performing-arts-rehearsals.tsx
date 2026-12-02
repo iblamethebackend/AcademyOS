@@ -7,6 +7,7 @@ import {validTaskDate} from '@/lib/staff-tasks';
 import {dateLabel} from '@/lib/teacher/model';
 import {DashIcon as Icon} from './dashboard-icons';
 import {Badge,Field,Modal} from './ui';
+import {AppError,AppLoading,AppToast} from './ui/workspace-data';
 import {RehearsalEnsembleFields} from './performing-arts-ensembles';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
@@ -94,10 +95,10 @@ export function PerformingArtsRehearsals({workspaceId}:{workspaceId:string}) {
         {week.campuses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
       </select>}
     </div>
-    {message && <p role="status" className="arts-assets-message">{message}</p>}
-    {resource.loading && !week && <p role="status" className="arts-assets-message">Loading rehearsals…</p>}
-    {resource.error && <p role="alert" className="error">{resource.error} <button className="text-button" type="button" onClick={resource.reload}>Retry</button>
-      {campus && <button className="text-button" type="button" onClick={()=>{setCampus('');setPage(0)}}>Clear campus filter</button>}</p>}
+    <AppToast message={message||undefined}/>
+    {resource.loading && !week&&<AppLoading label="Loading rehearsals…"/>}
+    {resource.error && <AppError message={<>{resource.error}{campus && <> <button type="button" className="text-button"
+        onClick={()=>{setCampus('');setPage(0)}}>Clear campus filter</button></>}</>} onRetry={resource.reload}/>}
     {week && <>
       <div className="arts-rehearsal-week">
         <strong>{dateLabel(week.from)}–{dateLabel(week.through,{day:'numeric',month:'short',year:'numeric'})}</strong>

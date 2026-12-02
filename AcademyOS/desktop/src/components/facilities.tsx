@@ -7,6 +7,7 @@ import {facilitiesFilters,facilitiesPhotoLimit,facilitiesPriorities,facilitiesSt
 } from '@/lib/facilities';
 import {dateLabel} from '@/lib/teacher/model';
 import {Badge,Field,Modal} from './ui';
+import {AppError,AppLoading,AppToast} from './ui/workspace-data';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 import './facilities.css';
@@ -32,7 +33,7 @@ function facilitiesUrl(workspaceId:string,view:FacilitiesView,params:Record<stri
 }
 
 export function FacilitiesError({error,onRetry}:{error?:string;onRetry:()=>void}) {
-  return error?<p role="alert" className="error">{error} <button type="button" className="text-button" onClick={onRetry}>Retry</button></p>:null;
+  return error?<AppError message={error} onRetry={onRetry}/>:null;
 }
 
 export function FacilitiesOrders({workspaceId,view}:{workspaceId:string;view:Exclude<FacilitiesView,'summary'>}) {
@@ -75,9 +76,9 @@ export function FacilitiesOrders({workspaceId,view}:{workspaceId:string;view:Exc
         {Object.entries(facilitiesFilters).map(([value,label])=><option key={value} value={value}>{label}</option>)}
       </select>
     </div>
-    {message && <p role="status" className="arts-assets-message">{message}</p>}
+    <AppToast message={message||undefined}/>
     <FacilitiesError error={resource.error} onRetry={resource.reload}/>
-    {resource.loading&&!data && <p role="status" className="arts-assets-message">Loading maintenance requests…</p>}
+    {resource.loading&&!data&&<AppLoading label="Loading maintenance requests…"/>}
     {data && (data.records.length?<ul className="arts-assets-list" aria-label={heading}>
       {data.records.map(order=><li className="arts-asset-row facilities-order" key={order.id}>
         <div className="arts-asset-main">
@@ -216,7 +217,7 @@ export function DirectorFacilities({workspaceId}:{workspaceId:string}) {
       <div><h2 id="director-facilities-title">Maintenance by campus</h2><p>Open work, urgent issues, and repairs waiting for confirmation.</p></div>
     </header>
     <FacilitiesError error={resource.error} onRetry={resource.reload}/>
-    {resource.loading&&!data && <p role="status" className="arts-assets-message">Loading maintenance totals…</p>}
+    {resource.loading&&!data&&<AppLoading label="Loading maintenance totals…"/>}
     {data && (data.records.length?<ul className="arts-assets-list facilities-summary" aria-label="Campus maintenance totals">
       {data.records.map(row=><li className="arts-asset-row" key={row.campusId}>
         <div className="arts-asset-main"><h3>{campusNames.get(row.campusId)}</h3>

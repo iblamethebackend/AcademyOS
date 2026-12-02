@@ -66,9 +66,10 @@ export function UniformBookStoreOrders({workspaceId,campus,onFulfilled}:{workspa
       <button ref={recordButton} type="button" className="button primary" disabled={!data || loading || Boolean(error)}
         onClick={()=>{setNotice('');setDraftId(crypto.randomUUID())}}>Record order</button>
     </header>
-    <div className="arts-assets-tabs uniform-order-views" role="group" aria-label="Order status">
+    <div className="dept-tab-row"><div className="arts-assets-tabs uniform-order-views" role="group" aria-label="Order status">
       {views.map(([value,label])=><button key={value} ref={value==='pending'?pendingButton:undefined} type="button" className="button"
         aria-pressed={view===value} onClick={()=>changeView(value)}>{label}</button>)}
+    </div>
       {data && <button type="button" className="text-button uniform-order-refresh" disabled={loading}
         onClick={()=>{setNotice('');reload()}}>Refresh orders</button>}
     </div>

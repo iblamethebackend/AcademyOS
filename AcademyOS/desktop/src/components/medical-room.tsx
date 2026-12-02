@@ -16,7 +16,8 @@ import {MedicalStudentSearch} from './medical-student-search';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 import './medical-room.css';
-import {AppLoading} from './ui/workspace-data';
+import {AppLoading,SummaryStrip} from './ui/workspace-data';
+import {WorkspaceHeader} from './ui/application-shell';
 
 const endpoint='/api/staff/medical-room';
 type View=keyof typeof medicalViews;
@@ -33,20 +34,15 @@ function MedicalCounts({data,studentHealth}:{data?:MedicalSummary;studentHealth?
   const percentage=studentHealth?.studentCount
     ?new Intl.NumberFormat('en-IN',{style:'percent',maximumFractionDigits:1}).format(studentHealth.verifiedCount/studentHealth.studentCount)
     :null;
-  return <dl className="medical-counts">
-    {data&&<>
-      <div><dt>Visits today</dt><dd>{data.counts.today}</dd></div>
-      <div><dt>Pending parent callbacks</dt><dd>{data.counts.callbacks}</dd></div>
-    </>}
-    {typeof studentHealth?.activeCareStudentCount==='number'&&<div>
-      <dt>Students with active care alerts</dt>
-      <dd>{studentHealth.activeCareStudentCount}</dd>
-    </div>}
-    {studentHealth&&<div>
-      <dt>Students with a verified emergency contact</dt>
-      <dd>{percentage??'No students'}{percentage&&<small>{studentHealth.verifiedCount} of {studentHealth.studentCount} students</small>}</dd>
-    </div>}
-  </dl>;
+  const callbacks=data?.counts.callbacks;
+  const alerts=studentHealth?.activeCareStudentCount;
+  return <SummaryStrip label="Medical Room today" entries={[
+    {label:'Visits today',value:data?data.counts.today:'—',note:'Logged in the infirmary'},
+    {label:'Pending parent callbacks',value:callbacks??'—',tone:callbacks?'warning':undefined,note:callbacks?'Parents still to be contacted':'Every parent contacted'},
+    {label:'Students with active care alerts',value:typeof alerts==='number'?alerts:'—',note:'Shared with their teachers'},
+    {label:'Verified emergency contact',value:studentHealth?percentage??'No students':'—',
+      note:studentHealth&&percentage?studentHealth.verifiedCount+' of '+studentHealth.studentCount+' students':undefined},
+  ]}/>;
 }
 
 function CampusFilter({campuses,value,onChange}:{campuses:MedicalCampus[];value:string;onChange:(id:string)=>void}) {
@@ -124,37 +120,40 @@ export function MedicalRoom({workspaceId}:{workspaceId:string}) {
     } finally { setCallback(''); }
   }
 
-  return <><section id="medical-room" className="arts-assets medical-room" aria-labelledby="medical-room-title" data-ph-no-capture data-ph-no-record>
+  return <><div className="app-summary">
+    <WorkspaceHeader title="Medical Room" description="Today's infirmary visits, parent callbacks and the students who need extra care."
+      actions={<button ref={addButton} type="button" className="button primary" disabled={!campuses.length||!!editor||!!callback}
+        onClick={()=>{setEditor(crypto.randomUUID());setError('');setMessage('')}}>Log a visit</button>}/>
+    <MedicalCounts data={data} studentHealth={studentHealth.data}/>
+  </div>
+  <section id="medical-room" className="arts-assets medical-room" aria-labelledby="medical-room-title" data-ph-no-capture data-ph-no-record>
     <header className="arts-assets-heading">
-      <div><h2 id="medical-room-title">Medical Room</h2><p>Log infirmary visits and follow up with parents.</p></div>
-      <button ref={addButton} type="button" className="button primary" disabled={!campuses.length||!!editor||!!callback}
-        onClick={()=>{setEditor(crypto.randomUUID());setError('');setMessage('')}}>Log a visit</button>
+      <div><h2 id="medical-room-title">Visit log</h2><p>Each visit records the reason, the care given and whether a parent has been called.</p></div>
+      <button className="button" type="button" onClick={()=>{resource.reload();studentHealth.reload();}}
+        disabled={resource.loading||studentHealth.loading||!!callback}>Refresh</button>
     </header>
     {editor&&<VisitEditor workspaceId={workspaceId} id={editor} campuses={campuses} campusFilter={campus}
       onClose={closeEditor} onSaved={savedCampus=>{
         closeEditor();setCampus(campus?savedCampus:'');setView('log');setOn('');setPage(0);resource.reload();setMessage('Infirmary visit saved.');
       }}/>}
-    {(data||studentHealth.data)&&<MedicalCounts data={data} studentHealth={studentHealth.data}/>}
     <MedicalError error={studentHealth.error} onRetry={studentHealth.reload}/>
-    <nav className="arts-assets-tabs" aria-label="Medical Room views">
-      {(Object.keys(medicalViews) as View[]).map(option=><button key={option} type="button" className="button"
-        aria-pressed={view===option} disabled={!!callback} onClick={()=>{setView(option);setPage(0);setError('');setMessage('')}}>
-        {medicalViews[option]}
-      </button>)}
-    </nav>
-    <div className="arts-assets-filters medical-filters">
-      <fieldset disabled={!!callback}>
+    <div className="medical-toolbar">
+      <nav className="arts-assets-tabs" aria-label="Medical Room views">
+        {(Object.keys(medicalViews) as View[]).map(option=><button key={option} type="button" className="button"
+          aria-pressed={view===option} disabled={!!callback} onClick={()=>{setView(option);setPage(0);setError('');setMessage('')}}>
+          {medicalViews[option]}
+        </button>)}
+      </nav>
+      <fieldset className="medical-filters" disabled={!!callback}>
         <CampusFilter campuses={campuses} value={campus} onChange={value=>{setCampus(value);setPage(0)}}/>
         {view==='log'&&(context.data||data)&&<Field label="Visit date"><input type="date" max={(data??context.data)?.today}
           value={on||(data??context.data)?.today||''} onChange={event=>{setOn(event.target.value);setPage(0)}}/></Field>}
       </fieldset>
-      <button className="button" type="button" onClick={()=>{resource.reload();studentHealth.reload();}}
-        disabled={resource.loading||studentHealth.loading||!!callback}>Refresh</button>
     </div>
     {message&&<p className="arts-assets-message" role="status">{message}</p>}
     {error&&<p className="error" role="alert">{error}</p>}
     <MedicalError error={resource.error} onRetry={resource.reload}/>
-    {resource.loading&&<p className="arts-assets-message" role="status">Loading visits…</p>}
+    {resource.loading&&<AppLoading label="Loading visits…"/>}
     {data&&!data.records.length&&<p className="arts-assets-message">{!campuses.length?'Ask your School Admin to assign you to a campus.'
       :view==='callbacks'?'No parent callbacks are pending.':'No visits recorded for this date.'}</p>}
     {data&&data.records.length>0&&<ul className="arts-assets-list" aria-label={medicalViews[view]}>
@@ -175,9 +174,11 @@ export function MedicalRoom({workspaceId}:{workspaceId:string}) {
     </ul>}
     <VisitPages page={page} hasMore={data?.hasMore} loading={resource.loading||!!callback} onChange={setPage}/>
   </section>
-    <MedicalCamps workspaceId={workspaceId} campuses={campuses} loading={context.loading&&!data} error={context.error} onRetry={context.reload}/>
-    <StaffHealthProfiles workspaceId={workspaceId} campuses={campuses} loading={context.loading&&!data}
-      error={context.error} onRetry={context.reload} onStudentHealthChanged={studentHealth.reload}/>
+    <div className="dept-columns">
+      <StaffHealthProfiles workspaceId={workspaceId} campuses={campuses} loading={context.loading&&!data}
+        error={context.error} onRetry={context.reload} onStudentHealthChanged={studentHealth.reload}/>
+      <MedicalCamps workspaceId={workspaceId} campuses={campuses} loading={context.loading&&!data} error={context.error} onRetry={context.reload}/>
+    </div>
     <MedicineStock workspaceId={workspaceId} campuses={campuses} loading={context.loading&&!data} error={context.error} onRetry={context.reload}/>
   </>;
 }

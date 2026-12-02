@@ -58,7 +58,7 @@ export function TransportRegister({workspaceId}:{workspaceId:string}) {
 
   return <section id="transport-register" className="arts-assets transport-register" aria-labelledby="transport-register-title">
     <header className="arts-assets-heading">
-      <div><h2 id="transport-register-title">Transport</h2><p>Manage the fleet, drivers, and scheduled stops at your campuses.</p></div>
+      <div><h2 id="transport-register-title">Fleet and routes</h2><p>Manage the fleet, drivers, and scheduled stops at your campuses.</p></div>
       {view!=='compliance'&&!!data?.campuses.length&&<button type="button" className="button primary"
         onClick={()=>setEditor({id:crypto.randomUUID()})}>Add {names[view]}</button>}
     </header>

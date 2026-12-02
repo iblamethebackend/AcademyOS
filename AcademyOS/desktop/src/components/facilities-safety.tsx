@@ -9,6 +9,7 @@ import {dateLabel} from '@/lib/teacher/model';
 import {FacilitiesError} from './facilities';
 import {SportsPagination} from './sports-pe';
 import {Badge,Field,Modal} from './ui';
+import {AppLoading,AppToast} from './ui/workspace-data';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 import './facilities.css';
@@ -67,9 +68,9 @@ export function FacilitiesSafetyAudits({workspaceId}:{workspaceId:string}) {
         {data.campuses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
       </select>
     </div>}
-    {message&&<p className="arts-assets-message" role="status">{message}</p>}
+    <AppToast message={message||undefined}/>
     <FacilitiesError error={resource.error} onRetry={resource.reload}/>
-    {resource.loading&&!data&&<p className="arts-assets-message" role="status">Loading safety audits…</p>}
+    {resource.loading&&!data&&<AppLoading label="Loading safety audits…"/>}
     {data&&data.records.length>0&&<ul className="arts-assets-list" aria-label={safetyViews[view]}>
       {data.records.map(audit=><li key={audit.id} className="arts-asset-row safety-audit-row">
         <div className="arts-asset-main">
@@ -215,7 +216,7 @@ export function DirectorSafetyAudits({workspaceId}:{workspaceId:string}) {
     <header className="arts-assets-heading"><div><h2 id="director-safety-title">Safety audits by campus</h2>
       <p>Due audits and outstanding corrective actions.</p></div></header>
     <FacilitiesError error={resource.error} onRetry={resource.reload}/>
-    {resource.loading&&<p className="arts-assets-message" role="status">Loading safety audit totals…</p>}
+    {resource.loading&&<AppLoading label="Loading safety audit totals…"/>}
     {data&&data.records.length>0&&<ul className="arts-assets-list facilities-summary">
       {data.records.map(row=><li key={row.campusId} className="arts-asset-row">
         <div className="arts-asset-main"><h3>{data.campuses.find(campus=>campus.id===row.campusId)?.name}</h3></div>

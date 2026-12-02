@@ -1,56 +1,47 @@
 .canteen { min-width: 0; }
-.canteen .app-summary .app-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .canteen .app-summary .field { width: min(100%, 15rem); margin: 0; }
 .canteen-date { align-items: end; }
 .canteen-date .field { margin: 0; }
 .canteen-feedback { margin-block: 0; overflow-wrap: anywhere; }
-.canteen-feedback p { margin: 0 0 6px; }
-.canteen-feedback button + button { margin-inline-start: 12px; }
 
-.canteen-meals {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 18px;
-}
-.canteen-meal {
-  min-width: 0;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
+/* Menu (with allergens) leads; the stock register sits beside it as a reference column. */
+.canteen-lower { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(18rem, 1fr); gap: var(--app-gap, 20px); align-items: start; }
+
+.canteen-meals { display: grid; margin-top: 12px; }
+.canteen-meal { min-width: 0; padding: 12px 0; border-top: 1px solid var(--app-line); }
+.canteen-meal:first-child { border-top: 0; padding-top: 4px; }
 .canteen-meal > header, .canteen-dishes li {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
 }
-.canteen-meal h3 { margin: 0; font-size: 1rem; }
+.canteen-meal h3 { margin: 0; color: var(--app-muted); font-size: 12.5px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
 .canteen-meal > p { margin: 12px 0 2px; }
 .canteen-dishes, .canteen-stock { list-style: none; margin: 0; padding: 0; }
-.canteen-dishes { margin-top: 10px; }
-.canteen-dishes li, .canteen-stock li { padding-block: 10px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
-.canteen-labels { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; font-size: .8rem; }
+.canteen-dishes { margin-top: 4px; }
+.canteen-dishes li, .canteen-stock li { padding-block: 9px; border-top: 1px solid var(--mac-separator, var(--app-line)); overflow-wrap: anywhere; }
+.canteen-dishes li:first-child { border-top: 0; }
+.canteen-dishes strong { font-weight: 550; }
+.canteen-labels { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; font-size: 12px; }
 .canteen-labels .badge { white-space: normal; }
 
 .canteen-stock { margin: 12px 0; }
 .canteen-stock li {
   display: grid;
-  grid-template-columns: minmax(0, 1.8fr) repeat(2, minmax(0, 1fr)) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 8px 16px;
+  gap: 4px 14px;
 }
+.canteen-stock-name { grid-column: 1 / -1; }
+.canteen-stock li > button { grid-column: 3; grid-row: 2; }
+.canteen-stock li[data-low] .canteen-stock-name strong { color: var(--app-danger); }
 .canteen-stock li > div { display: grid; gap: 4px; justify-items: start; }
-.canteen-stock li > div > span:not(.badge) { font-size: .8rem; color: var(--muted); }
+.canteen-stock li > div > span:not(.badge) { font-size: 12px; color: var(--app-muted); }
 .canteen-stock li > div:not(.canteen-stock-name) strong { font-variant-numeric: tabular-nums; }
 
-.canteen .canteen-order-views .button[aria-pressed='true'] {
-  background: var(--app-active, var(--action-soft));
-  border-color: var(--app-accent, var(--action));
-}
-.canteen-order-refresh { margin-inline-start: auto; min-height: 42px; }
 .canteen-order-items { display: grid; gap: 2px; margin: 8px 0 0; padding: 0; list-style: none; }
-.canteen-order-items span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.canteen-order-items span { color: var(--app-muted); font-variant-numeric: tabular-nums; }
 .canteen-order-list .arts-asset-row { align-items: start; }
 .canteen-order-current { margin: 0; }
 .canteen-order-student-link { display: grid; gap: 6px; justify-items: start; }
@@ -58,8 +49,8 @@
 .canteen-order-editor .canteen-order-student {
   width: 100%;
   padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-control-radius, 8px);
 }
 .canteen-order-student legend { padding-inline: 4px; font-weight: 600; }
 .canteen-student-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 12px; }
@@ -70,13 +61,13 @@
   display: grid;
   gap: 6px;
   padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-control-radius, 8px);
   overflow-wrap: anywhere;
 }
 .canteen-allergen-review[data-needs-review=true] {
-  border-color: var(--app-warning, var(--line));
-  background: color-mix(in srgb, var(--app-warning, var(--action)) 10%, var(--surface));
+  border-color: var(--app-warning);
+  background: color-mix(in srgb, var(--app-warning) 10%, var(--app-surface));
 }
 .canteen-allergen-review ul { display: grid; gap: 8px; margin: 0; padding-inline-start: 18px; }
 .canteen-allergen-review li span { display: block; }
@@ -95,8 +86,8 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px 12px;
   padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-control-radius, 8px);
 }
 .canteen-editor fieldset[hidden] { display: none; }
 .canteen-allergen-options legend { padding-inline: 4px; font-size: .875rem; }
@@ -104,13 +95,11 @@
 .canteen-editor .canteen-check input[type=checkbox] { min-height: 0; margin: 0; flex-shrink: 0; }
 .canteen-remove { margin-inline-end: auto; }
 @media (max-width: 1120px) {
-  .canteen .app-summary .app-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .canteen-lower { grid-template-columns: 1fr; }
 }
 @media (max-width: 680px) {
-  .canteen-meals { grid-template-columns: 1fr; }
   .canteen-stock li { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .canteen-stock-name { grid-column: 1 / -1; }
-  .canteen-stock li > button { grid-column: 1 / -1; justify-self: start; }
+  .canteen-stock li > button { grid-column: 1 / -1; grid-row: auto; justify-self: start; }
   .canteen-check { min-height: 44px; }
   .canteen-order-line { grid-template-columns: minmax(0, 1fr) minmax(78px, 5rem); }
   .canteen-order-line button { grid-column: 1 / -1; }

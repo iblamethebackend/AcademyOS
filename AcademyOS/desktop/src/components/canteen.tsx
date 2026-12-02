@@ -7,6 +7,7 @@ import {dateLabel} from '@/lib/teacher/model';
 import {WorkspaceSummary} from './role-dashboard/workspace-summary';
 import {CanteenOrders} from './canteen-orders';
 import {Badge,Field,Modal} from './ui';
+import {AppError,AppLoading,AppToast} from './ui/workspace-data';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 import './canteen.css';
@@ -77,23 +78,23 @@ export function Canteen({workspaceId}:{workspaceId:string}) {
         </select>
       </Field>}
       stats={[
-        {label:'Dishes today',value:data?.counts.todayDishes??'—',note:'Across today’s meals'},
-        {label:'Allergen review pending',value:data?.counts.unreviewedToday??'—',note:'On today’s menu'},
-        {label:'Stock items',value:data?.counts.stockItems??'—',note:'In this campus register'},
-        {label:'Low stock',value:data?.counts.lowStock??'—',note:'At or below reorder point'},
+        {label:'Dishes today',value:data?.counts.todayDishes??'—',note:'Across today’s meals',href:'#canteen-menu'},
+        {label:'Allergen review pending',value:data?.counts.unreviewedToday??'—',note:'On today’s menu',href:'#canteen-menu',
+          tone:data?.counts.unreviewedToday?'warning':'neutral'},
+        {label:'Stock items',value:data?.counts.stockItems??'—',note:'In this campus register',href:'#canteen-stock'},
+        {label:'Low stock',value:data?.counts.lowStock??'—',note:'At or below reorder point',href:'#canteen-stock',
+          tone:data?.counts.lowStock?'critical':'neutral'},
       ]}/>
-    {notice && <p className="canteen-feedback" role="status">{notice}</p>}
-    {loading && !data && <p className="canteen-feedback" role="status">Loading Canteen records…</p>}
-    {error && <div className="canteen-feedback" role="alert">
-      <p>{error}</p>
-      <button type="button" className="text-button" onClick={reload}>Retry</button>
-      {campus && <button type="button" className="text-button" onClick={()=>changeCampus('')}>Use my assigned campus</button>}
-    </div>}
+    <AppToast message={notice||undefined}/>
+    {loading && !data && <AppLoading label="Loading Canteen records…" variant="skeleton"/>}
+    {error && <AppError message={<>{error}{campus && <> <button type="button" className="text-button"
+      onClick={()=>changeCampus('')}>Use my assigned campus</button></>}</>} onRetry={reload}/>}
     {data && !selected && <p className="canteen-feedback">Ask School Admin to assign you to a campus.</p>}
     {selected && scope && <>
       <CanteenOrders key={selected.id} workspaceId={workspaceId} campus={selected}
         suggestions={data && data.date===data.today?[...new Set(data.dishes.map(dish=>dish.name))]:[]}/>
-      <section id="canteen-menu" className="arts-assets" aria-labelledby="canteen-menu-title" aria-busy={loading}>
+      <div className="canteen-lower">
+      <section id="canteen-menu" className="arts-assets canteen-menu" aria-labelledby="canteen-menu-title" aria-busy={loading}>
         <header className="arts-assets-heading">
           <div>
             <h2 id="canteen-menu-title">Daily menu</h2>
@@ -133,15 +134,17 @@ export function Canteen({workspaceId}:{workspaceId:string}) {
           })}
         </div>}
       </section>
-      <section id="canteen-stock" className="arts-assets" aria-labelledby="canteen-stock-title" aria-busy={loading}>
+      <section id="canteen-stock" className="arts-assets canteen-stock-panel" aria-labelledby="canteen-stock-title" aria-busy={loading}>
         <header className="arts-assets-heading">
-          <div><h2 id="canteen-stock-title">Stock register</h2><p>{selected.name}</p></div>
-          <button type="button" className="button primary" disabled={!canEdit} onClick={()=>editStock()}>Add stock item</button>
+          <div><h2 id="canteen-stock-title">Stock register</h2><p>{selected.name} · low stock first</p></div>
+          <button type="button" className="button" disabled={!canEdit} onClick={()=>editStock()}>Add stock item</button>
         </header>
         {data && data.stock.length===0 && <p className="arts-assets-message">
           {stockPage?'No more items on this page.':'Add an item to start tracking stock at this campus.'}
         </p>}
-        <ul className="canteen-stock">{data?.stock.map(item=><li key={item.id}>
+        <ul className="canteen-stock">{data && [...data.stock].sort((a,b)=>
+          Number(b.quantity<=b.minimum)-Number(a.quantity<=a.minimum)).map(item=><li key={item.id}
+          data-low={item.quantity<=item.minimum || undefined}>
           <div className="canteen-stock-name">
             <strong>{item.name}</strong>
             {item.quantity<=item.minimum && <Badge tone="sand">{item.quantity===0?'Out of stock':'Low stock'}</Badge>}
@@ -159,6 +162,7 @@ export function Canteen({workspaceId}:{workspaceId:string}) {
             onClick={()=>setStockPage(page=>page+1)}>Next</button>
         </nav>}
       </section>
+      </div>
     </>}
     {editor && <CanteenEditor workspaceId={workspaceId} editor={editor}
       onClose={()=>{setEditor(undefined);reload()}} onSaved={message=>{

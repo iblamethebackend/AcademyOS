@@ -4,6 +4,7 @@ import {useState} from 'react';
 import {performanceStatuses,type ParticipationClass,type ParticipationPreview,type TeacherPerformancePage} from '@/lib/arts-performances';
 import {dateLabel} from '@/lib/teacher/model';
 import {Badge} from './ui';
+import {AppLoading,AppToast} from './ui/workspace-data';
 import {TeacherPanel} from './teacher/teacher-ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './arts-participation.css';
@@ -59,10 +60,10 @@ export function StaffParticipation({workspaceId,performanceId,cancelled}:{
       <h5 id="arts-participation-title">Class teacher participation</h5>
       {preview?.active && <Badge tone="sage">Shared</Badge>}
     </div>
-    {resource.loading && !preview && <p role="status">Loading participation preview…</p>}
+    {resource.loading && !preview&&<AppLoading label="Loading participation preview…"/>}
     {resource.error && <ParticipationError message={resource.error} retry={refresh}/>}
     {error && <ParticipationError message={error} retry={refresh}/>}
-    {message && <p role="status">{message}</p>}
+    <AppToast message={message||undefined}/>
     {preview && <>
       {preview.count>0 ? <details className="arts-participation-preview">
         <summary>Preview {preview.count} {preview.count===1?'student':'students'} across {preview.classes.length} {preview.classes.length===1?'class':'classes'}</summary>
@@ -91,7 +92,7 @@ export function TeacherParticipation({workspaceId}:{workspaceId:string}) {
     <TeacherPanel title="Performance participation" description="Lists shared with you for your classes">
       <div className="tr-panel-body">
         {resource.error && <ParticipationError message={resource.error} retry={resource.reload}/>}
-        {resource.loading && !resource.data && <p role="status">Loading shared lists…</p>}
+        {resource.loading && !resource.data&&<AppLoading label="Loading shared lists…"/>}
         {resource.data && (resource.data.records.length ? <ul className="arts-participation-events">
           {resource.data.records.map(event=><li key={event.id}>
             <div className="arts-participation-event">

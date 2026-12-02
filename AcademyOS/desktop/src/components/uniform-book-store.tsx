@@ -10,6 +10,7 @@ import {WorkspaceSummary} from './role-dashboard/workspace-summary';
 import {UniformBookStockAlerts} from './uniform-book-stock-alerts';
 import {UniformBookStoreOrders} from './uniform-book-store-orders';
 import {Badge,Field,Modal} from './ui';
+import {AppError,AppLoading,AppToast} from './ui/workspace-data';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 import './uniform-book-store.css';
@@ -103,15 +104,18 @@ export function UniformBookStore({workspaceId}:{workspaceId:string}) {
         </select>
       </Field>}
       stats={[
-        {label:'Catalogue items',value:data?.counts.items??'—',note:''},
+        {label:'Low stock',value:data?.counts.lowStock??'—',note:'Books and uniform sizes below their reorder level',
+          href:'#store-stock-alerts',tone:data?.counts.lowStock?'warning':'neutral'},
+        {label:'Catalogue items',value:data?.counts.items??'—',note:'',href:'#uniform-book-store-catalogue'},
         {label:'Uniforms',value:data?.counts.uniforms??'—',note:''},
         {label:'Books',value:data?.counts.books??'—',note:''},
-        {label:'Low stock',value:data?.counts.lowStock??'—',note:'Books and uniform sizes below their reorder level'},
       ]}/>
 
-    {selected && <UniformBookStockAlerts key={'alerts:'+workspaceId+':'+selected.id}
-      workspaceId={workspaceId} campusId={selected.id} refresh={alertRefresh}/>}
-    {selected && <UniformBookStoreOrders key={workspaceId+':'+selected.id} workspaceId={workspaceId} campus={selected} onFulfilled={refreshStock}/>}
+    {selected && <div className="uniform-book-desk">
+      <UniformBookStoreOrders key={workspaceId+':'+selected.id} workspaceId={workspaceId} campus={selected} onFulfilled={refreshStock}/>
+      <UniformBookStockAlerts key={'alerts:'+workspaceId+':'+selected.id}
+        workspaceId={workspaceId} campusId={selected.id} refresh={alertRefresh}/>
+    </div>}
 
     <section id="uniform-book-store-catalogue" className="arts-assets"
       aria-labelledby="uniform-book-store-title" aria-busy={loading}>
@@ -120,20 +124,17 @@ export function UniformBookStore({workspaceId}:{workspaceId:string}) {
           <h2 id="uniform-book-store-title">Item catalogue</h2>
           {selected && <p>{selected.name}</p>}
         </div>
-        {selected && <button type="button" className="button primary" disabled={!canEdit}
+        {selected && <button type="button" className="button" disabled={!canEdit}
           onClick={event=>openEditor(event.currentTarget)}>Add item</button>}
       </header>
       {selected && <div className="arts-assets-tabs uniform-book-filters" role="group" aria-label="Item category">
         {filters.map(([value,label])=><button key={value} type="button" className="button"
           aria-pressed={filter===value} onClick={()=>changeFilter(value)}>{label}</button>)}
       </div>}
-      {notice && <p className="arts-assets-message" role="status">{notice}</p>}
-      {loading && !data && <p className="arts-assets-message" role="status">Loading catalogue…</p>}
-      {error && <div className="arts-assets-message uniform-book-error" role="alert">
-        <p>{error}</p>
-        <button type="button" className="text-button" onClick={reload}>Retry</button>
-        {campus && <button type="button" className="text-button" onClick={()=>changeCampus('')}>Use my assigned campus</button>}
-      </div>}
+      <AppToast message={notice||undefined}/>
+      {loading && !data && <AppLoading label="Loading catalogue…" variant="skeleton"/>}
+      {error && <AppError message={<>{error}{campus && <> <button type="button" className="text-button"
+        onClick={()=>changeCampus('')}>Use my assigned campus</button></>}</>} onRetry={reload}/>}
       {data && !selected && <p className="arts-assets-message">Ask School Admin to assign you to a campus.</p>}
       {data && selected && !data.items.length && <p className="arts-assets-message">
         {page>0?'No items on this page.':filter==='all'?'Add a uniform or book to this campus catalogue.':

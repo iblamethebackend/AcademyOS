@@ -1,5 +1,6 @@
 'use client';
 
+import { AppLoading } from './ui/workspace-data';
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {mailDirections,mailFollowUpFilters,mailLimits,
   type MailDirection,type MailFollowUpFilter,type MailRecord,type MailRegister} from '@/lib/front-office-mail';
@@ -150,7 +151,7 @@ export function FrontOfficeMailRegister({workspaceId}:{workspaceId:string}) {
       </div>
     </>}
     {notice&&<p role="status">{notice}</p>}
-    {loading&&<p role="status">Loading correspondence…</p>}
+    {loading&&<AppLoading label="Loading correspondence…"/>}
     {loadError&&<p className="error" role="alert">{loadError} <button className="text-button" type="button" onClick={()=>{
       if(campus){setCampus('');setPage(0)}else setAttempt(previous=>previous+1);
     }}>Reload assigned campuses</button></p>}

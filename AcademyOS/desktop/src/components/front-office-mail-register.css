@@ -21,6 +21,6 @@
 }
 .mail-register-form { display: grid; gap: 12px; }
 .mail-register-list { list-style: none; margin: 0; padding: 0; }
-.mail-register-list > li { display: grid; gap: 6px; padding-block: 12px; border-block-start: 1px solid var(--app-line,var(--line)); }
+.mail-register-list > li { display: grid; gap: 6px; padding-block: 12px; border-block-start: 1px solid var(--app-line); }
 .mail-register-note { white-space: pre-wrap; overflow-wrap: anywhere; }
-dialog.modal.mail-register-dialog .modal-head h2 { color: var(--app-text,var(--ink)); }
+dialog.modal.mail-register-dialog .modal-head h2 { color: var(--app-text); }

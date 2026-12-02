@@ -1,19 +1,14 @@
 .exam-datesheets { container-type: inline-size; scroll-margin-block-start: 12px; }
-.exam-datesheet-heading,.exam-datesheet-filters,.exam-datesheet-actions,.exam-datesheet-filters nav,.exam-datesheet-exam > div {
+.exam-datesheet-filters,.exam-datesheet-actions,.exam-datesheet-filters nav,.exam-datesheet-exam > div {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 12px;
 }
-.exam-datesheet-heading { justify-content: space-between; }
-.exam-datesheet-heading h2,.exam-datesheet-exam h3 { margin: 0; }
+.exam-datesheet-exam h3 { margin: 0; }
 .exam-datesheet-filters { justify-content: space-between; align-items: end; margin-block: 16px 8px; }
 .exam-datesheet-filters .field { margin: 0; min-width: 0; }
-.exam-datesheet-filters nav .button[aria-pressed='true'] {
-  border-color: var(--app-accent, var(--action));
-  background: var(--app-accent-soft, var(--action-soft));
-  color: var(--app-text, var(--ink));
-}
+.staff-workspace #staff-overview .exam-datesheet-filters .dept-segmented { margin: 0; }
 .exam-datesheet-list { margin: 8px 0 16px; padding: 0; list-style: none; }
 .exam-datesheet-list li {
   display: grid;
@@ -21,12 +16,12 @@
   align-items: center;
   gap: 10px 20px;
   padding-block: 14px;
-  border-top: 1px solid var(--app-line, var(--line));
+  border-top: 1px solid var(--app-line);
   overflow-wrap: anywhere;
 }
 .exam-datesheet-slot { display: grid; gap: 3px; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .exam-datesheet-slot time { font-weight: 650; }
-.exam-datesheet-slot span { color: var(--app-muted, var(--muted)); }
+.exam-datesheet-slot span { color: var(--app-muted); }
 .exam-datesheet-exam h3 { font-size: 1rem; }
 .exam-datesheet-exam p { margin: 4px 0 0; }
 .exam-datesheet-actions .button { min-height: 40px; }

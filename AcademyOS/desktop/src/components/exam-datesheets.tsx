@@ -8,7 +8,7 @@ import {dateLabel} from '@/lib/teacher/model';
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './exam-datesheets.css';
-import {AppLoading} from './ui/workspace-data';
+import {AppError,AppLoading,AppSection,AppToast} from './ui/workspace-data';
 
 const endpoint='/api/staff/exam-datesheets';
 const longDate={day:'numeric',month:'short',year:'numeric'} as const;
@@ -81,19 +81,15 @@ export function ExamDatesheets({workspaceId}:{workspaceId:string}) {
     }
   }
 
-  return <section className="staff-card exam-datesheets" id="exam-datesheets" aria-labelledby="exam-datesheets-title">
-    <div className="exam-datesheet-heading">
-      <h2 id="exam-datesheets-title">Exam datesheets</h2>
-      {data&&data.classes.length>0&&data.subjects.length>0&&<button type="button" className="button primary"
-        onClick={event=>openEditor(event.currentTarget)}><Plus size={16} aria-hidden="true"/> Schedule exam</button>}
-    </div>
-    {message&&<p role="status">{message}</p>}
-    {resource.error&&<p role="alert" className="error">{resource.error}{' '}
-      <button type="button" className="text-button" onClick={resource.reload}>Retry</button>
-    </p>}
+  return <AppSection className="exam-datesheets" id="exam-datesheets" title="Exam datesheets"
+    description="Schedule papers by class and subject across your assigned campuses."
+    actions={data&&data.classes.length>0&&data.subjects.length>0&&<button type="button" className="button primary"
+      onClick={event=>openEditor(event.currentTarget)}><Plus size={16} aria-hidden="true"/> Schedule exam</button>}>
+    <AppToast message={message||undefined}/>
+    {resource.error&&<AppError message={resource.error} onRetry={resource.reload}/>}
     {resource.loading&&<AppLoading label="Loading datesheet…"/>}
-    <div className="exam-datesheet-filters">
-      <nav aria-label="Datesheet period">
+    <div className="app-toolbar exam-datesheet-filters">
+      <nav className="dept-segmented" aria-label="Datesheet period">
         <button type="button" className="button" aria-pressed={period==='upcoming'}
           onClick={()=>{setPeriod('upcoming');setPage(0)}}>Next 14 days</button>
         <button type="button" className="button" aria-pressed={period==='all'}
@@ -160,7 +156,7 @@ export function ExamDatesheets({workspaceId}:{workspaceId:string}) {
         </div>
       </div>
     </Modal>}
-  </section>;
+  </AppSection>;
 }
 
 function ExamForm({data,editor,busy,error,onClose,onSave,onInvalid}:{
