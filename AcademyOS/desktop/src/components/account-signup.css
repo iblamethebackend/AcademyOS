@@ -294,3 +294,6 @@
 @keyframes account-signup-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
 @keyframes account-signup-shake { 25% { transform: translateX(-3px); } 65% { transform: translateX(3px); } }
 @keyframes account-signup-tick { from { transform: scale(.7); opacity: .5; } to { transform: none; opacity: 1; } }
+
+/* Edge draws its own reveal button; the field already has one. */
+.app-entry input[type="password"]::-ms-reveal, .app-entry input[type="password"]::-ms-clear { display: none; }

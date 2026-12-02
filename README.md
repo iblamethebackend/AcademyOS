@@ -4,19 +4,12 @@
 
 The web app uses a **macOS-inspired interface**: each workspace is a window on a soft wallpaper, with a frosted source-list sidebar, working traffic lights, a unified toolbar with back/forward controls, segmented controls, sheets, and full light and dark appearances. It is responsive from 360 px phones to wide desktops.
 
-![Owner workspace](docs/screenshots/owner-workspace-light.png)
+![Owner workspace](docs/screenshots/dashboard-owner-light.png)
 
-| Light | Dark |
-|---|---|
-| ![Landing](docs/screenshots/landing-light.png) | ![Landing dark](docs/screenshots/landing-dark.png) |
-| ![Director](docs/screenshots/director-light.png) | ![Director dark](docs/screenshots/director-dark.png) |
-| ![Teacher](docs/screenshots/teacher-light.png) | ![Teacher dark](docs/screenshots/teacher-dark.png) |
-| ![Finance](docs/screenshots/finance-light.png) | ![Finance dark](docs/screenshots/finance-dark.png) |
-| ![Family portal](docs/screenshots/family-light.png) | ![Family portal dark](docs/screenshots/family-dark.png) |
+## Screenshots
 
-| Sign in | Admissions | HR | Teacher on a phone |
-|---|---|---|---|
-| ![Sign in](docs/screenshots/sign-in-light.png) | ![Admissions](docs/screenshots/admissions-light.png) | ![HR](docs/screenshots/hr-light.png) | ![Teacher mobile](docs/screenshots/teacher-mobile-light.png) |
+<!-- gallery:start -->
+<!-- gallery:end -->
 
 ## What's inside
 
