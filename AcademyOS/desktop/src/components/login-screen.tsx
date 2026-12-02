@@ -9,17 +9,18 @@ import { SignupForm } from './signup-form';
 import { Modal } from './ui';
 import { useTheme } from './theme-toggle';
 import { PublicNavbar } from './landing/public-navbar';
-import { SignupBrandPanel } from './account-signup-form';
 import { SignupVerificationResult } from './signup-email-verification';
+import { EntryFootnote, EntryHelpButton, EntryLocalBadge, EntrySegmented, EntrySidebar, EntryWindow, accountSegments, schoolSegments } from './ui/mac-entry';
 import type {Registration} from '@/lib/school-registration';
+import '@/app/login/login.css';
 
 type Variant = 'login' | 'signup' | 'account-signup' | 'register-school' | 'reset-password' | 'signup-paused' | 'signup-result';
-const pageTitles: Record<Variant, string> = {
+const windowTitles: Record<Variant, string> = {
   login: 'Sign in',
   signup: 'Join your school',
-  'account-signup': 'Create your account',
+  'account-signup': 'Create account',
   'register-school': 'Register your school',
-  'reset-password': 'Account recovery',
+  'reset-password': 'Reset password',
   'signup-paused': 'School registration',
   'signup-result': 'Email verification',
 };
@@ -40,37 +41,39 @@ export function LoginScreen({
 }) {
   const [help, setHelp] = useState(false);
   const { theme, toggleTheme } = useTheme();
-  const isAccountSignup = variant === 'account-signup';
-  const isSchoolJoin = variant === 'signup' && liveSupabase;
-  const useSignupLayout = isAccountSignup || isSchoolJoin || (variant==='login'&&!!accountContent);
-  const isRegistration = variant === 'register-school';
-  const showFooter = variant !== 'login' && !isAccountSignup;
   const initialAccount = registrationAccount ? {
     loading: false,
     destination: '/register-school',
     profile: { name: registrationAccount.ownerName, email: registrationAccount.email, imageUrl: '' },
   } : undefined;
-  const entryStyle = isRegistration ? ' app-entry--signup app-entry--registration' : useSignupLayout || variant === 'signup-result' ? ' app-entry--signup' : variant === 'login' ? ' app-entry--signin' : '';
-  return <div data-theme={theme} data-entry-variant={variant} className={'app-entry academy-auth' + entryStyle}>
+  const accountWindow = variant === 'login' || variant === 'account-signup';
+  const schoolChoice = variant === 'register-school' || variant === 'signup';
+  const size = accountWindow ? 'split' : variant === 'register-school' ? 'lg' : variant === 'signup-result' ? 'sm' : 'md';
+
+  let content: ReactNode;
+  if (variant === 'login') content = accountContent ?? <LiveLoginForm/>;
+  else if (variant === 'account-signup') content = accountContent ?? <LiveLoginForm signUp pendingSignupEmail={pendingSignupEmail} signupBlocked={signupBlocked} inviteCode={inviteCode} inviteUnavailable={inviteUnavailable} expiredSignupLink={expiredSignupLink}/>;
+  else if (variant === 'register-school') content = accountContent ?? <SchoolRegistrationForm account={registrationAccount}/>;
+  else if (variant === 'signup') content = liveSupabase ? <LiveJoinForm/> : <SignupForm/>;
+  else if (variant === 'signup-result') content = <SignupVerificationResult verified={signupVerified}/>;
+  else if (variant === 'signup-paused') content = <PreregistrationForm available={preregistrationAvailable}/>;
+  else content = <LiveResetPasswordForm/>;
+
+  return <div data-theme={theme} data-entry-variant={variant} className="app-entry mac-entry academy-auth">
     <PublicNavbar theme={theme} toggleTheme={toggleTheme} initialAccount={initialAccount}/>
-    {useSignupLayout ? <main className="account-signup-layout">
-      <div className="account-signup-form-wrap">{accountContent ?? (isSchoolJoin ? <LiveJoinForm/> : <LiveLoginForm signUp pendingSignupEmail={pendingSignupEmail} signupBlocked={signupBlocked} inviteCode={inviteCode} inviteUnavailable={inviteUnavailable} expiredSignupLink={expiredSignupLink}/>)}</div>
-      <SignupBrandPanel/>
-    </main> : variant === 'signup-result' ? <main className="account-signup-form-wrap signup-result-wrap">
-      <SignupVerificationResult verified={signupVerified}/>
-    </main> : variant === 'login' ? <main className="app-signin-main"><LiveLoginForm/></main>
-    : isRegistration ? <main className="registration-layout">{accountContent ?? <SchoolRegistrationForm account={registrationAccount}/>}</main> : <main className="app-entry-main">
-      <section className="app-entry-card" data-registration={variant === 'signup-paused'} aria-label={pageTitles[variant]}>
-        {!liveSupabase && variant !== 'signup-paused' && <p className="app-entry-status">Local preview</p>}
-        {variant === 'signup-paused' ? <PreregistrationForm available={preregistrationAvailable}/>
-          : variant === 'signup' ? <SignupForm/>
-          : <LiveResetPasswordForm/>}
-      </section>
-    </main>}
-    {showFooter && <footer className="app-entry-footer"><span>{useSignupLayout ? '© 2026 AcademyOS' : 'AcademyOS'}</span><button className="text-button" onClick={() => setHelp(true)}>Get sign-in help</button></footer>}
+    <main className="mac-entry-stage" id="main">
+      <EntryWindow title={windowTitles[variant]} size={size} sidebar={accountWindow ? <EntrySidebar/> : undefined}
+        toolbarEnd={<>{!liveSupabase && <EntryLocalBadge/>}<EntryHelpButton onClick={() => setHelp(true)}/></>}>
+        {accountWindow && <EntrySegmented label="Account" items={accountSegments} current={variant === 'login' ? '/login' : '/signup'}/>}
+        {schoolChoice && !registrationAccount && <EntrySegmented label="Get started" items={schoolSegments} current={variant === 'signup' ? '/signup/join' : '/register-school'}/>}
+        {content}
+      </EntryWindow>
+      <EntryFootnote onHelp={() => setHelp(true)}/>
+    </main>
     {help && <Modal title="Account help" eyebrow="" onClose={() => setHelp(false)}><div className="modal-body">
-      <p>Your school office can send an invitation or help recover your account. Sign in using the email address your school has on file.</p>
-      {!liveSupabase && <p className="muted">This preview runs locally using fictional records.</p>}
+      <p>Your school office can send you an invitation or help you recover your account. Sign in with the email address your school has on file.</p>
+      <p>Setting up a new school? Register it and you’ll become its owner. Want a walkthrough first? <a href="/book-a-demo">Book a demo</a>.</p>
+      {!liveSupabase && <p className="muted">This preview runs in your browser with fictional records, and preview schools stay on this device.</p>}
     </div></Modal>}
   </div>;
 }

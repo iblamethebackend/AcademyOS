@@ -7,6 +7,7 @@ import {browserSupabase} from '@/lib/supabase/browser';
 import {googleAuthEnabled,liveSupabase} from '@/lib/supabase/config';
 import {DashIcon as Icon} from './dashboard-icons';
 import {GoogleMark,SignInPage} from './ui/sign-in';
+import {useHydrated} from './ui/mac-entry';
 import {AccountSignupForm} from './account-signup-form';
 import {SignupEmailVerification,SignupStage} from './signup-email-verification';
 import {dashboardEase} from '@/lib/motion';
@@ -15,7 +16,7 @@ function AuthField({label,name,value,onChange,type='text',readOnly=false,suffix,
  const [visible,setVisible]=useState(false);const password=type==='password';const id='auth-'+label.toLowerCase().replace(/[^a-z0-9]+/g,'-');
  return <div className="login-field"><label htmlFor={id}>{label}</label><div className="login-input"><Icon name={suffix?'school':type==='email'?'mail':password?'shield':'people'} size={18}/><input id={id} name={name} aria-label={label} type={password&&visible?'text':type} required={required} value={value} readOnly={readOnly} disabled={disabled} placeholder={placeholder} onChange={e=>onChange?.(e.target.value)} autoComplete={autoComplete||(password?'current-password':type==='email'?'email':'organization')}/>{suffix&&<span className="workspace-suffix">{suffix}</span>}{password&&<button type="button" className="password-visibility" aria-label={visible?'Hide password':'Show password'} aria-pressed={visible} onClick={()=>setVisible(!visible)}><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>{visible&&<path d="m3 3 18 18"/>}</svg></button>}</div></div>
 }
-export function LiveResetPasswordForm(){const router=useRouter();const [password,setPassword]=useState(''),[confirm,setConfirm]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);async function submit(e:FormEvent){e.preventDefault();if(password.length<8||!/[a-z]/i.test(password)||!/[0-9]/.test(password)||password!==confirm){setError('Use matching passwords with 8+ characters, a letter and a number.');return}setBusy(true);const result=await browserSupabase().auth.updateUser({password});setBusy(false);if(result.error){setError('Your reset session is invalid or expired. Request a new recovery email.');return}await browserSupabase().auth.signOut();router.replace('/login');router.refresh()}return <><div className="login-introduction"><h2>A fresh start.</h2><p>Choose a new password for your school account.</p></div><form className="login-form" onSubmit={submit}><AuthField label="New password" type="password" autoComplete="new-password" value={password} onChange={setPassword}/><AuthField label="Confirm new password" type="password" autoComplete="new-password" value={confirm} onChange={setConfirm}/>{error&&<div className="login-form-error" role="alert"><Icon name="warning" size={18}/><p>{error}</p></div>}<button className="login-submit" disabled={busy}>{busy?'Updating password…':'Save new password'}</button><Link href="/login" className="login-retry">Back to sign in</Link></form><div className="login-card-footer"><Icon name="shield" size={14}/><span>Your school controls your account and access.</span></div></>}
+export function LiveResetPasswordForm(){const router=useRouter();const hydrated=useHydrated();const [password,setPassword]=useState(''),[confirm,setConfirm]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);async function submit(e:FormEvent){e.preventDefault();if(password.length<8||!/[a-z]/i.test(password)||!/[0-9]/.test(password)||password!==confirm){setError('Use matching passwords with 8+ characters, a letter and a number.');return}setError('');setBusy(true);try{const result=await browserSupabase().auth.updateUser({password});if(result.error){setError('Your reset session is invalid or expired. Request a new recovery email.');setBusy(false);return}await browserSupabase().auth.signOut();router.replace('/login');router.refresh()}catch{setError('We couldn’t reach the account service. Check your connection and try again.');setBusy(false)}}return <><div className="login-introduction"><h2>Choose a new password</h2><p>Use at least 8 characters with a letter and a number.</p></div><form className="login-form" method="post" onSubmit={submit}><AuthField label="New password" type="password" autoComplete="new-password" value={password} onChange={setPassword}/><AuthField label="Confirm new password" type="password" autoComplete="new-password" value={confirm} onChange={setConfirm}/>{error&&<div className="login-form-error" role="alert"><Icon name="warning" size={18}/><p>{error}</p></div>}<button className="login-submit" disabled={busy||!hydrated}>{busy?'Updating password…':'Save new password'}</button><Link href="/login" className="login-retry">Back to sign in</Link></form><div className="login-card-footer"><Icon name="shield" size={14}/><span>Your school controls your account and access.</span></div></>}
 export function LiveLoginForm({signUp=false,pendingSignupEmail=null,signupBlocked=false,inviteCode,inviteUnavailable=false,expiredSignupLink=false}:{
  signUp?:boolean;pendingSignupEmail?:string|null;signupBlocked?:boolean;inviteCode?:string;inviteUnavailable?:boolean;expiredSignupLink?:boolean;
 }){
@@ -63,7 +64,7 @@ export function LiveLoginForm({signUp=false,pendingSignupEmail=null,signupBlocke
   const password=String(fields.get('password')??'');
   setPending('form');setError('');setMessage('');
   try{
-   if(!liveSupabase)throw new Error('Connect a Supabase project to use account access.');
+   if(!liveSupabase)throw new Error(recovery?'Password reset emails need a connected account service, which this local preview doesn’t have.':'This local preview can’t check passwords. Register a preview school to explore AcademyOS.');
    if(recovery){
     const {error}=await browserSupabase().auth.resetPasswordForEmail(email.trim(),{redirectTo:location.origin+'/auth/callback?next=/reset-password'});
     if(error)throw new Error('Could not request password reset instructions. Try again in a moment.');
@@ -133,9 +134,8 @@ export function LiveLoginForm({signUp=false,pendingSignupEmail=null,signupBlocke
   error={error}
   message={message}
   localPreview={!liveSupabase}
-  createAccountHref="/signup"
-  onSignIn={submit}
-  onGoogleSignIn={()=>continueWithGoogle()}
+   onSignIn={submit}
+  onGoogleSignIn={googleAuthEnabled?()=>continueWithGoogle():undefined}
   onResetPassword={()=>switchRecovery(true)}
   onBackToSignIn={()=>switchRecovery(false)}
  />;

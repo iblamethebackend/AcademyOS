@@ -12,7 +12,6 @@ import {ParentTeacherMessageSummary,ParentTeacherMessaging} from '../parent-teac
 import {TeacherTabLink as Link} from './teacher-tab-link';
 import type {TeacherAccount} from './teacher-context';
 import {connectedTeacherPages,type ConnectedTeacherPageId} from '@/lib/teacher/model';
-import {DashIcon as Icon} from '../dashboard-icons';
 import {TeacherHeading,TeacherPanel,TeacherEmpty,TeacherBadge} from './teacher-ui';
 import {ConnectedAcademicTimetable} from './connected-academic-timetable';
 import {ConnectedAttendance} from './connected-attendance';
@@ -33,7 +32,7 @@ export function ConnectedTeacherScreen({account,screen}:{account:TeacherAccount;
  const tasks=<TeacherPanel title="Your assigned work" description="Work shared with you by your school" action={<TeacherBadge>{open.length} open</TeacherBadge>}>
   {account.tasks.length?<div className="tr-panel-body">{account.tasks.map(task=><article className="tr-connected-task" key={task.id}><div><h3>{task.title}</h3><p>{task.description}</p><small>Due {task.dueDate}</small></div><TeacherBadge tone={task.status==='Completed'?'sage':'sand'}>{task.status}</TeacherBadge></article>)}</div>:<TeacherEmpty icon="check" title="A clear start" description="No tasks assigned yet. Work from your school will appear here."/>}
  </TeacherPanel>;
- return <>{screen!=='today'&&<TeacherHeading eyebrow={current.group} title={current.label} description={screen==='lessons'||screen==='my-class'?account.school:account.school+' / '+account.department}><span className="tr-year"><Icon name="book" size={16}/>{account.academicYear}</span></TeacherHeading>}
+ return <>{screen!=='today'&&<TeacherHeading eyebrow={current.group} title={current.label} description={screen==='lessons'||screen==='my-class'?account.school:account.school+' · '+account.department}/>}
  {screen==='today'?<>
   <WorkspaceSummary context={account.school+' · '+account.academicYear} title="Make room for great teaching." description="Your assigned classes and the work shared with you by your school." action={<Link href="/teacher/work">View assigned work</Link>} stats={[
    {label:'Assigned classes',value:account.classes.length,note:account.department},

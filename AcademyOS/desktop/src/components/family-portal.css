@@ -1,30 +1,23 @@
-.family-shell { min-height: 100dvh; color: var(--ink); background: var(--bg, var(--surface)); }
-.family-top {
-  padding: 12px max(16px, calc((100% - 1120px) / 2));
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
-}
-.family-top, .family-heading, .family-admin-actions, .family-switch, .family-jump {
+/* Family portal: a macOS window (ApplicationShell) with in-page sections. Colours come from the --app-* window tokens. */
+.family-heading, .family-admin-actions, .family-switch {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
 }
-.family-top, .family-heading { justify-content: space-between; }
+.family-heading { justify-content: space-between; align-items: flex-end; }
 .family-main {
-  width: min(100%, 1120px);
-  box-sizing: border-box;
-  padding: 24px 16px 40px;
-  margin-inline: auto;
+  min-width: 0;
   display: grid;
   grid-template-columns: minmax(0,1fr);
   gap: 16px;
 }
+.family-main > *, .family-main section { scroll-margin-top: 16px; }
 .family-heading > div, .family-day-grid > section { min-width: 0; }
-.family-heading h1 { font-size: 2rem; line-height: 1.15; }
+.family-heading h1 { color: var(--app-text); font-family: var(--mac-font-display); font-size: 26px; font-weight: 700; letter-spacing: -.022em; line-height: 1.2; }
 .family-main h1, .family-main h2, .family-main h3, .family-main p { margin: 0; overflow-wrap: anywhere; }
-.family-main p, .family-main small, .family-list small, .family-date, .family-admin .people-tools p { color: var(--muted); }
-.family-heading p { margin-top: 5px; }
+.family-main p, .family-main small, .family-list small, .family-date, .family-admin .people-tools p { color: var(--app-muted, var(--muted)); }
+.family-heading p { margin-top: 5px; font-size: 14px; }
 .family-switch { font-size: .875rem; min-width: 0; max-width: 100%; }
 .family-switch select {
   min-width: 0;
@@ -48,8 +41,8 @@
   font-weight: 600;
 }
 .family-day-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 16px; }
-.family-panel { border: 1px solid var(--line); border-radius: 14px; padding: clamp(16px,3vw,22px); background: var(--surface); }
-.family-panel h2 { margin-bottom: 11px; font-size: 1.125rem; }
+.family-panel { min-width: 0; border: 1px solid var(--app-line, var(--line)); border-radius: var(--app-radius, 14px); padding: clamp(16px,3vw,20px); background: var(--app-surface-raised, var(--surface)); box-shadow: var(--app-card-shadow, none); }
+.family-panel h2 { margin-bottom: 11px; color: var(--app-text, var(--ink)); font-size: 15px; font-weight: 650; letter-spacing: -.012em; }
 .family-panel h3 { font-size: .95rem; }
 .family-panel p { font-size: .875rem; line-height: 1.55; }
 .family-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 0 0 12px; }
@@ -170,7 +163,7 @@
 @media (max-width: 540px) {
   .family-notice-receipt-row { grid-template-columns: minmax(0,1fr); }
 }
-.family-shell :is(a,button,input,select,summary):focus-visible, .family-admin :is(a,button,input,select,textarea):focus-visible {
+.family-workspace .family-main :is(a,button,input,select,summary):focus-visible, .family-admin :is(a,button,input,select,textarea):focus-visible {
   outline: 2px solid var(--app-accent, var(--action));
   outline-offset: 3px;
 }
@@ -183,7 +176,7 @@
 }
 .family-library-actions { margin-block-end: 10px; }
 .family-library-actions .button, .family-library-search .button { min-height: 44px; }
-.family-library-actions .button[aria-pressed="true"] { background: var(--action); border-color: var(--action); color: #fff; }
+.family-library-actions .button[aria-pressed="true"] { background: var(--app-accent, var(--action)); border-color: var(--app-accent, var(--action)); color: var(--app-primary-text, #fff); }
 .family-library-search { align-items: end; }
 .family-library-search label { display: grid; gap: 5px; flex: 1 1 12rem; max-width: 28rem; font-size: .875rem; min-width: 0; }
 .family-library-search input {
@@ -204,8 +197,8 @@
 }
 .family-library-row > :last-child { justify-self: start; }
 .family-library-due { font-size: .875rem; font-variant-numeric: tabular-nums; }
-.family-library-row .badge.sand { background: #f8f0dc; color: #754e1a; }
-.family-library-row .badge.rose { background: #faeae6; color: #8e3b2e; }
+.family-library-row .badge.sand { background: color-mix(in srgb, var(--app-warning, #b25000) 14%, transparent); color: var(--app-warning-ink, #754e1a); }
+.family-library-row .badge.rose { background: color-mix(in srgb, var(--app-danger, #c0392b) 13%, transparent); color: var(--app-danger, #8e3b2e); }
 @media (max-width: 430px) {
   .family-library-row { grid-template-columns: minmax(0,1fr); }
 }

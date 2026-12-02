@@ -6,6 +6,7 @@ import {useEffect,useLayoutEffect,useRef,useState,type FormEvent,type ReactNode}
 import {AnimatePresence,motion,usePresence,usePresenceData,useReducedMotion} from 'motion/react';
 import {ArrowLeft,ArrowRight,CheckCircle2,CircleAlert,Eye,EyeOff,Globe,LoaderCircle,MapPin,School,UserRound} from 'lucide-react';
 import {MacStepper} from './ui/mac-stepper';
+import {useHydrated} from './ui/mac-entry';
 import {SchoolBoardField} from './school-board-field';
 import {PhoneNumberField} from './phone-number-field';
 import {createCloudWorkspace} from '@/lib/supabase/workspace';
@@ -16,8 +17,8 @@ import './school-registration-mac.css';
 
 const empty:Registration={ownerName:'',email:'',name:'',slug:'',board:'CBSE',city:'',phone:'',address:''};
 const steps=['Owner','Verify','School','Review'];
-const titles=['Create your owner account.','A quick email check.','Give your school a home.','Your next chapter is ready.'];
-const actions=['Continue to email preview','Verify preview code','Review school details','Create school workspace'];
+const titles=['Create your owner account','Check your email','Tell us about your school','Review and create'];
+const actions=['Continue','Verify email','Review details','Create school workspace'];
 const backLabels=['','owner details','email preview','school details'];
 
 function RegistrationProgress({step,onSchool}: {step:number;onSchool:()=>void}){
@@ -82,6 +83,7 @@ function RegistrationStage({children,animate}: {children:ReactNode;animate:boole
 export function SchoolRegistrationForm({account}:{account?:Pick<Registration,'email'|'ownerName'>}){
  const router=useRouter();
  const reduced=useReducedMotion();
+ const hydrated=useHydrated();
  const connected=!!account;
  const [step,setStep]=useState(connected?2:0);
  const [direction,setDirection]=useState(0);
@@ -212,9 +214,9 @@ export function SchoolRegistrationForm({account}:{account?:Pick<Registration,'em
  }
 
  const headingNote=step===0?<>Already have an account? <Link href="/login">Sign in</Link></>
-  :step===1?'Confirm your owner email before creating a workspace.'
-  :step===2?(connected?'Your email is already verified. Continue setting up your school below.':'The essentials today. We’ll guide you through the rest.')
-  :'Review your details, then make the workspace your own.';
+  :step===1?'We need to confirm the owner’s email before we create a workspace.'
+  :step===2?(connected?'Your email is verified. Add your school’s details below.':'Just the essentials today. We’ll guide you through the rest after.')
+  :'Check everything looks right. You can change any of it later.';
 
  return <section className="account-signup-form registration-mac" data-ui="mac" data-registration-step={step+1} aria-labelledby="registration-heading">
    <RegistrationProgress step={step} onSchool={()=>move(2)}/>
@@ -233,7 +235,7 @@ export function SchoolRegistrationForm({account}:{account?:Pick<Registration,'em
          <PasswordField name="password" label="Create password" value={password} placeholder="At least 8 characters, a letter and a number" error={errors.password} onChange={value=>{setPassword(value);clearError('password');}}/>
          <PasswordField name="confirm" label="Confirm password" value={confirm} placeholder="Enter your password again" error={errors.confirm} onChange={value=>{setConfirm(value);clearError('confirm');}}/>
         </div>
-        <p className="registration-help">School owner / authorised administrator · Local preview. Passwords are not saved or sent.</p>
+        <p className="registration-help">For school owners and authorised administrators. In this local preview your password is checked, then discarded. It is never saved or sent.</p>
        </>}
        {step===1&&<>
         <p className="registration-help"><strong>{data.email.trim()}</strong> · Verification preview <button type="button" className="registration-edit" onClick={()=>move(0)}>Change</button></p>
@@ -294,7 +296,7 @@ export function SchoolRegistrationForm({account}:{account?:Pick<Registration,'em
        {errors.form&&<div className="registration-alert" role="alert" tabIndex={-1} ref={node=>node?.focus()}>
         <CircleAlert size={16} aria-hidden="true"/><p>{errors.form}</p>
        </div>}
-       <button className="account-signup-submit registration-primary" type="submit" disabled={busy}>
+       <button className="account-signup-submit registration-primary" type="submit" disabled={busy||!hydrated}>
         {busy?<><LoaderCircle className="registration-spinner" size={16} aria-hidden="true"/>Creating workspace…</>
          :<>{actions[step]}<ArrowRight size={16} aria-hidden="true"/></>}
        </button>
@@ -302,7 +304,6 @@ export function SchoolRegistrationForm({account}:{account?:Pick<Registration,'em
         <button type="button" className="registration-back" disabled={busy} onClick={()=>move(step-1)}>
          <ArrowLeft size={14} aria-hidden="true"/>Back to {backLabels[step]}
         </button>}
-       {step===0&&<Link href="/signup/join" className="registration-back">Have a school invitation? <strong>Join your school</strong><ArrowRight size={14}/></Link>}
        <span className="sr-only" role="status">{notice}</span>
       </form>
      </RegistrationStage>

@@ -68,7 +68,7 @@ export function MarketingShell({children,layout='marketing'}:{children:ReactNode
  }
  const header=<PublicNavbar theme={theme} toggleTheme={toggleTheme} account={account}/>;
  return <Settings.Provider value={{accountHref,accountLabel,accountLoading:account.loading,signedIn:!!account.destination,guest,theme,toggleTheme,paused,reduced,toggleMotion}}>
-  {home?<div ref={root} className="academy-home" data-theme={theme} data-motion={paused?'off':'on'} onClickCapture={trackSignup}>{header}{children}</div>:<div ref={root} className={'lp-root os-public'+(layout==='demo'?' ac-home-shell':'')} data-theme={theme} data-motion={paused?'off':'on'} onClickCapture={trackSignup}>
+  {home?<div ref={root} className="academy-home" data-theme={theme} data-motion={paused?'off':'on'} onClickCapture={trackSignup}><a href="#landing-main" className="mh-skip">Skip to content</a>{header}{children}</div>:<div ref={root} className={'lp-root os-public'+(layout==='demo'?' ac-home-shell':'')} data-theme={theme} data-motion={paused?'off':'on'} onClickCapture={trackSignup}>
    <a href="#landing-main" className="lp-skip">Skip to content</a><div className="lp-reading-progress" aria-hidden="true"/>
    {header}
    {children}

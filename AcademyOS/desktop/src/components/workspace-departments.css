@@ -63,7 +63,7 @@
 .department-card:hover { border-color: var(--app-control-line); box-shadow: var(--app-hover-shadow); }
 .department-card-top { display: flex; align-items: center; gap: 9px; margin-bottom: 16px; }
 .department-card-symbol { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0; }
-.department-card-status { display: flex; align-items: center; gap: 5px; margin-left: auto; color: var(--app-muted); font-size: 11px; }
+.department-card-status { display: flex; align-items: center; gap: 6px; margin-left: auto; color: var(--app-muted); font-size: 12px; }
 .department-card-status i { width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: var(--app-muted); }
 .department-card-status.is-active i { background: var(--app-success); }
 
@@ -80,9 +80,9 @@
 }
 
 .department-card-edit:hover { background: var(--app-subtle); color: var(--app-text); }
-.department-card h2 { margin: 0 0 8px; font-size: 18px; line-height: 1.35; overflow-wrap: anywhere; }
+.department-card h2 { margin: 0 0 6px; font-size: 16px; font-weight: 650; line-height: 1.35; letter-spacing: -.012em; overflow-wrap: anywhere; }
 .department-card h2 a:hover { color: var(--app-accent); }
-.department-card > p { margin: 0 0 16px; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.department-card > p { margin: 0 0 16px; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 
 .department-card-stats {
   display: flex;
@@ -92,7 +92,7 @@
   margin-top: auto;
   padding: 8px 10px;
   border-radius: 8px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .department-card-stats > span { display: flex; align-items: center; gap: 5px; }
@@ -132,7 +132,7 @@
 }
 
 .workspace-ui dialog:is(.department-dialog, .department-delete-dialog) .modal-head h2 {
-  font-size: 20px;
+  font-size: 17px;
 }
 
 .workspace-ui .department-dialog .department-mode {
@@ -188,7 +188,7 @@
   padding: 11px 12px;
   border: 1px solid var(--app-control-line);
   border-radius: var(--app-control-radius);
-  background: var(--app-surface);
+  background: var(--app-surface-raised);
   cursor: pointer;
 }
 

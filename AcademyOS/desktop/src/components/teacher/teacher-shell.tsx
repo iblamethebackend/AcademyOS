@@ -14,12 +14,14 @@ import {TeacherDialog,TeacherEmpty,TeacherLoading,TeacherSearch} from './teacher
 export function TeacherShell({children}:{children:ReactNode}){
  const path=usePathname(),{account,state,ready,online,storageError,toast}=useTeacher();
  const [panel,setPanel]=useState<'search'|'profile'|null>(null),[query,setQuery]=useState('');
- const scroll=useRef<HTMLDivElement>(null);
+ const scroll=useRef<HTMLDivElement>(null),toastRef=useRef<HTMLDivElement>(null);
  const allPages=account?connectedTeacherPages:teacherPages;
  const isClassTeacher=account?.classes.some(item=>item.role==='Class teacher');
  const pages=allPages.filter(item=>(item.id!=='my-class'&&item.id!=='ptm'&&item.id!=='messages')||isClassTeacher);
  const current=allPages.find(item=>item.path===path)||teacherPages[0],unread=account?0:state.messages.filter(message=>message.unread).length;
  useEffect(()=>{setPanel(null);scroll.current?.scrollTo(0,0)},[path]);
+ // The toast lives in the top layer so confirmations stay visible above an open sheet.
+ useEffect(()=>{const element=toastRef.current;if(!element?.showPopover)return;try{if(element.matches(':popover-open'))element.hidePopover();if(toast)element.showPopover()}catch{/* Popover is unsupported; the fixed toast still shows. */}},[toast]);
  const navigationGroups=[
   {id:'day',label:'School day',group:'YOUR SCHOOL DAY',icon:'calendar'},
   {id:'academics',label:'Teaching & learning',group:'TEACHING & LEARNING',icon:'book'},
@@ -46,10 +48,10 @@ export function TeacherShell({children}:{children:ReactNode}){
    <button className="app-icon-button app-avatar" title="Account" aria-label={account?'Your teacher account':'About teacher preview'} aria-haspopup="dialog" aria-expanded={panel==='profile'} onClick={()=>setPanel('profile')}>{account?initials(account.member.name):<Icon name="book" size={16}/>} {account?.profile?.photoUrl&&<ProfilePhoto url={account.profile.photoUrl}/>}</button>
   </>}
   overlays={<>
-  <div className={'tr-toast'+(toast?' is-visible':'')} role="status" aria-live="polite">{toast&&<><Icon name="check" size={17}/>{toast}</>}</div>
+  <div ref={toastRef} popover="manual" className={'tr-toast'+(toast?' is-visible':'')} role="status" aria-live="polite">{toast&&<><Icon name="check" size={17}/>{toast}</>}</div>
   {panel==='search'&&<TeacherDialog title="Find your next step" onClose={()=>setPanel(null)}><TeacherSearch label={account?"Search teacher pages":"Search teacher pages and classes"} placeholder="Attendance, lesson plans, classes…" value={query} onChange={setQuery}/><div className="tr-search-results" data-gooey-results>{matches.map(item=><Link key={item.id} href={item.path} onClick={()=>setPanel(null)}><Icon name={item.icon} size={20}/><span>{item.label}</span><Icon name="arrow" size={16}/></Link>)}{classMatches.map(group=><Link key={group.id} href={'/teacher/classes?class='+group.id} onClick={()=>setPanel(null)}><Icon name="cap" size={20}/><span>{group.name}<small>{group.subject} · {group.room}</small></span><Icon name="arrow" size={16}/></Link>)}{!matches.length&&!classMatches.length&&<TeacherEmpty title="No matching pages" description="Try attendance, classes or assignments."/>}</div></TeacherDialog>}
   {panel==='profile'&&account&&<TeacherProfile account={account} onClose={()=>setPanel(null)}/>}
-  {panel==='profile'&&!account&&<TeacherDialog title="About this teaching preview" onClose={()=>setPanel(null)}><p>{teacher.school} ? {teacher.year}</p><Link className="button" href="/">Exit preview</Link></TeacherDialog>}
+  {panel==='profile'&&!account&&<TeacherDialog title="About this teaching preview" onClose={()=>setPanel(null)}><div className="tr-profile-details"><span>School<strong>{teacher.school} · {teacher.campus}</strong></span><span>Academic year<strong>{teacher.year}</strong></span><span>Data<strong>Fictional classes and learners. Changes stay as drafts on this device.</strong></span></div><div className="tr-dialog-actions"><button type="button" className="button" onClick={()=>setPanel(null)}>Keep exploring</button><Link className="button primary" href="/">Exit preview</Link></div></TeacherDialog>}
   </>}>
   {storageError&&<div className="tr-storage-error" role="alert">{storageError}</div>}
   <div key={path} className="tr-view">{account||ready?children:<TeacherLoading/>}</div>

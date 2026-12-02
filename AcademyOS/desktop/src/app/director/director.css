@@ -71,10 +71,10 @@ button.director-text-link { border: 0; padding: 0; background: transparent; curs
 .director-campus-periods .director-view-link { margin-block-end: -4px; }
 .director-mobile-distribution { display: none; }
 .director-stacked { display: flex; width: min(100%, 190px); height: 8px; overflow: hidden; gap: 1px; border-radius: 99px; margin-block: 4px; }
-.director-stacked span[data-category="present"] { background: #4b9572; }
-.director-stacked span[data-category="late"] { background: #d69b44; }
-.director-stacked span[data-category="absent"] { background: #cc6777; }
-.director-stacked span[data-category="excused"] { background: #8b83b2; }
+.director-stacked span[data-category="present"] { background: var(--app-success); }
+.director-stacked span[data-category="late"] { background: var(--app-warning); }
+.director-stacked span[data-category="absent"] { background: var(--app-danger); }
+.director-stacked span[data-category="excused"] { background: color-mix(in srgb, var(--app-accent) 55%, var(--app-muted)); }
 .director-table-note { margin: 10px 0 14px; color: var(--app-muted); font-size: .75rem; }
 
 .director-activity-counts { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin: 0; padding-block: 16px; }

@@ -1,39 +1,96 @@
-.staff-overview{margin:0 0 22px}.staff-overview-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:6px 0 18px}.staff-overview-counts>span{display:grid;gap:7px;font-size:11px;color:#728174}.staff-overview-counts strong{font-size:27px;font-weight:550;color:#315a43}.staff-context{font-size:11px!important;line-height:1.7;color:#78877d;margin:0}.staff-activity-page{display:grid;gap:22px;min-width:0}.staff-intro{display:flex;align-items:center;justify-content:space-between;gap:20px}.staff-intro p{font-size:13px;color:#6f8175;line-height:1.7;max-width:560px}.staff-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.staff-summary>.ws-panel{display:grid;gap:10px;padding:22px}.staff-summary strong{font-size:30px;color:#315a43;font-weight:550}.staff-summary span{font-size:11px;color:#6d8072}.staff-team,.staff-task-panel{min-width:0}.staff-team table{width:100%;text-align:left;border-collapse:collapse;white-space:nowrap}.staff-team th,.staff-team td{padding:17px 15px;border-bottom:1px solid #dfe8df;font-size:11px;color:#617767}.staff-team thead th{text-transform:uppercase;letter-spacing:.7px;font-size:9px;font-weight:550}.staff-team th:first-child{padding-left:0}.staff-team tbody th strong{font-size:12px;color:#3e5a47;font-weight:550}.staff-team th small{display:block;margin-top:6px;font-size:10px;font-weight:400;color:#819084}.staff-team progress{display:block;width:85px;height:5px;margin-top:7px;accent-color:#6b9777}.staff-filters{display:grid;grid-template-columns:minmax(160px,1.4fr) minmax(100px,1fr) minmax(120px,1.1fr) minmax(95px,.9fr);gap:12px;margin-bottom:22px}.staff-filters select{width:100%;min-width:0;background:#ffffffa0;border:1px solid #dce6dc;color:#506c58;border-radius:12px;padding:11px;font-size:11px}.staff-task-list{display:grid;gap:14px}.staff-task{padding:20px;border:1px solid #e0e9df;border-radius:18px;background:#ffffff85;min-width:0}.staff-task-header{display:flex;justify-content:space-between;gap:16px}.staff-task-header h3{font-size:14px;font-weight:550;color:#365940;overflow-wrap:anywhere}.staff-task-header p{font-size:11px;color:#7c8b7e;margin-top:8px;line-height:1.7}.staff-task-badges{display:flex;flex-wrap:wrap;align-items:start;gap:6px;flex-shrink:0}.staff-task-description{font-size:12px;color:#667d6d;line-height:1.8;margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}.staff-task-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:17px}.staff-task-actions>small{font-size:10px;color:#7b8c7e}.staff-task-actions .button{font-size:11px}.staff-submissions{margin-top:16px;border-top:1px solid #e1e9df;padding-top:13px}.staff-submissions summary{font-size:11px;color:#5c7b63;cursor:pointer}.staff-submissions ol{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:16px}.staff-submissions li{border-left:2px solid #c9dcca;padding-left:13px}.staff-submissions li>p{font-size:12px;line-height:1.7;color:#4c6955;white-space:pre-wrap;overflow-wrap:anywhere}.staff-submissions li>small{display:block;font-size:10px;color:#859486;margin-top:9px;line-height:1.6}.staff-file{margin-top:9px;font-size:11px;overflow-wrap:anywhere;text-align:left}.staff-file small{font-size:10px;color:#829586}.staff-submissions>.staff-context{margin-top:12px}.staff-activity-page .ws-section-heading p{line-height:1.7}
-@media(max-width:900px){.staff-summary,.staff-overview-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.staff-filters{grid-template-columns:1fr 1fr}.staff-filters .search-input{grid-column:1/-1}}
-@media(max-width:550px){.staff-intro{align-items:start;flex-direction:column}.staff-overview .ws-section-heading{align-items:start;gap:14px;flex-wrap:wrap}.staff-task-header{flex-direction:column}.staff-task-badges{flex-shrink:1}.staff-task{padding:16px}.staff-summary>.ws-panel{padding:17px}.staff-summary span{line-height:1.6}.staff-team .ws-section-heading{flex-wrap:wrap;gap:12px}.staff-task-actions .button{width:100%;justify-content:center}.staff-file{max-width:100%;flex-wrap:wrap}}
+/* Staff activity: summary tiles, contribution table, task list and the assign-task sheet. */
+.staff-activity-page { display: grid; gap: 20px; min-width: 0; }
+.staff-intro { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.staff-intro p { max-width: 560px; margin: 0; color: var(--app-muted); font-size: 13px; line-height: 1.5; }
+.staff-context { margin: 0; color: var(--app-muted); font-size: 12px; line-height: 1.5; }
 
-.task-assignee-field{display:grid;gap:9px}.task-assignee-field>.text-button{justify-self:start;font-size:11px}.task-new-staff{display:grid;gap:16px;border:1px solid #dbe6d4;border-radius:14px;background:#f3f8ed;padding:17px;min-width:0}.task-new-staff>h3{font-size:14px;color:#52794a;font-weight:550;margin:0}.task-new-staff>p{font-size:11px;color:#849779;line-height:1.8;margin:0}.task-new-staff .field{min-width:0}
+/* Overview card. */
+.staff-overview { margin: 0 0 20px; padding: var(--app-card-padding); }
+.staff-overview .ws-section-heading { align-items: flex-start; }
+.staff-overview .ws-section-heading > div { min-width: 0; }
+.staff-overview .text-button { flex-shrink: 0; min-height: 28px; }
+.staff-overview-counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 0 0 16px; }
+.staff-overview-counts > span { display: grid; gap: 4px; padding: 4px 16px; border-left: 1px solid var(--app-line); color: var(--app-muted); font-size: 12px; line-height: 1.4; }
+.staff-overview-counts > span:first-child { padding-left: 0; border-left: 0; }
+.staff-overview-counts strong { color: var(--app-text); font-size: 26px; font-weight: 650; line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.staff-overview > .staff-context { padding-top: 12px; border-top: 1px solid var(--app-line); }
 
-@media(max-width:550px){.staff-filters{grid-template-columns:1fr}.staff-filters .search-input{grid-column:auto}}
+/* Summary tiles. */
+.staff-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--app-gap); }
+.staff-summary > .ws-panel { display: grid; gap: 4px; padding: 16px var(--app-card-padding); }
+.staff-summary strong { color: var(--app-text); font-size: 28px; font-weight: 650; line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.staff-summary span { color: var(--app-muted); font-size: 12px; line-height: 1.4; }
 
-/* Keep headings, metrics and table content inside the panel edges. */
-.school-workspace :is(.staff-overview,.staff-team,.staff-task-panel){padding:24px;background:#fafcf9ed;border-color:#e2eae0;border-radius:20px}
-.school-workspace :is(.staff-overview,.staff-team,.staff-task-panel) .ws-section-heading{align-items:flex-start;gap:18px;margin-bottom:22px}
-.staff-overview .ws-section-heading>div,.staff-team .ws-section-heading>div{min-width:0}
-.staff-overview .text-button{flex-shrink:0;font-size:11px;min-height:32px}
-.staff-overview-counts{gap:0;padding:2px 0 21px}
-.staff-overview-counts>span{padding:4px 22px;gap:9px;line-height:1.6;border-left:1px solid #e0e8de}
-.staff-overview-counts>span:first-child{padding-left:0;border-left:0}
-.staff-overview-counts strong{font-size:29px;line-height:1.2;font-variant-numeric:tabular-nums}
-.staff-overview>.staff-context{padding-top:15px;border-top:1px solid #e3ebe0;font-size:10px!important}
-.staff-summary>.ws-panel{background:#fafcf9e8;border:1px solid #e2eae0;border-radius:18px;box-shadow:0 5px 16px #33514006}
-.staff-summary strong{line-height:1.2;font-variant-numeric:tabular-nums}.staff-summary span{line-height:1.6}
-.staff-team .table-scroll{max-width:100%;overflow-x:auto;border:1px solid #e2e9df;border-radius:12px;background:#fff;scrollbar-width:thin}
-.staff-team table{min-width:690px;white-space:normal}
-.staff-team thead{background:#f0f5ed}
-.staff-team th,.staff-team td{padding:17px 18px;line-height:1.65;vertical-align:middle}
-.staff-team th:first-child{padding-left:18px}
-.staff-team tbody th{background:transparent;text-transform:none;letter-spacing:normal;width:23%;font-weight:500}
-.staff-team tbody tr:last-child :is(th,td){border-bottom:0}
-.staff-team td:last-child{min-width:148px}.staff-team td .badge{white-space:nowrap}
-.staff-team progress{appearance:none;border:0;border-radius:99px;overflow:hidden;height:4px;background:#e5ece1;color:#6b9777}
-.staff-team progress::-webkit-progress-bar{background:#e5ece1;border-radius:99px}.staff-team progress::-webkit-progress-value{background:#6b9777;border-radius:99px}.staff-team progress::-moz-progress-bar{background:#6b9777;border-radius:99px}
-.staff-filters{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px;padding:16px;border:1px solid #e4ebe0;background:#f1f6ee;border-radius:14px}
-.staff-filters .search-input{grid-column:1/-1;width:100%;min-width:0;min-height:42px;background:#fff;border-color:#dce6d8;border-radius:10px}
-.staff-filters .search-input input{width:100%;min-width:0}
-.staff-filters select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236c8270' stroke-width='1.5' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid #dce6d8;border-radius:10px;min-height:42px;padding:10px 36px 10px 13px;font:inherit;font-size:11px;color:#4e6b56;cursor:pointer;box-shadow:0 1px 2px #2e5d4e04}
-.staff-filters select:focus-visible{outline:2px solid #779c7a;outline-offset:2px}
-.staff-task-header>div:first-child{min-width:0}.staff-task-badges{max-width:100%;flex-shrink:1}
-@media(min-width:1450px){.staff-filters{grid-template-columns:minmax(170px,1.4fr) repeat(3,minmax(0,1fr))}.staff-filters .search-input{grid-column:auto}}
-@media(max-width:900px){.staff-overview-counts{row-gap:18px}.staff-overview-counts>span:nth-child(3){border-left:0;padding-left:0}}
-@media(max-width:600px){.school-workspace :is(.staff-overview,.staff-team,.staff-task-panel){padding:18px;border-radius:17px}.staff-overview .ws-section-heading{flex-direction:column;gap:9px}.staff-overview-counts>span{padding-right:12px;padding-left:15px;font-size:10px}.staff-overview-counts strong{font-size:26px}.staff-filters{padding:12px;grid-template-columns:1fr}.staff-filters .search-input{grid-column:auto}.staff-filters select{font-size:12px}.staff-summary{gap:10px}.staff-team .ws-section-heading{flex-direction:column}.staff-intro .button{width:100%;justify-content:center}.staff-team th,.staff-team td{padding:14px}}
+/* Contribution table. */
+.staff-team, .staff-task-panel { min-width: 0; padding: var(--app-card-padding); }
+.staff-team .ws-section-heading > div { min-width: 0; }
+.staff-team > .ws-section-heading > span { color: var(--app-success-ink); font-weight: 600; }
+.staff-team .table-scroll { max-width: 100%; overflow-x: auto; border: 1px solid var(--app-line); border-radius: 10px; background: var(--app-surface); scrollbar-width: thin; }
+.staff-team table { width: 100%; min-width: 690px; border-collapse: collapse; text-align: left; white-space: normal; }
+.workspace-ui .app-content .staff-team :is(th, td) { padding: 10px 14px; border-bottom: 1px solid var(--app-line); color: var(--app-muted); font-size: 13px; line-height: 1.45; vertical-align: middle; }
+.workspace-ui .app-content .staff-team thead th { background: var(--app-subtle); color: var(--app-muted); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.workspace-ui .app-content .staff-team tbody th { width: 23%; background: transparent; color: var(--app-text); font-weight: 500; letter-spacing: normal; text-transform: none; }
+.staff-team tbody th strong { color: var(--app-text); font-size: 13px; font-weight: 600; }
+.staff-team th small { display: block; margin-top: 2px; color: var(--app-muted); font-size: 12px; font-weight: 400; }
+.staff-team tbody tr:last-child :is(th, td) { border-bottom: 0; }
+.staff-team td:last-child { min-width: 148px; }
+.staff-team td .badge { white-space: nowrap; }
+.staff-team progress { display: block; width: 84px; height: 4px; margin-top: 6px; overflow: hidden; border: 0; border-radius: 99px; appearance: none; background: var(--mac-control-track); accent-color: var(--app-accent); }
+.staff-team progress::-webkit-progress-bar { border-radius: 99px; background: var(--mac-control-track); }
+.staff-team progress::-webkit-progress-value { border-radius: 99px; background: var(--app-accent); }
+.staff-team progress::-moz-progress-bar { border-radius: 99px; background: var(--app-accent); }
+
+/* Filters bar. */
+.owner-workspace .staff-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; padding: 12px; border: 1px solid var(--app-line); border-radius: 10px; background: var(--app-subtle); }
+.staff-filters .search-input { grid-column: 1 / -1; width: 100%; min-width: 0; }
+.staff-filters .search-input input { width: 100%; min-width: 0; }
+.owner-workspace .staff-filters select { width: 100%; min-width: 0; cursor: pointer; }
+
+/* Task cards. */
+.staff-task-list { display: grid; gap: 12px; }
+.owner-workspace .staff-task { min-width: 0; padding: 16px; border: 1px solid var(--app-line); border-radius: 10px; background: var(--app-surface); }
+.staff-task-header { display: flex; justify-content: space-between; gap: 16px; }
+.staff-task-header > div:first-child { min-width: 0; }
+.staff-task-header h3 { margin: 0; color: var(--app-text); font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
+.staff-task-header p { margin: 4px 0 0; color: var(--app-muted); font-size: 12px; line-height: 1.5; }
+.staff-task-badges { display: flex; flex-wrap: wrap; align-items: start; gap: 6px; max-width: 100%; flex-shrink: 1; }
+.staff-task-description { margin: 12px 0; color: var(--app-muted); font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.staff-task-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; }
+.staff-task-actions > small { color: var(--app-muted); font-size: 12px; }
+.staff-submissions { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--app-line); }
+.staff-submissions summary { color: var(--app-accent); font-size: 12px; font-weight: 600; cursor: pointer; }
+.staff-submissions ol { display: grid; gap: 16px; margin: 12px 0 0; padding: 0; list-style: none; }
+.staff-submissions li { padding-left: 12px; border-left: 2px solid var(--app-line); }
+.staff-submissions li > p { margin: 0; color: var(--app-text); font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.staff-submissions li > small { display: block; margin-top: 8px; color: var(--app-muted); font-size: 12px; line-height: 1.5; }
+.staff-file { max-width: 100%; margin-top: 8px; font-size: 12px; text-align: left; overflow-wrap: anywhere; }
+.staff-file small { color: var(--app-muted); font-size: 11px; }
+.staff-submissions > .staff-context { margin-top: 12px; }
+
+/* Assign-task sheet: new staff member subsection. */
+.task-assignee-field { display: grid; gap: 8px; }
+.task-assignee-field > .text-button { justify-self: start; }
+.owner-workspace .task-new-staff, .task-new-staff { display: grid; gap: 16px; min-width: 0; padding: 16px; border: 1px solid var(--app-line); border-radius: 10px; background: var(--app-subtle); }
+.task-new-staff > h3 { margin: 0; color: var(--app-text); font-size: 14px; font-weight: 650; }
+.task-new-staff > p { margin: 0; color: var(--app-muted); font-size: 12px; line-height: 1.5; }
+.task-new-staff .field { min-width: 0; }
+
+@media (min-width: 1450px) {
+  .owner-workspace .staff-filters { grid-template-columns: minmax(170px, 1.4fr) repeat(3, minmax(0, 1fr)); }
+  .staff-filters .search-input { grid-column: auto; }
+}
+@media (max-width: 900px) {
+  .staff-summary, .staff-overview-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .staff-overview-counts { row-gap: 16px; }
+  .staff-overview-counts > span:nth-child(3) { padding-left: 0; border-left: 0; }
+}
+@media (max-width: 600px) {
+  .staff-intro { flex-direction: column; align-items: stretch; }
+  .staff-intro .button { justify-content: center; }
+  .staff-overview .ws-section-heading, .staff-team .ws-section-heading { flex-direction: column; gap: 8px; }
+  .owner-workspace .staff-filters { grid-template-columns: minmax(0, 1fr); }
+  .staff-filters .search-input { grid-column: auto; }
+  .staff-task-header { flex-direction: column; gap: 8px; }
+  .staff-task-actions .button { width: 100%; justify-content: center; }
+  .staff-summary > .ws-panel { padding: 14px 16px; }
+}

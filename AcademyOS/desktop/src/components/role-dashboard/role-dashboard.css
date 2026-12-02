@@ -1,82 +1,226 @@
-.rd-app {
-  --rd-line:#dadde5; --rd-muted:#586073; --rd-ink:#111322; --rd-violet:#6335e4;
-  display:grid; grid-template-columns:208px minmax(0,1fr); min-height:100svh;
-  font:14px/1.4 Inter,Arial,sans-serif; color:var(--rd-ink); background:white;
+/*
+ * Role dashboard previews (/platform/preview/<role>), macOS edition.
+ * Colours come from the window tokens in ui/application-shell.css so light and dark match.
+ * The `html .app-shell.role-preview-workspace` prefix keeps these rules ahead of shared workspace layers.
+ */
+
+html .app-shell.role-preview-workspace { --rd-x: var(--app-card-padding, 20px); }
+html .app-shell.role-preview-workspace :is(.rd-panel, .rd-collections, .rd-related, .rd-dialog) :is(h2, h3, h4, p) { margin: 0; }
+html .app-shell.role-preview-workspace .app-preview-label { margin: -10px 0 16px; color: var(--app-tertiary); font-size: 12px; }
+html .app-shell.role-preview-workspace .app-preview-columns { margin-top: var(--app-gap); align-items: start; }
+html .app-shell.role-preview-workspace .app-data-stack { display: grid; gap: var(--app-gap); min-width: 0; }
+html .app-shell.role-preview-workspace .app-preview-scope { margin: 12px 0 0; color: var(--app-tertiary); font-size: 12px; }
+
+/* Cards. */
+html .app-shell.role-preview-workspace :is(.rd-panel, .rd-collections, .rd-related) {
+  min-width: 0; min-height: 0; margin: 0; overflow: clip; overflow-clip-margin: 3px;
+  border: 1px solid var(--app-line); border-radius: var(--app-radius); background: var(--app-surface-raised); color: var(--app-text); box-shadow: var(--app-card-shadow);
 }
-.rd-app :where(h1,h2,h3,h4,p) {margin:0}
-.rd-app small {font-size:11px;color:var(--rd-muted)}
-.rd-app button {font:inherit;color:inherit;cursor:pointer;text-align:left}
-.rd-app button:focus-visible,.rd-app a:focus-visible {outline:2px solid var(--rd-violet);outline-offset:2px}
-.rd-side {position:sticky;top:0;align-self:start;height:100svh;border-right:1px solid var(--rd-line);display:flex;flex-direction:column;background:white;z-index:2}
-.rd-brand {display:flex;align-items:center;height:72px;flex:none;padding:0 22px;font-size:18px;font-weight:650;color:#111322;text-decoration:none}
-.rd-brand img {margin-right:8px}.rd-brand span {color:#c63e86;background:linear-gradient(90deg,#ff9f43,#ff6b6b 45%,#6a3df0);background-clip:text;-webkit-text-fill-color:transparent}
-.rd-side-body {display:flex;flex:1;flex-direction:column;min-height:0;overflow-y:auto}
-.rd-identity {margin:18px 24px 28px;min-height:65px}
-.rd-identity small,.rd-side nav>small {display:block;text-transform:uppercase;font-size:10px;margin-bottom:8px}
-.rd-identity strong {font-size:14px;font-weight:550}
-.rd-side nav {display:grid;gap:6px;padding:0 12px}
-.rd-side nav>small {padding-left:12px}
-.rd-side nav :is(button,a),.rd-side-foot button,.rd-bar button,.rd-tools button,.rd-schedule button,.rd-attention button,.rd-link,.rd-mobile,.rd-dialog button,.rd-panel td button {border:0;background:transparent}
-.rd-side nav :is(button,a) {display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:36px;font-size:12px;color:var(--rd-muted);border-radius:6px;text-decoration:none}
-.rd-side nav :is(button:hover,a:hover),.rd-dialog nav a:hover {background:#f7f5fc}
-.rd-side nav a[aria-current] {color:var(--rd-violet);background:#f3effe;box-shadow:inset 2px 0 var(--rd-violet),inset 0 0 0 1px #dfd9ec}
-.rd-side-foot {margin:auto 24px 18px;padding-top:20px}.rd-side-foot>span {display:flex;align-items:center;gap:8px;border-top:1px solid var(--rd-line);padding-top:16px;font-size:12px;color:#237447}
-.rd-side-foot small,.rd-person small {display:block;margin:6px 0}.rd-side-foot button {margin-top:14px;font-size:12px;padding:8px 0}
-.rd-mobile {display:none}.rd-page {min-width:0}.rd-bar {height:72px;border-bottom:1px solid var(--rd-line);display:flex;align-items:center;padding:0 clamp(20px,2.8vw,40px);gap:clamp(12px,2vw,35px);font-size:13px}
-.rd-bar>span {flex:1;font-weight:550}.rd-search {display:flex;align-items:center;gap:10px}
-.rd-bar .rd-search {font-size:11px;color:var(--rd-muted)}.rd-bar button {padding:6px}.rd-bar .rd-person {padding-left:20px;border-left:1px solid var(--rd-line);font-size:12px}.rd-person small {font-size:10px;margin:2px 0 0}
-.rd-main {padding:16px clamp(20px,2.8vw,40px) 14px;max-width:1800px;margin:auto}
-.rd-heading {display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:106px}
-.rd-heading small {text-transform:uppercase;font-size:10px}.rd-main h1 {font-size:clamp(26px,2.25vw,36px);font-weight:600;letter-spacing:-.035em;line-height:1.2;margin:9px 0}
-.rd-main p {color:var(--rd-muted)}.rd-app .rd-primary,.rd-primary {display:inline-block;background:#6a3df0;color:white;font:500 13px/1.4 Inter,Arial,sans-serif;text-align:center;text-decoration:none;padding:11px 21px;min-width:150px;border:0;border-radius:8px}
-.rd-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:28px 0 22px;padding-bottom:18px;border-bottom:1px solid var(--rd-line)}
-.rd-stats>div {display:grid;align-content:start;gap:5px;padding-right:14px}.rd-stats>div+div {border-left:1px solid var(--rd-line);padding-left:16px}
-.rd-stats span {font-size:13px;color:var(--rd-muted)}.rd-stats strong {font-weight:500;font-size:clamp(26px,2.5vw,36px);letter-spacing:-.03em}.rd-stats small {margin-top:3px}
-.rd-layout {display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:24px;align-items:start}
-.rd-layout[data-wide=true] {grid-template-columns:minmax(0,1fr);gap:38px}
-.rd-panel {min-width:0;min-height:432px;border:1px solid var(--rd-line);border-radius:8px;overflow:hidden}
-.rd-panel>header {display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f5f6f8;border-bottom:1px solid var(--rd-line);padding:12px 19px;min-height:52px;position:relative}
-.rd-panel>header:before {content:'';width:3px;height:20px;background:#6a3df0;position:absolute;left:0}
-.rd-panel h2,.rd-collections h2 {font-size:20px;letter-spacing:-.025em;font-weight:600}
-.rd-panel-body {display:flex;flex-direction:column;min-height:378px;gap:12px;padding:12px 19px 20px}
-.rd-panel-body>small {margin-top:auto;padding-top:12px;font-size:10px}.rd-panel em {font-style:normal;color:#5c4779;background:#f3effe;border-radius:5px;padding:5px 10px;font-size:11px}
-.rd-context {background:#f3effe;border-radius:6px;padding:9px 14px;white-space:pre-line;font-size:12px}
-.rd-panel em[data-tone] {background:#f5f6f8;color:#535968;min-width:86px}
-.rd-panel em[data-tone=success] {background:#eaf5ee;color:#237447}
-.rd-panel em[data-tone=warning] {background:#fff0e0;color:#8a4a12}
-.rd-panel em[data-tone=restricted] {background:#fff0f3;color:#a4314a}
-.rd-panel td {color:var(--rd-ink)}.rd-panel th {letter-spacing:0}
-.rd-person .rd-demo-label {color:var(--rd-muted);font-size:10px;font-weight:400}
-.rd-tools {display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
-.rd-tools input,.rd-tools select,.rd-dialog input,.rd-barcode input {border:1px solid var(--rd-line,#dadde5);background:white;color:#111322;border-radius:6px;padding:7px 10px;font:inherit}
-.rd-tools input {margin-right:auto;width:min(210px,100%)}.rd-tools button {font-size:12px;padding:5px}
-.rd-table-scroll {overflow-x:auto}.rd-table-scroll table {width:100%;border-collapse:collapse;text-align:left;font-size:13px}
-.rd-panel :is(td,th) {padding:12px 8px;white-space:pre-line;border-bottom:1px solid var(--rd-line)}
-.rd-panel th {background:#f5f6f8;font-size:11px;color:var(--rd-muted);font-weight:600}
-.rd-panel tr:nth-child(even) td {background:transparent}.rd-panel td:first-child,.rd-panel td button {font-weight:550}.rd-panel td button {padding:0}
-.rd-panel table[data-kind=table] td:last-child,.rd-app .rd-link {color:var(--rd-violet)}
-.rd-cell {display:block;padding:10px;background:#eaf5ee;text-align:center;border-radius:5px}.rd-cell[data-low=true] {background:#fff0e0}
-.rd-lanes {display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:14px;padding:12px 0}
-.rd-lanes section {min-width:0;background:#f7f8fa;padding:14px;border-radius:6px}.rd-lanes h3,.rd-related h3,.rd-message h3 {font-size:14px;font-weight:600}
-.rd-ticket {position:relative;width:100%;background:white;border:1px solid var(--rd-line);border-radius:6px;padding:12px;margin-top:10px;white-space:pre-line}
-.rd-lanes[data-kind=cards] section {display:flex;flex-direction:column;gap:20px;padding:20px;background:white;border-right:1px solid var(--rd-line);border-radius:0}
-.rd-lanes[data-kind=cards] section:last-child {border:0}.rd-lanes[data-kind=cards] h3 {color:var(--rd-violet);font-size:11px}.rd-lanes h4 {font-size:18px;font-weight:550}.rd-lanes p,.rd-related p {white-space:pre-line;font-size:13px}
-.rd-app .rd-link {padding:4px 0;font-size:12px}.rd-lanes .rd-link {margin-top:auto}
-.rd-schedule {display:grid;gap:6px}.rd-schedule button {padding:10px 0;display:flex;align-items:center;gap:15px;width:100%;font-size:13px}
-.rd-schedule button:hover,.rd-attention button:hover {background:#faf9fd}.rd-time {flex:0 1 72px;color:var(--rd-muted);font-size:12px}
-.rd-schedule strong,.rd-schedule small {display:block;white-space:pre-line}.rd-schedule strong {font-weight:550}.rd-schedule small {margin-top:4px}.rd-schedule em {margin-left:auto}
-.rd-stops {position:relative;display:flex;justify-content:space-between;align-items:center;flex:1;max-width:520px;height:2px;background:#9272eb}.rd-stops i {width:9px;height:9px;border-radius:50%;background:#6a3df0}
-.rd-barcode {display:flex;align-items:end;gap:8px;background:#f5f6f8;padding:12px}.rd-barcode label {font-size:11px;display:grid;gap:5px}.rd-barcode button {border:0;background:#f3effe;padding:9px;border-radius:6px}
-.rd-message {display:grid;gap:16px;padding:12px;white-space:pre-line}
-.rd-attention {border-left:1px solid var(--rd-line);padding:0 0 14px 24px}
-.rd-attention h2 {font-size:17px;font-weight:600}.rd-attention>div {margin:22px 0 14px}.rd-attention button {display:flex;flex-direction:column;gap:14px;padding:14px 0;border-top:1px solid var(--rd-line);width:100%;min-height:82px}.rd-attention strong {font-size:14px;font-weight:550}
-.rd-attention>small,.rd-related h2 {font-size:11px}.rd-layout[data-wide=true] .rd-attention {border:0;padding:0}
-.rd-layout[data-wide=true] .rd-attention>div,.rd-related>div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-top:1px solid var(--rd-line);padding:16px 0}
-.rd-layout[data-wide=true] .rd-attention button {border:0;justify-content:space-between;padding:0 12px 12px 0}.rd-layout[data-wide=true] .rd-attention button+button,.rd-related article+article {border-left:1px solid var(--rd-line);padding-left:16px}
-.rd-related {margin-top:28px}.rd-related h2 {font-size:13px;font-weight:600;margin-bottom:12px}.rd-related article {display:flex;align-items:start;flex-direction:column;gap:12px;padding:12px 16px 0 0;min-height:135px}.rd-related button {margin-top:auto}
-.rd-collections {display:grid;grid-template-columns:2fr 1fr;gap:32px}.rd-bars {display:flex;align-items:end;gap:3%;height:130px}.rd-bars i {flex:1;max-width:35px;background:#987aee;border-radius:3px}.rd-axis,.rd-collections p,.rd-main footer {display:flex;justify-content:space-between;gap:10px}
-.rd-main footer {margin-top:55px;color:var(--rd-muted);font-size:10px}
-.rd-dialog {padding:0 20px 20px;max-height:65svh;overflow:auto}.rd-dialog p {margin:10px 0;white-space:pre-line}.rd-dialog :is(nav,button) {display:grid}.rd-dialog :is(nav a,button) {display:block;padding:10px 8px;text-align:left;color:#392673;text-decoration:none}.rd-dialog nav a[aria-current] {background:#f3effe}.rd-dialog input {width:100%}
-.rd-dialog form {display:grid;gap:14px}.rd-dialog form label {display:grid;gap:5px}.rd-dialog form .rd-primary {justify-self:start;color:white;text-align:center}
-@media(max-width:1050px){.rd-app {grid-template-columns:178px minmax(0,1fr)}.rd-bar {gap:10px}.rd-search {font-size:0!important}.rd-layout:not([data-wide=true]) {grid-template-columns:minmax(0,1.8fr) minmax(180px,1fr)}.rd-attention {padding-left:14px}}
-@media(max-width:760px){.rd-app {display:block}.rd-side {position:relative;height:auto;display:block;border-right:0;border-bottom:1px solid var(--rd-line)}.rd-brand {height:55px}.rd-mobile {display:block;position:absolute;right:18px;top:10px;min-height:36px}.rd-side-body {display:none}.rd-side[data-open=true] .rd-side-body {display:flex;max-height:70svh;padding-bottom:14px}.rd-identity {min-height:0;margin:8px 24px}.rd-side-foot {margin-top:10px}.rd-bar {height:auto;min-height:55px;padding:8px 18px}.rd-bar>small {display:none}.rd-heading {align-items:start;flex-direction:column}.rd-main {padding:20px 16px}.rd-stats {margin-top:23px}.rd-stats strong {font-size:24px}.rd-stats>div+div {padding-left:8px}.rd-stats small {font-size:10px}.rd-layout,.rd-layout:not([data-wide=true]) {grid-template-columns:minmax(0,1fr)}.rd-panel,.rd-panel-body {min-height:0}.rd-panel-body {padding:12px}.rd-panel table {min-width:440px}.rd-attention {padding:0;border:0}.rd-layout[data-wide=true] .rd-attention>div,.rd-related>div,.rd-collections {grid-template-columns:1fr}.rd-layout[data-wide=true] .rd-attention button+button,.rd-related article+article {border-left:0;padding-left:0;border-top:1px solid var(--rd-line)}.rd-related article {min-height:0}.rd-lanes {grid-auto-flow:row}.rd-lanes[data-kind=cards] section {border:0;border-bottom:1px solid var(--rd-line)}.rd-main footer {flex-wrap:wrap;margin-top:32px}.rd-schedule button {gap:8px}}
+html .app-shell.role-preview-workspace .rd-panel > header {
+  position: static; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 0;
+  padding: 13px var(--rd-x) 12px; border-bottom: 1px solid var(--app-line); background: transparent;
+}
+html .app-shell.role-preview-workspace .rd-panel > header::before { display: none; }
+html .app-shell.role-preview-workspace :is(.rd-panel, .rd-collections, .rd-related) h2 { color: var(--app-text); font-size: 15px; font-weight: 650; letter-spacing: -.012em; line-height: 1.3; }
+html .app-shell.role-preview-workspace .rd-panel-body { display: flex; flex-direction: column; gap: 12px; min-height: 0; padding: 14px var(--rd-x) 16px; }
+html .app-shell.role-preview-workspace .rd-panel-body > small { margin-top: 2px; color: var(--app-tertiary); font-size: 12px; }
+html .app-shell.role-preview-workspace .rd-context {
+  margin: 0; padding: 8px 12px; border: 0; border-radius: 8px; background: var(--app-subtle); color: var(--app-muted); font-size: 12.5px; white-space: pre-line;
+}
+
+/* Status labels. */
+html .app-shell.role-preview-workspace :is(.rd-panel, .rd-access-status) em {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 0; padding: 2px 8px; border: 0; border-radius: 6px;
+  background: var(--mac-control-track); color: var(--app-muted); font-size: 11.5px; font-style: normal; font-weight: 600; line-height: 1.5; white-space: nowrap;
+}
+html .app-shell.role-preview-workspace em[data-tone="success"] { background: color-mix(in srgb, var(--app-success) 13%, transparent); color: var(--app-success-ink); }
+html .app-shell.role-preview-workspace em[data-tone="warning"] { background: color-mix(in srgb, var(--app-warning) 15%, transparent); color: var(--app-warning-ink); }
+html .app-shell.role-preview-workspace em[data-tone="restricted"] { background: color-mix(in srgb, var(--app-danger) 11%, transparent); color: var(--app-danger); }
+
+/* Links and buttons inside cards. */
+html .app-shell.role-preview-workspace .rd-link.rd-link {
+  display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; width: auto; min-height: 0; padding: 2px 0; border: 0; border-radius: 0;
+  background: none; color: var(--app-accent); font: inherit; font-size: 13px; font-weight: 550; text-align: start; cursor: pointer; box-shadow: none;
+}
+html .app-shell.role-preview-workspace .rd-link.rd-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+html .app-shell.role-preview-workspace .rd-primary { display: inline-flex; align-items: center; justify-content: center; min-height: var(--app-control); padding: 5px 14px; border: 0; border-radius: var(--app-control-radius); font-size: 13px; font-weight: 550; text-decoration: none; cursor: pointer; }
+
+/* Record toolbar and tables. */
+html .app-shell.role-preview-workspace .rd-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+html .app-shell.role-preview-workspace .rd-tools > .gooey-search { flex: 0 1 260px; min-width: 180px; margin-inline-end: auto; }
+html .app-shell.role-preview-workspace .rd-tools select { width: auto; min-width: 150px; }
+html .app-shell.role-preview-workspace .rd-table-scroll { max-width: none; max-inline-size: none; min-width: 0; margin-inline: calc(var(--rd-x) * -1); overflow-x: auto; border: 0; background: transparent; }
+html .app-shell.role-preview-workspace .rd-table-scroll table { width: 100%; min-width: 520px; border: 0; border-collapse: separate; border-spacing: 0; font-size: 13px; font-variant-numeric: tabular-nums; text-align: start; }
+html .app-shell.role-preview-workspace .rd-table-scroll :is(th, td) { padding: 9px 12px; border: 0; border-bottom: 1px solid var(--app-line); background: transparent; color: var(--app-text); text-align: start; white-space: pre-line; vertical-align: middle; }
+html .app-shell.role-preview-workspace .rd-table-scroll :is(th, td):first-child { padding-inline-start: var(--rd-x); }
+html .app-shell.role-preview-workspace .rd-table-scroll :is(th, td):last-child { padding-inline-end: var(--rd-x); }
+html .app-shell.role-preview-workspace .rd-table-scroll thead th { padding-block: 7px; background: transparent; color: var(--app-muted); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+html .app-shell.role-preview-workspace .rd-table-scroll tbody tr { background: transparent; }
+html .app-shell.role-preview-workspace .rd-table-scroll tbody tr:nth-child(even) { background: color-mix(in srgb, var(--app-subtle) 60%, transparent); }
+html .app-shell.role-preview-workspace .rd-table-scroll tbody tr:hover { background: var(--mac-hover); }
+html .app-shell.role-preview-workspace .rd-table-scroll tbody tr:last-child td { border-bottom: 0; }
+html .app-shell.role-preview-workspace .rd-table-scroll tbody td { background: transparent; }
+html .app-shell.role-preview-workspace .rd-table-scroll td:first-child { font-weight: 600; }
+html .app-shell.role-preview-workspace .rd-table-scroll td button {
+  padding: 0; border: 0; background: none; color: var(--app-text); font: inherit; font-weight: 600; text-align: start; cursor: pointer;
+}
+html .app-shell.role-preview-workspace .rd-table-scroll td button:hover { color: var(--app-accent); text-decoration: underline; text-underline-offset: 3px; }
+html .app-shell.role-preview-workspace .rd-table-scroll table[data-kind="table"] td:last-child { color: var(--app-accent); font-weight: 550; }
+html .app-shell.role-preview-workspace .rd-cell {
+  display: block; padding: 6px 8px; border-radius: 6px; background: color-mix(in srgb, var(--app-success) 13%, transparent); color: var(--app-success-ink);
+  font-weight: 600; text-align: center;
+}
+html .app-shell.role-preview-workspace .rd-cell[data-low="true"] { background: color-mix(in srgb, var(--app-warning) 15%, transparent); color: var(--app-warning-ink); }
+
+/* Boards and cards. */
+html .app-shell.role-preview-workspace .rd-lanes { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 12px; padding: 0; }
+html .app-shell.role-preview-workspace .rd-lanes section { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px; border: 0; border-radius: 10px; background: var(--app-subtle); color: var(--app-text); }
+html .app-shell.role-preview-workspace .rd-lanes h3 { padding: 2px 4px; color: var(--app-muted); font-size: 12px; font-weight: 600; }
+html .app-shell.role-preview-workspace .rd-ticket {
+  position: static; width: 100%; margin: 0; padding: 10px 12px; border: 0; border-radius: 8px; background: var(--app-surface-raised); color: var(--app-muted);
+  font: inherit; font-size: 12.5px; line-height: 1.45; text-align: start; white-space: pre-line; cursor: pointer;
+  box-shadow: 0 0 0 .5px var(--app-line), 0 1px 2px rgb(0 0 0 / 6%); transition: box-shadow 120ms ease;
+}
+html .app-shell.role-preview-workspace .rd-ticket::first-line { color: var(--app-text); font-weight: 600; }
+html .app-shell.role-preview-workspace .rd-ticket:hover { box-shadow: 0 0 0 1px var(--app-accent), 0 2px 6px rgb(0 0 0 / 8%); }
+html .app-shell.role-preview-workspace .rd-lanes[data-kind="cards"] section {
+  gap: 8px; padding: 16px; border: 1px solid var(--app-line); border-radius: 10px; background: transparent;
+}
+html .app-shell.role-preview-workspace .rd-lanes[data-kind="cards"] h3 { padding: 0; color: var(--app-accent); font-size: 12px; font-weight: 600; letter-spacing: 0; }
+html .app-shell.role-preview-workspace .rd-lanes h4 { color: var(--app-text); font-size: 16px; font-weight: 650; letter-spacing: -.012em; }
+html .app-shell.role-preview-workspace .rd-lanes p { color: var(--app-muted); font-size: 13px; line-height: 1.5; white-space: pre-line; }
+html .app-shell.role-preview-workspace .rd-lanes .rd-link { margin-top: auto; padding-top: 6px; }
+
+/* Message preview. */
+html .app-shell.role-preview-workspace .rd-message { display: grid; gap: 10px; padding: 14px 16px; border-radius: 10px; background: var(--app-subtle); color: var(--app-text); font-size: 13.5px; line-height: 1.55; white-space: pre-line; }
+html .app-shell.role-preview-workspace .rd-message > p:first-child { color: var(--app-tertiary); font-size: 12px; font-weight: 600; }
+html .app-shell.role-preview-workspace .rd-message > p:nth-child(2) { color: var(--app-muted); font-size: 12.5px; }
+html .app-shell.role-preview-workspace .rd-message h3 { padding-top: 10px; border-top: 1px solid var(--app-line); color: var(--app-text); font-size: 15px; font-weight: 650; }
+
+/* Schedules, routes and the library desk: grouped list rows. */
+html .app-shell.role-preview-workspace .rd-schedule { display: grid; gap: 0; margin-inline: calc(var(--rd-x) * -1); }
+html .app-shell.role-preview-workspace .rd-schedule > button {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 9px var(--rd-x); border: 0; border-top: 1px solid var(--app-line); border-radius: 0;
+  background: transparent; color: var(--app-text); font: inherit; font-size: 13px; text-align: start; cursor: pointer;
+}
+html .app-shell.role-preview-workspace .rd-schedule > button:first-child { border-top: 0; }
+html .app-shell.role-preview-workspace .rd-schedule > button:hover { background: var(--mac-hover); }
+html .app-shell.role-preview-workspace .rd-schedule > button > span:not(.rd-time, .rd-stops) { flex: 1 1 auto; min-width: 0; }
+html .app-shell.role-preview-workspace .rd-schedule strong { display: block; color: var(--app-text); font-size: 13.5px; font-weight: 600; white-space: pre-line; }
+html .app-shell.role-preview-workspace .rd-schedule small { display: block; margin-top: 2px; color: var(--app-muted); font-size: 12px; white-space: pre-line; }
+html .app-shell.role-preview-workspace .rd-schedule em { margin-inline-start: auto; }
+html .app-shell.role-preview-workspace .rd-time { flex: 0 0 64px; color: var(--app-muted); font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+html .app-shell.role-preview-workspace .rd-stops {
+  position: relative; display: flex; flex: 1 1 200px; align-items: center; justify-content: space-between; max-width: 420px; height: 2px; border-radius: 1px;
+  background: color-mix(in srgb, var(--app-accent) 45%, transparent);
+}
+html .app-shell.role-preview-workspace .rd-stops i { width: 8px; height: 8px; border-radius: 50%; background: var(--app-accent); box-shadow: 0 0 0 2px var(--app-surface-raised); }
+html .app-shell.role-preview-workspace .rd-schedule > button:has(.rd-stops) > span:first-child { flex: 0 1 200px; }
+html .app-shell.role-preview-workspace .rd-barcode { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding: 12px; border: 0; border-radius: 10px; background: var(--app-subtle); }
+html .app-shell.role-preview-workspace .rd-barcode label { display: grid; flex: 1 1 220px; gap: 5px; color: var(--app-text); font-size: 12.5px; font-weight: 550; }
+html .app-shell.role-preview-workspace .rd-barcode input { width: 100%; }
+html .app-shell.role-preview-workspace .rd-barcode button {
+  min-height: var(--app-control); padding: 5px 14px; border: 0; border-radius: var(--app-control-radius); background: var(--app-primary-bg); color: var(--app-primary-text);
+  font: inherit; font-size: 13px; font-weight: 550; cursor: pointer;
+}
+html .app-shell.role-preview-workspace .rd-barcode button:hover { filter: brightness(1.06); }
+html .app-shell.role-preview-workspace .rd-access-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--app-muted); font-size: 12.5px; }
+
+/* Collections chart. */
+html .app-shell.role-preview-workspace .rd-collections { display: grid; grid-template-columns: minmax(0, 2fr) minmax(200px, 1fr); gap: 28px; padding: 16px var(--rd-x) 18px; }
+html .app-shell.role-preview-workspace .rd-collections > div:first-child > p { margin-top: 2px; color: var(--app-muted); font-size: 12.5px; }
+html .app-shell.role-preview-workspace .rd-bars { display: flex; align-items: flex-end; gap: 2.5%; height: 130px; margin-top: 18px; padding-bottom: 1px; border-bottom: 1px solid var(--app-line); }
+html .app-shell.role-preview-workspace .rd-bars i { flex: 1; max-width: 30px; border-radius: 4px 4px 1px 1px; background: var(--app-accent); opacity: .85; }
+html .app-shell.role-preview-workspace .rd-bars i:last-child { opacity: 1; }
+html .app-shell.role-preview-workspace .rd-axis { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; }
+html .app-shell.role-preview-workspace .rd-axis small { color: var(--app-tertiary); font-size: 11px; }
+html .app-shell.role-preview-workspace .rd-collections h3 { margin-bottom: 8px; color: var(--app-text); font-size: 14px; font-weight: 650; }
+html .app-shell.role-preview-workspace .rd-collections > div:last-child > p { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--app-line); color: var(--app-muted); font-size: 13px; }
+html .app-shell.role-preview-workspace .rd-collections > div:last-child > p strong { color: var(--app-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Related work. */
+html .app-shell.role-preview-workspace .rd-related { padding: 0; }
+html .app-shell.role-preview-workspace .rd-related > h2 { margin: 0; padding: 13px var(--rd-x) 12px; border-bottom: 1px solid var(--app-line); }
+html .app-shell.role-preview-workspace .rd-related > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0; padding: 0; border: 0; }
+html .app-shell.role-preview-workspace .rd-related article {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; min-height: 0; padding: 14px var(--rd-x) 16px; border: 0; border-inline-start: 1px solid var(--app-line);
+}
+html .app-shell.role-preview-workspace .rd-related article:first-child { border-inline-start: 0; }
+html .app-shell.role-preview-workspace .rd-related h3 { color: var(--app-text); font-size: 14px; font-weight: 650; }
+html .app-shell.role-preview-workspace .rd-related p { color: var(--app-muted); font-size: 13px; line-height: 1.5; white-space: pre-line; }
+html .app-shell.role-preview-workspace .rd-related .rd-link { margin-top: auto; padding-top: 6px; }
+
+/* Needs attention: a source-list style group in the context panel. */
+html .app-shell.role-preview-workspace .rd-attention { padding: 0; border: 0; }
+html .app-shell.role-preview-workspace .rd-attention > div { display: grid; gap: 1px; margin: 0 -8px 10px; }
+html .app-shell.role-preview-workspace .rd-attention > div > :is(button, a) {
+  display: grid; gap: 2px; width: 100%; min-height: 0; padding: 8px; border: 0; border-radius: 8px; background: transparent; color: var(--app-text);
+  font: inherit; text-align: start; cursor: pointer;
+}
+html .app-shell.role-preview-workspace .rd-attention > div > :is(button, a):hover { background: var(--mac-hover); }
+html .app-shell.role-preview-workspace .rd-attention strong { color: var(--app-text); font-size: 13px; font-weight: 600; }
+html .app-shell.role-preview-workspace .rd-attention small { color: var(--app-muted); font-size: 12px; }
+html .app-shell.role-preview-workspace .rd-attention > small { display: block; padding-top: 10px; border-top: 1px solid var(--app-line); color: var(--app-tertiary); }
+html .app-shell.role-preview-workspace .rd-attention > div > .rd-draft strong::after { content: 'Draft'; margin-inline-start: 6px; padding: 0 6px; border-radius: 5px; background: var(--app-active); color: var(--app-accent); font-size: 11px; font-weight: 600; }
+
+/* Sheets. */
+html .app-shell.role-preview-workspace dialog.modal:has(.rd-dialog) { width: min(520px, calc(100% - 32px)); padding: 0; overflow: hidden; border: 0; border-radius: 14px; background: var(--app-surface-raised); }
+html .app-shell.role-preview-workspace dialog.modal:has(.rd-dialog)[open] { display: flex; flex-direction: column; max-height: min(82dvh, 720px); }
+html .app-shell.role-preview-workspace dialog.modal:has(.rd-dialog) > .modal-head { flex: none; margin: 0; padding: 14px 16px 12px 20px; border-bottom: 1px solid var(--app-line); }
+html .app-shell.role-preview-workspace dialog.modal:has(.rd-dialog) > .modal-head h2 { margin: 0; font-size: 16px; font-weight: 650; }
+html .app-shell.role-preview-workspace .rd-dialog { display: grid; gap: 4px; max-height: none; min-height: 0; padding: 14px 20px 20px; overflow: auto; overscroll-behavior: contain; }
+html .app-shell.role-preview-workspace .rd-dialog p { margin: 0; padding: 7px 0; border-top: 1px solid var(--app-line); color: var(--app-text); font-size: 13.5px; line-height: 1.5; white-space: pre-line; }
+html .app-shell.role-preview-workspace .rd-dialog p:first-child { border-top: 0; }
+html .app-shell.role-preview-workspace .rd-dialog nav { display: grid; gap: 1px; }
+html .app-shell.role-preview-workspace .rd-dialog :is(nav a, > button) {
+  display: flex; align-items: center; width: 100%; min-height: 34px; padding: 7px 10px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--app-text); font: inherit; font-size: 13.5px; text-align: start; text-decoration: none; cursor: pointer;
+}
+html .app-shell.role-preview-workspace .rd-dialog :is(nav a, > button):hover { background: var(--mac-hover); }
+html .app-shell.role-preview-workspace .rd-dialog nav a[aria-current] { background: var(--app-accent); color: #fff; font-weight: 600; }
+html .app-shell.role-preview-workspace .rd-dialog > .gooey-search { margin: 0 0 6px; }
+html .app-shell.role-preview-workspace .rd-dialog form { display: grid; gap: 14px; }
+html .app-shell.role-preview-workspace .rd-dialog form > p { padding: 0; border: 0; color: var(--app-muted); font-size: 13px; }
+html .app-shell.role-preview-workspace .rd-dialog form label { display: grid; gap: 6px; color: var(--app-text); font-size: 12.5px; font-weight: 550; }
+html .app-shell.role-preview-workspace .rd-dialog form input { width: 100%; font-weight: 400; }
+html .app-shell.role-preview-workspace .rd-dialog .rd-form-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 14px; border-top: 1px solid var(--app-line); }
+html .app-shell.role-preview-workspace .rd-dialog > .rd-primary { justify-self: end; margin-top: 12px; }
+html .app-shell.role-preview-workspace .rd-dialog > .rd-empty { padding: 18px 0; border: 0; color: var(--app-muted); text-align: center; }
+
+/* HUD toast in the top layer. */
+html .app-shell.role-preview-workspace .rd-toast {
+  position: fixed; inset: auto auto 24px 50%; z-index: 60; display: none; align-items: center; gap: 8px;
+  width: max-content; max-width: min(520px, calc(100vw - 32px)); margin: 0; padding: 10px 16px; overflow: visible;
+  border: 0; border-radius: 12px; background: color-mix(in srgb, #1d1d1f 90%, transparent); color: #fff; font-size: 13px; line-height: 1.4;
+  box-shadow: 0 0 0 .5px rgb(255 255 255 / 10%), 0 10px 30px rgb(0 0 0 / 28%); translate: -50% 0;
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+}
+html .app-shell.role-preview-workspace .rd-toast.is-visible { display: flex; animation: rd-toast-in 260ms var(--mac-ease) both; }
+html .app-shell.role-preview-workspace .rd-toast > svg { flex: none; color: #6ee08b; }
+html .app-shell.role-preview-workspace .rd-flash { animation: rd-flash 1.2s ease; }
+
+@media (max-width: 1150px) {
+  html .app-shell.role-preview-workspace .rd-collections { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
+@media (max-width: 767.98px) {
+  html .app-shell.role-preview-workspace .app-preview-label { margin-top: -4px; }
+  html .app-shell.role-preview-workspace .app-page-header .app-page-actions { width: 100%; }
+  html .app-shell.role-preview-workspace .app-page-header .app-page-actions > .button { flex: 1; justify-content: center; }
+  html .app-shell.role-preview-workspace .rd-tools > .gooey-search { flex-basis: 100%; margin: 0; }
+  html .app-shell.role-preview-workspace .rd-lanes { grid-auto-flow: row; }
+  html .app-shell.role-preview-workspace .rd-schedule > button { flex-wrap: wrap; gap: 6px 12px; }
+  html .app-shell.role-preview-workspace .rd-schedule > button > span:not(.rd-time, .rd-stops) { flex-basis: calc(100% - 140px); }
+  html .app-shell.role-preview-workspace .rd-time { flex-basis: 48px; }
+  html .app-shell.role-preview-workspace .rd-stops { order: 3; flex-basis: 100%; max-width: none; margin-block: 6px; }
+  html .app-shell.role-preview-workspace .rd-related > div { grid-template-columns: minmax(0, 1fr); }
+  html .app-shell.role-preview-workspace .rd-related article { border-inline-start: 0; border-top: 1px solid var(--app-line); }
+  html .app-shell.role-preview-workspace .rd-related article:first-child { border-top: 0; }
+  html .app-shell.role-preview-workspace dialog.modal:has(.rd-dialog) { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 14px 14px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+  html .app-shell.role-preview-workspace .rd-dialog { padding: 14px 16px 18px; }
+  html .app-shell.role-preview-workspace .rd-toast { bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+@keyframes rd-toast-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+@keyframes rd-flash { 0%, 60% { box-shadow: 0 0 0 3px var(--mac-focus-ring), var(--app-card-shadow); } }
+@media (prefers-reduced-motion: reduce) {
+  html .app-shell.role-preview-workspace :is(.rd-toast.is-visible, .rd-flash) { animation: none; }
+}

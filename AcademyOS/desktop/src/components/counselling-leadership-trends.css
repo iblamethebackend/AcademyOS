@@ -26,6 +26,6 @@
 }
 .counselling-trend-months li > :last-child { grid-column: 3; text-align: end; }
 .counselling-trend-track { block-size: .4rem; border-radius: 1rem; background: var(--action-soft,var(--line)); }
-.counselling-trend-track span { display: block; block-size: 100%; border-radius: inherit; background: var(--app-accent,var(--action,#146a81)); }
+.counselling-trend-track span { display: block; block-size: 100%; border-radius: inherit; background: var(--app-accent); }
 .counselling-trend-themes { display: flex; flex-wrap: wrap; gap: .35rem; }
 .counselling-trend-themes li { padding: .3rem .55rem; border: 1px solid var(--line); border-radius: .5rem; font-size: .82rem; }

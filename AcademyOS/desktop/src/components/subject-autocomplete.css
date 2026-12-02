@@ -25,7 +25,7 @@
 .workspace-ui .subject-input input:focus-visible { outline: none; }
 .subject-input input::placeholder { color: var(--app-muted); }
 .subject-input button { flex: none; padding-inline: 8px; }
-.subject-input kbd { padding: 1px 4px; border: 1px solid var(--app-line); border-radius: 4px; background: var(--app-subtle); color: var(--app-muted); font: inherit; font-size: 10px; }
+.subject-input kbd { padding: 1px 4px; border: 1px solid var(--app-line); border-radius: 4px; background: var(--app-subtle); color: var(--app-muted); font: inherit; font-size: 11px; }
 .subject-suggestions-panel {
   position: absolute;
   z-index: 2;

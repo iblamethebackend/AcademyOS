@@ -2,7 +2,7 @@
 
 import {GooeySearch,SearchTrigger} from '../ui/gooey-search';
 import Link from 'next/link';
-import {useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {Modal} from '../ui';
 import {DashIcon as Icon} from '../dashboard-icons';
 import {ApplicationShell,ContextPanel,WorkspaceHeader,type NavigationSection} from '../ui/application-shell';
@@ -33,6 +33,29 @@ export function RoleDashboard({screen}: {screen: DashboardScreen}) {
   const [draftTitle,setDraftTitle] = useState('');
   const [draftNote,setDraftNote] = useState('');
   const [drafts,setDrafts] = useState<string[][]>([]);
+  const [toast,setToast] = useState('');
+  const toastRef = useRef<HTMLDivElement>(null);
+  const notify = (message: string) => setToast(message);
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(''), 3800);
+    return () => clearTimeout(timer);
+  }, [toast]);
+  // Keep the toast in the top layer so it also shows above an open sheet.
+  useEffect(() => {
+    const element = toastRef.current;
+    if (!element?.showPopover) return;
+    try { if (element.matches(':popover-open')) element.hidePopover(); if (toast) element.showPopover(); } catch { /* Fixed toast fallback. */ }
+  }, [toast]);
+  function showAttention() {
+    const target = document.getElementById('role-attention');
+    const panel = target?.closest('details');
+    if (panel) panel.open = true;
+    target?.scrollIntoView({block:'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    panel?.classList.remove('rd-flash');
+    requestAnimationFrame(() => panel?.classList.add('rd-flash'));
+    target?.querySelector<HTMLElement>('button, a')?.focus({preventScroll: true});
+  }
   const {panel,attention,related} = screen;
   const entries = [...drafts,...panel.rows,...attention.items,...(related?.items || [])];
   const matches = entries.filter(row => row.join(' ').toLowerCase().includes(query.trim().toLowerCase()));
@@ -76,33 +99,36 @@ export function RoleDashboard({screen}: {screen: DashboardScreen}) {
     switcher={()=>setDialog('roles')}
     search={<SearchTrigger commandKey onClick={showSearch} aria-label="Search your workspace" aria-haspopup="dialog">Search preview</SearchTrigger>}
     actions={<>
-      <button className="app-icon-button" type="button" title="View items needing attention" aria-label="View items needing attention" onClick={()=>document.getElementById('role-attention')?.scrollIntoView()}><Icon name="bell" size={18}/></button>
+      <button className="app-icon-button" type="button" title="View items needing attention" aria-label={'View items needing attention, '+(attention.items.length+drafts.length)+' items'} onClick={showAttention}><Icon name="bell" size={18}/><i/></button>
       <button className="app-icon-button app-avatar" type="button" aria-label="Switch dashboard preview" title="Switch dashboard preview" aria-haspopup="dialog" onClick={()=>setDialog('roles')}>{screen.account.split(/\s+/).slice(0,2).map(word=>word[0]).join('')}</button>
     </>}
     overlays={<>
     {dialog && <Modal title={dialog==='roles'?'Switch workspace':dialog==='search'?'Search your workspace':dialog==='draft'?screen.cta:detail.title} eyebrow="ACADEMYOS · ILLUSTRATIVE DATA" onClose={()=>setDialog(null)}>
       <div className="rd-dialog">{dialog==='roles' ? <nav aria-label="Dashboard previews">{dashboardScreens.map(s=><Link key={s.slug} href={previewHref(s.slug)} aria-current={screen.slug===s.slug?'page':undefined} onClick={()=>setDialog(null)}>{s.role}</Link>)}</nav> :
-        dialog==='search' ? <><GooeySearch aria-label="Search sample records" placeholder="Find records or actions…" value={query} onChange={e=>setQuery(e.target.value)}/>{matches.map((row,i)=><button key={i} onClick={()=>inspect(row[0],row.slice(1))}>{row[0]}</button>)}{!matches.length && <p>No matching records.</p>}</> :
+        dialog==='search' ? <><GooeySearch aria-label="Search sample records" placeholder="Find records or actions…" value={query} onChange={e=>setQuery(e.target.value)}/>{matches.map((row,i)=><button type="button" key={i} onClick={()=>inspect(row[0],row.slice(1))}>{row[0]}</button>)}{!matches.length && <p className="rd-empty" role="status">No matching records.</p>}</> :
         dialog==='draft' ? <form onSubmit={event=>{
           event.preventDefault();
           if(!draftTitle.trim())return;
           setDrafts([[draftTitle.trim(),'Preview draft · '+(draftNote.trim() || screen.role)],...drafts]);setDialog(null);
-        }}><p>This sample draft stays in the current preview.</p><label>Title<input required maxLength={100} value={draftTitle} onChange={e=>setDraftTitle(e.target.value)}/></label>
-        <label>Notes<input maxLength={300} value={draftNote} onChange={e=>setDraftNote(e.target.value)}/></label><button className="rd-primary" type="submit">Add preview draft</button></form> :
+          notify('“'+draftTitle.trim()+'” added to '+attention.title.toLowerCase()+'. Nothing was sent.');
+        }}><p>This sample draft stays in the current preview. Nothing is saved or sent.</p><label>Title<input required maxLength={100} value={draftTitle} onChange={e=>setDraftTitle(e.target.value)}/></label>
+        <label>Notes<input maxLength={300} value={draftNote} onChange={e=>setDraftNote(e.target.value)}/></label>
+        <div className="rd-form-actions"><button className="button" type="button" onClick={()=>setDialog(null)}>Cancel</button><button className="button primary" type="submit">Add preview draft</button></div></form> :
         <>{detail.lines.map((line,i)=><p key={i}>{line}</p>)}{accessHref && <Link className="rd-primary" href={accessHref}>{detail.title}</Link>}</>}</div>
     </Modal>}
+    <div ref={toastRef} popover="manual" className={'rd-toast'+(toast?' is-visible':'')} role="status" aria-live="polite">{toast&&<><Icon name="check" size={17}/>{toast}</>}</div>
     </>}>
     <WorkspaceHeader title={screen.title} description={screen.intro}
       actions={<button type="button" className="button primary" onClick={primaryAction}>{screen.cta}</button>}/>
     <p className="app-preview-label">{screen.role} · Illustrative data</p>
     <Metrics entries={screen.stats.map(([label,value,note],index)=>({label,value,note,icon:icons[index]}))}/>
     <div className="app-page-columns app-preview-columns">
-      <div className="app-data-stack"><DashboardWorkPanel panel={panel} inspect={inspect}/>
+      <div className="app-data-stack"><DashboardWorkPanel panel={panel} inspect={inspect} notify={notify}/>
         {screen.chart && <CollectionChart chart={screen.chart}/>}
-        {related && <section className="rd-related"><h2>{related.title}</h2><div>{related.items.map(([title,body,action])=><article key={title}><h3>{title}</h3><p>{body}</p><button className="rd-link" onClick={()=>inspect(action,[title,body])}>{action}</button></article>)}</div></section>}
+        {related && <section className="rd-related"><h2>{related.title}</h2><div>{related.items.map(([title,body,action])=><article key={title}><h3>{title}</h3><p>{body}</p><button type="button" className="rd-link" onClick={()=>inspect(action,[title,body])}>{action}</button></article>)}</div></section>}
       </div>
       <ContextPanel title={attention.title}>
-        <div className="rd-attention" id="role-attention"><div>{[...drafts,...attention.items].map(([label,note],index)=><button onClick={()=>inspect(label,[note,attention.note])} key={index}><strong>{label}</strong><small>{note}</small></button>)}</div><small>{attention.note}</small></div>
+        <div className="rd-attention" id="role-attention"><div>{[...drafts,...attention.items].map(([label,note],index)=><button type="button" className={index<drafts.length?'rd-draft':undefined} onClick={()=>inspect(label,[note,attention.note])} key={index}><strong>{label}</strong><small>{note}</small></button>)}</div><small>{attention.note}</small></div>
         <p className="app-preview-scope">{screen.scope}</p>
       </ContextPanel>
     </div>

@@ -1,58 +1,36 @@
-.workspace-ui.workspace-loading-shell .app-top-start .academy-brand > span {
-  display: inline;
+/* Loading window: mirrors ApplicationShell (window, inset sidebar, toolbar) with a placeholder source list. */
+.workspace-ui.workspace-loading-shell .mac-toolbar-title .academy-brand > span { display: inline; }
+.workspace-loading-source { display: grid; gap: 14px; padding: 18px 18px 0; }
+.workspace-loading-source > i { display: block; height: 10px; border-radius: 5px; background: var(--mac-control-track); }
+.workspace-loading-source > i:nth-child(3n + 1) { margin-top: 8px; height: 8px; opacity: .7; }
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-loading-source > i { animation: workspace-loading-pulse 1.4s ease-in-out infinite alternate; }
 }
-
-.workspace-loading-rail {
-  border-inline-end: 1px solid var(--app-line);
-}
+@keyframes workspace-loading-pulse { to { opacity: .45; } }
 
 .workspace-loading-shell .workspace-loading-screen {
   display: grid;
   place-items: safe center;
-  width: 100%;
-  max-width: none;
-  margin: 0;
   padding: var(--app-space);
-  overflow: auto;
+  background: var(--app-surface);
 }
 
+/* Inside the content pane while the store hydrates, or inside the loading window above. */
 .workspace-loading-pending {
-  position: fixed;
-  inset: 50% var(--app-space) auto;
-  /* The 48px tile starts 7px below its wrapper. */
-  translate: 0 -31px;
-  max-width: 380px;
-  max-height: calc(50dvh + 31px);
-  margin-inline: auto;
-  overflow: auto;
-}
-
-.workspace-loading-card {
-  width: min(100%, 380px);
-}
-
-.workspace-loading-status {
   display: grid;
   justify-items: center;
-  gap: 8px;
-  text-align: center;
+  max-width: 380px;
+  margin: min(22vh, 180px) auto 0;
 }
+.workspace-loading-shell .workspace-loading-pending { margin: 0 auto; }
 
-.workspace-loading-title {
-  margin: 0;
-  color: var(--app-text);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.5;
-}
+.workspace-loading-card { width: min(100%, 380px); }
 
-.workspace-loading-detail {
-  margin: 0;
-  color: var(--app-muted);
-  font-size: 13px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
+.workspace-loading-status { display: grid; justify-items: center; gap: 8px; text-align: center; }
+
+.workspace-loading-title { margin: 0; color: var(--app-text); font-size: 15px; font-weight: 600; line-height: 1.5; }
+
+.workspace-loading-detail { margin: 0; color: var(--app-muted); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 
 .workspace-loading-indicator {
   display: grid;
@@ -60,31 +38,20 @@
   width: 48px;
   height: 48px;
   margin-bottom: 4px;
-  border-radius: var(--app-control-radius);
+  border-radius: 12px;
   background: color-mix(in srgb, var(--app-warning) 12%, var(--app-surface));
   color: var(--app-warning-ink);
 }
 
-.workspace-loading-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 16px;
-}
+.workspace-loading-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 16px; }
 
 .workspace-loading-actions > a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 40px;
   padding-inline: 8px;
   color: var(--app-accent);
   font-size: 13px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  font-weight: 550;
 }
-
-@media (width < 768px) {
-  .workspace-loading-rail { display: none; }
-}
+.workspace-loading-actions > a:hover { text-decoration: underline; text-underline-offset: 3px; }

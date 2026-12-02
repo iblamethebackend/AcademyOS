@@ -2,9 +2,8 @@
 
 import {useState,type FormEvent} from 'react';
 import {ArrowRight,BookOpen,Building2,GraduationCap,Mail,Users} from 'lucide-react';
-import {Brand} from './brand';
 import {DemoSignOut} from './demo-session-gate';
-import {ThemeToggle,useTheme} from './theme-toggle';
+import {EntryScene,EntryWindow,MacSpinner} from './ui/mac-entry';
 import type {PendingSchoolInvite,WorkspaceOption} from '@/lib/account-routing';
 import './account-signup.css';
 import './account-signup-mac.css';
@@ -31,7 +30,6 @@ export function AccountHome({route,invitationCode}:{route:Route;invitationCode?:
  const [familyConsent,setFamilyConsent]=useState(false);
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
- const {theme,toggleTheme}=useTheme();
  const invites=route.kind==='invitation'?route.invites:[];
  const title=family?'Join '+family.school+' as '+family.role+'?':step==='approval'?'Waiting for school approval':step==='school-invite'?'Join your school':
   route.kind==='picker'?'Choose your workspace':route.kind==='invitation'?
@@ -69,15 +67,9 @@ export function AccountHome({route,invitationCode}:{route:Route;invitationCode?:
   });
  }
 
- return <div className="account-home app-entry app-entry--signup account-join-page" data-theme={theme}>
-  <header className="account-home-header">
-   <Brand href="/"/>
-   <div className="account-home-actions">
-    <ThemeToggle theme={theme} onToggle={toggleTheme}/>
-    <DemoSignOut/>
-   </div>
-  </header>
-  <main className="account-signup-form-wrap">
+ return <EntryScene className="account-home account-join-page" menuEnd={<DemoSignOut/>}>
+  <main className="mac-entry-stage" id="main">
+   <EntryWindow title="Your account" size="md">
    <section className="account-signup-form account-join" data-ui="mac" aria-labelledby="join-school-title">
     <div className="auth-form-heading"><h1 id="join-school-title">{title}</h1></div>
     {family?<form onSubmit={event=>{event.preventDefault();if(familyConsent)void run(()=>accept({...family.request,familyConsent:true}))}} aria-busy={busy}>
@@ -102,7 +94,7 @@ export function AccountHome({route,invitationCode}:{route:Route;invitationCode?:
          maxLength={36} defaultValue={invitationCode} required disabled={busy}/>
        </div>
       </div>
-      <button className="account-signup-submit" type="submit" disabled={busy}>{busy?'Checking code…':'Continue'}<ArrowRight size={15} aria-hidden="true"/></button>
+      <button className="account-signup-submit" type="submit" disabled={busy}>{busy?<><MacSpinner/>Checking code…</>:<>Continue<ArrowRight size={15} aria-hidden="true"/></>}</button>
      </form>
      <details className="account-join-help"><summary>Ask your school</summary><p>Ask the school office for an invitation sent to the email you signed in with.</p></details>
      <button className="button" type="button" disabled={busy} onClick={()=>void run(async()=>{
@@ -129,6 +121,7 @@ export function AccountHome({route,invitationCode}:{route:Route;invitationCode?:
     {!family&&step==='start'&&route.kind!=='purpose'&&<button className="text-button account-join-help" type="button" disabled={busy} onClick={()=>setStep('school-invite')}>Enter a different invite code</button>}
     {error&&<p className="account-signup-error" role="alert">{error}</p>}
    </section>
+   </EntryWindow>
   </main>
- </div>;
+ </EntryScene>;
 }

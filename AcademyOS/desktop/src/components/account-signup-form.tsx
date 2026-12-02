@@ -1,11 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, CalendarCheck, Check, CircleAlert, CreditCard, Eye, EyeOff, Info, LockKeyhole, Mail, Users } from 'lucide-react';
+import { ArrowRight, Check, CircleAlert, Eye, EyeOff, Info, LockKeyhole, Mail } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { BrandMark } from './brand';
 import { SignupInviteCode } from './signup-invite-code';
-import { RainbowLoader } from './ui/rainbow-loader';
+import { MacSpinner, useHydrated } from './ui/mac-entry';
+import { googleAuthEnabled, liveSupabase } from '@/lib/supabase/config';
 import './account-signup.css';
 import './account-signup-mac.css';
 
@@ -35,6 +35,7 @@ export function AccountSignupForm({ blocked, pending, error, message, onSubmit, 
   const [confirmationTouched, setConfirmationTouched] = useState(false);
   const [confirmationVisible, setConfirmationVisible] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const hydrated = useHydrated();
   const submitted = useRef(false);
   const shake = useRef<Animation | null>(null);
   const rules = [
@@ -85,10 +86,17 @@ export function AccountSignupForm({ blocked, pending, error, message, onSubmit, 
   return (
     <section className="account-signup-form account-signup-create" data-ui="mac" aria-labelledby="account-signup-title">
       <div className="auth-form-heading">
-        <h1 id="account-signup-title">Create an account</h1>
-        <Link href="/login">Sign in</Link>
+        <h1 id="account-signup-title">Create your account</h1>
       </div>
-      {blocked && <p className="account-signup-notice signup-enter" role="status"><Info size={17} aria-hidden="true"/>New account signups are temporarily paused.</p>}
+      <p className="account-signup-lede">Start with your email. After you verify it, set up your school or join the one that invited you.</p>
+      {blocked && <p className="account-signup-notice signup-enter" role="status"><Info size={15} aria-hidden="true"/>New account sign-ups are paused right now.</p>}
+      {blocked && !liveSupabase && <div className="account-signup-local" role="note">
+        <p><strong>Local preview.</strong> Accounts need a connected service, but you can still try the full school set-up in this browser.</p>
+        <div className="account-signup-local-actions">
+          <Link href="/register-school">Register a preview school <ArrowRight size={13} aria-hidden="true"/></Link>
+          <Link href="/signup/join">Try a school invitation <ArrowRight size={13} aria-hidden="true"/></Link>
+        </div>
+      </div>}
 
       <form ref={formRef} method="post" onSubmit={submit} aria-busy={!!pending}>
         <div className="account-signup-field signup-enter">
@@ -104,7 +112,7 @@ export function AccountSignupForm({ blocked, pending, error, message, onSubmit, 
               }}/>
             {email.entered && email.valid && <Check className="account-signup-valid" size={15} role="img" aria-label="Valid email address"/>}
           </div>
-          <div aria-live="polite">{emailInvalid && <p id="account-signup-email-error" className="account-signup-error"><CircleAlert size={14} aria-hidden="true"/>Enter a valid email address.</p>}</div>
+          <div aria-live="polite">{emailInvalid && <p id="account-signup-email-error" className="account-signup-error"><CircleAlert size={13} aria-hidden="true"/>Enter a valid email address.</p>}</div>
         </div>
 
         <div className="account-signup-field signup-enter">
@@ -154,57 +162,20 @@ export function AccountSignupForm({ blocked, pending, error, message, onSubmit, 
         {error && <p className="account-signup-alert" role="alert"><Info size={17} aria-hidden="true"/>{error}</p>}
         {message && <p className="account-signup-notice" role="status">{message}</p>}
         <div className="account-signup-submit-wrap signup-enter" tabIndex={blocked ? 0 : undefined} aria-describedby={blocked ? 'signup-paused-hint' : undefined}>
-          <button type="submit" className="account-signup-submit" disabled={blocked || !!pending}>
-            {pending === 'form' ? <><RainbowLoader size="inline"/>Creating account…</> : <>Continue <ArrowRight size={15} strokeWidth={1.5} aria-hidden="true"/></>}
+          <button type="submit" className="account-signup-submit" disabled={blocked || !!pending || !hydrated}>
+            {pending === 'form' ? <><MacSpinner/>Creating account…</> : <>Continue <ArrowRight size={15} strokeWidth={1.5} aria-hidden="true"/></>}
           </button>
           {blocked && <span className="account-signup-tooltip" role="tooltip" id="signup-paused-hint">{pauseTooltip}</span>}
         </div>
         <SignupInviteCode initialCode={inviteCode}/>
-        <div className="account-signup-divider signup-enter">OR</div>
-        <button className="account-signup-google signup-enter" type="button" onClick={()=>onGoogleSignUp(String(formRef.current ? new FormData(formRef.current).get('signupInviteCode')??'' : ''))} disabled={blocked || !!pending}>
-          {pending === 'google' ? <><RainbowLoader size="inline"/>Opening Google…</> : <>{googleIcon}Continue with Google</>}
-        </button>
+        {googleAuthEnabled && <>
+          <div className="account-signup-divider signup-enter">OR</div>
+          <button className="account-signup-google signup-enter" type="button" onClick={()=>onGoogleSignUp(String(formRef.current ? new FormData(formRef.current).get('signupInviteCode')??'' : ''))} disabled={blocked || !!pending}>
+            {pending === 'google' ? <><MacSpinner/>Opening Google…</> : <>{googleIcon}Continue with Google</>}
+          </button>
+        </>}
         <p className="account-signup-legal signup-enter">By signing up, you accept our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>
       </form>
     </section>
-  );
-}
-
-export function SignupBrandPanel() {
-  return (
-    <aside className="signup-brand-panel" aria-label="AcademyOS product preview">
-      <div className="signup-brand-grid" aria-hidden="true"/>
-      <div className="signup-brand-content">
-        <figure className="signup-brand-quote">
-          <blockquote>Your school.<br/>One connected system.</blockquote>
-          <figcaption>
-            <span className="signup-brand-avatar"><BrandMark/></span>
-            <span><strong>AcademyOS</strong><small>School operating system</small></span>
-          </figcaption>
-        </figure>
-        <div className="signup-preview" aria-label="Illustrative school metrics">
-          <span className="signup-sample-label">Sample school activity</span>
-          <div className="signup-preview-cards">
-            <div className="signup-preview-attendance">
-              <span><CalendarCheck size={17} aria-hidden="true"/>Attendance</span>
-              <strong>98%</strong>
-              <small>Today</small>
-            </div>
-            <div className="signup-preview-fees">
-              <span><CreditCard size={17} aria-hidden="true"/>Fees collected</span>
-              <strong>₹1.24L</strong>
-              <svg viewBox="0 0 100 30" fill="none" aria-hidden="true">
-                <path d="M2 27L19 23L34 25L48 14L65 16L80 7L98 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-            </div>
-          </div>
-        </div>
-        <ul className="signup-brand-badges">
-          <li><Mail size={14} aria-hidden="true"/>Email verification</li>
-          <li><Users size={14} aria-hidden="true"/>School-managed access</li>
-          <li><CreditCard size={14} aria-hidden="true"/>No card needed to sign up</li>
-        </ul>
-      </div>
-    </aside>
   );
 }

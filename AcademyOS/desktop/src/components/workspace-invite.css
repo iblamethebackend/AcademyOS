@@ -1,116 +1,111 @@
-dialog.modal.workspace-invite-modal {
-  width: 590px; max-width: calc(100% - 24px); max-height: calc(100dvh - 24px);
-  padding: 0; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink);
+/* Invite a teammate: a macOS sheet (centred) or popover (anchored to the toolbar + button). */
+html .workspace-ui dialog.modal.workspace-invite-modal, dialog.modal.workspace-invite-modal {
+  --invite-surface: var(--app-surface-raised);
+  width: 560px; max-width: calc(100% - 24px); max-height: calc(100dvh - 24px);
+  padding: 0; border: 0; border-radius: 14px; background: var(--invite-surface); color: var(--app-text);
   scroll-padding-block: 80px;
 }
-.workspace-invite-modal .modal-head { position: sticky; top: 0; z-index: 4; background: var(--surface); padding: 23px 25px 19px; margin: 0; border-bottom: 1px solid var(--line); align-items: center; }
-.workspace-invite-modal .modal-head .eyebrow { font-size: 11px; letter-spacing: .04em; color: var(--muted); overflow-wrap: anywhere; }
-.workspace-invite-modal .modal-head h2 { font-size: 27px; letter-spacing: -.03em; line-height: 1.12; margin: 6px 0 0; color: var(--ink); }
-.workspace-ui dialog.workspace-invite-modal > .modal-head h2 { color: var(--app-text); }
-.workspace-ui dialog.workspace-invite-modal > .modal-head .icon-button { background: var(--app-subtle); color: var(--app-muted); }
+html .workspace-ui dialog.modal.workspace-invite-modal.workspace-anchored-dialog { padding: 0; background: var(--invite-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.workspace-invite-modal .modal-head { position: sticky; top: 0; z-index: 4; align-items: center; margin: 0; padding: 16px 20px 14px; border-bottom: 1px solid var(--app-line); background: var(--invite-surface); }
+.workspace-invite-modal .modal-head .eyebrow { color: var(--app-tertiary); font-size: 11px; overflow-wrap: anywhere; }
+html .workspace-ui dialog.workspace-invite-modal > .modal-head h2 { margin: 2px 0 0; color: var(--app-text); font-size: 17px; font-weight: 700; line-height: 1.25; letter-spacing: -.012em; }
+.workspace-ui dialog.workspace-invite-modal > .modal-head .icon-button { background: var(--mac-control-track); color: var(--app-muted); }
 .workspace-invite-modal .invite-form { display: block; padding: 0; }
-.invite-body { padding: 22px 25px; display: grid; gap: 21px; }
-.invite-body fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-.invite-body legend { padding: 0; margin-bottom: 12px; font-size: 15px; font-weight: 600; color: var(--ink); }
-.invite-field-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 14px; }
-.invite-photo-field{display:flex;align-items:center;gap:15px;margin-top:18px;padding-top:17px;border-top:1px solid var(--line)}
-.invite-photo-preview{width:70px;aspect-ratio:7/9;flex-shrink:0;display:grid;place-items:center;overflow:hidden;border:1px dashed var(--app-control-line,var(--line));border-radius:8px;background:var(--app-subtle,var(--canvas));color:var(--muted)}
-.invite-photo-preview>img{display:block;width:100%;height:100%;object-fit:cover}
-.invite-photo-copy{min-width:0}.invite-photo-copy h3{margin:0;font-size:13px;font-weight:550;color:var(--ink)}
-.invite-photo-copy h3>span{margin-left:5px;font-size:11px;color:var(--muted);font-weight:400}
-.invite-photo-copy p{margin:5px 0 0;font-size:11px;color:var(--muted);line-height:1.7}
-.invite-photo-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:9px}
-.invite-photo-actions>button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 10px;font-size:11px;border-radius:7px}
-.invite-photo-remove{border:0;background:transparent;color:var(--muted)}
-.invite-photo-actions>button:focus-visible{outline:2px solid var(--app-accent,var(--action));outline-offset:2px}
-.invite-photo-copy .invite-photo-error{color:var(--app-danger);font-size:12px}
-@media(max-width:360px){.invite-photo-field{gap:11px;align-items:flex-start}.invite-photo-preview{width:56px}.invite-photo-copy h3>span{display:block;margin:4px 0 0}}
-.invite-field { min-width: 0; display: grid; align-content: start; gap: 6px; }
-.invite-field > :is(label,span) { display: flex; align-items: baseline; gap: 6px; font-size: 13px; color: var(--ink); font-weight: 500; }
-.invite-field label small { font-size: 11px; color: var(--muted); font-weight: 400; }
-.invite-control { display: flex; align-items: center; min-width: 0; gap: 9px; padding: 0 11px; }
-.invite-control[data-input-frame], .invite-role-box { border: 1px solid var(--app-control-line, var(--line)); border-radius: var(--app-control-radius, 10px); background: var(--surface); }
-.invite-control > svg { flex: none; color: var(--muted); }
-.invite-control input { width: 100%; min-width: 0; min-height: 44px; padding: 8px 0; border: 0; outline: none; background: transparent; color: var(--ink); font: inherit; }
-.invite-control input::placeholder { color: var(--muted); }
+.invite-body { display: grid; gap: 20px; padding: 16px 20px 20px; }
+.invite-body fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.invite-body legend { margin-bottom: 12px; padding: 0; color: var(--app-text); font-size: 14px; font-weight: 650; }
+.invite-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
+
+/* Passport photo. */
+.invite-photo-field { display: flex; align-items: center; gap: 16px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--app-line); }
+.invite-photo-preview { display: grid; place-items: center; flex-shrink: 0; width: 64px; aspect-ratio: 7 / 9; overflow: hidden; border: 1px dashed var(--app-control-line); border-radius: 8px; background: var(--app-subtle); color: var(--app-tertiary); }
+.invite-photo-preview > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.invite-photo-copy { min-width: 0; }
+.invite-photo-copy h3 { margin: 0; color: var(--app-text); font-size: 13px; font-weight: 600; }
+.invite-photo-copy h3 > span { margin-left: 6px; color: var(--app-tertiary); font-size: 12px; font-weight: 400; }
+.invite-photo-copy p { margin: 4px 0 0; color: var(--app-muted); font-size: 12px; line-height: 1.45; }
+.invite-photo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.invite-photo-actions > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 28px; padding: 3px 10px; border-radius: var(--app-control-radius); font-size: 12px; }
+.invite-photo-remove { border: 0; background: transparent; color: var(--app-danger); }
+.invite-photo-copy .invite-photo-error { color: var(--app-danger); font-size: 12px; }
+@media (max-width: 360px) { .invite-photo-field { align-items: flex-start; gap: 12px; } .invite-photo-preview { width: 56px; } .invite-photo-copy h3 > span { display: block; margin: 4px 0 0; } }
+
+/* Fields: a framed text field with a leading symbol, and the role / department combo boxes. */
+.invite-field { display: grid; align-content: start; gap: 6px; min-width: 0; }
+.invite-field > :is(label, span) { display: flex; align-items: baseline; gap: 6px; color: var(--app-text); font-size: 12.5px; font-weight: 550; }
+.invite-field label small { color: var(--app-tertiary); font-size: 12px; font-weight: 400; }
+.invite-control { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 10px; }
+.invite-control[data-input-frame], .invite-role-box { border: 1px solid var(--app-control-line); border-radius: 7px; background: var(--app-surface-raised); box-shadow: inset 0 .5px 1px rgb(0 0 0 / 4%); }
+.workspace-ui[data-theme="dark"] :is(.invite-control[data-input-frame], .invite-role-box) { background: var(--mac-field); }
+.invite-control > svg { flex: none; color: var(--app-tertiary); }
+html .workspace-ui .invite-control input { width: 100%; min-width: 0; min-height: calc(var(--app-control) - 2px); padding: 4px 0; border: 0; outline: none; background: transparent; box-shadow: none; color: var(--app-text); font: inherit; font-size: 13.5px; }
+.invite-control input:focus-visible { outline: none; }
+.invite-control input::placeholder { color: var(--app-tertiary); }
 .invite-role-box { position: relative; }
-.invite-role-box .invite-control { padding-inline: 0 4px; background: transparent; }
+.invite-role-box .invite-control { padding-inline: 0 4px; border: 0; background: transparent; box-shadow: none; }
 .workspace-invite-modal .invite-role-box .invite-control > .gooey-search[data-search-control="field"] {
-  --gooey-size: 44px;
-  min-width: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  outline: none;
+  --gooey-size: calc(var(--app-control) - 2px);
+  min-width: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none;
 }
+.workspace-invite-modal .invite-role-box .gooey-search__icon { display: none; }
 .invite-role-box .gooey-search__surface { display: none; }
-.invite-control[data-input-frame]:focus-within, .invite-role-box:focus-within {
-  border-color: var(--app-accent, var(--green));
-  outline: 1px solid var(--app-accent, var(--green));
-  outline-offset: 0;
-}
-.invite-control[data-input-frame]:focus-within > svg { color: var(--app-accent, var(--green)); }
-.invite-role-box .invite-control button { display: grid; place-items: center; min-width: 30px; min-height: 40px; background: transparent; border: 0; color: var(--muted); }
+.invite-control[data-input-frame]:focus-within, .invite-role-box:focus-within { border-color: var(--app-accent); outline: 0; box-shadow: 0 0 0 3px var(--mac-focus-ring); }
+.invite-control[data-input-frame]:focus-within > svg { color: var(--app-accent); }
+.invite-role-box .invite-control button { display: grid; place-items: center; min-width: 28px; min-height: 28px; border: 0; background: transparent; color: var(--app-tertiary); }
+.invite-role-box[data-open="true"] { z-index: 3; }
 .invite-role-box[data-open="true"] button svg { transform: rotate(180deg); }
-.invite-role-box ul { margin: 0; padding: 4px; list-style: none; max-height: 190px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.invite-options { position: absolute; inset: calc(100% + 4px) -1px auto; overflow: hidden; border: 0; border-radius: 9px; background: var(--app-surface-raised); box-shadow: var(--app-overlay); }
+.invite-options[data-above="true"] { inset: auto -1px calc(100% + 4px); }
+.invite-role-box ul { max-height: 200px; margin: 0; padding: 4px; overflow-y: auto; list-style: none; overscroll-behavior: contain; scrollbar-width: thin; }
 .invite-role-box ul:empty { padding: 0; }
-.invite-role-box [role="option"] { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px; min-height: 36px; border-radius: 5px; font-size: 13px; cursor: pointer; overflow-wrap: anywhere; }
-.invite-role-box [role="option"]:is(:hover,[data-active="true"]) { background: var(--app-subtle, var(--canvas)); }
-.invite-role-box [aria-selected="true"] { font-weight: 600; color: var(--action-hover); }
-.invite-role-box [aria-disabled="true"] { opacity: .5; cursor: default; }
-.invite-group-title { list-style: none; padding: 10px 8px 3px; font-size: 11px; font-weight: 600; color: var(--muted); }
-.invite-role-box p,.invite-department-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+.invite-role-box [role="option"] { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 28px; padding: 4px 8px; border-radius: 5px; color: var(--app-text); font-size: 13px; cursor: default; overflow-wrap: anywhere; }
+.invite-role-box [role="option"]:is(:hover, [data-active="true"]) { background: var(--app-accent); color: #fff; }
+.invite-role-box [aria-selected="true"] { font-weight: 600; }
+.invite-role-box [aria-disabled="true"] { opacity: .45; }
+.invite-group-title { padding: 8px 8px 2px; color: var(--app-tertiary); font-size: 11px; font-weight: 600; list-style: none; }
+.invite-role-box p, .invite-department-note { margin: 8px 0 0; color: var(--app-muted); font-size: 12px; }
 .invite-role-box p { margin: 0; padding: 12px; }
-.invite-teaching {
-  min-width: 0; border: 1px solid var(--line); border-radius: 10px;
-}
-.invite-teaching summary {
-  min-height: 44px; padding: 11px 13px; cursor: pointer; border-radius: inherit;
-  color: var(--ink); font-size: 13px; font-weight: 600;
-}
-.invite-teaching summary span { margin-inline-start: 6px; color: var(--muted); font-size: 12px; font-weight: 400; }
-.invite-teaching-fields { display: grid; gap: 12px; padding: 0 13px 13px; }
-.invite-teaching-fields select {
-  width: 100%; min-width: 0; min-height: 44px; padding-inline: 9px;
-  border: 1px solid var(--app-control-line, var(--line)); border-radius: var(--app-control-radius, 10px);
-  background: var(--surface); color: var(--ink); font: inherit; font-size: 13px;
-}
-.invite-teaching :is(summary,select,button):focus-visible {
-  outline: 2px solid var(--app-accent, var(--action)); outline-offset: 2px;
-}
-.invite-teaching-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) auto; gap: 8px; align-items: end; }
-.invite-teaching-fields button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px;
-  border-radius: 8px; font-size: 13px; font-weight: 500;
-}
-.invite-teaching-fields button:disabled { opacity: .6; }
-.invite-remove-assignment { width: 44px; padding: 0; }
+
+/* Teaching assignments disclosure. */
+.invite-teaching { min-width: 0; border: 1px solid var(--app-line); border-radius: 10px; background: var(--app-subtle); }
+.invite-teaching summary { min-height: 36px; padding: 8px 12px; border-radius: inherit; color: var(--app-text); font-size: 13px; font-weight: 600; cursor: pointer; }
+.invite-teaching summary span { margin-inline-start: 6px; color: var(--app-tertiary); font-size: 12px; font-weight: 400; }
+.invite-teaching-fields { display: grid; gap: 12px; padding: 0 12px 12px; }
+.invite-teaching-fields select { width: 100%; min-width: 0; }
+.invite-teaching-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: end; gap: 8px; }
+.invite-teaching-fields button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--app-control); border-radius: var(--app-control-radius); font-size: 13px; font-weight: 550; }
+.invite-teaching-fields button:disabled { opacity: .5; }
+.invite-remove-assignment { width: var(--app-control); padding: 0; }
 .invite-add-assignment { justify-self: start; padding-inline: 10px; }
 .invite-teaching-fields .invite-department-note { margin: 0; }
-.invite-preview-note,.invite-error { display: flex; align-items: flex-start; gap: 9px; padding: 11px 13px; margin: 0; border-radius: 8px; background: var(--app-subtle, var(--canvas)); color: var(--muted); font-size: 12px; line-height: 1.55; }
-.invite-preview-note svg,.invite-error svg { flex: none; margin-top: 1px; }
-.invite-error { background: color-mix(in srgb, var(--app-danger) 8%, var(--surface)); color: var(--app-danger); }
-.invite-actions { position: sticky; bottom: 0; background: var(--surface); display: flex; justify-content: flex-end; gap: 8px; padding: 15px 25px; border-top: 1px solid var(--line); }
-.invite-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 9px 15px; border-radius: 8px; font-size: 13px; font-weight: 550; }
-.invite-cancel { border: 1px solid var(--app-control-line, var(--line)); background: var(--surface); color: var(--ink); }
-.invite-cancel:hover { background: var(--app-subtle, var(--canvas)); }
-.invite-submit { border: 1px solid var(--action); background: var(--action); color: white; }
-.invite-submit:hover { background: var(--action-hover); }
-.invite-actions button:disabled { opacity: .6; cursor: default; }
-@media(max-width:540px) {
-  .invite-field-grid { grid-template-columns: minmax(0,1fr); }
-  .workspace-invite-modal .modal-head,.invite-body,.invite-actions { padding-inline: 18px; }
+
+.invite-preview-note, .invite-error { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--app-subtle); color: var(--app-muted); font-size: 12px; line-height: 1.5; }
+.invite-preview-note svg, .invite-error svg { flex: none; margin-top: 1px; }
+.invite-error { background: color-mix(in srgb, var(--app-danger) 9%, var(--app-surface-raised)); color: var(--app-danger); }
+
+/* Footer push buttons. */
+.invite-actions { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--app-line); background: var(--invite-surface, var(--app-surface-raised)); }
+.invite-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--app-control); padding: 5px 14px; border-radius: var(--app-control-radius); font-size: 13px; font-weight: 550; }
+.invite-cancel { border: 0; background: var(--app-surface-raised); color: var(--app-text); box-shadow: 0 0 0 .5px rgb(0 0 0 / 14%), 0 1px 1.5px rgb(0 0 0 / 7%); }
+.workspace-ui[data-theme="dark"] .invite-cancel { background: #3a3a3e; box-shadow: 0 0 0 .5px rgb(0 0 0 / 50%), 0 1px 1.5px rgb(0 0 0 / 30%); }
+.invite-cancel:hover:not(:disabled) { filter: brightness(.97); }
+.invite-submit { border: 0; color: var(--app-primary-text); }
+.invite-actions button:disabled { opacity: .5; cursor: default; }
+:is(.invite-photo-actions > button, .invite-teaching :is(summary, select, button), .invite-actions button):focus-visible { outline: 3px solid var(--mac-focus-ring); outline-offset: 1px; }
+@media (max-width: 540px) {
+  .invite-field-grid { grid-template-columns: minmax(0, 1fr); }
+  .workspace-invite-modal .modal-head, .invite-body, .invite-actions { padding-inline: 16px; }
   .invite-submit { flex: 1; }
 }
-@media(pointer:coarse) { .invite-role-box [role="option"], .invite-actions button { min-height: 44px; } }
+@media (pointer: coarse), (max-width: 767.98px) {
+  html .workspace-ui .invite-control input { min-height: 38px; font-size: 16px; }
+  .invite-role-box [role="option"], .invite-actions button, .invite-teaching-fields button { min-height: 40px; }
+}
 
-.invite-role-box[data-open="true"] { z-index: 3; }
-.invite-options { position: absolute; inset: calc(100% + 4px) -1px auto; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; overflow: hidden; box-shadow: var(--app-overlay); }
-.invite-options[data-above="true"] { inset: auto -1px calc(100% + 4px); }
-
+/* Invitation code result. */
 .invite-code { display: grid; gap: 8px; min-width: 0; }
-.invite-code p { margin: 0 0 6px; color: var(--muted); overflow-wrap: anywhere; }
-.invite-code label { font-weight: 500; }
+.invite-code p { margin: 0 0 4px; color: var(--app-muted); overflow-wrap: anywhere; }
+.invite-code label { color: var(--app-text); font-size: 12.5px; font-weight: 550; }
 .invite-code-controls { display: flex; flex-wrap: wrap; gap: 8px; }
-.invite-code-controls input { flex: 1 1 250px; min-width: 0; font-variant-numeric: tabular-nums; }
+.invite-code-controls input { flex: 1 1 250px; min-width: 0; font-family: var(--mac-font-mono); font-variant-numeric: tabular-nums; }
+.invite-code-controls .invite-cancel { min-height: var(--app-control); padding: 5px 12px; border-radius: var(--app-control-radius); }

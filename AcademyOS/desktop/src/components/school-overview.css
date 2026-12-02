@@ -1,3 +1,4 @@
+/* macOS segmented control (Summary / Administration / Staff activity). */
 .app-page-tabs.app-segmented-tabs {
   position: relative;
   isolation: isolate;
@@ -5,55 +6,38 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   align-items: stretch;
-  gap: 0;
+  gap: 2px;
   max-inline-size: 100%;
   box-sizing: border-box;
   margin-block-end: 24px;
-  padding: 4px;
+  padding: 2px;
   border: 0;
-  border-radius: 999px;
-  background: var(--app-subtle);
+  border-radius: 9px;
+  background: var(--mac-control-track);
   overflow: visible;
   vertical-align: top;
 }
-
 .app-page-tabs.app-segmented-tabs a {
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 36px;
-  padding: 6px 14px;
+  min-height: 28px;
+  padding: 4px 16px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 7px;
+  color: var(--app-text);
   font-size: 13px;
-  font-weight: 550;
+  font-weight: 500;
   text-align: center;
   line-height: 1.25;
-}
-
-.app-page-tabs.app-segmented-tabs a[aria-selected="true"] {
-  color: var(--app-text);
-  font-weight: 650;
-}
-
-.app-page-tabs.app-segmented-tabs a:focus-visible { outline-offset: -2px; }
-
-.summary-invite {
-  display: inline-flex;
-  min-height: 40px;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 15px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--app-primary-bg);
-  box-shadow: inset 0 1px 0 var(--app-inner-highlight), var(--app-card-shadow);
-  color: var(--app-primary-text);
-  font-size: 13px;
-  font-weight: 650;
   white-space: nowrap;
-  transition: transform var(--workspace-fast) var(--workspace-ease);
 }
+.app-page-tabs.app-segmented-tabs a[aria-selected="true"] { font-weight: 600; }
+.app-page-tabs.app-segmented-tabs a:focus-visible { outline-offset: -2px; }
+.workspace-ui .app-page-tabs.app-segmented-tabs .workspace-highlight { background: var(--mac-control-thumb); box-shadow: 0 1px 2px rgb(0 0 0 / 14%), 0 0 0 .5px rgb(0 0 0 / 6%); }
+
+/* The summary invite is a regular macOS push button (".button.primary"). */
+.summary-invite { white-space: nowrap; }
 
 .summary-workspace .summary-layout {
   grid-template-columns: minmax(0, 1fr) clamp(272px, 22.5vw, 340px);
@@ -62,7 +46,7 @@
 .summary-layout .app-data-stack { gap: 32px; }
 .summary-first-sections { display: grid; gap: 24px; }
 .summary-layout .app-section-title { margin-block-end: 12px; }
-.summary-layout .app-campus-filter { min-height: 32px; border-radius: 999px; }
+.summary-layout .app-campus-filter { min-height: var(--app-control); border-radius: var(--app-control-radius); }
 .summary-layout .app-metrics { gap: var(--app-gap); }
 
 .summary-layout :is(.app-metrics > div, .app-data-panel, .app-context-panel) {
@@ -174,7 +158,7 @@
 .summary-layout .app-context-body dl > div { padding: 0; border: 0; }
 .summary-layout .app-context-body dt { font-size: 12px; }
 .summary-layout .app-context-body dd { font-size: 14px; font-weight: 550; }
-.summary-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; background: var(--app-subtle); font-size: 12px; }
+.summary-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; background: var(--app-subtle); font-size: 12px; }
 .summary-verified { background: var(--app-verified-fill); color: var(--app-verified-text); }
 .summary-setup { display: grid; gap: 7px; margin: 12px 0 8px; padding: 12px; border-radius: 12px; background: var(--app-active); }
 .summary-setup a { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: var(--app-accent); font-size: 13px; font-weight: 650; }
@@ -224,7 +208,6 @@
 }
 
 @media (width < 768px) {
-  .summary-invite { min-height: 36px; padding-inline: 12px; }
   .summary-layout .app-data-stack { gap: 24px; }
   .summary-workspace .summary-layout :is(.app-metrics, .app-chart-grid, .summary-detail-content) { grid-template-columns: minmax(0, 1fr); }
   .summary-layout .app-metrics > div { display: flex; flex-direction: row; align-items: center; gap: 12px; }
@@ -232,8 +215,8 @@
   .summary-layout .app-workload > div { padding-inline: 8px; }
   .summary-layout .app-campus-filter { font-size: 16px; }
 }
-@media (width < 360px) {
-  .summary-invite { gap: 5px; padding-inline: 10px; font-size: 12px; }
+@media (width < 430px) {
+  .app-page-tabs.app-segmented-tabs { display: grid; width: 100%; }
   .app-page-tabs.app-segmented-tabs a { padding-inline: 8px; }
 }
 

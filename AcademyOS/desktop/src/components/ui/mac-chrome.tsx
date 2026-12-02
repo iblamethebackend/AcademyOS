@@ -52,7 +52,8 @@ export function HistoryControls() {
   useEffect(() => {
     const nav = navigationApi();
     if (!nav || nav.canGoBack === undefined) return;
-    const update = () => setState({back: !!nav.canGoBack, forward: !!nav.canGoForward});
+    // Defer: the event fires while Next is committing a navigation inside an insertion effect.
+    const update = () => queueMicrotask(() => setState({back: !!nav.canGoBack, forward: !!nav.canGoForward}));
     update();
     nav.addEventListener('currententrychange', update);
     return () => nav.removeEventListener('currententrychange', update);
