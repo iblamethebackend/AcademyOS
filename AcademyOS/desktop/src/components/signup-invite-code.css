@@ -1,76 +1,68 @@
-/* From Uiverse.io by garerim - https://uiverse.io/garerim/bitter-donkey-79
-   MIT License, Copyright (c) garerim (Matheo GARERI) */
+/* School invite code disclosure on the account form. */
 .signup-invite-disclosure {
-  width: min(100%, 400px);
   min-width: 0;
   margin: 0;
-  color: var(--signup-text, var(--app-text));
-  font-size: 14px;
+  color: var(--label, var(--app-text));
+  font-size: 13px;
 }
 .signup-invite-disclosure .signup-invite-toggle {
   display: block;
-  min-height: 36px;
+  min-height: 30px;
   margin-inline: auto;
-  padding: 6px 0;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--app-accent);
+  font: inherit;
+  font-weight: 550;
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: .2em;
 }
-.signup-invite-controls {
-  display: grid;
-  gap: 8px;
-  margin-top: 4px;
-}
+.signup-invite-disclosure .signup-invite-toggle:hover { background: var(--mac-hover); }
+.signup-invite-controls { display: grid; gap: 6px; margin-top: 6px; }
 .signup-invite-controls[hidden] { display: none; }
-.signup-invite-controls > label { font-size: 13px; font-weight: 550; }
+.signup-invite-controls > label { font-size: 12.5px; font-weight: 600; }
 .signup-invite-entry { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .signup-invite-disclosure .signup-invite-input {
   flex: 1;
   width: 100%;
   min-width: 0;
-  min-height: 44px;
+  min-height: var(--field-height, 34px);
   margin: 0;
-  padding: 10px 20px;
-  border: none;
+  padding: 4px 10px;
+  border: var(--control-border-width, 1px) solid var(--field-border);
+  border-radius: var(--radius-control, 7px);
   outline: none;
-  border-radius: 9999px;
-  background: #29262e;
-  box-shadow: inset 2px 5px 10px rgb(5, 5, 5);
-  color: #fff;
-  caret-color: #fff;
-  font-family: inherit;
-  font-size: 16px;
-  line-height: 1.5;
+  background: var(--field-bg);
+  box-shadow: var(--field-shadow);
+  color: var(--label);
+  font: inherit;
+  font-size: var(--field-text-size, 13.5px);
+  letter-spacing: .02em;
+  transition: border-color 120ms ease-out, box-shadow 120ms ease-out;
 }
-.signup-invite-disclosure .signup-invite-input::placeholder { color: #c9c4d1; opacity: 1; }
-.signup-invite-disclosure .signup-invite-input::selection { background: #7951c9; color: #fff; }
-.signup-invite-disclosure .signup-invite-input[aria-invalid="true"] { outline: 2px solid var(--signup-error, #a12c46); outline-offset: 2px; }
+.signup-invite-disclosure .signup-invite-input::placeholder { color: var(--label-3); letter-spacing: 0; opacity: 1; }
+.signup-invite-disclosure .signup-invite-input:focus { border-color: var(--app-accent); box-shadow: var(--focus-glow); }
+.signup-invite-disclosure .signup-invite-input[aria-invalid="true"] { border-color: var(--danger); }
 .signup-invite-disclosure .signup-invite-save {
   flex: none;
-  min-height: 44px;
-  padding: 8px 14px;
-  border: 1px solid var(--signup-line, var(--app-line));
-  border-radius: 9999px;
-  background: var(--signup-surface, var(--app-surface));
-  color: var(--signup-text, var(--app-text));
-  font: inherit;
-  font-weight: 600;
+  min-height: var(--field-height, 34px);
+  padding: 4px 12px;
+  font-size: 13px;
 }
-.signup-invite-save:enabled { cursor: pointer; }
-.signup-invite-save:enabled:hover { border-color: var(--signup-accent, var(--app-accent)); }
-.signup-invite-save:disabled { opacity: .55; cursor: not-allowed; }
-.signup-invite-input:disabled { opacity: .7; }
+.signup-invite-input:disabled { opacity: .6; }
 .signup-invite-feedback { display: flex; align-items: center; gap: 8px; }
 .signup-invite-feedback > p { flex: 1; }
-.signup-invite-controls p { margin: 0; color: var(--signup-muted, var(--app-muted)); font-size: 12px; line-height: 1.5; }
-.signup-invite-controls > .account-signup-error { color: var(--signup-error, #a12c46); }
-.signup-invite-disclosure .signup-invite-remove { flex: none; min-height: 32px; font-size: 12px; }
-.signup-invite-disclosure :is(input, button):focus-visible { outline: 2px solid var(--signup-accent, #7737ef); outline-offset: 3px; }
+.signup-invite-controls p { margin: 0; color: var(--label-2); font-size: 12px; line-height: 1.5; }
+.signup-invite-controls > .account-signup-error { color: var(--danger-label); }
+.signup-invite-disclosure .signup-invite-remove { flex: none; min-height: 28px; padding: 0 6px; border: 0; background: none; color: var(--app-accent); font: inherit; font-size: 12px; font-weight: 550; cursor: pointer; }
 @media (max-width: 359px) {
   .signup-invite-entry { flex-wrap: wrap; }
   .signup-invite-entry .signup-invite-input { flex-basis: 100%; }
 }
+@media (pointer: coarse), (max-width: 767.98px) {
+  .signup-invite-disclosure :is(.signup-invite-toggle, .signup-invite-remove) { min-height: 44px; }
+}
 @media (forced-colors: active) {
   .signup-invite-disclosure .signup-invite-input { border: 1px solid FieldText; background: Field; color: FieldText; }
-  .signup-invite-disclosure :is(input, button):focus-visible { outline-color: Highlight; }
 }

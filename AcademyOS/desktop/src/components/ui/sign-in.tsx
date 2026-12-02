@@ -1,34 +1,22 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Eye, EyeOff, Info, LockKeyhole } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { AnimatedEmailInput } from './animated-email-input';
-import { RainbowLoader } from './rainbow-loader';
 import { SignInLoader } from './sign-in-loader';
-import '@/app/tailwind.css';
+import { MacSpinner, useHydrated } from './mac-entry';
 import '../account-signup.css';
 import '../account-signup-mac.css';
 import './sign-in.css';
 
-export interface Testimonial {
-  avatarSrc: string;
-  name: string;
-  handle: string;
-  text: string;
-}
-
 interface SignInPageProps {
   title?: ReactNode;
   description?: ReactNode;
-  heroImageSrc?: string;
-  testimonials?: Testimonial[];
   onSignIn: (event: FormEvent<HTMLFormElement>) => void;
   onGoogleSignIn?: () => void;
   onResetPassword?: () => void;
   onBackToSignIn?: () => void;
-  createAccountHref?: string;
   localPreview?: boolean;
   recovery?: boolean;
   pending?: 'form' | 'google' | null;
@@ -50,15 +38,12 @@ export function GoogleMark() {
 }
 
 export function SignInPage({
-  title = 'Sign in',
-  description,
-  heroImageSrc = '/images/sign-in.jpg',
-  testimonials = [],
+  title = 'Welcome back',
+  description = 'Sign in to your school’s AcademyOS workspace.',
   onSignIn,
   onGoogleSignIn,
   onResetPassword,
   onBackToSignIn,
-  createAccountHref = '/signup',
   localPreview = false,
   recovery = false,
   pending,
@@ -70,8 +55,9 @@ export function SignInPage({
   const previousRecovery = useRef(recovery);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberEmail, setRememberEmail] = useState(false);
+  const hydrated = useHydrated();
   const signingIn = pending === 'form' && !recovery;
-  const submitLabel = recovery ? 'Send reset instructions' : 'Sign in';
+  const submitLabel = recovery ? 'Send reset link' : 'Sign in';
 
   useEffect(() => {
     try {
@@ -93,7 +79,7 @@ export function SignInPage({
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || !hydrated) return;
     const email = emailInput.current?.value.trim();
     if (!recovery && rememberEmail && email) {
       try { localStorage.setItem(rememberedEmailKey, email); } catch { /* Optional preference. */ }
@@ -102,81 +88,69 @@ export function SignInPage({
   }
 
   return (
-    <div className="academy-signin font-geist" data-image={!!heroImageSrc}>
-      <section className="account-signup-form-wrap" aria-labelledby={`${id}-title`}>
-        <div className="account-signup-form" data-ui="mac">
-          <header className="auth-form-heading">
-            <h1 id={`${id}-title`}>{recovery ? 'Reset your password' : title}</h1>
-            {!recovery && <Link href={createAccountHref}>Create an account</Link>}
-          </header>
-          {(recovery || description) && <p className="academy-signin-description">{recovery ? 'We’ll email you a password reset link.' : description}</p>}
-          {localPreview && <p className="account-signup-notice">Local preview</p>}
-          <form method="post" onSubmit={handleSubmit} aria-busy={!!pending}>
-            <div className="account-signup-field">
-              <label htmlFor={`${id}-email`}>Email</label>
-              <AnimatedEmailInput containerClassName="account-signup-input" ref={emailInput} id={`${id}-email`} name="email" autoComplete="username" placeholder="you@example.com" required disabled={!!pending}/>
-            </div>
-            {!recovery && (
-              <>
-                <div className="account-signup-field">
-                  <label htmlFor={`${id}-password`}>Password</label>
-                  <div className="account-signup-input">
-                    <LockKeyhole size={15} strokeWidth={1.5} aria-hidden="true"/>
-                    <input id={`${id}-password`} name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Enter your password" required disabled={!!pending}/>
-                    <button type="button" className="account-signup-eye" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)} disabled={!!pending}>
-                      {showPassword ? <EyeOff size={15} strokeWidth={1.5} aria-hidden="true"/> : <Eye size={15} strokeWidth={1.5} aria-hidden="true"/>}
-                    </button>
-                  </div>
-                </div>
-                <div className="academy-signin-options">
-                  <label>
-                    <input type="checkbox" checked={rememberEmail} disabled={!!pending} onChange={event => {
-                      setRememberEmail(event.target.checked);
-                      if (!event.target.checked) {
-                        try { localStorage.removeItem(rememberedEmailKey); } catch { /* Optional preference. */ }
-                      }
-                    }}/>
-                    Remember email
-                  </label>
-                  {onResetPassword && <button type="button" disabled={!!pending} onClick={onResetPassword}>Forgot password?</button>}
-                </div>
-              </>
-            )}
-            {error && <p role="alert" className="account-signup-alert"><Info size={17} aria-hidden="true"/>{error}</p>}
-            {message && <p role="status" className="account-signup-notice">{message}</p>}
-            <button type="submit" disabled={!!pending} className="account-signup-submit" aria-label={signingIn ? 'Signing in…' : undefined}>
-              {signingIn ? <SignInLoader/> : pending === 'form'
-                ? <><RainbowLoader size="inline"/>Sending instructions…</>
-                : <>{submitLabel}<ArrowRight size={15} strokeWidth={1.5} aria-hidden="true"/></>}
-            </button>
-            <span className="academy-sign-in-status" role="status">{signingIn ? 'Signing in…' : ''}</span>
-          </form>
-          {recovery ? (
-            onBackToSignIn && <button type="button" className="academy-signin-back" onClick={onBackToSignIn} disabled={!!pending}>Back to sign in</button>
-          ) : onGoogleSignIn && (
-            <div className="academy-signin-other">
-              <div className="account-signup-divider">OR</div>
-              <button type="button" className="account-signup-google" onClick={onGoogleSignIn} disabled={!!pending}>
-                {pending === 'google' ? <><RainbowLoader size="inline"/>Opening Google…</> : <><GoogleMark/>Continue with Google</>}
-              </button>
-            </div>
-          )}
+    <section className="account-signup-form academy-signin" data-ui="mac" aria-labelledby={`${id}-title`}>
+      <header className="auth-form-heading">
+        <h1 id={`${id}-title`}>{recovery ? 'Reset your password' : title}</h1>
+      </header>
+      <p className="academy-signin-description">{recovery ? 'Enter the email you use for AcademyOS and we’ll send you a link to choose a new password.' : description}</p>
+      {localPreview && <div className="account-signup-local" role="note">
+        <p><strong>Local preview.</strong> Password sign-in and email links need a connected account service, so they won’t work here. Explore a school instead.</p>
+        <div className="account-signup-local-actions">
+          <Link href="/register-school">Register a preview school <ArrowRight size={13} aria-hidden="true"/></Link>
+          <Link href="/platform/try-now">Tour the platform <ArrowRight size={13} aria-hidden="true"/></Link>
         </div>
-      </section>
-      {heroImageSrc && <aside className="academy-signin-visual" aria-hidden={testimonials.length ? undefined : true}>
-        <Image src={heroImageSrc} alt="" fill sizes="(max-width: 1023px) 1px, 50vw" className="academy-signin-image" unoptimized={!heroImageSrc.startsWith('/')}/>
-        {!!testimonials.length && <div className="academy-signin-quotes">
-          {testimonials.slice(0, 3).map(testimonial => (
-            <figure key={testimonial.handle} className="academy-signin-quote">
-              <blockquote>{testimonial.text}</blockquote>
-              <figcaption className="flex items-center">
-                <Image src={testimonial.avatarSrc} alt="" width={36} height={36} unoptimized className="object-cover"/>
-                <span><strong>{testimonial.name}</strong><small>{testimonial.handle}</small></span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>}
-      </aside>}
-    </div>
+      </div>}
+      <form method="post" onSubmit={handleSubmit} aria-busy={!!pending}>
+        <div className="account-signup-field">
+          <label htmlFor={`${id}-email`}>Email</label>
+          <AnimatedEmailInput containerClassName="account-signup-input" ref={emailInput} id={`${id}-email`} name="email" autoComplete="username" placeholder="you@school.edu" required disabled={!!pending}/>
+        </div>
+        {!recovery && (
+          <>
+            <div className="account-signup-field">
+              <label htmlFor={`${id}-password`}>Password</label>
+              <div className="account-signup-input">
+                <LockKeyhole size={15} strokeWidth={1.6} aria-hidden="true"/>
+                <input id={`${id}-password`} name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Enter your password" required disabled={!!pending}/>
+                <button type="button" className="account-signup-eye" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} aria-controls={`${id}-password`} onClick={() => setShowPassword(value => !value)} disabled={!!pending}>
+                  {showPassword ? <EyeOff size={15} strokeWidth={1.6} aria-hidden="true"/> : <Eye size={15} strokeWidth={1.6} aria-hidden="true"/>}
+                </button>
+              </div>
+            </div>
+            <div className="academy-signin-options">
+              <label>
+                <input type="checkbox" checked={rememberEmail} disabled={!!pending} onChange={event => {
+                  setRememberEmail(event.target.checked);
+                  if (!event.target.checked) {
+                    try { localStorage.removeItem(rememberedEmailKey); } catch { /* Optional preference. */ }
+                  }
+                }}/>
+                Remember me
+              </label>
+              {onResetPassword && <button type="button" disabled={!!pending} onClick={onResetPassword}>Forgot password?</button>}
+            </div>
+          </>
+        )}
+        {error && <p role="alert" className="account-signup-alert"><Info size={15} aria-hidden="true"/>{error}</p>}
+        {message && <p role="status" className="account-signup-notice"><Info size={15} aria-hidden="true"/>{message}</p>}
+        <button type="submit" disabled={!!pending || !hydrated} className="account-signup-submit" aria-label={signingIn ? 'Signing in…' : undefined}>
+          {signingIn ? <SignInLoader/> : pending === 'form'
+            ? <><MacSpinner/>Sending link…</>
+            : <>{submitLabel}<ArrowRight size={15} strokeWidth={1.8} aria-hidden="true"/></>}
+        </button>
+        <span className="academy-sign-in-status" role="status">{signingIn ? 'Signing in…' : ''}</span>
+      </form>
+      {recovery ? (
+        onBackToSignIn && <button type="button" className="academy-signin-back" onClick={onBackToSignIn} disabled={!!pending}>Back to sign in</button>
+      ) : onGoogleSignIn && (
+        <div className="academy-signin-other">
+          <div className="account-signup-divider">OR</div>
+          <button type="button" className="account-signup-google" onClick={onGoogleSignIn} disabled={!!pending || !hydrated}>
+            {pending === 'google' ? <><MacSpinner/>Opening Google…</> : <><GoogleMark/>Continue with Google</>}
+          </button>
+        </div>
+      )}
+      {!recovery && <p className="academy-signin-footer">New to AcademyOS? <Link href="/register-school">Register your school</Link></p>}
+    </section>
   );
 }

@@ -1,65 +1,70 @@
+/*
+ * Account entry surfaces (.app-entry). Colours come from the macOS tokens in
+ * application-shell.css; this file only maps them to the form vocabulary used by
+ * the entry components and must not redefine the palette.
+ */
 .app-entry {
+  --label: var(--app-text);
+  --label-2: var(--app-muted);
+  --label-3: var(--app-tertiary);
+  --separator: var(--mac-separator);
+  --field-bg: var(--app-surface-raised);
+  --field-border: color-mix(in srgb, var(--app-text) 16%, transparent);
+  --field-border-hover: color-mix(in srgb, var(--app-text) 26%, transparent);
+  --field-shadow: inset 0 .5px 1px rgb(0 0 0 / 5%);
+  --control-border-width: 1px;
+  --radius-control: 7px;
+  --radius-segment: 9px;
+  --ok: var(--app-success);
+  --ok-label: var(--app-success-ink);
+  --warn: var(--app-warning);
+  --fair-fill: #ffcc00;
+  --danger: var(--app-danger);
+  --danger-label: var(--app-danger);
+  --track: var(--mac-control-track);
+  --meter-track: var(--mac-control-track);
+  --thumb: var(--mac-control-thumb);
+  --thumb-shadow: 0 1px 2px rgb(0 0 0 / 14%), 0 0 0 .5px rgb(0 0 0 / 6%);
+  --thumb-hover: var(--mac-hover);
+  --eye-hover: var(--mac-hover);
+  --primary-bg: var(--app-primary-bg);
+  --primary-ink: var(--app-primary-text);
+  --primary-shine: rgb(255 255 255 / 18%);
+  --secondary-hover: color-mix(in srgb, var(--app-surface-raised) 94%, var(--app-text));
+  --secondary-pressed: color-mix(in srgb, var(--app-surface-raised) 88%, var(--app-text));
+  --focus-glow: 0 0 0 3px var(--mac-focus-ring);
+  --autofill-surface: var(--app-surface-raised);
+  --field-height: 34px;
+  --field-text-size: 13.5px;
+  --button-height: 36px;
+  --segment-height: 32px;
   min-height: 100dvh;
   background: var(--app-bg);
   color: var(--app-text);
+  caret-color: var(--app-accent);
 }
 .app-entry[data-theme="dark"] {
-  color-scheme: dark;
-  --app-bg: #151b22;
-  --app-surface: #1c242d;
-  --app-sidebar: #222c36;
-  --app-subtle: #26313b;
-  --app-text: #f0f3f6;
-  --app-muted: #bbc6d0;
-  --app-line: #394654;
-  --app-control-line: #547080;
-  --app-accent: #79c8db;
-  --app-accent-hover: #a3deea;
-  --app-active: #273e49;
-  --app-danger: #ff9fa5;
+  --field-bg: rgb(255 255 255 / 6%);
+  --field-border: rgb(255 255 255 / 14%);
+  --field-border-hover: rgb(255 255 255 / 24%);
+  --field-shadow: none;
+  --fair-fill: #ffd60a;
+  --autofill-surface: #2a2a2d;
 }
-.app-entry[data-theme="dark"] :is(.login-submit,.button.primary) { color: #12323c; }
-.academy-auth { display: grid; grid-template-rows: auto 1fr auto; }
-.app-entry-main { display: grid; place-items: center; padding: 32px 16px; min-width: 0; }
-.app-entry-card {
-  width: min(100%, 436px); min-width: 0; padding: 24px; border: 1px solid var(--app-line); border-radius: var(--app-radius); background: var(--app-surface);
+@media (pointer: coarse), (max-width: 767.98px) {
+  .app-entry { --field-height: 44px; --field-text-size: 16px; --button-height: 44px; --segment-height: 44px; }
 }
-.app-entry-card[data-registration="true"] { width: min(100%, 600px); }
+.app-entry ::selection { background: color-mix(in srgb, var(--app-accent) 24%, transparent); color: inherit; }
+.app-entry a { color: inherit; }
+
+.academy-auth { display: flex; flex-direction: column; }
+
+/* Legacy wrappers still used by a few account routes. */
 .app-entry-status { margin: 0 0 10px; color: var(--app-muted); font-size: 11px; }
-.app-entry-footer { display: flex; justify-content: space-between; gap: 12px; padding: 9px clamp(12px,3vw,42px); border-top: 1px solid var(--app-line); color: var(--app-muted); font-size: 12px; }
-.app-entry-footer .text-button { color: var(--app-accent); }
-.app-entry :is(.login-introduction,.invitation-heading,.account-home-main) h2, .app-entry :is(.invitation-heading,.account-home-main,.staff-card) h1 { margin: 0 0 5px; color: var(--app-text); font-size: 22px; font-weight: 650; letter-spacing: -.028em; line-height: 1.27; }
-.app-entry :is(.login-introduction,.invitation-heading) p { margin: 0; color: var(--app-muted); font-size: 13px; line-height: 1.5; }
 .app-entry .login-eyebrow { display: none; }
-.app-entry :is(.login-form,.invitation-card form) { gap: 12px; margin-top: 16px; }
-.app-entry :is(.login-field,.invitation-field) { gap: 5px; color: var(--app-text); font-size: 12px; }
-.app-entry :is(.login-field,.invitation-field) > label { color: var(--app-text); }
-.app-entry :is(.login-input,.invitation-input,.google-sign-in,.demo-fill-button) {
-  --auth-input-surface: var(--app-surface);
-  min-height: 38px; border: 1px solid var(--app-control-line); border-radius: var(--app-control-radius); background: var(--app-surface); color: var(--app-text); box-shadow: none;
-}
-.app-entry :is(.login-input,.invitation-input) input { min-width: 0; color: var(--app-text); padding-block: 8px; }
-.app-entry :is(.login-input,.invitation-input) input::placeholder { color: var(--app-muted); }
-.app-entry :is(.login-input,.invitation-input):focus-within { border-color: var(--app-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-accent) 18%, transparent); }
-.app-entry :is(.login-submit,.invitation-submit) { min-height: 38px; padding: 7px 11px; background: var(--app-accent); border: 1px solid var(--app-accent); border-radius: var(--app-control-radius); box-shadow: none; font-size: 13px; }
-.app-entry :is(.login-submit,.invitation-submit):hover:not(:disabled) { background: var(--app-accent-hover); box-shadow: none; transform: none; }
-.app-entry :is(.login-retry,.login-demo-copy a,.login-options a,.invitation-signin a) { color: var(--app-accent); }
-.app-entry :is(.signup-welcome,.signup-invitation-summary,.register-review,.register-note,.info-note,.invitation-account,.staff-card) { border: 1px solid var(--app-line); border-radius: var(--app-radius); background: var(--app-subtle); color: var(--app-muted); box-shadow: none; }
-.app-entry :is(.login-form-error,.login-field-error,.invitation-error,.account-home-error) { color: var(--app-danger); }
-.app-entry :is(.modal,.invitation-card) { border: 1px solid var(--app-line); border-radius: var(--app-radius); background: var(--app-surface); color: var(--app-text); box-shadow: none; }
-.app-entry .modal { box-shadow: var(--app-overlay); }
-.app-entry .modal::backdrop { backdrop-filter: none; background: #15263359; }
-.app-entry .modal-head h2 { color: var(--app-text); font-size: 17px; }
-.app-entry .invitation-card { padding: 24px; animation: none; }
-.app-entry .invitation-topbar { padding-block: 10px; }
-.app-entry .invitation-symbol { background: var(--app-active); color: var(--app-accent); border-color: var(--app-line); border-radius: var(--app-radius); }
-.app-entry :is(.invitation-eyebrow,.invitation-footer,.invitation-bottom,.invitation-topbar>span,.invitation-signin,.invitation-requirements li,.invitation-steps li) { color: var(--app-muted); }
-.app-entry .invitation-steps .current>span { background: var(--app-accent); border-color: var(--app-accent); box-shadow: none; }
-.app-entry.account-home .account-home-main { background: var(--app-surface); border: 1px solid var(--app-line); border-radius: var(--app-radius); box-shadow: none; }
-.app-entry.account-home .account-home-header { background: var(--app-surface); border-bottom: 1px solid var(--app-line); padding-block: 7px; }
-.app-entry.account-home { background: var(--app-bg); }
-@media (max-width: 540px) {
-  .app-entry-main { padding: 20px 12px; }
-  .app-entry-card { padding: 17px; }
-  .app-entry :is(.login-input,.invitation-input) input { font-size: 16px; }
-}
+.app-entry .modal-body p { color: var(--app-muted); line-height: 1.55; }
+.app-entry .modal-body p + p { margin-top: 8px; }
+
+/* The inactive staff access notice (/staff) reuses the entry surface. */
+.app-entry .staff-card { border: 1px solid var(--app-line); border-radius: var(--app-radius); background: var(--app-surface); color: var(--app-muted); box-shadow: none; }
+.app-entry .staff-card h1 { margin: 0 0 5px; color: var(--app-text); font-size: 22px; font-weight: 650; letter-spacing: -.028em; line-height: 1.27; }

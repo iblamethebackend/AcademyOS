@@ -1,46 +1,708 @@
-.teacher-app{--tr-ink:#203b36;--tr-green:#28614f;--tr-muted:#78847b;--tr-line:#e5e9e1;--tr-sage:#edf2e6;display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100dvh;background:#f5f6f1;color:var(--tr-ink);font-size:13px}
-.teacher-app button,.teacher-dialog button{touch-action:manipulation}.teacher-app :is(button,a,input,select,textarea):focus-visible,.teacher-dialog :is(button,a,input,select,textarea):focus-visible{outline:2px solid #608b70;outline-offset:3px}
-.tr-sidebar{position:sticky;top:0;height:100dvh;padding:30px 18px 16px;background:#fafbf7;border-right:1px solid var(--tr-line);display:flex;flex-direction:column;overflow:auto;scrollbar-width:none}.tr-sidebar::-webkit-scrollbar{display:none}
-.tr-sidebar .academy-brand{padding:0 10px;font-size:22px}.tr-sidebar .academy-brand svg{width:34px;height:34px}.tr-sidebar .academy-brand strong{font-size:24px}.tr-sidebar .academy-brand small{font-size:6px;letter-spacing:2.3px}
-.tr-school{display:flex;align-items:center;gap:10px;margin:31px 4px 25px;padding:12px 10px;border:1px solid var(--tr-line);border-radius:12px;background:#fff}.tr-school>span{display:grid;place-items:center;width:34px;height:37px;color:#77946a;background:#eef3e7;border-radius:9px}.tr-school strong{font-size:11px;display:block}.tr-school small{display:block;font-size:9px;margin-top:4px;color:#82907f}
-.tr-navigation>div+div{margin-top:22px}.tr-navigation>div>p{margin:0 14px 9px;font-size:8px;letter-spacing:1.5px;font-weight:600;color:#8d988b}.tr-navigation a{display:flex;align-items:center;gap:11px;min-height:43px;padding:10px 13px;margin:3px 0;border-radius:10px;color:#6c7d6c;font-size:12px;transition:background-color 160ms,color 160ms}.tr-navigation a:hover{background:#edf2e6;color:#315b43}.tr-navigation a[aria-current=page]{background:#285b49;color:#fff;box-shadow:0 3px 5px #264d3212}.tr-navigation a>span:first-of-type{flex:1}.tr-nav-dot{width:5px;height:5px;border-radius:50%;background:#bfd2a8}.tr-nav-count{display:grid;place-items:center;min-width:18px;height:18px;padding-inline:4px;border-radius:6px;background:#e7eddd;color:#6c8059;font-size:9px}
-.tr-preview-note{margin:28px 4px 17px;padding:17px 13px;background:#eef2e5;border:1px solid #e4e9d9;border-radius:12px;color:#789066}.tr-preview-note>svg{margin-bottom:7px}.tr-preview-note strong{display:block;font-size:11px;font-weight:550;color:#59744d}.tr-preview-note p{font-size:10px;line-height:1.8;margin-top:5px;color:#7a8d6d}.tr-preview-note a{display:flex;align-items:center;gap:7px;margin-top:12px;font-size:10px;color:#567446}.tr-sidebar-profile{margin-top:auto;border:0;border-top:1px solid var(--tr-line);display:flex;align-items:center;gap:9px;background:none;padding:17px 6px 0;text-align:left}.tr-sidebar-profile>span:nth-child(2){flex:1;min-width:0}.tr-sidebar-profile strong{font-size:11px;font-weight:550;display:block}.tr-sidebar-profile small{display:block;font-size:9px;margin-top:4px;color:#899486}.tr-sidebar-profile>svg{color:#87947d}
-.tr-workspace{min-width:0}.tr-topbar{min-height:79px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 36px;border-bottom:1px solid var(--tr-line);background:#ffffffcf}.tr-breadcrumb{display:flex;align-items:center;gap:12px;font-size:11px;color:#91a08e}.tr-breadcrumb strong{color:#587255;font-weight:500}.tr-topbar-actions{display:flex;align-items:center;gap:18px}.tr-search-trigger{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #e4e9de;border-radius:8px;min-height:34px;padding:7px 10px;color:#899580;font-size:10px}.tr-search-trigger kbd{background:#f2f4ed;border:1px solid #e6eade;font-size:8px;border-radius:4px;padding:3px 4px;margin-left:15px}.tr-notification{position:relative;color:#79936e}.tr-notification i{position:absolute;right:9px;top:8px;width:5px;height:5px;border-radius:50%;background:#89a66c;border:1px solid white}.tr-topbar-avatar{padding:0;background:none;border:0;border-radius:50%}.tr-menu-button{display:none}
-.tr-context{max-width:1400px;margin:auto;padding:20px 36px 0;display:flex;justify-content:space-between;gap:16px;font-size:9px;color:#8a9781}.tr-context>span:first-child{display:flex;align-items:center;gap:6px}.tr-context i{width:5px;height:5px;display:inline-block;background:#91aa7b;border-radius:50%}.tr-context i.offline{background:#c69e55}.tr-storage-error{background:#fff4df;color:#987639;font-size:12px;line-height:1.7;padding:12px 26px;margin:15px 36px 0;border-radius:10px}
-.teacher-app .tr-main{padding:30px 36px 28px;max-width:1400px;margin:auto;outline:0;min-height:calc(100dvh - 166px)}.tr-view{animation:teacher-view-in 160ms cubic-bezier(.2,.75,.25,1)}.tr-page-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:28px}.tr-eyebrow{font-size:8px;font-weight:650;letter-spacing:1.8px;color:#7c8d73}.teacher-app h1{font-size:32px;font-weight:550;letter-spacing:-1.1px;margin:11px 0 8px;line-height:1.25}.tr-page-heading p{font-size:12px;line-height:1.8;color:#7b8a73}.tr-heading-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}.teacher-app .button,.teacher-dialog .button{font-size:11px;min-height:40px;padding:10px 14px;border-radius:9px;gap:8px}.teacher-app .button.primary,.teacher-dialog .button.primary{background:#2c604e;border-color:#2c604e}.teacher-app .text-button{font-size:11px}
-.tr-badge{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;line-height:1.5;font-size:9px;font-weight:550;border-radius:6px;padding:4px 8px;background:#edf2e4;color:#6d895a}.tr-badge.neutral{background:#f1f3ed;color:#8a9481}.tr-badge.sand{background:#f8f0de;color:#a28648}.tr-badge.rose{background:#f9ebe7;color:#a36d5d}.tr-badge.lilac{background:#f0edf6;color:#8b7b9f}.tr-avatar{display:inline-grid;place-items:center;width:34px;height:35px;border-radius:11px;background:#eaf0df;color:#719059;font-size:10px;font-weight:550;flex-shrink:0}.tr-avatar.lilac{background:#eeebf5;color:#8f7aab}.tr-avatar.sand{background:#f2edde;color:#a8945c}
-.tr-panel{min-width:0;background:#fff;border:1px solid var(--tr-line);border-radius:16px;overflow:hidden;box-shadow:0 3px 10px #25433103}.tr-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 24px 20px}.tr-panel-heading h2{font-size:16px;font-weight:550;letter-spacing:-.4px}.tr-panel-heading p{font-size:10px;color:#8a9781;margin-top:5px}.tr-panel-heading>a{display:flex;align-items:center;gap:6px;font-size:10px;color:#738b63;white-space:nowrap}.tr-panel-body{padding:0 24px 24px}.tr-panel+.tr-panel{margin-top:22px}.tr-grid-two{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:22px;align-items:start}.tr-grid-two>.tr-panel+.tr-panel{margin-top:0}.tr-grid-equal{display:grid;grid-template-columns:1fr 1fr;gap:20px}.tr-grid-equal>.tr-panel+.tr-panel{margin-top:0}.tr-section-space{margin-top:24px}.tr-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0 26px}.tr-stat{display:flex;align-items:center;gap:13px;padding:19px;background:#fff;border:1px solid var(--tr-line);border-radius:13px}.tr-stat>span{display:grid;place-items:center;width:40px;height:42px;border-radius:11px;color:#829e69;background:#eff4e7;flex-shrink:0}.tr-stat:nth-child(2)>span{background:#f0edf7;color:#9d8ab5}.tr-stat:nth-child(3)>span{background:#eef3f3;color:#80a0a3}.tr-stat:nth-child(4)>span{background:#f6f1e6;color:#b09a64}.tr-stat strong{font-size:24px;font-weight:500;letter-spacing:-.9px;display:block}.tr-stat small{display:block;font-size:10px;margin-top:5px;color:#8b9782}
-.tr-welcome{display:grid;grid-template-columns:minmax(0,1fr) 220px;min-height:215px;padding:27px 30px;background:#eaf0df;border:1px solid #e1e8d6;border-radius:17px;overflow:hidden;position:relative}.tr-welcome h2{font-size:27px;max-width:420px;font-weight:500;line-height:1.3;letter-spacing:-1px;margin:12px 0 9px;color:#3b5a37}.tr-welcome p{font-size:11px;max-width:370px;color:#83946f}.tr-welcome .button{margin-top:20px;font-size:10px}.tr-welcome-art{display:grid;place-items:center;position:relative}.tr-welcome-art>svg{width:220px;height:190px}.tr-welcome-art>span{position:absolute;bottom:9px;left:29px;display:flex;align-items:center;gap:7px;font-size:8px;color:#7e936a;background:#f9fcf1e0;border:1px solid #fff;border-radius:20px;padding:7px 11px}
-.tr-schedule-list{padding:0 23px 7px}.tr-schedule-row{display:grid;grid-template-columns:63px 1fr auto;gap:15px;align-items:center;padding:16px 0;border-top:1px solid #edf0e8}.tr-schedule-time{font-size:12px;line-height:1.5;color:#718467}.tr-schedule-time small{display:block;font-size:9px;color:#a1aa95;margin-top:2px}.tr-schedule-detail{border-left:3px solid #a3bb86;padding-left:15px}.tr-schedule-detail.lilac{border-color:#b2a1c5}.tr-schedule-detail.sand{border-color:#c4b383}.tr-schedule-detail strong{font-size:12px;font-weight:550}.tr-schedule-detail p{font-size:10px;color:#8a977f;margin-top:5px}.tr-schedule-row>a{display:grid;place-items:center;width:32px;height:32px;border:1px solid #e5ebde;border-radius:9px;color:#7d946a;background:#fafcf7}.tr-break{display:flex;align-items:center;gap:10px;margin:2px 24px 10px;color:#9aa68d;font-size:9px}.tr-break:before,.tr-break:after{content:'';height:1px;background:#edf0e7;flex:1}
-.tr-task-list{padding:0 23px 6px}.tr-task-item{display:flex;gap:12px;align-items:center;padding:16px 0;border-top:1px solid #edf0e7}.tr-task-item>a{min-width:0;flex:1}.tr-task-item strong{display:block;font-size:11px;font-weight:550;line-height:1.7}.tr-task-item p{font-size:10px;color:#8e9c83;margin-top:4px}.tr-task-item>svg{color:#95a282}.tr-task-icon{display:grid;place-items:center;width:34px;height:36px;border-radius:10px;background:#f1f4e9;color:#8ba173;flex-shrink:0}.tr-check-task{width:19px;height:19px;flex-shrink:0;accent-color:#547d57}.tr-task-item.is-done strong{text-decoration:line-through;color:#96a18c}.tr-mini-notice{margin:0 23px 22px;padding:14px 15px;border-radius:10px;background:#f8f7ef;border:1px solid #eeeddf;display:flex;gap:10px;color:#a89a66}.tr-mini-notice strong{display:block;font-size:10px;color:#8d8257}.tr-mini-notice p{font-size:10px;line-height:1.8;color:#a39873;margin-top:3px}
-.tr-class-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.tr-class-card{padding:23px;background:#fff;border:1px solid var(--tr-line);border-radius:15px;min-width:0}.tr-class-card-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.tr-class-symbol{width:43px;height:45px;display:grid;place-items:center;background:#edf3e2;border-radius:12px;color:#89a46f}.tr-class-symbol.lilac{background:#f0edf7;color:#a190b7}.tr-class-symbol.sand{background:#f5f0e4;color:#b7a26c}.tr-class-card h2{font-size:21px;letter-spacing:-.6px;margin:20px 0 6px;font-weight:550}.tr-class-card>p{font-size:11px;color:#8e9c83}.tr-class-meta{display:flex;justify-content:space-between;gap:10px;margin:22px 0 15px;font-size:10px;color:#8b9980}.tr-class-meta strong{font-size:12px;font-weight:550;color:#657e55}.tr-progress{height:5px;border-radius:6px;background:#edf1e7;overflow:hidden}.tr-progress>span{height:100%;display:block;background:#9db784;border-radius:6px;transition:width 250ms}.tr-class-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;padding-top:17px;border-top:1px solid #edf0e6}.tr-class-actions>button,.tr-class-actions>a{border:0;background:none;padding:6px 0;font-size:10px;color:#6f895d;display:flex;align-items:center;gap:7px;min-height:32px}.tr-class-actions>a{color:#477446;font-weight:550}.tr-person-list{padding:0 23px 14px}.tr-person-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #edf0e8}.tr-person-row>div{min-width:0;flex:1}.tr-person-row strong{font-size:12px;font-weight:550;display:block;line-height:1.6}.tr-person-row small{font-size:10px;display:block;margin-top:3px;color:#8f9b84}.tr-person-row>button{font-size:11px;min-height:34px}.tr-class-detail-summary{display:flex;align-items:center;gap:14px;padding:15px;background:#f1f5e9;border-radius:11px;margin:18px 0}.tr-class-detail-summary p{font-size:11px;color:#849776}.tr-class-detail-summary strong{display:block;margin-bottom:4px;font-size:14px}
-.tr-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap}.tr-toolbar-group{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.tr-search{display:flex;align-items:center;gap:9px;min-height:41px;min-width:0;background:#fff;border:1px solid #e0e7d9;border-radius:10px;padding:10px 12px;color:#93a183}.tr-search input{padding:0;border:0;outline:none;background:none;min-width:0;width:100%;font-size:11px;color:#486446}.tr-search:focus-within{border-color:#92ad7c;box-shadow:0 0 0 3px #adc49b15}.tr-search input::placeholder{color:#9ba58e}.tr-select{display:flex;align-items:center;gap:9px;font-size:10px;color:#8b9980}.tr-select select,.tr-date-control input{min-height:40px;background:#fff;border:1px solid #dfe6d8;border-radius:9px;padding:9px 27px 9px 11px;font-size:11px;max-width:100%;color:#57734c}.tr-select>span{white-space:nowrap}.tr-date-control{display:flex;align-items:center;gap:8px;font-size:10px;color:#8b9980}.tr-date-control input{padding-right:10px}.tr-segments{display:flex;gap:4px;padding:4px;background:#eaf0e3;border:1px solid #e1e8d8;border-radius:10px;max-width:100%;overflow:auto;scrollbar-width:none}.tr-segments button{border:0;background:none;padding:8px 12px;min-height:33px;border-radius:7px;font-size:10px;color:#869678;white-space:nowrap}.tr-segments button[aria-pressed=true]{background:#fff;color:#527344;box-shadow:0 2px 5px #3d59370b}.tr-result-count{color:#92a083;font-size:10px}
-.tr-notice{display:flex;align-items:flex-start;gap:9px;padding:14px 16px;background:#f0f5e8;border:1px solid #e3ead7;border-radius:10px;font-size:11px;line-height:1.8;color:#789263}.tr-notice.sand{background:#faf4e7;border-color:#eee2c5;color:#a98b4a}.tr-notice p{font-size:11px;line-height:1.8}.tr-notice>svg{margin-top:1px}.tr-empty{padding:46px 22px;text-align:center;display:flex;align-items:center;flex-direction:column}.tr-empty>span{display:grid;place-items:center;width:49px;height:50px;border-radius:14px;background:#f0f5e8;color:#9ab483;margin-bottom:16px}.tr-empty h3{font-size:15px;font-weight:550;color:#6d865b}.tr-empty p{font-size:11px;line-height:1.8;color:#8e9e81;max-width:340px;margin-top:7px}.tr-empty>.button{margin-top:20px}.tr-error{padding:11px 13px;border:1px solid #efd8c9;border-radius:9px;background:#fff6ee;color:#a5704f;font-size:12px;line-height:1.7}
-.tr-attendance-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:20px 0}.tr-attendance-summary>div{padding:15px 19px;background:#fff;border:1px solid var(--tr-line);border-radius:12px}.tr-attendance-summary strong{font-size:24px;font-weight:500;color:#5e7d50;display:block}.tr-attendance-summary small{font-size:10px;display:block;margin-top:4px;color:#96a185}.tr-attendance-summary>div:last-child{background:#f4f0e4;border-color:#e9e2cf}.tr-attendance-summary>div:last-child strong{color:#ac9456}.tr-register-heading{display:flex;align-items:center;gap:15px;justify-content:space-between;padding:19px 22px;border-bottom:1px solid #e7ecdf}.tr-register-heading h2{font-size:16px}.tr-register-heading p{font-size:10px;color:#95a185;margin-top:5px}.tr-attendance-row{display:grid;grid-template-columns:minmax(180px,1fr) auto 155px;align-items:center;gap:18px;padding:15px 22px;border-bottom:1px solid #edf0e7}.tr-attendance-person{display:flex;align-items:center;gap:10px;min-width:0}.tr-roll{width:20px;color:#a0ac93;font-size:9px}.tr-attendance-person strong{font-size:12px;font-weight:550}.tr-attendance-person small{font-size:9px;color:#95a185;display:block;margin-top:4px}.tr-attendance-status{display:flex;align-items:center;gap:4px}.tr-attendance-status>button{width:35px;height:35px;border:1px solid #e5e9de;border-radius:8px;background:#fafbf7;font-size:10px;color:#96a185}.tr-attendance-status>button[aria-pressed=true]{color:#4f7944;background:#e7f0db;border-color:#bad09f}.tr-attendance-status>button.is-absent[aria-pressed=true]{background:#faece4;color:#b1795c;border-color:#e8c7b3}.tr-attendance-status>button.is-late[aria-pressed=true]{background:#f7f1df;color:#a28b4b;border-color:#e4d29e}.tr-attendance-status select{max-width:79px;height:35px;border:1px solid #e4e8db;border-radius:8px;background:white;font-size:9px;color:#8b9d7b;padding:5px}.tr-row-note{width:100%;border:1px solid #e8ecdf;border-radius:8px;background:#fcfdf9;font-size:10px;min-height:35px;padding:8px 10px;color:#7b9068}.tr-row-note::placeholder{color:#adb69f}.tr-register-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:18px 22px;background:#fbfcf8}.tr-register-footer>span{color:#95a584;font-size:10px}.tr-register-footer>div{display:flex;gap:8px}.tr-review-totals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:21px 0}.tr-review-totals>div{padding:17px;background:#f4f7ed;border:1px solid #e5ecda;border-radius:11px;text-align:center}.tr-review-totals strong{display:block;font-size:24px;color:#698651;font-weight:500}.tr-review-totals span{font-size:10px;display:block;margin-top:5px;color:#8e9f7c}.tr-attendance-exceptions{margin:18px 0}.tr-attendance-exceptions p{padding:10px 0;border-bottom:1px solid #e7ecdf;font-size:11px;display:flex;justify-content:space-between;gap:12px}.tr-attendance-exceptions small{display:block;margin-top:4px;font-size:10px}
-.tr-table-scroll{max-width:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:#c9d7bb transparent}.teacher-app .tr-table,.teacher-dialog .tr-table{width:100%;min-width:650px;border-collapse:collapse;font-size:12px}.teacher-app .tr-table th,.teacher-dialog .tr-table th{font-size:9px;letter-spacing:.7px;font-weight:550;text-align:left;background:#fafbf6;color:#8d9b7e;padding:13px 20px;border-top:1px solid #e8ecdf;border-bottom:1px solid #e8ecdf;white-space:nowrap}.teacher-app .tr-table td,.teacher-dialog .tr-table td{padding:14px 20px;border-bottom:1px solid #edf0e6;font-size:11px;color:#728865}.tr-table td strong{font-size:11px;display:block;font-weight:550;color:#58734c}.tr-table td small{display:block;margin-top:4px;color:#98a58b;font-size:9px}.tr-table td input,.tr-table td select{min-height:36px;border:1px solid #e0e7d7;border-radius:8px;padding:7px 9px;background:#fcfdf9;font-size:11px;max-width:160px}.tr-table td input[type=number]{width:75px}.tr-table td .tr-invalid{border-color:#ca866d;background:#fff8f4}.tr-table tr:last-child td{border-bottom:0}.tr-table button.text-button{font-size:10px}.tr-table tr.tr-missing td{background:#fcfaf2}.tr-moderation-steps{display:flex;gap:7px;align-items:center;margin:18px 0 22px;flex-wrap:wrap}.tr-moderation-steps>span{font-size:9px;color:#a1ac94;border:1px solid #e2e7d9;background:#f2f4ec;padding:7px 10px;border-radius:7px}.tr-moderation-steps>span.is-current{color:#5e804d;background:#e9f1df;border-color:#c9dab6}.tr-marks-summary{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px 22px;background:#f8faf3;font-size:10px;color:#8da07a}.tr-assessment-scheme{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}.tr-assessment-scheme p{font-size:11px;color:#8c9c7d}.tr-grade-key{display:flex;gap:14px;color:#a3ad95;font-size:9px}
-.tr-timetable{min-width:760px;display:grid;grid-template-columns:80px repeat(5,minmax(120px,1fr))}.tr-timetable>div{padding:13px;border-right:1px solid #e9eddf;border-bottom:1px solid #e9eddf;min-height:91px}.tr-timetable .tr-timetable-head{min-height:61px;background:#fafbf5;font-size:10px;color:#869a73;line-height:1.8}.tr-timetable .tr-timetable-head strong{display:block;font-size:16px;font-weight:500;color:#567447}.tr-timetable .tr-timetable-time{font-size:11px;line-height:1.7;color:#81936e;background:#fdfdf9}.tr-timetable .tr-timetable-time small{display:block;font-size:9px;color:#a6b198}.tr-timetable-slot{display:block;text-align:left;border:1px solid #e0e8d3;border-radius:9px;background:#f0f5e7;padding:11px 10px;width:100%;height:100%;color:#76945f;font-size:9px;transition:background-color 150ms,translate 150ms}.tr-timetable-slot strong{display:block;color:#5c7b48;font-size:11px;font-weight:550;margin-bottom:5px}.tr-timetable-slot.lilac{background:#f2eef8;border-color:#e5ddf0;color:#a08ab8}.tr-timetable-slot.lilac strong{color:#8c74a5}.tr-timetable-slot.sand{background:#f9f4e6;border-color:#ede5cd;color:#b49b5d}.tr-timetable-slot.sand strong{color:#a78f54}.tr-timetable-slot:hover{translate:0 -2px;filter:brightness(.985)}.tr-planning-slot{font-size:9px;color:#a8b29a;display:grid;place-items:center;min-height:58px}.tr-week-switch{display:flex;align-items:center;gap:13px;min-height:40px;font-size:11px;color:#7f926d}.tr-week-switch>button{width:32px;height:32px;background:#fff;border:1px solid #e1e8d8;border-radius:8px;display:grid;place-items:center;color:#8da477}.tr-week-switch>button:first-child svg{rotate:180deg}.tr-cover{padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid #e7ecde;background:#fbfcf7}.tr-cover strong{font-size:11px;font-weight:550;display:block}.tr-cover p{font-size:10px;color:#93a381;margin-top:5px}.tr-cover>div:last-child{display:flex;gap:8px;flex-shrink:0}.tr-day-tabs{display:none}
-.tr-learning-tabs{display:flex;align-items:center;gap:5px;padding:5px;background:#ebf0e3;border:1px solid #e1e8d5;border-radius:10px;width:fit-content;margin-bottom:24px}.tr-learning-tabs button{min-height:36px;border:0;background:none;border-radius:7px;padding:8px 16px;font-size:11px;color:#8c9b7a}.tr-learning-tabs button[aria-pressed=true]{background:white;color:#5c7c4a;box-shadow:0 2px 3px #3c572d09}.tr-lesson-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.tr-lesson-card{min-width:0;border:1px solid var(--tr-line);background:#fff;border-radius:14px;padding:22px;display:flex;flex-direction:column}.tr-lesson-card>.between{font-size:10px;color:#9aaa8b}.tr-lesson-card h2{font-size:18px;font-weight:550;letter-spacing:-.5px;margin:18px 0 9px}.tr-lesson-card>p{font-size:11px;line-height:1.9;color:#8b9e7a;flex:1}.tr-lesson-meta{margin-top:20px;display:flex;align-items:center;gap:8px;font-size:10px;color:#9ba98d}.tr-lesson-card>footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;padding-top:15px;border-top:1px solid #eaf0e0}.tr-lesson-card>footer button{font-size:10px}.tr-resource{display:flex;align-items:center;gap:14px;padding:17px 23px;border-top:1px solid #edf0e6}.tr-resource>span{width:38px;height:40px;border:1px solid #e6ecdc;border-radius:10px;color:#93aa7c;background:#f3f6ec;display:grid;place-items:center}.tr-resource>div{flex:1;min-width:0}.tr-resource strong{font-size:12px;display:block;font-weight:550}.tr-resource p{font-size:10px;color:#98a68a;margin-top:5px}
-.tr-assignment-list{display:grid;gap:15px}.tr-assignment-card{background:white;border:1px solid var(--tr-line);border-radius:14px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) 170px auto;gap:25px;align-items:center}.tr-assignment-card h2{font-size:16px;margin:12px 0 7px;font-weight:550;letter-spacing:-.4px}.tr-assignment-card p{font-size:10px;color:#95a387}.tr-assignment-progress>div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:10px;color:#8fa17c;margin-bottom:9px}.tr-assignment-progress small{font-size:9px;color:#a1ad92;display:block;margin-top:7px}.tr-assignment-actions{display:flex;gap:8px}.tr-assignment-actions button{min-height:35px}.tr-submission-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;margin-top:22px}.tr-submission-people{max-height:410px;overflow:auto;border:1px solid #e4eadc;border-radius:11px;scrollbar-width:thin}.tr-submission-people button{display:block;text-align:left;width:100%;background:#fff;border:0;border-bottom:1px solid #ecf0e4;padding:13px 12px;font-size:11px;color:#7d906d}.tr-submission-people button[aria-pressed=true]{background:#edf3e3;color:#5a7a44}.tr-submission-people button small{display:block;margin-top:5px;font-size:9px}.tr-submission-work{border:1px solid #e4eadb;border-radius:11px;padding:18px;min-width:0}.tr-submission-work h3{font-size:15px}.tr-submission-work>p{font-size:12px;line-height:1.9;color:#879978;margin:14px 0 20px}.tr-submission-work .tr-form-grid{gap:13px}.tr-feedback-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:16px}.tr-submission-work .tr-notice{margin-top:16px}.tr-submission-work .tr-notice p{font-size:10px}
-.tr-inbox-grid{display:grid;grid-template-columns:310px minmax(0,1fr);min-height:470px}.tr-message-list{border-right:1px solid #e5eadb;min-width:0;padding:10px}.tr-message-item{width:100%;display:flex;text-align:left;align-items:flex-start;gap:10px;border:1px solid transparent;border-radius:10px;background:none;padding:16px 11px;margin-bottom:4px}.tr-message-item[aria-pressed=true]{background:#f0f5e7;border-color:#e5edd9}.tr-message-item>div{min-width:0;flex:1}.tr-message-item strong{font-size:11px;font-weight:550;display:flex;justify-content:space-between;gap:10px}.tr-message-item strong i{width:5px;height:5px;background:#8ca86f;border-radius:50%;margin-top:5px;flex-shrink:0}.tr-message-item p{font-size:10px;color:#8a9c78;line-height:1.7;margin-top:4px}.tr-message-item small{font-size:8px;color:#a3b193;display:block;margin-top:6px}.tr-conversation{padding:26px;min-width:0}.tr-conversation-heading{display:flex;align-items:center;gap:12px;border-bottom:1px solid #ebefdf;padding-bottom:19px;margin-bottom:20px}.tr-conversation-heading h2{font-size:15px;font-weight:550}.tr-conversation-heading p{font-size:10px;color:#9bac8b;margin-top:6px}.tr-message-bubble{padding:17px 18px;background:#f5f7ef;border:1px solid #eaf0df;border-radius:1px 13px 13px 13px;color:#7b906c;font-size:12px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}.tr-message-bubble.reply{margin:16px 0 0 35px;border-radius:13px 1px 13px 13px;background:#eaf1df;border-color:#dfe9d3;color:#6c865b}.tr-message-bubble small{display:block;font-size:9px;color:#93a780;margin-top:7px}.tr-reply-form{margin-top:27px}.tr-reply-form textarea{min-height:100px}.tr-message-preview{margin:20px 0;padding:18px;background:#f4f7ed;border:1px solid #e3ebd7;border-radius:11px}.tr-message-preview strong{font-size:12px;display:block;margin-bottom:8px}.tr-message-preview p{font-size:12px;color:#8a9e78;white-space:pre-wrap}.tr-meeting-card{display:flex;align-items:center;gap:18px;padding:23px;border-top:1px solid #e9eddf}.tr-meeting-card>div:nth-child(2){flex:1}.tr-meeting-date{width:46px;padding:7px;border:1px solid #e3e9d8;border-radius:10px;text-align:center;color:#8ba573;flex-shrink:0}.tr-meeting-date strong{display:block;font-size:20px;font-weight:500}.tr-meeting-date span{font-size:8px;letter-spacing:1px;text-transform:uppercase}.tr-meeting-card h3{font-size:12px}.tr-meeting-card p{font-size:10px;color:#95a686;margin-top:5px}
-.teacher-dialog{max-width:min(760px,calc(100vw - 32px))!important}.teacher-dialog.wide{max-width:min(1000px,calc(100vw - 32px))!important}.teacher-dialog .modal-head{margin-bottom:23px;padding-bottom:20px}.teacher-dialog .modal-head h2{font-size:24px!important}.teacher-dialog .modal-head .eyebrow{font-size:8px!important}.tr-form{display:grid;gap:18px}.tr-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}.tr-field{display:flex;flex-direction:column;gap:9px;min-width:0;font-size:11px;color:#7c936b}.tr-field>input,.tr-field>select,.tr-field>textarea,.tr-reply-form textarea{width:100%;min-height:42px;background:#fff;border:1px solid #dfe7d6;border-radius:9px;padding:11px 12px;font-size:12px;color:#5e7c4e;outline-offset:2px;max-width:100%}.tr-field>textarea,.tr-reply-form textarea{min-height:93px;resize:vertical;line-height:1.8}.tr-field small{color:#a1af91;font-size:9px;line-height:1.7}.tr-field.is-full{grid-column:1/-1}.tr-form-help{color:#99a78b;font-size:10px;line-height:1.9;margin-top:15px}.tr-dialog-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:23px;padding-top:20px;border-top:1px solid #e4eadb;flex-wrap:wrap}.tr-dialog-actions .tr-form-help{margin:0 auto 0 0}.tr-profile-summary{display:flex;align-items:center;gap:15px;margin:27px 0}.tr-profile-summary .tr-avatar{width:59px;height:60px;border-radius:18px;font-size:21px}.tr-profile-summary h3{font-size:20px;letter-spacing:-.7px}.tr-profile-summary p{font-size:11px;color:#96a887;margin-top:5px}.tr-profile-details{border:1px solid #e3ead8;border-radius:12px;padding:8px 20px;background:#fff}.tr-profile-details>span{display:block;font-size:10px;color:#9aab89;padding:15px 0}.tr-profile-details>span+span{border-top:1px solid #e8eddf}.tr-profile-details strong{font-size:12px;color:#6c875b;font-weight:500;display:block;margin-top:7px;overflow-wrap:anywhere}.tr-search-results{margin-top:16px}.tr-search-results>a{display:flex;align-items:center;gap:14px;padding:16px 12px;border-bottom:1px solid #e8eddf;font-size:13px;border-radius:8px}.tr-search-results>a:hover{background:#edf4e3}.tr-search-results>a>span{flex:1}.tr-search-results small{display:block;font-size:10px;margin-top:5px}.tr-leave-balance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}.tr-leave-balance>div{padding:20px;background:#fff;border:1px solid var(--tr-line);border-radius:13px}.tr-leave-balance strong{font-size:27px;font-weight:500;display:block;color:#73905e}.tr-leave-balance span{font-size:10px;display:block;margin-top:7px;color:#93a381}.tr-leave-balance small{font-size:9px;display:block;color:#a8b59a;margin-top:6px}.tr-leave-request{display:flex;align-items:center;gap:16px;padding:18px 23px;border-top:1px solid #eaf0df}.tr-leave-request>div{flex:1;min-width:0}.tr-leave-request strong{font-size:12px;font-weight:550}.tr-leave-request p{font-size:10px;color:#95a783;margin-top:5px}.tr-leave-request>button{font-size:10px}.tr-notice-card{padding:22px 24px;border-top:1px solid #e9eedf}.tr-notice-card h3{font-size:14px;margin:13px 0 8px}.tr-notice-card p{font-size:11px;color:#91a080;line-height:1.9}.tr-notice-card small{display:block;margin-top:14px;font-size:9px;color:#a0b08d}
-.tr-footer{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:4px 36px 22px;max-width:1400px;margin:auto;font-size:8px;color:#99a68e}.tr-footer>span:first-child{display:flex;align-items:center;gap:7px}.tr-footer i{width:2px;height:2px;background:#9cae8e;border-radius:50%}.tr-bottom-nav{display:none}.tr-toast{position:fixed;left:calc(50% + 122px);bottom:25px;translate:-50% 12px;opacity:0;pointer-events:none;z-index:100;display:flex;align-items:center;gap:9px;max-width:min(550px,calc(100vw - 36px));background:#294c3d;color:#f4f7ef;border:1px solid #688760;border-radius:11px;padding:13px 17px;font-size:12px;line-height:1.7;transition:opacity 200ms,translate 200ms;box-shadow:0 8px 30px #20432e1a}.tr-toast.is-visible{opacity:1;translate:-50% 0}.tr-loading{display:flex;align-items:center;gap:12px;min-height:140px;color:var(--muted)}.tr-loading p{font-size:12px}
-.tr-page-heading p,.tr-welcome p,.tr-panel-heading p,.tr-class-card>p,.tr-task-item p,.tr-schedule-detail p,.tr-lesson-card>p,.tr-assignment-card p,.tr-resource p,.tr-conversation-heading p,.tr-notice-card p{color:#6f7f65}
-.tr-panel-heading p,.tr-class-card>p,.tr-task-item p,.tr-schedule-detail p,.tr-resource p{font-size:11px}
-.tr-panel-heading h2{font-size:17px}.tr-navigation a{font-size:13px}.tr-person-row small,.tr-class-meta,.tr-assignment-progress small,.tr-assignment-progress>div:first-child,.tr-result-count{color:#7c8c70}.tr-welcome-art>span svg{width:11px;height:11px}
-@keyframes teacher-view-in{from{opacity:.76;translate:0 4px}to{opacity:1;translate:0 0}}
-@media(min-width:1700px){.tr-topbar{padding-inline:48px}.teacher-app .tr-main,.tr-context{padding-inline:44px}.tr-class-card{padding:27px}}
-@media(max-width:1220px){.teacher-app{grid-template-columns:216px minmax(0,1fr)}.tr-sidebar{padding-inline:12px}.tr-topbar{padding-inline:24px}.teacher-app .tr-main{padding-inline:24px}.tr-context,.tr-footer{padding-inline:24px}.tr-topbar-actions{gap:10px}.tr-class-grid{gap:13px}.tr-class-card{padding:19px}.tr-grid-two{grid-template-columns:minmax(0,1.3fr) minmax(260px,1fr);gap:17px}.tr-welcome{grid-template-columns:1fr 155px;padding:24px}.tr-welcome-art>svg{width:180px}.tr-welcome-art>span{left:0}.tr-stat{padding:16px 13px;gap:10px}.tr-stat small{font-size:9px}.tr-stat>span{width:33px;height:36px}.tr-attendance-row{grid-template-columns:minmax(140px,1fr) auto;gap:12px}.tr-row-note{grid-column:1/-1}.tr-assignment-card{grid-template-columns:minmax(0,1fr) 140px;gap:20px}.tr-assignment-actions{grid-column:1/-1;border-top:1px solid #edf0e5;padding-top:15px;justify-content:flex-end}.tr-inbox-grid{grid-template-columns:260px minmax(0,1fr)}.tr-toast{left:calc(50% + 108px)}}
-@media(max-width:980px){.teacher-app{grid-template-columns:190px minmax(0,1fr)}.tr-sidebar{padding-inline:9px}.tr-sidebar .academy-brand strong{font-size:21px}.tr-sidebar .academy-brand svg{width:29px}.tr-school{padding:10px 7px;gap:7px}.tr-school strong{font-size:10px}.tr-school small{font-size:8px}.tr-navigation a{padding-inline:11px;font-size:11px;gap:9px}.tr-navigation>div>p{font-size:7px}.tr-topbar{padding-inline:20px}.tr-topbar-actions{gap:6px}.tr-search-trigger>span,.tr-search-trigger>kbd{display:none}.tr-search-trigger{padding:8px;border:0;background:none}.tr-breadcrumb{font-size:10px;gap:7px}.tr-grid-two{grid-template-columns:1fr}.tr-grid-two>.tr-panel+.tr-panel{margin-top:0}.tr-class-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tr-stat-grid{grid-template-columns:repeat(2,1fr)}.tr-class-grid>.tr-class-card:last-child{grid-column:auto}.tr-welcome{grid-template-columns:1fr 190px}.tr-welcome-art>svg{width:210px}.tr-grid-equal{grid-template-columns:1fr}.tr-inbox-grid{grid-template-columns:1fr;min-height:0}.tr-message-list{display:flex;overflow:auto;border-right:0;border-bottom:1px solid #e5eadb;scrollbar-width:thin}.tr-message-item{min-width:230px}.tr-message-item>div{flex:1}.tr-lesson-grid{gap:14px}.tr-lesson-card{padding:18px}.tr-toast{left:calc(50% + 95px)}.tr-submission-layout{grid-template-columns:180px 1fr;gap:14px}}
-@media(max-width:760px){.teacher-app{display:block}.tr-sidebar{display:none}.tr-topbar{min-height:68px;padding:14px 19px;position:sticky;top:0;z-index:20;background:#fafbf7f5;border-bottom-color:#e7ecdf}.tr-menu-button{display:inline-flex;width:32px;height:32px;flex-shrink:0}.tr-breadcrumb{flex:1}.tr-breadcrumb>span,.tr-breadcrumb>svg{display:none}.tr-breadcrumb>strong{font-size:13px;color:#607d50;font-weight:550}.tr-topbar-actions{gap:9px}.tr-topbar-actions>.tr-badge{font-size:8px;padding:4px 6px}.tr-topbar-avatar .tr-avatar{width:31px;height:32px;font-size:9px}.tr-notification{width:29px;height:31px}.tr-search-trigger{padding:6px}.tr-context{padding:18px 20px 0;font-size:8px}.tr-context-campus{display:none}.teacher-app .tr-main{padding:25px 20px 24px;min-height:calc(100dvh - 188px)}.teacher-app h1{font-size:28px;letter-spacing:-1px;margin-top:10px}.tr-eyebrow{font-size:7px}.tr-page-heading{margin-bottom:24px;align-items:flex-start;gap:16px}.tr-page-heading p{font-size:11px}.tr-heading-actions>.button{font-size:10px;padding:9px 11px;min-height:38px}.tr-heading-actions{padding-top:25px}.tr-footer{padding:0 20px 100px;font-size:8px}.tr-footer>span:first-child{display:none}.tr-bottom-nav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:25;background:#fbfcf8f5;border-top:1px solid #e2e9d9;padding:9px 12px calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(10px)}.tr-bottom-nav>a{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:44px;color:#9bab8d;font-size:9px;justify-content:center;border-radius:10px}.tr-bottom-nav>a[aria-current=page]{background:#edf2e4;color:#61834c}.tr-preview-note{display:none}.tr-toast{left:50%;bottom:88px;font-size:11px}.tr-stat{padding:16px}.tr-stat small{font-size:10px}.tr-welcome{padding:24px;grid-template-columns:1fr 160px}.tr-welcome-art>svg{width:185px}.tr-welcome-art>span{font-size:7px;left:-8px;bottom:15px}.tr-welcome h2{font-size:25px}.tr-class-grid{gap:14px}.tr-class-card{padding:20px}.tr-class-card h2{font-size:20px}.tr-class-actions{flex-wrap:wrap}.tr-panel-heading{padding:20px}.tr-panel-heading h2{font-size:15px}.tr-panel-heading p{font-size:10px}.tr-toolbar{align-items:stretch}.tr-select{flex-wrap:wrap;gap:7px}.tr-select>select{max-width:100%;min-width:0}.tr-toolbar-group{gap:10px}.tr-toolbar>.tr-search{flex:1;min-width:180px}.tr-select select,.tr-date-control input,.tr-search input,.teacher-dialog :is(input,select,textarea),.teacher-app .tr-field :is(input,select,textarea),.tr-reply-form textarea,.tr-table td input,.tr-table td select,.tr-row-note{font-size:16px}.tr-date-control{flex-wrap:wrap}.tr-register-heading{padding:17px}.tr-register-heading h2{font-size:14px}.tr-register-heading p{font-size:9px}.tr-attendance-row{padding:16px 18px;grid-template-columns:1fr}.tr-attendance-person{grid-column:1/-1}.tr-attendance-person strong{font-size:13px}.tr-attendance-status{padding-left:30px;gap:6px}.tr-attendance-status>button{width:44px;height:42px;font-size:12px;border-radius:9px}.tr-attendance-status select{height:42px;font-size:13px;max-width:none;width:auto;flex:1;min-width:0;padding:6px}.tr-row-note{font-size:14px;padding:9px 11px}.tr-register-footer{align-items:stretch;flex-direction:column;padding:18px}.tr-register-footer>div{justify-content:flex-end}.tr-attendance-summary{gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}.tr-attendance-summary>div{padding:13px}.tr-attendance-summary strong{font-size:22px}.tr-attendance-summary small{font-size:9px}.tr-day-tabs{display:flex;margin-bottom:17px}.tr-mobile-timetable .tr-timetable{display:none}.tr-cover{flex-direction:column;align-items:stretch}.tr-cover>div:last-child{justify-content:flex-end}.tr-lesson-grid{grid-template-columns:1fr}.tr-lesson-card{padding:22px}.tr-lesson-card h2{font-size:19px}.tr-lesson-card>p{font-size:12px}.tr-assignment-card{grid-template-columns:1fr;padding:20px;gap:20px}.tr-assignment-card h2{font-size:17px}.tr-assignment-card p{font-size:11px}.tr-assignment-progress{max-width:none}.tr-assignment-actions{grid-column:auto}.tr-assignment-actions button{font-size:11px;min-height:40px}.tr-learning-tabs{max-width:100%;overflow:auto}.tr-learning-tabs button{font-size:12px;min-height:39px}.tr-submission-layout{grid-template-columns:1fr}.tr-submission-people{max-height:145px}.tr-submission-people button{font-size:12px}.tr-submission-work{padding:16px}.tr-form-grid{grid-template-columns:1fr}.tr-field{font-size:12px}.tr-profile-summary h3{font-size:19px}.tr-profile-summary .tr-avatar{width:51px;height:53px;font-size:18px}.tr-conversation{padding:22px 19px}.tr-conversation-heading h2{font-size:15px}.tr-message-bubble{font-size:13px}.tr-message-item{min-width:245px}.tr-message-item strong{font-size:12px}.tr-message-item p{font-size:11px}.tr-leave-balance{gap:10px}.tr-leave-balance>div{padding:16px 13px}.tr-leave-balance strong{font-size:25px}.tr-leave-request{padding:18px;flex-wrap:wrap}.tr-storage-error{margin-inline:20px}.tr-marks-summary{flex-wrap:wrap;gap:8px}.teacher-dialog .tr-navigation{padding:0 4px}.teacher-dialog .tr-navigation a{min-height:44px;font-size:13px}.teacher-dialog .tr-navigation>div>p{font-size:8px}}
-@media(min-width:761px){.tr-mobile-day-schedule{display:none}}
-@media(max-width:470px){.tr-welcome{grid-template-columns:1fr;min-height:210px;padding:25px}.tr-welcome-art{display:none}.tr-welcome h2{font-size:26px;max-width:260px}.tr-welcome p{font-size:11px;max-width:250px}.tr-class-grid{grid-template-columns:1fr}.tr-class-card{padding:23px}.tr-class-actions{flex-wrap:nowrap}.tr-page-heading{flex-direction:column;gap:16px}.tr-heading-actions{padding-top:0;width:100%;justify-content:flex-end}.tr-heading-actions:empty{display:none}.tr-stat{padding:15px 12px;gap:9px}.tr-stat>span{width:34px;height:36px}.tr-stat strong{font-size:23px}.tr-stat small{font-size:9px}.tr-panel-heading{gap:10px;align-items:flex-start}.tr-panel-heading>a{font-size:9px;padding-top:3px}.tr-schedule-list{padding-inline:18px}.tr-schedule-row{grid-template-columns:52px 1fr auto;gap:10px}.tr-schedule-detail{padding-left:11px}.tr-schedule-detail strong{font-size:11px}.tr-schedule-detail p{font-size:9px}.tr-schedule-time{font-size:11px}.tr-toolbar-group>.tr-select{width:100%}.tr-toolbar-group>.tr-select select{width:100%}.tr-toolbar-group>.tr-select span{width:100%}.tr-toolbar-group{width:100%}.tr-date-control{flex:1;min-width:0}.tr-date-control input{width:100%;font-size:14px}.tr-date-control>span{width:100%}.tr-segments button{padding-inline:10px}.tr-register-heading{flex-wrap:wrap}.tr-register-heading .button{margin-left:auto;font-size:10px}.tr-attendance-status{padding-left:0;gap:5px}.tr-attendance-status>button{width:43px;height:43px}.tr-leave-balance span{font-size:9px}.tr-leave-balance small{font-size:8px}.tr-leave-balance>div{padding:15px 10px}.tr-bottom-nav{padding-inline:8px}.tr-dialog-actions>.button{flex:1}.tr-dialog-actions>.tr-form-help{width:100%;text-align:center}.tr-resource{padding:16px;gap:10px}.tr-resource strong{font-size:11px}.tr-resource .button{padding:8px;min-width:35px;font-size:10px}.tr-meeting-card{padding:18px;gap:13px;flex-wrap:wrap}.tr-meeting-card>.tr-badge{margin-left:60px}.tr-moderation-steps{gap:5px}.tr-moderation-steps>span{font-size:8px;padding:6px 8px}}
-@media(prefers-reduced-motion:reduce){.tr-view{animation:none}.tr-timetable-slot,.tr-progress>span,.tr-toast{transition:none}.tr-timetable-slot:hover{translate:none}}
-.tr-breadcrumb{min-width:0}.tr-breadcrumb>strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:760px){.tr-topbar{gap:10px}}
-/* Keep supporting text readable on both white and sage surfaces. */
-.teacher-app .tr-navigation a{color:#62775b}.teacher-app .tr-navigation a[aria-current=page]{color:#fff}
-.tr-page-heading p,.tr-welcome p,.tr-panel-heading p,.tr-class-card>p,.tr-task-item p,.tr-schedule-detail p,.tr-resource p,.tr-class-meta,.tr-result-count,.tr-lesson-meta,.tr-form-help,.tr-select,.tr-date-control,.tr-assignment-progress small,.tr-assignment-card p,.tr-conversation-heading p,.tr-notice-card p,.tr-message-item p{color:#687c5d}
-.tr-panel-heading p,.tr-class-card>p,.tr-schedule-detail p,.tr-resource p{font-size:12px}.tr-task-item strong,.tr-schedule-detail strong{font-size:13px}.tr-lesson-card>p,.tr-message-bubble{font-size:13px;color:#657b58}.tr-field{color:#63794f}.tr-notice{color:#637d51}.tr-notice.sand{color:#927334}
-.tr-badge{color:#5b7848}.tr-badge.neutral{color:#6f7e64}.tr-badge.sand{color:#927133}.tr-badge.lilac{color:#7d6596}.tr-badge.rose{color:#9e5d4d}.tr-message-item small,.tr-person-row small,.tr-register-heading p,.tr-attendance-person small,.tr-review-totals span,.tr-marks-summary{color:#718464}
-@media(max-width:470px){.tr-task-item strong,.tr-schedule-detail strong{font-size:12px}.tr-panel-heading p,.tr-schedule-detail p{font-size:11px}}
-@media print{.tr-sidebar,.tr-topbar,.tr-context,.tr-footer,.tr-bottom-nav,.tr-toast,.tr-toolbar,.tr-heading-actions,.tr-cover{display:none!important}.teacher-app{display:block;background:#fff}.teacher-app .tr-main{padding:0}.tr-panel{box-shadow:none}.tr-table-scroll{overflow:visible}.tr-timetable{min-width:0}.tr-view{animation:none}}
+/*
+ * Teacher workspace, macOS edition.
+ * Every colour reads the window tokens from ui/application-shell.css, so light and dark stay in step.
+ * The `html .app-shell.teacher-workspace` prefix keeps these rules ahead of the shared workspace layers.
+ */
+
+html .app-shell.teacher-workspace {
+  --tr-tone: var(--app-accent);
+  --tr-row-x: 16px;
+  --tr-ink: var(--app-text);
+  --tr-muted: var(--app-muted);
+  --tr-line: var(--app-line);
+}
+html .app-shell.teacher-workspace :is(.sage) { --tr-tone: var(--app-success); }
+html .app-shell.teacher-workspace :is(.lilac) { --tr-tone: var(--app-accent); }
+html .app-shell.teacher-workspace :is(.sand) { --tr-tone: var(--app-warning); }
+html .app-shell.teacher-workspace :is(h1, h2, h3, h4, p) { margin: 0; }
+html .app-shell.teacher-workspace :is(.tr-view, dialog) button { touch-action: manipulation; }
+
+/* Page rhythm. */
+html .app-shell.teacher-workspace .tr-view { display: grid; gap: var(--app-gap); min-width: 0; animation: tr-view-in 220ms var(--mac-ease) both; }
+html .app-shell.teacher-workspace .tr-view > * { min-width: 0; }
+html .app-shell.teacher-workspace .tr-view > .app-summary { margin: 0; }
+html .app-shell.teacher-workspace .tr-section-space { margin-top: 16px; }
+html .app-shell.teacher-workspace .tr-view > .tr-section-space { margin-top: 0; }
+html .app-shell.teacher-workspace .tr-storage-error {
+  margin: 0 0 14px; padding: 10px 12px; border-radius: 10px;
+  background: color-mix(in srgb, var(--app-danger) 9%, transparent); color: var(--app-danger); font-size: 13px;
+}
+
+/* Page heading. */
+html .app-shell.teacher-workspace .tr-page-heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 16px; margin: 0 0 2px; }
+html .app-shell.teacher-workspace .tr-page-heading > div:first-child { flex: 1 1 320px; min-width: 0; }
+html .app-shell.teacher-workspace .tr-page-heading p { margin-top: 5px; color: var(--app-muted); font-size: 14px; line-height: 1.45; }
+html .app-shell.teacher-workspace .tr-heading-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+html .app-shell.teacher-workspace .tr-heading-actions:empty { display: none; }
+html .app-shell.teacher-workspace .tr-year {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 3px 10px; border: 0; border-radius: 7px;
+  background: var(--mac-control-track); color: var(--app-muted); font-size: 12px; font-weight: 500; white-space: nowrap;
+}
+
+/* Cards and grouped lists. */
+html .app-shell.teacher-workspace :is(.tr-panel, .tr-class-card, .tr-lesson-card, .tr-assignment-card, .tr-classroom-link, .tr-attendance-summary > div, .tr-leave-balance > div) {
+  min-width: 0; border: 1px solid var(--app-line); border-radius: var(--app-radius); background: var(--app-surface-raised);
+  color: var(--app-text); box-shadow: var(--app-card-shadow);
+}
+html .app-shell.teacher-workspace .tr-panel { padding: 0; overflow: clip; overflow-clip-margin: 3px; }
+html .app-shell.teacher-workspace .tr-panel-heading {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding: 13px var(--tr-row-x) 12px; border-bottom: 1px solid var(--app-line);
+}
+html .app-shell.teacher-workspace .tr-panel-heading > div { min-width: 0; }
+html .app-shell.teacher-workspace .tr-panel-heading h2 { color: var(--app-text); font-size: 15px; font-weight: 650; letter-spacing: -.012em; line-height: 1.3; }
+html .app-shell.teacher-workspace .tr-panel-heading p { margin-top: 2px; color: var(--app-muted); font-size: 12.5px; }
+html .app-shell.teacher-workspace :is(.tr-panel-heading, .tr-section-heading) > a {
+  display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 2px 0; color: var(--app-accent); font-size: 13px; font-weight: 550; white-space: nowrap;
+}
+html .app-shell.teacher-workspace :is(.tr-panel-heading, .tr-section-heading) > a:hover { text-decoration: underline; text-underline-offset: 3px; }
+html .app-shell.teacher-workspace .tr-panel-body { padding: 14px var(--tr-row-x); }
+html .app-shell.teacher-workspace .tr-grid-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--app-gap); }
+html .app-shell.teacher-workspace .tr-dashboard-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+html .app-shell.teacher-workspace .tr-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+html .app-shell.teacher-workspace .tr-section-heading > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; min-width: 0; }
+html .app-shell.teacher-workspace .tr-section-heading h2 { color: var(--app-text); font-size: 17px; font-weight: 650; letter-spacing: -.015em; }
+html .app-shell.teacher-workspace .tr-section-heading span { color: var(--app-muted); font-size: 13px; }
+html .app-shell.teacher-workspace .tr-dashboard-classes { display: grid; gap: 12px; }
+
+/* Badges, avatars and symbols. */
+html .app-shell.teacher-workspace .tr-badge {
+  display: inline-flex; align-items: center; flex: none; max-width: 100%; padding: 2px 8px; border: 0; border-radius: 6px;
+  background: color-mix(in srgb, var(--app-success) 12%, transparent); color: var(--app-success-ink);
+  font-size: 11.5px; font-weight: 600; line-height: 1.5; white-space: nowrap;
+}
+html .app-shell.teacher-workspace .tr-badge.sand { background: color-mix(in srgb, var(--app-warning) 14%, transparent); color: var(--app-warning-ink); }
+html .app-shell.teacher-workspace .tr-badge.lilac { background: color-mix(in srgb, var(--app-accent) 13%, transparent); color: var(--app-accent); }
+html .app-shell.teacher-workspace .tr-badge.neutral { background: var(--mac-control-track); color: var(--app-muted); }
+html .app-shell.teacher-workspace .tr-badge.rose { background: color-mix(in srgb, var(--app-danger) 11%, transparent); color: var(--app-danger); }
+html .app-shell.teacher-workspace .tr-avatar {
+  display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(180deg, #a9a9ae, #88888d); color: #fff; font-size: 11.5px; font-weight: 650; letter-spacing: .02em;
+  box-shadow: inset 0 0 0 .5px rgb(0 0 0 / 10%);
+}
+html .app-shell.teacher-workspace[data-theme="dark"] .tr-avatar { background: linear-gradient(180deg, #6e6e73, #545458); }
+html .app-shell.teacher-workspace .tr-class-symbol {
+  display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 0; border-radius: 10px;
+  background: color-mix(in srgb, var(--tr-tone) 14%, transparent); color: var(--tr-tone);
+}
+html .app-shell.teacher-workspace .tr-roll { flex: none; min-width: 22px; color: var(--app-tertiary); font-size: 12px; font-variant-numeric: tabular-nums; }
+html .app-shell.teacher-workspace .muted { color: var(--app-tertiary); font-weight: 400; }
+
+/* Toolbars, pickers and segmented controls. */
+html .app-shell.teacher-workspace .tr-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; min-width: 0; margin: 0; padding: 0; border: 0; background: none; }
+html .app-shell.teacher-workspace .tr-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; min-width: 0; }
+html .app-shell.teacher-workspace .tr-toolbar > .tr-search { flex: 0 1 280px; min-width: 200px; }
+html .app-shell.teacher-workspace .tr-result-count { margin-inline-start: auto; color: var(--app-muted); font-size: 12.5px; white-space: nowrap; }
+html .app-shell.teacher-workspace :is(.tr-select, .tr-date-control) { display: inline-flex; align-items: center; gap: 8px; min-width: 0; margin: 0; }
+html .app-shell.teacher-workspace :is(.tr-select, .tr-date-control) > span { color: var(--app-muted); font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+html .app-shell.teacher-workspace :is(.tr-select, .tr-date-control) :is(select, input) { min-width: 0; max-width: 100%; }
+html .app-shell.teacher-workspace :is(.tr-segments, .tr-learning-tabs) {
+  display: inline-flex; justify-self: start; align-items: center; gap: 2px; width: fit-content; max-width: 100%; min-height: 32px; margin: 0; padding: 2px;
+  border: 0; border-radius: 9px; background: var(--mac-control-track); overflow-x: auto; scrollbar-width: none;
+}
+html .app-shell.teacher-workspace :is(.tr-segments, .tr-learning-tabs) button {
+  flex: 0 0 auto; min-height: 28px; padding: 3px 13px; border: 0; border-radius: 7px; background: transparent; color: var(--app-text);
+  font: inherit; font-size: 13px; font-weight: 500; line-height: 1.2; white-space: nowrap; box-shadow: none; cursor: pointer;
+  transition: background-color 120ms ease;
+}
+html .app-shell.teacher-workspace :is(.tr-segments, .tr-learning-tabs) button:hover:not([aria-pressed="true"]) { background: var(--mac-hover); }
+html .app-shell.teacher-workspace :is(.tr-segments, .tr-learning-tabs) button[aria-pressed="true"] {
+  background: var(--mac-control-thumb); color: var(--app-text); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / 14%), 0 0 0 .5px rgb(0 0 0 / 6%);
+}
+html .app-shell.teacher-workspace :is(.tr-segments, .tr-learning-tabs) button:focus-visible { outline-offset: -2px; }
+
+/* Empty, notice and loading states. */
+html .app-shell.teacher-workspace .tr-empty {
+  display: grid; justify-items: center; gap: 6px; padding: 32px 20px; border: 0; border-radius: 0; background: transparent; color: var(--app-muted); text-align: center;
+}
+html .app-shell.teacher-workspace .tr-view > .tr-empty { border-radius: var(--app-radius); background: var(--app-subtle); }
+html .app-shell.teacher-workspace .tr-empty > span { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 4px; border-radius: 50%; background: var(--mac-control-track); color: var(--app-tertiary); }
+html .app-shell.teacher-workspace .tr-empty h3 { color: var(--app-text); font-size: 15px; font-weight: 650; }
+html .app-shell.teacher-workspace .tr-empty p { max-width: 44ch; color: var(--app-muted); font-size: 13px; line-height: 1.5; }
+html .app-shell.teacher-workspace .tr-empty > :is(.button, a) { margin-top: 8px; }
+html .app-shell.teacher-workspace .tr-notice {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 0; border-radius: 10px; background: var(--app-subtle); color: var(--app-muted);
+}
+html .app-shell.teacher-workspace .tr-notice > svg { flex: none; margin-top: 1px; color: var(--app-accent); }
+html .app-shell.teacher-workspace .tr-notice p { color: var(--app-muted); font-size: 12.5px; line-height: 1.5; }
+html .app-shell.teacher-workspace .tr-notice.sand { background: color-mix(in srgb, var(--app-warning) 10%, transparent); }
+html .app-shell.teacher-workspace .tr-notice.sand > svg { color: var(--app-warning-ink); }
+html .app-shell.teacher-workspace .tr-notice.sand p { color: var(--app-text); }
+html .app-shell.teacher-workspace .tr-loading {
+  display: grid; place-items: center; align-content: center; gap: 14px; min-height: min(56vh, 440px); color: var(--app-muted); font-size: 13px;
+  animation: tr-fade-in 240ms ease 180ms both;
+}
+html .app-shell.teacher-workspace .tr-loading p { color: var(--app-muted); }
+html .app-shell.teacher-workspace .tr-spinner {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: conic-gradient(from 0deg, color-mix(in srgb, var(--app-text) 8%, transparent), color-mix(in srgb, var(--app-text) 72%, transparent));
+  -webkit-mask: radial-gradient(circle, transparent 36%, #000 37%), repeating-conic-gradient(from -9deg, #000 0 18deg, transparent 18deg 30deg);
+  -webkit-mask-composite: source-in;
+  mask: radial-gradient(circle, transparent 36%, #000 37%) intersect, repeating-conic-gradient(from -9deg, #000 0 18deg, transparent 18deg 30deg);
+  animation: tr-spin 1s steps(12) infinite;
+}
+
+/* Today: schedule and priorities. */
+html .app-shell.teacher-workspace .tr-schedule-list { display: grid; }
+html .app-shell.teacher-workspace .tr-schedule-row {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr) auto auto; align-items: center; gap: 12px;
+  padding: 10px var(--tr-row-x); border-top: 1px solid var(--app-line); background: transparent;
+}
+html .app-shell.teacher-workspace .tr-schedule-row:first-child { border-top: 0; }
+html .app-shell.teacher-workspace .tr-schedule-time { color: var(--app-text); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.3; }
+html .app-shell.teacher-workspace .tr-schedule-time small { display: block; color: var(--app-tertiary); font-size: 11.5px; font-weight: 400; }
+html .app-shell.teacher-workspace .tr-schedule-detail { display: grid; gap: 2px; min-width: 0; padding: 0; border: 0; background: none; --tr-tone: var(--app-tertiary); }
+html .app-shell.teacher-workspace .tr-schedule-detail.sage { --tr-tone: var(--app-success); }
+html .app-shell.teacher-workspace .tr-schedule-detail.lilac { --tr-tone: var(--app-accent); }
+html .app-shell.teacher-workspace .tr-schedule-detail.sand { --tr-tone: var(--app-warning); }
+html .app-shell.teacher-workspace .tr-schedule-detail strong { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--app-text); font-size: 13.5px; font-weight: 600; }
+html .app-shell.teacher-workspace .tr-schedule-detail strong::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--tr-tone); }
+html .app-shell.teacher-workspace .tr-schedule-detail strong > span { overflow: hidden; color: var(--app-tertiary); font-size: 12px; font-weight: 400; white-space: nowrap; text-overflow: ellipsis; }
+html .app-shell.teacher-workspace .tr-schedule-detail p { overflow: hidden; padding-inline-start: 15px; color: var(--app-muted); font-size: 12.5px; white-space: nowrap; text-overflow: ellipsis; }
+html .app-shell.teacher-workspace :is(.tr-schedule-row > a, .tr-schedule-row > .icon-button) {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--app-tertiary); box-shadow: none;
+}
+html .app-shell.teacher-workspace :is(.tr-schedule-row > a, .tr-schedule-row > .icon-button):hover { background: var(--mac-hover); color: var(--app-accent); }
+html .app-shell.teacher-workspace .tr-panel-footer-link {
+  display: flex; align-items: center; gap: 8px; padding: 11px var(--tr-row-x); border: 0; border-top: 1px solid var(--app-line); border-radius: 0;
+  background: transparent; color: var(--app-accent); font-size: 13px; font-weight: 550;
+}
+html .app-shell.teacher-workspace .tr-panel-footer-link > svg:last-child { margin-inline-start: auto; }
+html .app-shell.teacher-workspace .tr-panel-footer-link:hover { background: var(--mac-hover); color: var(--app-accent); }
+html .app-shell.teacher-workspace .tr-task-list { display: grid; }
+html .app-shell.teacher-workspace .tr-task-item {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  padding: 10px var(--tr-row-x); border: 0; border-top: 1px solid var(--app-line); border-radius: 0; background: transparent; color: var(--app-text);
+}
+html .app-shell.teacher-workspace .tr-task-item:first-child { border-top: 0; }
+html .app-shell.teacher-workspace .tr-task-item > a { display: block; min-width: 0; color: inherit; }
+html .app-shell.teacher-workspace .tr-task-item strong { display: block; color: var(--app-text); font-size: 13.5px; font-weight: 600; transition: color 120ms ease; }
+html .app-shell.teacher-workspace .tr-task-item p { margin-top: 2px; color: var(--app-muted); font-size: 12.5px; }
+html .app-shell.teacher-workspace .tr-task-item > a:hover strong { color: var(--app-accent); }
+html .app-shell.teacher-workspace .tr-task-item.is-done strong { color: var(--app-tertiary); text-decoration: line-through; }
+html .app-shell.teacher-workspace .tr-task-item > svg { color: var(--app-tertiary); }
+html .app-shell.teacher-workspace .tr-task-check-target { display: grid; place-items: center; width: 30px; height: 30px; margin: -6px; cursor: pointer; }
+html .app-shell.teacher-workspace .tr-check-task {
+  appearance: none; display: grid; place-items: center; width: 18px; height: 18px; margin: 0; border: 1.5px solid color-mix(in srgb, var(--app-text) 32%, transparent); border-radius: 50%;
+  background: transparent; cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease;
+}
+html .app-shell.teacher-workspace .tr-check-task:hover { border-color: var(--app-accent); }
+html .app-shell.teacher-workspace .tr-check-task:checked {
+  border-color: var(--app-accent);
+  background: var(--app-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6.2l2 2 4-4.4'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+html .app-shell.teacher-workspace .tr-check-task:focus-visible { outline: 3px solid var(--mac-focus-ring); outline-offset: 2px; }
+html .app-shell.teacher-workspace .tr-mini-notice {
+  display: flex; align-items: center; gap: 12px; margin: 4px var(--tr-row-x) var(--tr-row-x); padding: 10px 12px; border: 0; border-radius: 10px;
+  background: var(--app-subtle); color: var(--app-text);
+}
+html .app-shell.teacher-workspace .tr-panel-body > .tr-mini-notice { margin: 0; }
+html .app-shell.teacher-workspace .tr-mini-notice > div { flex: 1; min-width: 0; }
+html .app-shell.teacher-workspace .tr-mini-notice strong { display: block; color: var(--app-text); font-size: 13.5px; font-weight: 600; }
+html .app-shell.teacher-workspace .tr-mini-notice p { margin-top: 2px; color: var(--app-muted); font-size: 12.5px; }
+html .app-shell.teacher-workspace .tr-mini-notice > svg { flex: none; color: var(--app-accent); }
+html .app-shell.teacher-workspace :is(.tr-meeting-icon, .tr-task-icon) {
+  display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 8px; background: var(--app-active); color: var(--app-accent);
+}
+html .app-shell.teacher-workspace .tr-next-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 14px; }
+
+/* Classes. */
+html .app-shell.teacher-workspace .tr-class-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+html .app-shell.teacher-workspace .tr-classroom-link { display: flex; align-items: center; gap: 12px; padding: 14px 16px; transition: background-color 120ms ease, box-shadow 120ms ease; }
+html .app-shell.teacher-workspace .tr-classroom-link:hover { background: color-mix(in srgb, var(--app-surface-raised) 94%, var(--app-text)); box-shadow: var(--app-hover-shadow); }
+html .app-shell.teacher-workspace .tr-classroom-link > div { flex: 1; min-width: 0; }
+html .app-shell.teacher-workspace .tr-classroom-link h3 { color: var(--app-text); font-size: 14.5px; font-weight: 650; }
+html .app-shell.teacher-workspace .tr-classroom-link p { margin-top: 2px; color: var(--app-muted); font-size: 12.5px; }
+html .app-shell.teacher-workspace .tr-classroom-link div > span { display: block; margin-top: 1px; color: var(--app-tertiary); font-size: 12px; }
+html .app-shell.teacher-workspace .tr-classroom-link > svg { flex: none; color: var(--app-tertiary); }
+html .app-shell.teacher-workspace .tr-class-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
+html .app-shell.teacher-workspace .tr-class-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+html .app-shell.teacher-workspace .tr-class-card h2 { margin-top: 2px; color: var(--app-text); font-size: 17px; font-weight: 650; letter-spacing: -.015em; }
+html .app-shell.teacher-workspace .tr-class-card > p { margin-top: -6px; color: var(--app-muted); font-size: 13px; }
+html .app-shell.teacher-workspace .tr-class-card > .tr-badge { align-self: flex-start; }
+html .app-shell.teacher-workspace .tr-class-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: var(--app-muted); font-size: 12.5px; }
+html .app-shell.teacher-workspace .tr-class-meta strong { color: var(--app-text); font-weight: 600; text-align: end; }
+html .app-shell.teacher-workspace .tr-progress { height: 6px; overflow: hidden; border-radius: 3px; background: var(--mac-control-track); }
+html .app-shell.teacher-workspace .tr-progress > span { display: block; height: 100%; min-width: 0; border-radius: inherit; background: var(--app-accent); transition: width 240ms var(--mac-ease); }
+html .app-shell.teacher-workspace .tr-class-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--app-line); }
+html .app-shell.teacher-workspace .tr-class-actions > :is(button, a) {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; color: var(--app-accent); font: inherit; font-size: 13px; font-weight: 550; cursor: pointer;
+}
+html .app-shell.teacher-workspace .tr-class-actions > :is(button, a):hover { text-decoration: underline; text-underline-offset: 3px; }
+html .app-shell.teacher-workspace .tr-class-detail-summary { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 12px; border: 0; border-radius: 10px; background: var(--app-subtle); }
+html .app-shell.teacher-workspace .tr-class-detail-summary strong { color: var(--app-text); font-size: 14px; }
+html .app-shell.teacher-workspace .tr-class-detail-summary p { margin-top: 2px; color: var(--app-muted); font-size: 12.5px; }
+html .app-shell.teacher-workspace .tr-person-list { display: grid; margin-top: 12px; overflow: hidden; border: 1px solid var(--app-line); border-radius: 10px; }
+html .app-shell.teacher-workspace .tr-person-row {
+  display: grid; grid-template-columns: 24px 32px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 12px; border-top: 1px solid var(--app-line); background: transparent; color: var(--app-text);
+}
+html .app-shell.teacher-workspace .tr-person-row:first-child { border-top: 0; }
+html .app-shell.teacher-workspace .tr-person-row:hover { background: var(--mac-hover); }
+html .app-shell.teacher-workspace .tr-person-row strong { display: block; color: var(--app-text); font-size: 13.5px; font-weight: 600; }
+html .app-shell.teacher-workspace .tr-person-row small { display: block; color: var(--app-muted); font-size: 12px; }
+html .app-shell.teacher-workspace :is(.tr-person-row, .tr-resource, .tr-submission-work, .tr-leave-request, .tr-dialog-actions, .tr-next-link) .text-button { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Shared detail lists (dialogs and connected rosters). */
+html .app-shell.teacher-workspace .tr-profile-details { display: grid; overflow: hidden; border: 0; border-radius: 10px; background: var(--app-subtle); }
+html .app-shell.teacher-workspace .tr-profile-details > span { display: grid; gap: 2px; padding: 10px 12px; border-top: 1px solid var(--app-line); color: var(--app-muted); font-size: 12px; }
+html .app-shell.teacher-workspace .tr-profile-details > span:first-child { border-top: 0; }
+html .app-shell.teacher-workspace .tr-profile-details strong { color: var(--app-text); font-size: 13.5px; font-weight: 550; overflow-wrap: anywhere; }
+html .app-shell.teacher-workspace .tr-profile-summary { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+html .app-shell.teacher-workspace .tr-profile-summary .tr-avatar { width: 44px; height: 44px; font-size: 15px; }
+html .app-shell.teacher-workspace .tr-profile-summary h3 { color: var(--app-text); font-size: 15px; font-weight: 650; }
+html .app-shell.teacher-workspace .tr-profile-summary p { margin-top: 2px; color: var(--app-muted); font-size: 12.5px; }
+html .app-shell.teacher-workspace .tr-connected-task { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--app-line); }
+html .app-shell.teacher-workspace .tr-connected-task:first-child { border-top: 0; padding-top: 0; }
+html .app-shell.teacher-workspace .tr-connected-task h3 { color: var(--app-text); font-size: 14px; font-weight: 600; }
+html .app-shell.teacher-workspace .tr-connected-task p { margin: 4px 0; color: var(--app-muted); font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+html .app-shell.teacher-workspace .tr-connected-task small { color: var(--app-tertiary); font-size: 12px; }
+
+/* Timetable. */
+html .app-shell.teacher-workspace .tr-week-switch { display: inline-flex; align-items: center; gap: 2px; color: var(--app-text); }
+html .app-shell.teacher-workspace .tr-week-switch > span { padding-inline: 8px; color: var(--app-text); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+html .app-shell.teacher-workspace .tr-week-switch > button:not(.text-button) {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--app-muted); cursor: pointer;
+}
+html .app-shell.teacher-workspace .tr-week-switch > button:not(.text-button):hover { background: var(--mac-hover); color: var(--app-text); }
+html .app-shell.teacher-workspace .tr-week-switch > button:first-child svg { rotate: 180deg; }
+html .app-shell.teacher-workspace .tr-week-switch > .text-button { margin-inline-start: 6px; }
+html .app-shell.teacher-workspace .tr-day-tabs { display: none; }
+html .app-shell.teacher-workspace .tr-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-inline: contain; border: 0; background: transparent; }
+html .app-shell.teacher-workspace .tr-timetable { display: grid; grid-template-columns: 64px repeat(5, minmax(124px, 1fr)); min-width: 700px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+html .app-shell.teacher-workspace .tr-timetable > * { min-width: 0; padding: 5px; border: 0; border-top: 1px solid var(--app-line); background: transparent; }
+html .app-shell.teacher-workspace .tr-timetable > :nth-child(-n + 6) { border-top: 0; }
+html .app-shell.teacher-workspace .tr-timetable .tr-timetable-head { padding: 10px 10px 8px; background: transparent; color: var(--app-muted); font-size: 12px; font-weight: 500; }
+html .app-shell.teacher-workspace .tr-timetable .tr-timetable-head strong { display: block; color: var(--app-text); font-size: 14px; font-weight: 650; }
+html .app-shell.teacher-workspace .tr-timetable .tr-timetable-time { padding: 10px 10px 10px var(--tr-row-x); background: transparent; color: var(--app-text); font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+html .app-shell.teacher-workspace .tr-timetable .tr-timetable-time small { display: block; color: var(--app-tertiary); font-size: 11.5px; font-weight: 400; }
+html .app-shell.teacher-workspace .tr-timetable-slot {
+  display: block; width: 100%; height: 100%; min-height: 66px; padding: 7px 10px 8px 12px; border: 0; border-radius: 7px;
+  background: color-mix(in srgb, var(--tr-tone) 13%, var(--app-surface-raised)); box-shadow: inset 3px 0 0 var(--tr-tone);
+  color: var(--app-muted); font: inherit; font-size: 12px; line-height: 1.4; text-align: start; cursor: pointer; transition: background-color 120ms ease;
+}
+html .app-shell.teacher-workspace .tr-timetable-slot:hover { background: color-mix(in srgb, var(--tr-tone) 22%, var(--app-surface-raised)); }
+html .app-shell.teacher-workspace .tr-timetable-slot strong { display: block; margin-bottom: 1px; color: var(--app-text); font-size: 13px; font-weight: 600; }
+html .app-shell.teacher-workspace .tr-planning-slot {
+  display: grid; place-items: center; height: 100%; min-height: 66px; border: 1px dashed var(--app-line); border-radius: 7px; background: transparent; color: var(--app-tertiary); font-size: 12px;
+}
+html .app-shell.teacher-workspace .tr-mobile-day-schedule { display: none; }
+html .app-shell.teacher-workspace .tr-cover {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px var(--tr-row-x);
+  border-top: 1px solid var(--app-line); background: color-mix(in srgb, var(--app-warning) 7%, transparent);
+}
+html .app-shell.teacher-workspace .tr-cover strong { color: var(--app-text); font-size: 13.5px; font-weight: 600; }
+html .app-shell.teacher-workspace .tr-cover p { margin-top: 2px; color: var(--app-muted); font-size: 12.5px; }
+html .app-shell.teacher-workspace .tr-cover > div:last-child { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Attendance. */
+html .app-shell.teacher-workspace .tr-attendance-summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+html .app-shell.teacher-workspace .tr-attendance-summary > div { display: grid; gap: 1px; padding: 12px 14px; }
+html .app-shell.teacher-workspace .tr-attendance-summary strong { color: var(--app-text); font-size: 24px; font-weight: 650; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+html .app-shell.teacher-workspace .tr-attendance-summary small { display: flex; align-items: center; gap: 6px; color: var(--app-muted); font-size: 12px; }
+html .app-shell.teacher-workspace .tr-attendance-summary small::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--tr-dot, var(--app-tertiary)); }
+html .app-shell.teacher-workspace .tr-attendance-summary > :nth-child(1) { --tr-dot: var(--app-success); }
+html .app-shell.teacher-workspace .tr-attendance-summary > :nth-child(2) { --tr-dot: var(--app-danger); }
+html .app-shell.teacher-workspace .tr-attendance-summary > :nth-child(3) { --tr-dot: var(--app-warning); }
+html .app-shell.teacher-workspace .tr-attendance-summary > :nth-child(4) { --tr-dot: var(--app-info); }
+html .app-shell.teacher-workspace .tr-attendance-summary > div:last-child { background: var(--app-surface-raised); border-color: var(--app-line); }
+html .app-shell.teacher-workspace .tr-attendance-summary > div:last-child strong { color: var(--app-text); }
+html .app-shell.teacher-workspace .tr-register-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 13px var(--tr-row-x); border-bottom: 1px solid var(--app-line); }
+html .app-shell.teacher-workspace .tr-register-heading > div:first-child { flex: 1 1 260px; min-width: 0; }
+html .app-shell.teacher-workspace .tr-register-heading h2 { color: var(--app-text); font-size: 15px; font-weight: 650; }
+html .app-shell.teacher-workspace .tr-register-heading p { margin-top: 2px; color: var(--app-muted); font-size: 12.5px; }
+html .app-shell.teacher-workspace .tr-register-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px var(--tr-row-x); border-bottom: 1px solid var(--app-line); }
+html .app-shell.teacher-workspace .tr-register-tools > .tr-search { flex: 0 1 280px; min-width: 200px; }
+html .app-shell.teacher-workspace .tr-attendance-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(150px, 210px); align-items: center; gap: 8px 14px;
+  padding: 8px var(--tr-row-x); border-top: 1px solid var(--app-line);
+}
+html .app-shell.teacher-workspace .tr-register-tools + .tr-attendance-row { border-top: 0; }
+html .app-shell.teacher-workspace .tr-attendance-row:hover { background: color-mix(in srgb, var(--mac-hover) 60%, transparent); }
+html .app-shell.teacher-workspace .tr-attendance-person { display: flex; align-items: center; gap: 12px; min-width: 0; }
+html .app-shell.teacher-workspace .tr-attendance-person > div { min-width: 0; }
+html .app-shell.teacher-workspace .tr-attendance-person strong { display: block; color: var(--app-text); font-size: 13.5px; font-weight: 600; }
+html .app-shell.teacher-workspace .tr-attendance-person small { display: block; overflow: hidden; color: var(--app-muted); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+html .app-shell.teacher-workspace .tr-attendance-status { display: inline-flex; align-items: center; gap: 1px; }
+html .app-shell.teacher-workspace .tr-attendance-status > button {
+  display: inline-grid; place-items: center; min-width: 32px; height: 28px; padding: 0 8px; border: 0; border-radius: 0;
+  background: var(--mac-control-track); color: var(--app-text); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; box-shadow: none;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+html .app-shell.teacher-workspace .tr-attendance-status > button:first-child { border-radius: 7px 0 0 7px; }
+html .app-shell.teacher-workspace .tr-attendance-status > button:nth-child(3) { border-radius: 0 7px 7px 0; margin-inline-end: 8px; }
+html .app-shell.teacher-workspace .tr-attendance-status > button:hover:not(:disabled):not([aria-pressed="true"]) { background: var(--mac-pressed); }
+html .app-shell.teacher-workspace .tr-attendance-status > button[aria-pressed="true"] { background: var(--app-success); color: #fff; }
+html .app-shell.teacher-workspace .tr-attendance-status > button.is-absent[aria-pressed="true"] { background: var(--app-danger); color: #fff; }
+html .app-shell.teacher-workspace .tr-attendance-status > button.is-late[aria-pressed="true"] { background: var(--app-warning); color: #fff; }
+html .app-shell.teacher-workspace[data-theme="dark"] .tr-attendance-status > button[aria-pressed="true"] { color: #10231a; }
+html .app-shell.teacher-workspace[data-theme="dark"] .tr-attendance-status > button.is-absent[aria-pressed="true"] { color: #2a0d0b; }
+html .app-shell.teacher-workspace[data-theme="dark"] .tr-attendance-status > button.is-late[aria-pressed="true"] { color: #2b1c02; }
+html .app-shell.teacher-workspace .tr-attendance-status > button:focus-visible { position: relative; z-index: 1; }
+html .app-shell.teacher-workspace .tr-attendance-status :disabled { cursor: default; opacity: .55; }
+html .app-shell.teacher-workspace .tr-attendance-status > button[aria-pressed="true"]:disabled { opacity: .8; }
+html .app-shell.teacher-workspace .tr-attendance-status select { width: 112px; min-height: 28px; padding-block: 2px; font-size: 12.5px; }
+html .app-shell.teacher-workspace .tr-row-note { width: 100%; min-height: 28px; font-size: 12.5px; }
+html .app-shell.teacher-workspace .tr-row-note:disabled { opacity: .6; }
+html .app-shell.teacher-workspace .tr-register-footer {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px;
+  padding: 12px var(--tr-row-x); border: 0; border-top: 1px solid var(--app-line); background: transparent;
+}
+html .app-shell.teacher-workspace .tr-register-footer > span { color: var(--app-muted); font-size: 12.5px; }
+html .app-shell.teacher-workspace .tr-register-footer > div { display: flex; flex-wrap: wrap; gap: 8px; margin-inline-start: auto; }
+html .app-shell.teacher-workspace .tr-legend { margin-inline-start: auto; color: var(--app-tertiary); font-size: 12px; white-space: nowrap; }
+html .app-shell.teacher-workspace .tr-review-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+html .app-shell.teacher-workspace .tr-review-totals > div { display: grid; padding: 10px 12px; border-radius: 10px; background: var(--app-subtle); text-align: center; }
+html .app-shell.teacher-workspace .tr-review-totals strong { color: var(--app-text); font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+html .app-shell.teacher-workspace .tr-review-totals span { color: var(--app-muted); font-size: 12px; }
+html .app-shell.teacher-workspace .tr-attendance-exceptions { display: grid; margin-top: 12px; overflow: hidden; border: 1px solid var(--app-line); border-radius: 10px; }
+html .app-shell.teacher-workspace .tr-attendance-exceptions:empty { display: none; }
+html .app-shell.teacher-workspace .tr-attendance-exceptions p { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-top: 1px solid var(--app-line); color: var(--app-text); font-size: 13.5px; }
+html .app-shell.teacher-workspace .tr-attendance-exceptions p:first-child { border-top: 0; }
+html .app-shell.teacher-workspace .tr-attendance-exceptions small { display: block; color: var(--app-muted); font-size: 12px; }
+
+/* Lesson plans and resources. */
+html .app-shell.teacher-workspace .tr-lesson-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+html .app-shell.teacher-workspace .tr-lesson-card { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
+html .app-shell.teacher-workspace .tr-lesson-card .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--app-muted); font-size: 12.5px; }
+html .app-shell.teacher-workspace .tr-lesson-card h2 { margin-top: 2px; color: var(--app-text); font-size: 16px; font-weight: 650; letter-spacing: -.012em; }
+html .app-shell.teacher-workspace .tr-lesson-card > p { display: -webkit-box; overflow: hidden; color: var(--app-muted); font-size: 13px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+html .app-shell.teacher-workspace .tr-lesson-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--app-muted); font-size: 12.5px; }
+html .app-shell.teacher-workspace .tr-lesson-meta > svg { color: var(--app-tertiary); }
+html .app-shell.teacher-workspace .tr-lesson-card > footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--app-line); }
+html .app-shell.teacher-workspace .tr-lesson-card > footer .text-button { display: inline-flex; align-items: center; gap: 5px; }
+html .app-shell.teacher-workspace .tr-panel-body.tr-lesson-grid .tr-class-card { box-shadow: none; }
+html .app-shell.teacher-workspace .tr-resource {
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px var(--tr-row-x); border-top: 1px solid var(--app-line);
+}
+html .app-shell.teacher-workspace .tr-panel-heading + .tr-resource { border-top: 0; }
+html .app-shell.teacher-workspace .tr-resource > span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: var(--app-active); color: var(--app-accent); }
+html .app-shell.teacher-workspace .tr-resource strong { display: block; color: var(--app-text); font-size: 13.5px; font-weight: 600; }
+html .app-shell.teacher-workspace .tr-resource p { margin-top: 2px; color: var(--app-muted); font-size: 12.5px; }
+
+/* Assignments and review. */
+html .app-shell.teacher-workspace .tr-assignment-list { display: grid; gap: 12px; }
+html .app-shell.teacher-workspace .tr-assignment-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 260px) 230px; align-items: center; gap: 14px 24px; padding: 16px; }
+html .app-shell.teacher-workspace .tr-assignment-card .between { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 6px 10px; }
+html .app-shell.teacher-workspace .tr-assignment-card .between .tr-result-count { margin: 0; }
+html .app-shell.teacher-workspace .tr-assignment-card h2 { margin-top: 8px; color: var(--app-text); font-size: 16px; font-weight: 650; letter-spacing: -.012em; }
+html .app-shell.teacher-workspace .tr-assignment-card h2 + p { margin-top: 2px; color: var(--app-muted); font-size: 13px; }
+html .app-shell.teacher-workspace .tr-assignment-progress { display: grid; gap: 6px; }
+html .app-shell.teacher-workspace .tr-assignment-progress > div:first-child { display: flex; justify-content: space-between; gap: 8px; color: var(--app-muted); font-size: 12.5px; }
+html .app-shell.teacher-workspace .tr-assignment-progress strong { color: var(--app-text); font-variant-numeric: tabular-nums; }
+html .app-shell.teacher-workspace .tr-assignment-progress small { color: var(--app-muted); font-size: 12px; }
+html .app-shell.teacher-workspace .tr-assignment-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+html .app-shell.teacher-workspace .tr-submission-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; margin-top: 12px; }
+html .app-shell.teacher-workspace .tr-submission-people {
+  display: grid; align-content: start; gap: 1px; max-height: 440px; padding: 5px; overflow: auto; border-radius: 10px; background: var(--app-subtle);
+}
+html .app-shell.teacher-workspace .tr-submission-people button {
+  display: grid; gap: 1px; width: 100%; padding: 6px 9px; border: 0; border-radius: 7px; background: transparent; color: var(--app-text);
+  font: inherit; font-size: 13px; font-weight: 550; text-align: start; cursor: pointer;
+}
+html .app-shell.teacher-workspace .tr-submission-people button small { color: var(--app-muted); font-size: 11.5px; font-weight: 400; }
+html .app-shell.teacher-workspace .tr-submission-people button:hover:not([aria-pressed="true"]) { background: var(--mac-hover); }
+html .app-shell.teacher-workspace .tr-submission-people button[aria-pressed="true"] { background: var(--app-accent); color: #fff; }
+html .app-shell.teacher-workspace .tr-submission-people button[aria-pressed="true"] small { color: rgb(255 255 255 / 82%); }
+html .app-shell.teacher-workspace .tr-submission-work { display: grid; align-content: start; gap: 10px; min-width: 0; }
+html .app-shell.teacher-workspace .tr-submission-work h3 { color: var(--app-text); font-size: 16px; font-weight: 650; }
+html .app-shell.teacher-workspace .tr-submission-work > p { padding: 12px; border-radius: 10px; background: var(--app-subtle); color: var(--app-text); font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; }
+html .app-shell.teacher-workspace .tr-submission-work > .tr-badge { justify-self: start; }
+html .app-shell.teacher-workspace .tr-submission-work > .tr-form-grid.tr-section-space { margin-top: 4px; }
+html .app-shell.teacher-workspace .tr-extension { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; margin-top: 4px; }
+html .app-shell.teacher-workspace .tr-extension .tr-field { flex: 0 1 220px; }
+html .app-shell.teacher-workspace .tr-extension .text-button { min-height: 32px; }
+html .app-shell.teacher-workspace .tr-feedback-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+html .app-shell.teacher-workspace .tr-message-preview { margin: 12px 0; padding: 12px 14px; border: 0; border-radius: 10px; background: var(--app-subtle); color: var(--app-text); }
+html .app-shell.teacher-workspace .tr-message-preview strong { display: block; color: var(--app-text); font-size: 14px; font-weight: 600; }
+html .app-shell.teacher-workspace .tr-message-preview p { margin-top: 4px; color: var(--app-text); font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Assessments. */
+html .app-shell.teacher-workspace .tr-assessment-scheme { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+html .app-shell.teacher-workspace .tr-assessment-scheme h2 { color: var(--app-text); font-size: 17px; font-weight: 650; letter-spacing: -.015em; }
+html .app-shell.teacher-workspace .tr-assessment-scheme p { margin-top: 2px; color: var(--app-muted); font-size: 13px; }
+html .app-shell.teacher-workspace .tr-moderation-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; color: var(--app-tertiary); font-size: 12.5px; }
+html .app-shell.teacher-workspace .tr-moderation-steps > span { display: inline-flex; align-items: center; padding: 0; border: 0; background: none; color: var(--app-tertiary); white-space: nowrap; }
+html .app-shell.teacher-workspace .tr-moderation-steps > span + span::before { content: '›'; margin-inline: 8px; color: var(--app-tertiary); font-size: 15px; line-height: 1; }
+html .app-shell.teacher-workspace .tr-moderation-steps > span.is-current { color: var(--app-accent); font-weight: 600; }
+html .app-shell.teacher-workspace .tr-marks-summary {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; padding: 12px var(--tr-row-x); border: 0; border-bottom: 1px solid var(--app-line);
+  background: transparent; color: var(--app-muted); font-size: 12.5px;
+}
+html .app-shell.teacher-workspace .tr-marks-summary > span:first-child { color: var(--app-text); font-weight: 550; }
+html .app-shell.teacher-workspace .tr-table { width: 100%; min-width: 660px; border: 0; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+html .app-shell.teacher-workspace .tr-table thead th {
+  padding: 8px 12px; border-bottom: 1px solid var(--app-line); background: transparent; color: var(--app-muted);
+  font-size: 12px; font-weight: 600; letter-spacing: 0; text-align: start; text-transform: none; white-space: nowrap;
+}
+html .app-shell.teacher-workspace .tr-table td { padding: 7px 12px; border-bottom: 1px solid var(--app-line); background: transparent; color: var(--app-text); font-size: 13px; vertical-align: middle; }
+html .app-shell.teacher-workspace .tr-table :is(th, td):first-child { padding-inline-start: var(--tr-row-x); }
+html .app-shell.teacher-workspace .tr-table :is(th, td):last-child { padding-inline-end: var(--tr-row-x); }
+html .app-shell.teacher-workspace .tr-table tbody tr { background: transparent; }
+html .app-shell.teacher-workspace .tr-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--app-subtle) 60%, transparent); }
+html .app-shell.teacher-workspace .tr-table tbody tr:is(:hover, :focus-within) { background: var(--mac-hover); }
+html .app-shell.teacher-workspace .tr-table tbody tr:last-child td { border-bottom: 0; }
+html .app-shell.teacher-workspace .tr-table td:first-child { color: var(--app-tertiary); font-size: 12px; }
+html .app-shell.teacher-workspace .tr-table td strong { display: block; color: var(--app-text); font-size: 13.5px; font-weight: 600; }
+html .app-shell.teacher-workspace .tr-table td small { display: block; color: var(--app-muted); font-size: 12px; }
+html .app-shell.teacher-workspace .tr-table td select { width: 116px; min-height: 28px; padding-block: 2px; font-size: 13px; }
+html .app-shell.teacher-workspace .tr-table td input[type="number"] { width: 84px; min-height: 28px; padding-block: 2px; font-size: 13px; text-align: end; }
+html .app-shell.teacher-workspace .tr-table td input:not([type="number"]) { width: 100%; min-width: 160px; min-height: 28px; padding-block: 2px; font-size: 13px; }
+html .app-shell.teacher-workspace .tr-table td :is(input, select):disabled { opacity: .6; }
+html .app-shell.teacher-workspace .tr-table tbody tr.tr-missing,
+html .app-shell.teacher-workspace .tr-table tbody tr.tr-missing:nth-child(even) { background: color-mix(in srgb, var(--app-warning) 9%, transparent); }
+html .app-shell.teacher-workspace .tr-table tbody tr.tr-missing td:first-child { color: var(--app-warning-ink); font-weight: 600; }
+html .app-shell.teacher-workspace .tr-table .tr-invalid, html .app-shell.teacher-workspace .tr-table .tr-invalid:focus { border-color: var(--app-danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-danger) 22%, transparent); }
+
+/* Inbox. */
+html .app-shell.teacher-workspace .tr-inbox-grid { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); min-height: 460px; }
+html .app-shell.teacher-workspace .tr-message-list {
+  display: grid; align-content: start; gap: 2px; padding: 8px; border-inline-end: 1px solid var(--app-line); background: color-mix(in srgb, var(--app-subtle) 55%, transparent);
+}
+html .app-shell.teacher-workspace .tr-message-item {
+  display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: start; gap: 10px; width: 100%; padding: 9px 10px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--app-text); font: inherit; text-align: start; cursor: pointer; box-shadow: none;
+}
+html .app-shell.teacher-workspace .tr-message-item:hover:not([aria-pressed="true"]) { background: var(--mac-hover); }
+html .app-shell.teacher-workspace .tr-message-item > div { min-width: 0; }
+html .app-shell.teacher-workspace .tr-message-item strong { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: inherit; font-size: 13.5px; font-weight: 600; }
+html .app-shell.teacher-workspace .tr-message-item strong i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--app-accent); }
+html .app-shell.teacher-workspace .tr-message-item p { margin-top: 1px; overflow: hidden; color: var(--app-text); font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
+html .app-shell.teacher-workspace .tr-message-item small { display: block; margin-top: 2px; color: var(--app-muted); font-size: 12px; }
+html .app-shell.teacher-workspace .tr-message-item[aria-pressed="true"] { background: var(--app-accent); color: #fff; }
+html .app-shell.teacher-workspace .tr-message-item[aria-pressed="true"] :is(p, small) { color: rgb(255 255 255 / 85%); }
+html .app-shell.teacher-workspace .tr-message-item[aria-pressed="true"] strong i { background: #fff; }
+html .app-shell.teacher-workspace .tr-conversation { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px 20px 18px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+html .app-shell.teacher-workspace .tr-conversation-heading { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--app-line); }
+html .app-shell.teacher-workspace .tr-conversation-heading > div { min-width: 0; }
+html .app-shell.teacher-workspace .tr-conversation-heading h2 { color: var(--app-text); font-size: 16px; font-weight: 650; }
+html .app-shell.teacher-workspace .tr-conversation-heading p { margin-top: 2px; color: var(--app-muted); font-size: 12.5px; }
+html .app-shell.teacher-workspace .tr-message-bubble {
+  align-self: flex-start; max-width: min(78%, 560px); padding: 9px 13px; border: 0; border-radius: 16px 16px 16px 5px;
+  background: var(--mac-control-track); color: var(--app-text); font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+html .app-shell.teacher-workspace .tr-message-bubble small { display: block; margin-top: 4px; color: var(--app-muted); font-size: 11.5px; }
+html .app-shell.teacher-workspace .tr-message-bubble.reply { align-self: flex-end; border-radius: 16px 16px 5px 16px; background: var(--app-accent); color: #fff; }
+html .app-shell.teacher-workspace .tr-message-bubble.reply small { color: rgb(255 255 255 / 80%); }
+html .app-shell.teacher-workspace .tr-reply-form { display: grid; gap: 10px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--app-line); }
+html .app-shell.teacher-workspace .tr-reply-form .tr-dialog-actions { margin: 0; padding: 0; border: 0; }
+html .app-shell.teacher-workspace .tr-notice-card { display: grid; justify-items: start; gap: 6px; padding: 14px var(--tr-row-x); border: 0; border-top: 1px solid var(--app-line); border-radius: 0; background: transparent; box-shadow: none; }
+html .app-shell.teacher-workspace .tr-panel-heading + .tr-notice-card { border-top: 0; }
+html .app-shell.teacher-workspace .tr-notice-card h3 { color: var(--app-text); font-size: 14.5px; font-weight: 650; }
+html .app-shell.teacher-workspace .tr-notice-card p { color: var(--app-text); font-size: 13px; line-height: 1.5; }
+html .app-shell.teacher-workspace .tr-notice-card small { color: var(--app-muted); font-size: 12px; }
+html .app-shell.teacher-workspace .tr-meeting-card { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px var(--tr-row-x); border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+html .app-shell.teacher-workspace .tr-meeting-card h3 { color: var(--app-text); font-size: 14.5px; font-weight: 650; }
+html .app-shell.teacher-workspace .tr-meeting-card p { margin-top: 2px; color: var(--app-muted); font-size: 12.5px; }
+html .app-shell.teacher-workspace .tr-meeting-date {
+  display: flex; flex-direction: column; align-items: stretch; width: 52px; overflow: hidden; border-radius: 10px; background: var(--app-surface-raised);
+  box-shadow: 0 0 0 1px var(--app-line), 0 1px 2px rgb(0 0 0 / 8%); text-align: center;
+}
+html .app-shell.teacher-workspace .tr-meeting-date span { order: -1; padding: 2px 0; background: #ff3b30; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+html .app-shell.teacher-workspace .tr-meeting-date strong { padding: 3px 0 5px; color: var(--app-text); font-size: 20px; font-weight: 600; line-height: 1.2; }
+
+/* Tasks and leave. */
+html .app-shell.teacher-workspace .tr-leave-balance { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+html .app-shell.teacher-workspace .tr-leave-balance > div { display: grid; gap: 1px; padding: 14px 16px; }
+html .app-shell.teacher-workspace .tr-leave-balance strong { color: var(--app-text); font-size: 24px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+html .app-shell.teacher-workspace .tr-leave-balance strong small { display: inline; margin-inline-start: 5px; color: var(--app-muted); font-size: 13px; font-weight: 500; letter-spacing: 0; }
+html .app-shell.teacher-workspace .tr-leave-balance span { color: var(--app-text); font-size: 13.5px; font-weight: 550; }
+html .app-shell.teacher-workspace .tr-leave-balance > div > small { color: var(--app-muted); font-size: 12px; }
+html .app-shell.teacher-workspace .tr-leave-request { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 12px var(--tr-row-x); border-top: 1px solid var(--app-line); }
+html .app-shell.teacher-workspace .tr-panel-heading + .tr-leave-request { border-top: 0; }
+html .app-shell.teacher-workspace .tr-leave-request > div { min-width: 0; }
+html .app-shell.teacher-workspace .tr-leave-request strong { color: var(--app-text); font-size: 13.5px; font-weight: 600; }
+html .app-shell.teacher-workspace .tr-leave-request p { margin-top: 2px; color: var(--app-muted); font-size: 12.5px; overflow-wrap: anywhere; }
+
+/* Forms and sheets. */
+html .app-shell.teacher-workspace .tr-form { display: grid; gap: 14px; }
+html .app-shell.teacher-workspace .tr-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+html .app-shell.teacher-workspace .tr-form-grid .is-full { grid-column: 1 / -1; }
+html .app-shell.teacher-workspace .tr-field { display: grid; align-content: start; gap: 6px; min-width: 0; color: var(--app-text); font-size: 12.5px; font-weight: 550; }
+html .app-shell.teacher-workspace .tr-field > :is(input, select, textarea) { width: 100%; font-weight: 400; }
+html .app-shell.teacher-workspace .tr-field > textarea { resize: vertical; }
+html .app-shell.teacher-workspace .tr-field small { color: var(--app-muted); font-size: 12px; font-weight: 400; }
+html .app-shell.teacher-workspace .tr-form-help { color: var(--app-muted); font-size: 12.5px; line-height: 1.5; }
+html .app-shell.teacher-workspace .tr-view > .tr-form-help { margin-top: -4px; }
+html .app-shell.teacher-workspace .tr-error {
+  margin: 0; padding: 8px 10px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--app-danger) 10%, transparent); color: var(--app-danger); font-size: 13px;
+}
+html .app-shell.teacher-workspace .tr-dialog-actions {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--app-line);
+}
+html .app-shell.teacher-workspace .tr-form .tr-dialog-actions { margin-top: 4px; }
+html .app-shell.teacher-workspace .tr-dialog-actions > :is(.tr-form-help, p) { margin-inline-end: auto; }
+html .app-shell.teacher-workspace dialog.teacher-dialog {
+  width: min(560px, calc(100% - 32px)); max-height: min(88dvh, 820px); padding: 0; overflow: auto; overscroll-behavior: contain;
+  border: 0; border-radius: 14px; background: var(--app-surface-raised); color: var(--app-text); box-shadow: var(--app-overlay);
+}
+html .app-shell.teacher-workspace dialog.teacher-dialog.wide { width: min(860px, calc(100% - 32px)); }
+html .app-shell.teacher-workspace dialog.teacher-dialog > .modal-head {
+  position: sticky; top: 0; z-index: 2; align-items: center; margin: 0; padding: 14px 16px 12px 20px; border-bottom: 1px solid var(--app-line);
+  background: color-mix(in srgb, var(--app-surface-raised) 90%, transparent); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+}
+html .app-shell.teacher-workspace dialog.teacher-dialog > .modal-head h2 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -.012em; }
+html .app-shell.teacher-workspace dialog.teacher-dialog > .modal-head .eyebrow { display: none; }
+html .app-shell.teacher-workspace dialog.teacher-dialog :is(.tr-dialog-body, .modal-body) { padding: 16px 20px 20px; }
+html .app-shell.teacher-workspace dialog.teacher-dialog .tr-dialog-body > .tr-toolbar { margin-bottom: 0; }
+html .app-shell.teacher-workspace dialog.teacher-dialog .tr-dialog-body > .tr-toolbar .tr-search { flex: 1 1 240px; }
+html .app-shell.teacher-workspace dialog.teacher-dialog > p:not([class]) { padding: 16px 20px 0; }
+
+/* Search sheet results. */
+html .app-shell.teacher-workspace .tr-search-results { display: grid; gap: 2px; margin-top: 12px; }
+html .app-shell.teacher-workspace .tr-search-results > a {
+  display: flex; align-items: center; gap: 12px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--app-text);
+}
+html .app-shell.teacher-workspace .tr-search-results > a:is(:hover, :focus-visible) { background: var(--mac-hover); }
+html .app-shell.teacher-workspace .tr-search-results > a > span { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 550; }
+html .app-shell.teacher-workspace .tr-search-results > a > svg:first-child { color: var(--app-accent); }
+html .app-shell.teacher-workspace .tr-search-results > a > svg:last-child { color: var(--app-tertiary); }
+html .app-shell.teacher-workspace .tr-search-results small { display: block; color: var(--app-muted); font-size: 12px; font-weight: 400; }
+
+/* Toast: a HUD in the top layer so it also shows above open sheets. */
+html .app-shell.teacher-workspace .tr-toast {
+  position: fixed; inset: auto auto 24px 50%; z-index: 60; display: none; align-items: center; gap: 8px;
+  width: max-content; max-width: min(520px, calc(100vw - 32px)); margin: 0; padding: 10px 16px; overflow: visible;
+  border: 0; border-radius: 12px; background: color-mix(in srgb, #1d1d1f 90%, transparent); color: #fff; font-size: 13px; line-height: 1.4;
+  box-shadow: 0 0 0 .5px rgb(255 255 255 / 10%), 0 10px 30px rgb(0 0 0 / 28%); translate: -50% 0;
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+}
+html .app-shell.teacher-workspace .tr-toast.is-visible { display: flex; animation: tr-toast-in 260ms var(--mac-ease) both; }
+html .app-shell.teacher-workspace .tr-toast > svg { flex: none; color: #6ee08b; }
+
+/* Connected profile sheet. */
+html .app-shell.teacher-workspace dialog.tr-profile-editor { --profile-gutter: clamp(16px, 4vw, 24px); width: min(600px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 0; overflow: hidden; background: var(--app-surface-raised); }
+html .app-shell.teacher-workspace .tr-profile-editor[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+html .app-shell.teacher-workspace .tr-profile-editor .modal-head { position: static; margin: 0; padding: 14px var(--profile-gutter); border-color: var(--app-line); }
+html .app-shell.teacher-workspace .tr-profile-body { padding: 18px var(--profile-gutter) 20px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+html .app-shell.teacher-workspace .tr-profile-identity { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding: 12px 14px; border: 0; border-radius: 12px; background: var(--app-subtle); color: var(--app-text); overflow-wrap: anywhere; }
+html .app-shell.teacher-workspace .tr-profile-identity .ws-sidebar-avatar { width: 44px; height: 44px; font-size: 15px; }
+html .app-shell.teacher-workspace .tr-profile-identity strong { font-size: 15px; }
+html .app-shell.teacher-workspace .tr-profile-identity small { display: block; margin-top: 3px; color: var(--app-muted); }
+html .app-shell.teacher-workspace .tr-profile-photo-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 10px; margin-inline-start: auto; }
+html .app-shell.teacher-workspace .tr-profile-photo-actions .button { white-space: nowrap; }
+html .app-shell.teacher-workspace .tr-profile-remove-photo { min-height: 32px; padding: 2px 4px; border: 0; background: transparent; color: var(--app-muted); font-size: 12px; text-decoration: underline; }
+html .app-shell.teacher-workspace .tr-profile-editor .tr-profile-photo-error { margin: -10px 0 14px; }
+html .app-shell.teacher-workspace .tr-profile-editor fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; }
+html .app-shell.teacher-workspace .tr-profile-editor legend { margin-bottom: 10px; color: var(--app-text); font-size: 13px; font-weight: 650; }
+html .app-shell.teacher-workspace .tr-profile-wide { grid-column: 1 / -1; }
+html .app-shell.teacher-workspace .tr-profile-editor label { display: grid; gap: 5px; min-width: 0; color: var(--app-text); font-size: 12.5px; font-weight: 550; }
+html .app-shell.teacher-workspace .tr-profile-editor label small { color: var(--app-muted); font-weight: 400; overflow-wrap: anywhere; }
+html .app-shell.teacher-workspace .tr-profile-editor :is(input, textarea) { width: 100%; font-weight: 400; }
+html .app-shell.teacher-workspace .tr-profile-editor textarea { resize: vertical; }
+html .app-shell.teacher-workspace .tr-profile-editor details { margin-top: 16px; border: 1px solid var(--app-line); border-radius: 10px; font-size: 12.5px; }
+html .app-shell.teacher-workspace .tr-profile-editor summary { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 12px; font-weight: 600; list-style: none; cursor: pointer; }
+html .app-shell.teacher-workspace .tr-profile-editor summary::-webkit-details-marker { display: none; }
+html .app-shell.teacher-workspace .tr-profile-editor summary span { flex: 1; }
+html .app-shell.teacher-workspace .tr-profile-editor details[open] summary svg:last-child { rotate: 180deg; }
+html .app-shell.teacher-workspace .tr-profile-editor dl { margin: 0; padding: 5px 12px 8px; border-top: 1px solid var(--app-line); }
+html .app-shell.teacher-workspace .tr-profile-editor dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 12px; padding: 4px 0; }
+html .app-shell.teacher-workspace .tr-profile-editor dt { color: var(--app-muted); }
+html .app-shell.teacher-workspace .tr-profile-editor dd { margin: 0; text-align: end; overflow-wrap: anywhere; }
+html .app-shell.teacher-workspace .tr-profile-editor [role="alert"] { margin-top: 12px; color: var(--app-danger); }
+html .app-shell.teacher-workspace .tr-profile-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px var(--profile-gutter); border-top: 1px solid var(--app-line); }
+html .app-shell.teacher-workspace .tr-profile-actions > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+html .app-shell.teacher-workspace .tr-profile-actions .tr-profile-signout { padding-inline: 4px; border-color: transparent; background: transparent; color: var(--app-muted); box-shadow: none; }
+
+/* Medium windows. */
+@media (max-width: 1180px) {
+  html .app-shell.teacher-workspace :is(.tr-grid-two, .tr-dashboard-grid) { grid-template-columns: minmax(0, 1fr); }
+  html .app-shell.teacher-workspace .tr-assignment-card { grid-template-columns: minmax(0, 1fr) minmax(170px, 240px); }
+  html .app-shell.teacher-workspace .tr-assignment-actions { grid-column: 1 / -1; justify-content: flex-start; padding-top: 12px; border-top: 1px solid var(--app-line); }
+}
+@media (max-width: 1000px) {
+  html .app-shell.teacher-workspace .tr-attendance-row { grid-template-columns: minmax(0, 1fr) auto; }
+  html .app-shell.teacher-workspace .tr-row-note { grid-column: 1 / -1; }
+}
+
+/* Phones: one column, day view timetable, bottom sheets. */
+@media (max-width: 767.98px) {
+  html .app-shell.teacher-workspace { --tr-row-x: 14px; }
+  html .app-shell.teacher-workspace .tr-toolbar > :is(.tr-search, .tr-select, .tr-segments, .tr-toolbar-group, .tr-date-control) { flex: 1 1 100%; min-width: 0; }
+  html .app-shell.teacher-workspace .tr-toolbar-group > * { flex: 1 1 100%; }
+  html .app-shell.teacher-workspace :is(.tr-select, .tr-date-control) { display: grid; grid-template-columns: 72px minmax(0, 1fr); }
+  html .app-shell.teacher-workspace .tr-toolbar .tr-segments { width: auto; }
+  html .app-shell.teacher-workspace .tr-toolbar .tr-segments button { flex: 1 0 auto; }
+  html .app-shell.teacher-workspace .tr-result-count { margin-inline-start: 0; white-space: normal; }
+  html .app-shell.teacher-workspace .tr-page-heading { align-items: flex-start; }
+  html .app-shell.teacher-workspace .tr-page-heading > div:first-child { flex-basis: 100%; }
+  html .app-shell.teacher-workspace .tr-heading-actions { width: 100%; }
+  html .app-shell.teacher-workspace .tr-heading-actions > .button { flex: 1 1 auto; justify-content: center; }
+  html .app-shell.teacher-workspace .tr-schedule-row { grid-template-columns: 46px minmax(0, 1fr) auto; gap: 10px; }
+  html .app-shell.teacher-workspace .tr-schedule-row > .tr-badge { display: none; }
+  html .app-shell.teacher-workspace .tr-day-tabs { display: inline-flex; width: 100%; }
+  html .app-shell.teacher-workspace .tr-day-tabs button { flex: 1 0 auto; padding-inline: 8px; }
+  html .app-shell.teacher-workspace .tr-mobile-timetable .tr-table-scroll { display: none; }
+  html .app-shell.teacher-workspace .tr-mobile-day-schedule { display: block; }
+  html .app-shell.teacher-workspace .tr-cover > div:last-child { width: 100%; }
+  html .app-shell.teacher-workspace .tr-cover > div:last-child > .button { flex: 1; justify-content: center; }
+  html .app-shell.teacher-workspace .tr-attendance-summary { gap: 6px; }
+  html .app-shell.teacher-workspace .tr-attendance-summary > div { padding: 9px 8px; border-radius: 10px; }
+  html .app-shell.teacher-workspace .tr-attendance-summary strong { font-size: 19px; }
+  html .app-shell.teacher-workspace .tr-attendance-summary small { gap: 4px; font-size: 10.5px; }
+  html .app-shell.teacher-workspace .tr-attendance-summary small::before { width: 6px; height: 6px; }
+  html .app-shell.teacher-workspace .tr-register-heading .button { width: 100%; justify-content: center; }
+  html .app-shell.teacher-workspace .tr-register-tools > .tr-search { flex: 1 1 100%; }
+  html .app-shell.teacher-workspace .tr-legend { margin-inline-start: 0; }
+  html .app-shell.teacher-workspace .tr-attendance-row { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-block: 10px; }
+  html .app-shell.teacher-workspace .tr-attendance-status { width: 100%; }
+  html .app-shell.teacher-workspace .tr-attendance-status > button { flex: 1; height: 34px; }
+  html .app-shell.teacher-workspace .tr-attendance-status select { flex: 1.4; min-height: 34px; }
+  html .app-shell.teacher-workspace .tr-register-footer > div { width: 100%; }
+  html .app-shell.teacher-workspace .tr-register-footer > div > .button { flex: 1; justify-content: center; }
+  html .app-shell.teacher-workspace .tr-assignment-card { grid-template-columns: minmax(0, 1fr); }
+  html .app-shell.teacher-workspace .tr-assignment-actions > .button { flex: 1; justify-content: center; }
+  html .app-shell.teacher-workspace .tr-resource { grid-template-columns: 36px minmax(0, 1fr); }
+  html .app-shell.teacher-workspace .tr-resource > .button { grid-column: 2; justify-self: start; }
+  html .app-shell.teacher-workspace .tr-inbox-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  html .app-shell.teacher-workspace .tr-message-list { border-inline-end: 0; border-bottom: 1px solid var(--app-line); }
+  html .app-shell.teacher-workspace .tr-conversation { padding: 14px; }
+  html .app-shell.teacher-workspace .tr-message-bubble { max-width: 90%; }
+  html .app-shell.teacher-workspace .tr-meeting-card { grid-template-columns: 52px minmax(0, 1fr); }
+  html .app-shell.teacher-workspace .tr-meeting-card > .tr-badge { grid-column: 2; justify-self: start; }
+  html .app-shell.teacher-workspace .tr-leave-balance { gap: 6px; }
+  html .app-shell.teacher-workspace .tr-leave-balance > div { padding: 10px; }
+  html .app-shell.teacher-workspace .tr-leave-balance strong { font-size: 20px; }
+  html .app-shell.teacher-workspace .tr-leave-balance strong small { display: block; margin: 0; font-size: 11.5px; }
+  html .app-shell.teacher-workspace .tr-leave-balance span { font-size: 12.5px; }
+  html .app-shell.teacher-workspace .tr-leave-balance > div > small { display: none; }
+  html .app-shell.teacher-workspace .tr-leave-request { grid-template-columns: 32px minmax(0, 1fr); }
+  html .app-shell.teacher-workspace .tr-leave-request > :is(.tr-badge, .text-button) { grid-column: 2; justify-self: start; }
+  html .app-shell.teacher-workspace .tr-submission-layout { grid-template-columns: minmax(0, 1fr); }
+  html .app-shell.teacher-workspace .tr-submission-people { grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); max-height: none; overflow-x: auto; }
+  html .app-shell.teacher-workspace .tr-form-grid { grid-template-columns: minmax(0, 1fr); }
+  html .app-shell.teacher-workspace .tr-dialog-actions > .button { flex: 1 1 auto; justify-content: center; }
+  html .app-shell.teacher-workspace .tr-dialog-actions > :is(.tr-form-help, p) { flex-basis: 100%; }
+  html .app-shell.teacher-workspace .tr-feedback-actions > .button { flex: 1 1 auto; justify-content: center; }
+  html .app-shell.teacher-workspace .tr-person-row { grid-template-columns: 22px 32px minmax(0, 1fr) auto; padding-inline: 10px; }
+  html .app-shell.teacher-workspace dialog.teacher-dialog,
+  html .app-shell.teacher-workspace dialog.teacher-dialog.wide {
+    width: 100%; max-width: 100%; max-height: 90dvh; margin: auto 0 0; border-radius: 14px 14px 0 0;
+    padding-bottom: env(safe-area-inset-bottom); animation: tr-sheet-in 280ms var(--mac-ease) both;
+  }
+  html .app-shell.teacher-workspace dialog.teacher-dialog :is(.tr-dialog-body, .modal-body) { padding: 14px 16px 18px; }
+  html .app-shell.teacher-workspace dialog.teacher-dialog > .modal-head { padding-inline: 16px 12px; }
+  html .app-shell.teacher-workspace .tr-profile-editor fieldset { grid-template-columns: 1fr; }
+  html .app-shell.teacher-workspace .tr-profile-identity { flex-wrap: wrap; }
+  html .app-shell.teacher-workspace .tr-profile-photo-actions { flex-basis: 100%; justify-content: flex-start; margin-inline-start: 0; }
+  html .app-shell.teacher-workspace .tr-toast { bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+
+@keyframes tr-view-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes tr-fade-in { from { opacity: 0; } }
+@keyframes tr-spin { to { rotate: 1turn; } }
+@keyframes tr-toast-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+@keyframes tr-sheet-in { from { transform: translateY(24px); opacity: .4; } }
+@media (prefers-reduced-motion: reduce) {
+  html .app-shell.teacher-workspace :is(.tr-view, .tr-loading, .tr-toast.is-visible, dialog.teacher-dialog) { animation: none; }
+  html .app-shell.teacher-workspace .tr-spinner { animation-duration: 2.4s; }
+}
+
+/* Print the timetable or register without the window chrome. */
+@media print {
+  html .app-shell.teacher-workspace { height: auto; padding: 0; overflow: visible; background: #fff; }
+  html .app-shell.teacher-workspace :is(.app-sidebar, .app-topbar, .tr-toolbar, .tr-day-tabs, .tr-cover, .tr-heading-actions, .tr-toast, .skip-link) { display: none !important; }
+  html .app-shell.teacher-workspace :is(.mac-window, .app-workspace, .app-content-scroll) { display: block; height: auto; overflow: visible; box-shadow: none; background: #fff; }
+  html .app-shell.teacher-workspace .tr-view { animation: none; }
+  html .app-shell.teacher-workspace .tr-mobile-timetable .tr-table-scroll { display: block !important; overflow: visible; }
+  html .app-shell.teacher-workspace .tr-mobile-day-schedule { display: none !important; }
+}

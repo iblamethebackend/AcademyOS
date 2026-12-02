@@ -39,7 +39,7 @@
   font-size: 11px;
   font-weight: 500;
 }
-.mac-stepper li[aria-current="step"] { color: var(--label, var(--ink)); font-weight: 500; }
+.mac-stepper li[aria-current="step"] { color: var(--label, var(--ink)); font-weight: 600; }
 .mac-stepper li[aria-current="step"] .mac-stepper-node {
   border-color: var(--accent, var(--brand-primary));
   background: var(--field-bg, var(--surface));

@@ -49,7 +49,7 @@
   margin: 8px 0 0;
   padding: 0;
 }
-.hr-payroll-history li { border-top: 1px solid var(--line, #dce0e8); padding-block: 8px; }
+.hr-payroll-history li { border-top: 1px solid var(--app-line); padding-block: 8px; }
 .hr-payroll-history li p { margin: 4px 0 0; }
 .hr-payroll-editor .hr-payroll-counts { padding-block: 6px; }
 .hr-payroll-editor .text-button { min-height: 44px; }

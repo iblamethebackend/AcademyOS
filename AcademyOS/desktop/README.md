@@ -18,6 +18,8 @@ Run `npm ci` and `npm run dev` from this directory. Open `http://localhost:3000`
 
 ### Clerk authentication preview
 
+> **Clerk is currently set aside.** `CLERK_ENABLED` in `src/lib/auth-providers.ts` is `false`, so the Clerk env variables below have no effect and Supabase Auth handles every account. Set it to `true` to restore these modes.
+
 Use the development instance of the selected Clerk application. Set `ACADEMYOS_CLERK_PREVIEW=true` in `.env.local` and configure `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` with that instance's test keys. Restart Next.js and open `/clerk-preview/sign-in`. The sign-up link opens the Clerk sign-up flow. A successful session lands on `/clerk-preview`, where you can sign out.
 
 The preview requires the flag and test keys. Clerk users created here exist in the Clerk development instance. School workspaces and invitations continue to use Supabase. The standard account routes use Supabase Auth when no Clerk account mode is configured.

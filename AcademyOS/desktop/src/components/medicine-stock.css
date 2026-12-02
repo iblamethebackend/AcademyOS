@@ -8,8 +8,8 @@
   background: var(--app-subtle,var(--action-soft));
 }
 .medicine-filter-count { font-variant-numeric: tabular-nums; }
-.medicine-stock .badge.sand { color: #754e1a; }
-.medicine-stock .badge.rose { color: #8e3b2e; }
+.medicine-stock .badge.sand { color: var(--app-warning-ink); }
+.medicine-stock .badge.rose { color: var(--app-danger); }
 .medicine-item { padding: 0 0 12px; border-top: 1px solid var(--line); }
 .medicine-item > .arts-asset-row { border-top: 0; padding-bottom: 6px; }
 .medicine-item-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }

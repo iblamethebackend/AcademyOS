@@ -35,13 +35,13 @@
   gap: 8px 16px;
   margin-top: 14px;
   padding: 12px 14px;
-  border: 1px solid color-mix(in srgb, var(--line), #ad8027 45%);
+  border: 1px solid color-mix(in srgb, var(--line), var(--app-warning) 45%);
   border-radius: 10px;
-  background: color-mix(in srgb, var(--surface), #ad8027 11%);
+  background: color-mix(in srgb, var(--surface), var(--app-warning) 11%);
 }
 .transport-expiry-alert[data-overdue=true] {
-  border-color: color-mix(in srgb, var(--line), #b35844 45%);
-  background: color-mix(in srgb, var(--surface), #b35844 10%);
+  border-color: color-mix(in srgb, var(--line), var(--app-danger) 45%);
+  background: color-mix(in srgb, var(--surface), var(--app-danger) 10%);
 }
 .transport-expiry-alert p,.transport-compliance-heading p { color: var(--muted); }
 .transport-compliance-heading { margin: 16px 0 10px; }

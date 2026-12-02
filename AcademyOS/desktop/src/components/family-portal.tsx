@@ -28,18 +28,20 @@ import {FamilyVaccinationAlert} from './family-vaccination-alert';
 import {FamilyHealthProfile} from './medical-health-profile';
 import {StudentWellbeingCheckIn} from './student-wellbeing-check-in';
 import {GuardianCounsellingSummaries} from './guardian-counselling-summaries';
+import {FamilyPortalFrame} from './family-portal-frame';
 
 const endpoint = '/api/family';
 const homeworkStatus = {not_received:'Not received',received:'Received',graded:'Graded'};
 
-export function FamilyPortal() {
+export function FamilyPortal({account}:{account:{name:string;email:string}}) {
   const access = useAcademicResource<{choices:FamilyChoice[]}>(endpoint);
   const [selected,setSelected] = useState('');
   const [review,setReview]=useState<{link:string;camp:string;attempt:number}>();
   const active = access.data?.choices.filter(choice=>choice.student) ?? [];
   const pending = access.data?.choices.filter(choice=>!choice.student) ?? [];
   const current = active.find(choice=>choice.id===selected) ?? active[0];
-  return <>
+  return <FamilyPortalFrame account={account} school={current?.school ?? pending[0]?.school ?? ''} student={current?.student?.name}
+    role={current ? current.role==='student' ? 'student' : 'guardian' : null}>
     <div className="family-heading">
       <div>
         <h1>{current?.role==='student' ? 'Student Today' : current ? 'Parent Home' : 'Family portal'}</h1>
@@ -64,14 +66,14 @@ export function FamilyPortal() {
       }}/>)}
     </section>}
     {current?.role==='guardian'&&active.filter(choice=>choice.role==='guardian').map(choice=>
-      <FamilyConsentReminders key={choice.id} link={choice.id} child={choice.student!.name} onReview={camp=>{
+      <FamilyConsentReminders key={"reminders-"+choice.id} link={choice.id} child={choice.student!.name} onReview={camp=>{
         setSelected(choice.id);
         setReview(previous=>({link:choice.id,camp,attempt:(previous?.attempt??0)+1}));
       }}/>)}
     {current?.role==='guardian' && current.student &&
-      <FamilyStudentAccessConsent key={current.id} link={current.id} child={current.student.name}/>}
-    {current && <StudentDay review={review?.link===current.id?review:undefined} key={current.id} link={current.id} child={current.student!.name} guardian={current.role==='guardian'}/>}
-  </>;
+      <FamilyStudentAccessConsent key={"consent-"+current.id} link={current.id} child={current.student.name}/>}
+    {current && <StudentDay review={review?.link===current.id?review:undefined} key={"day-"+current.id} link={current.id} child={current.student!.name} guardian={current.role==='guardian'}/>}
+  </FamilyPortalFrame>;
 }
 
 function AcceptAccess({choice,onAccepted}:{choice:FamilyChoice;onAccepted:()=>void}) {
@@ -118,17 +120,6 @@ function StudentDay({link,guardian,child,review}:{link:string;guardian:boolean;c
   const attendance = day.attendance;
   return <>
     <p className="family-date"><Icon name="calendar" size={16}/>{dateLabel(day.date,{weekday:'long',day:'numeric',month:'long'})}</p>
-    <nav className="family-jump" aria-label="School day sections">
-      <a href="#family-attendance">Attendance</a>{guardian && <a href="#family-leave">Leave</a>}<a href="#family-timetable">Timetable</a>
-      <a href="#family-homework">Homework</a><a href="#family-notices">Notices</a><a href="#school-calendar">Calendar</a>
-      {guardian&&<a href="#family-permission-slips">Permission slips</a>}
-      {guardian&&<a href="#family-authorised-pickup">Authorised pickup</a>}
-      {guardian&&<a href="#parent-teacher-messages">Messages</a>}
-      {guardian&&<a href="#parent-teacher-meetings" aria-label="Parent–teacher meetings">Meetings</a>}
-      <a href="#family-report-cards">Report cards</a><a href="#family-library">Library</a>
-      {!guardian&&<><a href="#family-documents">My documents</a><a href="#family-wellbeing">Wellbeing check-in</a></>}
-      {guardian && <><a href="#family-counselling-summaries">Counselling summaries</a><a href="#family-ride-alerts">Ride alerts</a><a href="#family-transport">Transport</a><a href="#family-hostel-boarding">Hostel and Boarding</a><a href="#family-medical-visits">Medical Room</a><a href="#family-camp-consent">Vaccination consent</a><a href="#family-camp-history">Camp history</a><a href="#family-health-profile">Health profile</a><a href="#family-fees">Fees</a><a href="#family-certificates">Certificates</a></>}
-    </nav>
     {guardian && <><FamilyVaccinationAlert link={link} onView={camp=>{
       setCampHistory({open:true,camp});
       requestAnimationFrame(()=>document.getElementById('family-camp-history-title')?.focus());

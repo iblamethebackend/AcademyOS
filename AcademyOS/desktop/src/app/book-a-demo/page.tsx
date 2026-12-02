@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { DemoRequestForm } from '@/components/landing/demo-request-form';
 import { MarketingShell } from '@/components/landing/marketing-shell';
+import { DemoWindow } from './demo-window';
 import './book-a-demo.css';
 
 export const metadata: Metadata = {
@@ -16,19 +17,20 @@ export default function BookADemoPage() {
       <main id="landing-main" className="demo-request-main">
         <div className="demo-request-layout">
           <header className="demo-request-intro">
-            <h1>Book a school <span>demo.</span></h1>
-            <p>Tell us what your school needs. We’ll follow up by email to arrange a walkthrough for your team.</p>
+            <p className="demo-request-kicker">Book a demo</p>
+            <h1>See AcademyOS run <span>your school day.</span></h1>
+            <p>Tell us what your school needs. We’ll reply by email to set up a walkthrough for your team, focused on how your school runs.</p>
             <Link className="demo-request-secondary" href="/platform/try-now">
-              Explore the platform <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true"/>
+              Explore the platform first <ArrowRight size={16} strokeWidth={1.9} aria-hidden="true"/>
             </Link>
           </header>
-          <DemoRequestForm/>
+          <DemoWindow><DemoRequestForm/></DemoWindow>
           <section className="demo-request-next" aria-labelledby="demo-request-next-title">
             <h2 id="demo-request-next-title">What happens next</h2>
             <ol role="list">
-              <li><span aria-hidden="true">1</span>Tell us what your school needs</li>
-              <li><span aria-hidden="true">2</span>We follow up by email</li>
-              <li><span aria-hidden="true">3</span>Walkthrough for your team</li>
+              <li><span aria-hidden="true">1</span>You tell us what your school needs</li>
+              <li><span aria-hidden="true">2</span>We reply by email to find a time</li>
+              <li><span aria-hidden="true">3</span>A walkthrough for your team</li>
             </ol>
           </section>
         </div>

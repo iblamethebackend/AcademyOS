@@ -44,7 +44,7 @@
 .counselling-row > div { min-width: 0; overflow-wrap: anywhere; }
 .counselling-row h3 { font-size: 1rem; }
 .counselling-status { font-size: .9rem; color: var(--muted); }
-.safeguarding-urgent { font-size: .9rem; font-weight: 650; color: var(--app-danger, #a21c32); }
+.safeguarding-urgent { font-size: .9rem; font-weight: 650; color: var(--app-danger); }
 .counselling-form { display: grid; gap: .9rem; margin: 0; }
 .counselling-form fieldset { min-width: 0; display: grid; gap: .85rem; border: 0; padding: 0; margin: 0; }
 .counselling-form label, .counselling-field { display: grid; gap: .3rem; }
@@ -65,9 +65,9 @@
 .counselling-forms-separator { border-block-start: 1px solid var(--line); padding-block-start: 1.1rem; }
 .counselling-note { white-space: pre-wrap; overflow-wrap: anywhere; margin-block: .4rem 1rem; }
 .counselling-message { color: var(--muted); margin: 0; }
-.counselling-error { display: grid; justify-items: start; gap: .5rem; color: var(--danger,#a21c32); }
+.counselling-error { display: grid; justify-items: start; gap: .5rem; color: var(--app-danger); }
 .counselling-workspace :focus-visible,
-.counselling-dialog :focus-visible { outline: 2px solid var(--accent,#6742bd); outline-offset: 2px; }
+.counselling-dialog :focus-visible { outline: 2px solid var(--mac-focus-ring, var(--app-accent)); outline-offset: 2px; }
 
 .counselling-choice-group legend { font-weight: 600; padding: 0; }
 .counselling-checkboxes {

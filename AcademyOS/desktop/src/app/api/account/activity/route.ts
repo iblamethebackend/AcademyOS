@@ -1,6 +1,7 @@
 import {NextResponse,type NextRequest} from 'next/server';
 import {serverSupabase} from '@/lib/supabase/server';
 import {checkSessionActivity} from '@/lib/supabase/session-activity';
+import {isSameOrigin} from '@/lib/request-origin';
 const reply=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
 async function activity(touch:boolean){
  try{
@@ -12,4 +13,4 @@ async function activity(touch:boolean){
  }catch{return reply({error:'Unable to check your session. Please retry.'},503)}
 }
 export function GET(){return activity(false)}
-export function POST(request:NextRequest){if(request.headers.get('origin')!==request.nextUrl.origin)return reply({error:'Invalid request origin.'},403);return activity(true)}
+export function POST(request:NextRequest){if(!isSameOrigin(request))return reply({error:'Invalid request origin.'},403);return activity(true)}

@@ -1,5 +1,5 @@
 .account-signup-stage {
-  width: min(100%, 360px);
+  width: 100%;
   min-width: 0;
 }
 .signup-verification {
@@ -47,7 +47,7 @@
   background: var(--field-bg);
   box-shadow: var(--field-shadow);
   color: var(--label);
-  font: 500 22px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+  font: 600 22px/1 var(--mac-font-mono);
   font-variant-numeric: tabular-nums;
   transition: border-color 130ms ease, box-shadow 130ms ease;
 }

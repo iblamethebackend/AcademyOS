@@ -3,7 +3,7 @@
   min-width: 0;
   padding: clamp(14px, 3vw, 24px);
   border: 1px solid var(--app-line, var(--line));
-  border-radius: 14px;
+  border-radius: var(--app-radius);
   background: var(--app-surface, var(--surface));
   color: var(--app-text, var(--ink));
   scroll-margin-block-start: 12px;

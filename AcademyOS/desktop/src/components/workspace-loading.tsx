@@ -6,6 +6,7 @@ import { Brand } from './brand';
 import { DashIcon as Icon } from './dashboard-icons';
 import { useTheme } from './theme-toggle';
 import { BouncingSquareLoader } from './ui/bouncing-square-loader';
+import { TrafficLights } from './ui/mac-chrome';
 import './workspace-loading.css';
 
 export function WorkspaceLoadingStatus({
@@ -33,13 +34,20 @@ export function WorkspaceLoadingShell({children}:{children:ReactNode}) {
   const { theme } = useTheme();
   return (
     <div className="app-shell workspace-ui workspace-loading-shell" data-theme={theme}>
-      <header className="app-topbar">
-        <div className="app-top-start"><Brand compact href="/workspace"/></div>
-      </header>
-      <div className="app-shell-body" data-has-nav="true">
-        <div className="workspace-loading-rail" aria-hidden="true"/>
-        <div className="workspace-loading-rail" aria-hidden="true"/>
-        <main className="app-workspace workspace-loading-screen">{children}</main>
+      {/* Same window, sidebar and toolbar geometry as ApplicationShell so the hand-off does not jump. */}
+      <div className="mac-window" data-has-nav="true">
+        <aside className="app-sidebar workspace-loading-sidebar" aria-hidden="true">
+          <div className="mac-sidebar-titlebar"><TrafficLights/></div>
+          <div className="workspace-loading-source">
+            {[64, 48, 72, 56, 40, 68, 52, 60, 44].map((width, index) => <i key={index} style={{width: width + '%'}}/>)}
+          </div>
+        </aside>
+        <div className="app-workspace">
+          <header className="app-topbar mac-toolbar">
+            <div className="app-top-start"><div className="mac-toolbar-title"><Brand compact href="/workspace"/></div></div>
+          </header>
+          <main className="app-content-scroll workspace-loading-screen">{children}</main>
+        </div>
       </div>
     </div>
   );

@@ -6,6 +6,7 @@ import '@/components/ui/application-shell.css';
 import '@/components/ui/workspace-patterns.css';
 import '@/components/ui/workspace-design.css';
 import '@/components/ui/entry-theme.css';
+import '@/components/ui/macos-controls.css';
 import {AppMotion} from '@/components/app-motion';
 import {PreviewAccountCleanup} from '@/components/preview-account-cleanup';
 import {SessionActivity} from '@/components/session-activity';

@@ -1,228 +1,33 @@
 /* AcademyOS workspace theme. Public and authentication routes use their own styles. */
-.app-shell.workspace-ui {
-  --accent: #7c3aed;
-  --app-accent: var(--accent);
-  --app-accent-hover: color-mix(in srgb, var(--accent) 88%, var(--app-text));
-  --app-bg: #fff;
-  --app-surface: var(--app-bg);
-  --app-sidebar: var(--app-bg);
-  --app-subtle: #f4f4f6;
-  --app-active: color-mix(in srgb, var(--accent) 8%, var(--app-surface));
-  --app-text: #18181b;
-  --app-muted: #62626d;
-  --app-line: #eef0f3;
-  --app-control-line: #dcdce3;
-  --app-success-ink: #176346;
-  --app-warning-ink: #835012;
-  --app-info-ink: #2859a1;
-  --app-danger: #ab263e;
-  --app-info: #5d8bdf;
-  --app-warning: #ce8b36;
-  --app-success: #329565;
-  --app-verified-text: #186246;
-  --app-verified-fill: #eaf6ef;
-  --app-primary-bg: #111113;
-  --app-primary-text: #fff;
-  --app-inner-highlight: rgb(255 255 255 / 12%);
-  --app-card-shadow: 0 1px 2px rgb(16 24 40 / 4%);
-  --app-hover-shadow: 0 4px 12px rgb(16 24 40 / 6%);
-  --app-drawer-backdrop: rgb(24 24 27 / 30%);
-  --app-gap: 16px;
-  --app-card-padding: 20px;
-  --app-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --app-top: 64px;
-  --app-rail: 64px;
-  --app-side: 240px;
-  --app-radius: 16px;
-  --app-control-radius: 12px;
-  --app-control: 40px;
-  --app-space: clamp(24px, 2.25vw, 36px);
-  font-size: 14px;
-  scrollbar-color: var(--app-control-line) transparent;
-}
-
-.workspace-ui[data-theme="dark"] {
-  color-scheme: dark;
-  --accent: #b692fa;
-  --app-bg: #17171a;
-  --app-surface: #1c1c20;
-  --app-sidebar: var(--app-bg);
-  --app-subtle: #26262c;
-  --app-text: #f4f4f5;
-  --app-muted: #b3b3bc;
-  --app-line: #303037;
-  --app-control-line: #484851;
-  --app-success-ink: #a4dfbe;
-  --app-warning-ink: #f4cb8b;
-  --app-info-ink: #aac5ff;
-  --app-danger: #ffa9b6;
-  --app-info: #85aafa;
-  --app-warning: #eab766;
-  --app-success: #71c69b;
-  --app-verified-text: #a4dfbe;
-  --app-verified-fill: #23392f;
-  --app-primary-bg: #f4f4f5;
-  --app-primary-text: #18181b;
-  --app-inner-highlight: rgb(0 0 0 / 8%);
-  --app-drawer-backdrop: rgb(0 0 0 / 55%);
-}
+/* Tokens live in application-shell.css (macOS light and dark). */
 
 .workspace-ui ::selection { background: var(--app-active); color: var(--app-text); }
 
-.workspace-ui .app-topbar {
-  grid-template-columns: minmax(0, 1fr) minmax(180px, 352px) minmax(0, 1fr);
-  padding-inline: 16px;
-}
-
-.workspace-ui :is(.app-top-start, .app-top-actions) { gap: 8px; }
-.workspace-ui .app-topbar .academy-wordmark { color: var(--app-text); font-size: 16px; }
-
-.workspace-ui :is(.app-institution, .app-session, .app-icon-button) {
-  border-radius: 999px;
-  transition: color 150ms ease, background-color 150ms ease;
-}
-
-.workspace-ui .app-institution {
-  min-height: 36px;
-  padding: 4px 8px 4px 4px;
-  border: 1px solid var(--app-line);
-  color: var(--app-text);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.workspace-ui .app-institution:hover { background: var(--app-subtle); }
-.workspace-ui .app-school-initials {
-  display: grid;
-  place-items: center;
-  flex: 0 0 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--app-active);
-  color: var(--app-accent);
-  font-size: 10px;
-  font-weight: 650;
-}
-
-.workspace-ui .app-session {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  padding: 6px 10px;
-  background: var(--app-subtle);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-.workspace-ui .app-session :is(svg, span) { flex-shrink: 0; }
-.workspace-ui .app-session span { flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; }
-
-.workspace-ui .app-session:hover { color: var(--app-text); }
-.workspace-ui .app-avatar {
-  width: 36px;
-  height: 36px;
-  border-color: var(--app-control-line);
-  font-size: 12px;
-}
-
-.workspace-ui .app-icon-button i {
-  inset: 7px 8px auto auto;
-  width: 8px;
-  height: 8px;
-  box-shadow: 0 0 0 2px var(--app-surface);
-}
-
-.workspace-ui .app-global-search button.gooey-search[data-search-control="trigger"] {
-  --gooey-fill: var(--app-subtle);
-  --gooey-text: var(--app-muted);
-  --gooey-placeholder: var(--app-muted);
-  min-height: var(--app-control);
-  padding-inline: 12px 8px;
-  border-color: transparent;
-  border-radius: 999px;
-  font-size: 13px;
-}
-
-.workspace-ui .app-global-search button.gooey-search[data-search-control="trigger"]:focus-visible {
-  border-color: var(--app-accent);
-  outline: 0;
-  background: var(--app-surface);
-  box-shadow: 0 0 0 3px var(--app-active);
-}
-
-.workspace-ui .app-global-search .gooey-search__surface { display: none; }
-.workspace-ui .app-global-search .gooey-search__icon { width: 18px; height: 18px; }
-.workspace-ui .app-global-search .gooey-search__key {
-  border-radius: 6px;
-  background: var(--app-surface);
-  font: inherit;
-  font-size: 11px;
-}
-
-.workspace-ui .app-icon-rail { gap: 8px; padding-block: 16px; }
-.workspace-ui .app-icon-rail a { width: 40px; flex-basis: 40px; border-radius: 12px; }
-.workspace-ui .app-icon-rail a:hover { background: var(--app-subtle); }
-.workspace-ui .app-icon-rail a[aria-current]:hover { background: var(--app-active); }
-.workspace-ui .app-icon-rail a[aria-current]::before { display: none; }
-.workspace-ui .app-sidebar-heading { padding: 24px 16px 16px; font-size: 15px; }
-.workspace-ui :is(.app-sidebar-heading, .app-sidebar-links) svg { color: var(--app-muted); }
-.workspace-ui .app-sidebar > nav { padding-inline: 12px; }
-.workspace-ui .app-sidebar-group { padding: 8px; font-size: 12px; border-radius: 8px; }
-.workspace-ui .app-sidebar-group:hover { background: var(--app-subtle); }
-.workspace-ui .app-sidebar-links { margin-block-start: 4px; }
-.workspace-ui .app-sidebar-links a { min-height: 40px; padding-inline: 8px; border-radius: 12px; }
-.workspace-ui .app-sidebar-links a[aria-current="page"] svg { color: inherit; }
-.workspace-ui .app-sidebar-links a[aria-current="page"]::after {
-  flex: 0 0 5px;
-  width: 5px;
-  height: 5px;
-  margin-inline-start: auto;
-  border-radius: 50%;
-  background: currentColor;
-  content: "";
-}
-.workspace-ui .app-sidebar-footer { border: 0; padding: 16px; font-size: 12px; }
-.app-sidebar-access { display: flex; align-items: center; gap: 7px; min-width: 0; margin-inline-end: auto; line-height: 1.35; }
-.app-sidebar-access svg { flex: none; }
-.workspace-ui .app-sidebar-footer .academy-theme-switch { --sky-height: 2.15em; --orbit-diameter: 2.75em; font-size: 8px; }
-.workspace-ui .app-drawer-actions { display: none; }
-
-.workspace-ui .app-content { max-inline-size: 1280px; }
 .workspace-ui .app-page-header { align-items: center; gap: 16px; margin-block-end: 20px; }
-.workspace-ui .app-breadcrumbs { min-height: 36px; padding-block: 6px; font-size: 12px; }
-.workspace-ui .app-content :is(.app-page-header, .people-header, .tr-page-heading, .tr-page-head, .dw-heading) h1 {
-  margin: 0;
-  color: var(--app-text);
-  font-size: 28px;
-  font-weight: 650;
-  line-height: 1.22;
-  letter-spacing: -0.025em;
-  overflow-wrap: anywhere;
-}
 .workspace-ui .app-page-header p { margin-block-start: 6px; font-size: 14px; }
 .workspace-ui .app-content :is(.people-header, .tr-page-heading, .tr-page-head, .dw-heading) p { color: var(--app-muted); font-size: 14px; }
 
 /* Shared content primitives for records, work queues, and detail views. */
 .workspace-ui .app-metric-icon { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 12px; background: var(--app-active); }
 .workspace-ui :is(.button.primary, .invite-submit, .rd-primary) {
-  border-color: var(--app-primary-bg);
-  border-radius: 999px;
-  background: var(--app-primary-bg);
+  border-color: transparent;
+  border-radius: var(--app-control-radius);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--app-primary-bg) 88%, #fff), var(--app-primary-bg));
   color: var(--app-primary-text);
-  box-shadow: inset 0 1px 0 var(--app-inner-highlight);
+  box-shadow: inset 0 .5px 0 var(--app-inner-highlight), 0 1px 2px color-mix(in srgb, var(--app-primary-bg) 30%, transparent), 0 0 0 .5px color-mix(in srgb, var(--app-primary-bg) 70%, #000);
 }
 .workspace-ui :is(.button.primary, .invite-submit, .rd-primary):hover:not(:disabled) {
-  border-color: var(--app-primary-bg);
-  background: color-mix(in srgb, var(--app-primary-bg) 90%, var(--app-surface));
+  border-color: transparent;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--app-primary-bg) 80%, #fff), color-mix(in srgb, var(--app-primary-bg) 94%, #fff));
   color: var(--app-primary-text);
 }
 .workspace-ui :is(.button, .invite-submit, .rd-primary) { transition: border-color 150ms ease, background-color 150ms ease; }
-.workspace-ui .app-page-actions .button { border-radius: 999px; padding-inline: 14px; white-space: nowrap; }
+.workspace-ui .app-page-actions .button { padding-inline: 14px; white-space: nowrap; }
 .workspace-ui :is(.app-data-panel, .app-context-panel, .card, .ws-panel, .tr-panel, .staff-card, .rd-panel, .rd-related, .rd-collections, .school-directory, .dw-section, .dw-module-card, .people-hub .people-list-card) {
   min-inline-size: 0;
   border: 1px solid var(--app-line);
   border-radius: var(--app-radius);
-  background: var(--app-surface);
+  background: var(--app-surface-raised);
   box-shadow: var(--app-card-shadow);
 }
 .workspace-ui :is(.app-data-stack, .form-layout, .tr-grid-two, .tr-dashboard-grid, .dw-lower) { gap: var(--app-gap); }
@@ -254,29 +59,32 @@
   display: flex;
   align-items: center;
   max-width: 100%;
-  gap: 4px;
-  padding: 4px;
+  gap: 2px;
+  padding: 2px;
   border: 0;
-  border-radius: 12px;
-  background: var(--app-subtle);
+  border-radius: 9px;
+  background: var(--mac-control-track);
   overflow-x: auto;
+  scrollbar-width: none;
 }
 .workspace-ui :is(.dw-tabs, .people-views, .people-tabs, .tr-segments, .tr-learning-tabs, .department-mode) :is(button, a) {
   flex: 0 0 auto;
-  padding: 6px 12px;
-  min-height: 34px;
-  border: 1px solid transparent;
-  border-radius: 8px;
+  padding: 4px 12px;
+  min-height: 28px;
+  border: 0;
+  border-radius: 7px;
   background: transparent;
-  color: var(--app-muted);
+  color: var(--app-text);
+  font-size: 13px;
+  font-weight: 500;
   box-shadow: none;
   white-space: nowrap;
 }
 .workspace-ui :is(.dw-tabs, .people-views, .people-tabs, .tr-segments, .tr-learning-tabs, .department-mode) :is([aria-selected="true"], [aria-pressed="true"], [aria-current], .active, .is-active) {
-  border-color: var(--app-line);
-  background: var(--app-surface);
+  background: var(--mac-control-thumb);
   color: var(--app-text);
-  box-shadow: var(--app-card-shadow);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 14%), 0 0 0 .5px rgb(0 0 0 / 6%);
 }
 .workspace-ui :is(.dw-tabs, .people-views, .people-tabs, .tr-segments, .tr-learning-tabs, .department-mode) :focus-visible { outline-offset: -2px; }
 .workspace-ui .modal { border-radius: var(--app-radius); }
@@ -463,55 +271,16 @@
 }
 
 @media (768px <= width < 1024px) {
-  .app-shell.workspace-ui { --app-side: 200px; --app-space: 20px; }
-  .workspace-ui .app-topbar { grid-template-columns: minmax(0, 1.2fr) minmax(115px, 1fr) auto; gap: 8px; }
-  .workspace-ui .app-top-start .academy-brand > span { display: none; }
-  .workspace-ui .app-top-actions { gap: 2px; }
+  .app-shell.workspace-ui { --app-side: 220px; --app-space: 20px; }
+  .workspace-ui .app-global-search { flex-basis: 200px; }
 }
 
 @media (width < 768px) {
-  .app-shell.workspace-ui { --app-rail: 56px; --app-space: 16px; --app-card-padding: 16px; --app-gap: 12px; }
-  .workspace-ui .app-topbar { grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px; padding-inline: 8px; }
-  .workspace-ui :is(.app-top-start, .app-top-actions) { gap: 2px; }
-  .workspace-ui .app-topbar .academy-brand > span { display: inline; }
-  .workspace-ui .app-topbar .academy-wordmark { font-size: 15px; }
-  .workspace-ui :is(.app-institution, .app-session, .app-optional-action, .gooey-search__text, .gooey-search__key) { display: none; }
-  .workspace-ui .app-global-search button.gooey-search[data-search-control="trigger"] { width: 40px; padding: 0; justify-content: center; background: transparent; }
-  .workspace-ui .app-global-search button.gooey-search[data-search-control="trigger"]:hover { background: var(--app-subtle); }
-  .app-shell.workspace-ui .app-shell-body[data-has-nav="true"] { grid-template-columns: minmax(0, 1fr); }
-  .workspace-ui .app-content-scroll { scrollbar-gutter: auto; }
-  .workspace-ui :is(.app-icon-rail, .app-sidebar) {
-    display: flex;
-    visibility: hidden;
-    position: absolute;
-    z-index: 2;
-    inset: 0 auto 0 0;
-    width: var(--app-rail);
-    transform: translateX(-100%);
-    transition: transform var(--workspace-base, 220ms) var(--workspace-ease, var(--app-ease)), visibility var(--workspace-base, 220ms);
-  }
-  .app-shell.workspace-ui .app-sidebar {
-    display: flex;
-    inset-inline-start: var(--app-rail);
-    width: min(260px, calc(100% - var(--app-rail) - 16px));
-    transform: translateX(calc(-100% - var(--app-rail)));
-    box-shadow: none;
-    overflow: auto;
-  }
-  .workspace-ui[data-sidebar-open="true"] :is(.app-icon-rail, .app-sidebar) { visibility: visible; transform: none; }
-  .workspace-ui .app-nav-scrim { display: block; position: absolute; z-index: 1; inset: 0; background: var(--app-drawer-backdrop); border: 0; }
-  .workspace-ui .app-sidebar > nav { overflow: visible; }
-  .workspace-ui .app-drawer-actions { display: grid; gap: 2px; margin-inline: 12px; padding-block: 8px; border-block-start: 1px solid var(--app-line); }
-  .workspace-ui .app-drawer-actions :is(a, button, div:not(.app-drawer-shortcuts)) { display: flex; align-items: center; gap: 8px; min-height: 44px; min-width: 0; padding: 6px 8px; border: 0; border-radius: 10px; background: transparent; color: var(--app-text); text-align: start; font: inherit; }
-  .workspace-ui .app-drawer-actions :is(a, button):hover { background: var(--app-subtle); }
-  .workspace-ui .app-drawer-shortcuts { display: grid; gap: 2px; }
-  .workspace-ui .app-drawer-actions svg { flex: none; color: var(--app-muted); }
-  .workspace-ui .app-drawer-actions span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .app-shell.workspace-ui { --app-space: 16px; --app-card-padding: 16px; --app-gap: 12px; }
   .workspace-ui .app-page-header { flex-wrap: wrap; gap: 10px 12px; }
   .workspace-ui .app-page-header:has(.summary-invite) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
   .workspace-ui .app-page-header:has(.summary-invite) > div:first-child { display: contents; }
   .workspace-ui .app-page-header:has(.summary-invite) p { grid-area: 2 / 1 / 3 / -1; margin: 0; }
-  .workspace-ui .app-content :is(.app-page-header, .people-header, .tr-page-heading, .tr-page-head, .dw-heading) h1 { font-size: 25px; }
   .workspace-ui :is(.app-page-columns, .form-layout, .tr-grid-two, .tr-dashboard-grid, .dw-lower, .app-chart-grid) { grid-template-columns: minmax(0, 1fr); }
   .workspace-ui :is(.app-metrics, .staff-activity-page .staff-summary) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .workspace-ui .app-metrics dd { font-size: 26px; }
@@ -522,11 +291,9 @@
 }
 
 @media (width < 360px) {
-  .workspace-ui .app-topbar { gap: 0; }
-  .workspace-ui .app-topbar .academy-wordmark { font-size: 13px; }
   .workspace-ui .app-content :is(.app-page-header, .people-header, .tr-page-heading, .tr-page-head, .dw-heading) h1 { font-size: 23px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .workspace-ui :is(.app-icon-rail, .app-sidebar, .button, .invite-submit, .rd-primary) { transition: none; }
+  .workspace-ui :is(.button, .invite-submit, .rd-primary) { transition: none; }
 }

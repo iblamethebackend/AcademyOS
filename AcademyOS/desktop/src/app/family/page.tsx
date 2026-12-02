@@ -1,6 +1,5 @@
 import {redirect} from 'next/navigation';
 import {Brand} from '@/components/brand';
-import {DemoSignOut} from '@/components/demo-session-gate';
 import {FamilyPortal} from '@/components/family-portal';
 import {familyEmail} from '@/lib/family-portals';
 import {liveSupabase} from '@/lib/supabase/config';
@@ -17,9 +16,7 @@ export default async function Page() {
   </main>;
   const {data:{user}} = await (await serverSupabase()).auth.getUser();
   if (!user?.email_confirmed_at || !familyEmail(user.email)) redirect('/login?next=/family');
-  return <div className="family-shell">
-    <a className="skip-link" href="#family-main">Skip to school day</a>
-    <header className="family-top"><Brand href="/family" compact/><DemoSignOut/></header>
-    <main id="family-main" className="family-main"><FamilyPortal/></main>
-  </div>;
+  const profile = user.user_metadata as {full_name?:unknown;name?:unknown} | undefined;
+  const name = [profile?.full_name,profile?.name].find((value):value is string=>typeof value==='string'&&!!value.trim()) ?? '';
+  return <FamilyPortal account={{name,email:user.email ?? ''}}/>;
 }

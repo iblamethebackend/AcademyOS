@@ -51,10 +51,12 @@ export async function readDepartmentAssets(request:NextRequest,department:Equipm
   try {
     const scope=await academicScope(workspaceId,settings.scope);
     if (scope.failure) return scope.failure;
-    const {data,error}=await scope.admin.rpc(department==='performing-arts'?'academyos_read_department_assets_with_reservations':'academyos_read_department_assets',{
-      p_workspace:workspaceId,p_config_revision:scope.revision,p_department:department,p_member:scope.memberId,
-      p_view:view,p_page:page,p_query:query,p_today:academicToday(scope.state),p_campus:campus,p_kind:kind,
-    });
+    const common={p_workspace:workspaceId,p_department:department,p_member:scope.memberId,
+      p_view:view,p_page:page,p_query:query,p_today:academicToday(scope.state),p_campus:campus,p_kind:kind};
+    // The reservations variant names its revision argument p_revision (migration 20261126100000).
+    const {data,error}=department==='performing-arts'
+      ?await scope.admin.rpc('academyos_read_department_assets_with_reservations',{...common,p_revision:scope.revision})
+      :await scope.admin.rpc('academyos_read_department_assets',{...common,p_config_revision:scope.revision});
     return error?assetError(error,settings.label):academicReply(data);
   } catch (error) {
     return assetError(error,settings.label);

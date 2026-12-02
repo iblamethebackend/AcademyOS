@@ -9,16 +9,18 @@ import {clerkWorkspaceCookie,revokeClerkWorkspaceSession,validClerkWorkspaceSess
 import {signupsPaused} from '@/lib/signup-availability';
 import {checkSessionActivity} from '@/lib/supabase/session-activity';
 import {liveSupabase,supabaseConfig} from '@/lib/supabase/config';
-const clerkPreviewMiddleware=clerkMiddleware({signInUrl:clerkPreview.signIn,signUpUrl:clerkPreview.signUp});
+import {CLERK_ENABLED} from '@/lib/auth-providers';
+// Clerk middleware is only built while Clerk is enabled (see lib/auth-providers.ts).
+const clerkPreviewMiddleware=CLERK_ENABLED?clerkMiddleware({signInUrl:clerkPreview.signIn,signUpUrl:clerkPreview.signUp}):null;
 const clerkEntryPath=(path:string)=>path==='/login'||path.startsWith('/login/')||
  (path==='/signup'||path.startsWith('/signup/'))&&!['/signup/join','/signup/verified'].includes(path)||path.startsWith('/auth/clerk/');
-const clerkAccountMiddleware=clerkMiddleware(async (auth,request)=>{
+const clerkAccountMiddleware=CLERK_ENABLED?clerkMiddleware(async (auth,request)=>{
  const path=request.nextUrl.pathname;
  if(clerkEntryPath(path)||path==='/api/account/entry'||path==='/api/account/invite'||path==='/auth/invite'||path==='/invite/accept'||path==='/register-school'&&signupsPaused)return;
  if(path==='/auth/callback'||path==='/signup/verified'||path==='/reset-password')return NextResponse.redirect(new URL('/login',request.url));
  const {userId,sessionId}=await auth();
  return supabaseProxy(request,{userId,sessionId});
-},{signInUrl:clerkAccount.signIn,signUpUrl:clerkAccount.signUp});
+},{signInUrl:clerkAccount.signIn,signUpUrl:clerkAccount.signUp}):null;
 
 const withoutClerkSelfRewrite=(request:NextRequest,response:Response|null|void)=>{
   // Clerk forwards session headers with a self-rewrite. Keep the headers, while
@@ -33,7 +35,7 @@ const withoutClerkSelfRewrite=(request:NextRequest,response:Response|null|void)=
 export async function proxy(request:NextRequest,event:NextFetchEvent){
  const path=request.nextUrl.pathname;
  if(path===clerkPreview.home||path.startsWith(clerkPreview.home+'/')){
-  return clerkPreviewEnabled()?withoutClerkSelfRewrite(request,await clerkPreviewMiddleware(request,event)):NextResponse.next();
+  return clerkPreviewEnabled()&&clerkPreviewMiddleware?withoutClerkSelfRewrite(request,await clerkPreviewMiddleware(request,event)):NextResponse.next();
  }
  const mode=clerkAccountMode();
  // Recovery must render even when Clerk cannot resolve the browser's session.
@@ -42,7 +44,7 @@ export async function proxy(request:NextRequest,event:NextFetchEvent){
   return NextResponse.next({headers:{'Cache-Control':'private, no-store'}});
  }
  if(mode==='connected'||mode==='preview'&&(clerkEntryPath(path)||path==='/api/account/entry'||path==='/auth/callback')){
-  if(clerkAccountConfigured())return withoutClerkSelfRewrite(request,await clerkAccountMiddleware(request,event));
+  if(clerkAccountConfigured()&&clerkAccountMiddleware)return withoutClerkSelfRewrite(request,await clerkAccountMiddleware(request,event));
   return clerkEntryPath(path)?NextResponse.next():new NextResponse('Account access is temporarily unavailable.',{status:503});
  }
  return supabaseProxy(request);

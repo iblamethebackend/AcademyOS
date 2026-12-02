@@ -1,0 +1,70 @@
+/* macOS window chrome: traffic lights, toolbar buttons and the appearance switch. */
+.mac-traffic { display: inline-flex; align-items: center; gap: 8px; padding: 2px; }
+.mac-light {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 .5px rgb(0 0 0 / 18%);
+  cursor: default;
+  transition: filter 120ms ease;
+}
+/* Enlarge the hit area without changing the 12px light. */
+.mac-light::before { position: absolute; inset: -5px -4px; content: ''; }
+.mac-light--close { background: #ff5f57; }
+.mac-light--minimize { background: #febc2e; }
+.mac-light--zoom { background: #28c840; }
+.mac-light svg { width: 8px; height: 8px; fill: none; stroke: rgb(0 0 0 / 55%); stroke-width: 1.4; stroke-linecap: round; opacity: 0; transition: opacity 100ms ease; }
+.mac-light svg .mac-light-fill { fill: rgb(0 0 0 / 55%); stroke: none; }
+.mac-traffic:is(:hover, :focus-within) .mac-light:not(:disabled) svg { opacity: 1; }
+.mac-light:not(:disabled):active { filter: brightness(.86); }
+.mac-light:not(:disabled) { cursor: pointer; }
+.mac-light:focus-visible { outline: 2px solid var(--app-accent, #5856d6); outline-offset: 2px; }
+[data-theme="dark"] .mac-light { box-shadow: inset 0 0 0 .5px rgb(0 0 0 / 35%); }
+/* A light with no action shows the inactive-window grey. */
+.mac-light:disabled { opacity: 1; background: #d4d4d8; }
+[data-theme="dark"] .mac-light:disabled { background: #4a4a4f; }
+
+.mac-history { display: inline-flex; align-items: center; gap: 2px; }
+.mac-tool-button {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--app-muted, #6e6e73);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.mac-tool-button:hover:not(:disabled) { background: var(--mac-hover, rgb(0 0 0 / 6%)); color: var(--app-text, #1d1d1f); }
+.mac-tool-button:active:not(:disabled) { background: var(--mac-pressed, rgb(0 0 0 / 10%)); }
+.mac-tool-button:disabled { opacity: .35; }
+
+.mac-appearance {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--mac-control-track, rgb(0 0 0 / 6%));
+  color: var(--app-muted, #6e6e73);
+}
+.mac-appearance-option { display: grid; place-items: center; width: 26px; height: 22px; border-radius: 6px; transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease; }
+.mac-appearance-option[data-active="true"] { background: var(--mac-control-thumb, #fff); color: var(--app-text, #1d1d1f); box-shadow: 0 1px 2px rgb(0 0 0 / 14%), 0 0 0 .5px rgb(0 0 0 / 6%); }
+.mac-appearance:hover .mac-appearance-option:not([data-active="true"]) { color: var(--app-text, #1d1d1f); }
+
+@media (pointer: coarse) {
+  .mac-tool-button { width: 40px; height: 40px; }
+  .mac-appearance-option { width: 34px; height: 30px; }
+}
+@media (forced-colors: active) {
+  .mac-light { forced-color-adjust: none; }
+  .mac-appearance-option[data-active="true"] { outline: 1px solid CanvasText; }
+}

@@ -1,7 +1,7 @@
 .workspace-ui dialog.modal.workspace-profile-dialog {
   --profile-gutter: 24px;
-  --profile-surface: color-mix(in srgb, var(--app-subtle) 50%, var(--app-surface));
-  --profile-backdrop: rgb(15 15 20 / 40%);
+  --profile-surface: var(--app-subtle);
+  --profile-backdrop: var(--app-drawer-backdrop);
   --profile-shadow: var(--app-card-shadow), 0 24px 48px -12px rgb(16 24 40 / 18%);
   box-sizing: border-box;
   width: min(400px, calc(100% - 32px));
@@ -10,10 +10,10 @@
   margin: auto;
   padding: var(--profile-gutter);
   border: 1px solid var(--app-line);
-  border-radius: 24px;
-  background: var(--app-surface);
+  border-radius: 14px;
+  background: var(--app-surface-raised);
   color: var(--app-text);
-  box-shadow: var(--profile-shadow);
+  box-shadow: var(--app-overlay);
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -85,7 +85,7 @@ html:has(.workspace-profile-dialog[open]) { overflow: hidden; overscroll-behavio
   align-items: center;
   gap: 5px;
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--app-active);
   color: var(--app-accent);
   font-size: 12px;
@@ -96,7 +96,7 @@ html:has(.workspace-profile-dialog[open]) { overflow: hidden; overscroll-behavio
   margin: 0;
   padding: 4px;
   border: 1px solid var(--app-line);
-  border-radius: 16px;
+  border-radius: 10px;
   background: var(--profile-surface);
 }
 .workspace-profile-details > div { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 58px; padding: 8px 9px; }
@@ -108,8 +108,8 @@ html:has(.workspace-profile-dialog[open]) { overflow: hidden; overscroll-behavio
   width: 36px;
   height: 36px;
   border: 1px solid var(--app-line);
-  border-radius: 12px;
-  background: var(--app-surface);
+  border-radius: 8px;
+  background: var(--app-surface-raised);
   color: var(--app-muted);
 }
 .workspace-profile-school-initials { background: var(--app-active); color: var(--app-accent); font-size: 11px; font-weight: 650; }
@@ -151,37 +151,38 @@ html:has(.workspace-profile-dialog[open]) { overflow: hidden; overscroll-behavio
   pointer-events: none;
 }
 
-.workspace-profile-actions { display: grid; gap: 12px; }
+.workspace-profile-actions { display: grid; gap: 8px; }
 .workspace-profile-actions :is(a, button) {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 16px;
-  border-radius: 999px;
+  padding: 6px 14px;
+  border-radius: var(--app-control-radius);
   font-size: 13px;
   font-weight: 650;
   transition: translate 150ms ease, scale 150ms ease, box-shadow 150ms ease, background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
 .workspace-profile-manage {
   justify-content: space-between;
-  min-height: 48px;
-  border: 1px solid var(--app-primary-bg);
-  background: linear-gradient(var(--app-inner-highlight), transparent 75%), var(--app-primary-bg);
+  min-height: 36px;
+  border: 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--app-primary-bg) 86%, #fff), var(--app-primary-bg));
   color: var(--app-primary-text);
-  box-shadow: inset 0 1px 0 var(--app-inner-highlight);
+  box-shadow: 0 0 0 .5px color-mix(in srgb, var(--app-primary-bg) 70%, #000), 0 1px 2px color-mix(in srgb, var(--app-primary-bg) 28%, transparent), inset 0 .5px 0 rgb(255 255 255 / 22%);
 }
 .workspace-profile-manage > span { display: flex; align-items: center; gap: 8px; }
 .workspace-profile-manage svg { flex: none; }
 .workspace-profile-manage > svg { transition: translate 150ms ease; }
-.workspace-profile-manage:hover { translate: 0 -1px; box-shadow: var(--app-hover-shadow); }
+.workspace-profile-manage:hover { filter: brightness(1.06); }
 .workspace-profile-manage:hover > svg { translate: 3px 0; }
 .workspace-profile-manage:active { scale: .98; }
 .workspace-profile-signout {
   justify-content: center;
-  min-height: 44px;
-  border: 1px solid var(--app-control-line);
-  background: transparent;
+  min-height: 36px;
+  border: 0;
+  background: var(--app-surface-raised);
   color: var(--app-text);
+  box-shadow: 0 0 0 .5px rgb(0 0 0 / 14%), 0 1px 1.5px rgb(0 0 0 / 7%);
 }
 .workspace-profile-signout:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--app-danger) 26%, var(--app-line));
@@ -216,7 +217,7 @@ html:has(.workspace-profile-dialog[open]) { overflow: hidden; overscroll-behavio
     max-height: calc(100dvh - 16px);
     margin: 0;
     padding-block: 0 calc(var(--profile-gutter) + env(safe-area-inset-bottom, 0px));
-    border-radius: 24px 24px 0 0;
+    border-radius: 14px 14px 0 0;
     translate: 0 var(--sheet-drag, 0px);
   }
   .workspace-ui dialog.modal.workspace-profile-dialog.workspace-floating-panel[open] { animation-name: workspace-profile-slide; }

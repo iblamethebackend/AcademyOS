@@ -1,14 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useEffect, useId, useRef, useState } from 'react';
-import { Brand } from '../brand';
-import { DemoSignOut } from '../demo-session-gate';
-import { DashIcon as Icon } from '../dashboard-icons';
-import { ThemeToggle } from '../theme-toggle';
-import { resources } from './marketing-catalog';
-import { useLandingAccount, type LandingAccount } from './use-landing-account';
+import {usePathname} from 'next/navigation';
+import {AnimatePresence, motion, useMotionValueEvent, useScroll} from 'motion/react';
+import {
+  ArrowRight, BookOpen, Check, ChevronDown, CircleCheck, Coins, FileText, GitCompare, Info, LayoutDashboard, LayoutGrid,
+  Mail, Menu, MessageCircle, MonitorPlay, ShieldCheck, X, type LucideIcon,
+} from 'lucide-react';
+import {useEffect, useId, useRef, useState, type KeyboardEvent} from 'react';
+import {BrandMark, BrandWordmark} from '../brand';
+import {DemoSignOut} from '../demo-session-gate';
+import {AppearanceSwitch} from '../ui/mac-chrome';
+import {resources} from './marketing-catalog';
+import {useLandingAccount, type LandingAccount} from './use-landing-account';
 import './public-navbar.css';
 
 const announcementText = process.env.NEXT_PUBLIC_ACADEMYOS_ANNOUNCEMENT?.trim();
@@ -19,18 +23,26 @@ const announcement = announcementText ? {
 } : undefined;
 
 const destinations = [
-  { label: 'Product', href: '/#platform-demo' },
-  { label: 'Solutions', href: '/#solutions' },
-  { label: 'Pricing', href: '/pricing' },
-];
-const resourceLinks = resources.filter(page => page.path !== 'pricing');
-const supportPaths = new Set(['faq', 'contact', 'about', 'legal']);
-const resourceGroups = [
-  { label: 'Guides & tools', pages: resourceLinks.filter(page => !supportPaths.has(page.path)) },
-  { label: 'Company & support', pages: resourceLinks.filter(page => supportPaths.has(page.path)) },
+  {label: 'Product', href: '/#product'},
+  {label: 'How it works', href: '/#how-it-works'},
+  {label: 'Pricing', href: '/pricing'},
 ];
 
-export function PublicNavbar({ theme, toggleTheme, account, initialAccount }: {
+const iconFor: Record<string, LucideIcon> = {
+  'how-it-works': LayoutGrid, faq: MessageCircle, blog: BookOpen, compare: GitCompare, 'tools/readiness-check': CircleCheck,
+  'platform/school-report': FileText, contact: Mail, about: Info, legal: ShieldCheck, pricing: Coins,
+};
+const page = (path: string) => resources.find(item => item.path === path);
+const resourceGroups = [
+  {label: 'Explore', items: [{href: '/platform/try-now', label: 'Try the sample school', icon: MonitorPlay}]},
+  {label: 'Guides & tools', items: ['how-it-works', 'blog', 'compare', 'tools/readiness-check', 'platform/school-report', 'faq']
+    .map(path => ({href: '/' + path, label: page(path)?.label ?? path, icon: iconFor[path] ?? FileText}))},
+  {label: 'Company', items: ['about', 'contact', 'legal'].map(path => ({href: '/' + path, label: page(path)?.label ?? path, icon: iconFor[path] ?? Info}))},
+];
+const resourcePaths = resourceGroups.flatMap(group => group.items.map(item => item.href));
+const menuSpring = {type: 'spring', stiffness: 420, damping: 32, mass: 0.8} as const;
+
+export function PublicNavbar({theme, toggleTheme, account, initialAccount}: {
   theme: 'light' | 'dark';
   toggleTheme: () => void;
   account?: LandingAccount;
@@ -38,96 +50,54 @@ export function PublicNavbar({ theme, toggleTheme, account, initialAccount }: {
 }) {
   const path = usePathname();
   const detectedAccount = useLandingAccount(!account, initialAccount);
-  const { loading, destination, profile } = account ?? detectedAccount;
+  const {loading, destination, profile} = account ?? detectedAccount;
   const signedIn = Boolean(destination && destination !== '/login');
   const initials = profile?.name?.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toLocaleUpperCase() ||
     profile?.email?.charAt(0).toLocaleUpperCase() || 'A';
   const id = useId();
   const header = useRef<HTMLElement>(null);
-  const announcementElement = useRef<HTMLDivElement>(null);
-  const nav = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const resourcesButton = useRef<HTMLButtonElement>(null);
-  const resourcesList = useRef<HTMLDivElement>(null);
-  const accountMenu = useRef<HTMLDivElement>(null);
+  const resourcesMenu = useRef<HTMLDivElement>(null);
   const accountButton = useRef<HTMLButtonElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [resourcesOpen, setResourcesOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [failedImage, setFailedImage] = useState('');
-  const [resourceFocus, setResourceFocus] = useState<'first' | 'last' | null>(null);
+  const [focusEdge, setFocusEdge] = useState<'first' | 'last' | null>(null);
+  const previous = useRef(0);
+  const {scrollY} = useScroll();
+
+  useMotionValueEvent(scrollY, 'change', value => {
+    const node = header.current;
+    if (!node) return;
+    const delta = value - previous.current;
+    node.dataset.scrolled = String(value > 12);
+    if (Math.abs(delta) > 6) {
+      node.dataset.scrollHidden = String(value > 160 && delta > 0);
+      previous.current = value;
+    }
+  });
 
   function dismiss() {
     setMenuOpen(false);
     setResourcesOpen(false);
     setAccountOpen(false);
-    setResourceFocus(null);
+    setFocusEdge(null);
   }
-
-  useEffect(() => {
-    const navbar = header.current;
-    if (!navbar) return;
-    const { dataset } = navbar;
-    let previous = Math.max(0, window.scrollY);
-    let scrolled = previous >= 80;
-    let hidden = false;
-    let frame = 0;
-    dataset.scrolled = String(scrolled);
-    dataset.scrollHidden = 'false';
-
-    function update() {
-      frame = 0;
-      const position = Math.max(0, window.scrollY);
-      const pastTop = position >= 80;
-      const delta = position - previous;
-      if (pastTop !== scrolled) {
-        scrolled = pastTop;
-        dataset.scrolled = String(scrolled);
-      }
-      if (pastTop && Math.abs(delta) < 8) return;
-      previous = position;
-      const hide = pastTop && delta > 0;
-      if (hide !== hidden) {
-        hidden = hide;
-        dataset.scrollHidden = String(hidden);
-      }
-    }
-
-    function onScroll() {
-      if (!frame) frame = window.requestAnimationFrame(update);
-    }
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  useEffect(() => {
-    const element = header.current;
-    const banner = announcementElement.current;
-    if (!element || !banner) return;
-    const measure = () => element.style.setProperty('--nav-announcement-height', `calc(${banner.offsetHeight}px + var(--nav-gap))`);
-    const observer = new ResizeObserver(measure);
-    measure();
-    observer.observe(banner);
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
     const root = document.documentElement;
-    const previousGutter = root.style.scrollbarGutter;
-    const previousOverflow = root.style.overflow;
-    const previousBodyOverflow = document.body.style.overflow;
+    const before = {overflow: root.style.overflow, gutter: root.style.scrollbarGutter};
     if (window.innerWidth > root.clientWidth) root.style.scrollbarGutter = 'stable';
     root.style.overflow = 'hidden';
-    document.body.style.overflow = 'hidden';
+    const frame = requestAnimationFrame(() => sheet.current?.querySelector<HTMLElement>('a,button')?.focus({preventScroll: true}));
     return () => {
-      root.style.overflow = previousOverflow;
-      root.style.scrollbarGutter = previousGutter;
-      document.body.style.overflow = previousBodyOverflow;
+      cancelAnimationFrame(frame);
+      root.style.overflow = before.overflow;
+      root.style.scrollbarGutter = before.gutter;
     };
   }, [menuOpen]);
 
@@ -135,151 +105,152 @@ export function PublicNavbar({ theme, toggleTheme, account, initialAccount }: {
     if (!menuOpen && !resourcesOpen && !accountOpen) return;
     function outside(event: PointerEvent) {
       const target = event.target as Node;
-      if (!header.current?.contains(target)) {
-        dismiss();
-      } else if (resourcesOpen && !resourcesButton.current?.parentElement?.contains(target)) {
-        setResourcesOpen(false);
-        setResourceFocus(null);
+      if (!header.current?.contains(target)) dismiss();
+      else {
+        if (resourcesOpen && !resourcesMenu.current?.contains(target) && !resourcesButton.current?.contains(target)) setResourcesOpen(false);
+        if (accountOpen && !accountButton.current?.parentElement?.contains(target)) setAccountOpen(false);
       }
-      if (accountOpen && !accountMenu.current?.contains(target)) setAccountOpen(false);
     }
+    const desktop = matchMedia('(min-width: 1024px)');
+    const onChange = () => setMenuOpen(false);
     document.addEventListener('pointerdown', outside);
-    const desktop = matchMedia('(width > 1080px)');
-    desktop.addEventListener('change', dismiss);
+    desktop.addEventListener('change', onChange);
     return () => {
       document.removeEventListener('pointerdown', outside);
-      desktop.removeEventListener('change', dismiss);
+      desktop.removeEventListener('change', onChange);
     };
   }, [menuOpen, resourcesOpen, accountOpen]);
 
   useEffect(() => {
-    if (menuOpen) nav.current?.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true });
-  }, [menuOpen]);
+    if (!resourcesOpen || !focusEdge) return;
+    const frame = requestAnimationFrame(() => {
+      const items = resourcesMenu.current?.querySelectorAll<HTMLAnchorElement>('[role="menuitem"]');
+      items?.[focusEdge === 'first' ? 0 : items.length - 1]?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [resourcesOpen, focusEdge]);
 
-  function focusResource(edge: 'first' | 'last') {
-    const links = resourcesList.current?.querySelectorAll<HTMLAnchorElement>('a');
-    links?.[edge === 'first' ? 0 : links.length - 1]?.focus();
+  function menuKeys(event: KeyboardEvent<HTMLDivElement>) {
+    const items = Array.from(event.currentTarget.querySelectorAll<HTMLAnchorElement>('[role="menuitem"]'));
+    const index = items.indexOf(document.activeElement as HTMLAnchorElement);
+    const moves: Record<string, number> = {ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: items.length - 1};
+    if (event.key === 'Tab') { setResourcesOpen(false); return; }
+    if (!(event.key in moves)) return;
+    event.preventDefault();
+    items[(moves[event.key] + items.length) % items.length]?.focus();
   }
 
-  useEffect(() => {
-    if (resourcesOpen && resourceFocus) focusResource(resourceFocus);
-  }, [resourcesOpen, resourceFocus]);
-
   const showGuestActions = !signedIn && !loading;
-  const cta = showGuestActions && <Link href="/signup" className="public-navbar-cta" aria-current={path === '/signup' ? 'page' : undefined}>
-    <span>Get Started</span><Icon name="arrow" size={15}/>
-  </Link>;
-  const bookDemo = <Link className="public-navbar-link public-navbar-demo" href="/book-a-demo" aria-current={path === '/book-a-demo' ? 'page' : undefined}><Icon name="calendar" size={16}/>Book a Demo</Link>;
-  const login = <Link className="public-navbar-link public-navbar-login" href="/login" aria-current={path === '/login' ? 'page' : undefined}>Log in</Link>;
+  const current = (href: string) => href === path ? 'page' as const : undefined;
+  const resourceItems = (variant: 'menu' | 'sheet') => resourceGroups.map((group, groupIndex) => <div key={group.label} role={variant === 'menu' ? 'group' : undefined}
+    aria-labelledby={variant === 'menu' ? `${id}-${variant}-${groupIndex}` : undefined} className="pn-menu-group">
+    {variant === 'menu' && groupIndex > 0 && <span className="pn-menu-separator" role="separator"/>}
+    <span className="pn-menu-heading" id={`${id}-${variant}-${groupIndex}`}>{group.label}</span>
+    {group.items.map(({href, label, icon: Icon}) => <Link key={href} href={href} role={variant === 'menu' ? 'menuitem' : undefined}
+      tabIndex={variant === 'menu' ? -1 : undefined} aria-current={current(href)} className="pn-menu-item">
+      {variant === 'menu' && <span className="pn-menu-check" aria-hidden="true">{href === path && <Check size={13} strokeWidth={2.8}/>}</span>}
+      <Icon size={15} strokeWidth={2} aria-hidden="true" className="pn-menu-icon"/>
+      <span>{label}</span>
+    </Link>)}
+  </div>);
 
-  return <header className="public-navbar" data-theme={theme} ref={header} data-menu-open={menuOpen} data-resources-open={resourcesOpen} data-account-open={accountOpen} onBlur={event => {
-    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) dismiss();
-  }} onKeyDown={event => {
-    if (event.key !== 'Escape') return;
-    if (accountOpen) {
-      event.preventDefault();
-      setAccountOpen(false);
-      accountButton.current?.focus();
-    } else if (resourcesOpen) {
-      event.preventDefault();
-      setResourcesOpen(false);
-      setResourceFocus(null);
-      resourcesButton.current?.focus();
-    } else if (menuOpen) {
-      event.preventDefault();
-      dismiss();
-      menuButton.current?.focus();
-    }
-  }} onClick={event => {
-    if ((event.target as Element).closest('a')) {
-      if (menuOpen) menuButton.current?.focus({ preventScroll: true });
-      dismiss();
-    }
-  }}>
-    <div className="public-navbar-float">
-    {announcement && <div ref={announcementElement} className="public-announcement">
-      {announcement.href ? <Link href={announcement.href}>{announcement.text}<Icon name="arrow" size={14}/></Link> : <span>{announcement.text}</span>}
-    </div>}
-    <div className="public-navbar-row">
-      <nav ref={nav} className="public-navbar-navigation" aria-label="Main navigation" id={`${id}-navigation`} data-lenis-prevent>
-        <div className="public-navbar-destinations">
-          {destinations.map(item => <Link className="public-navbar-link" key={item.href} href={item.href} aria-current={item.href === path ? 'page' : undefined}>{item.label}</Link>)}
-          <div className="public-navbar-group" onBlur={event => {
-            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
-              setResourcesOpen(false);
-              setResourceFocus(null);
-            }
-          }}>
-            <button ref={resourcesButton} type="button" className="public-navbar-link" data-current={resourceLinks.some(page => path === '/' + page.path)} aria-haspopup="menu" aria-expanded={resourcesOpen} aria-controls={`${id}-resources`}
-              onClick={event => {
-                setResourcesOpen(!resourcesOpen);
-                setResourceFocus(!resourcesOpen && event.detail === 0 ? 'first' : null);
-              }} onKeyDown={event => {
+  return <header className="public-navbar" data-theme={theme} ref={header} data-menu-open={menuOpen} data-scrolled="false" data-scroll-hidden="false"
+    onKeyDown={event => {
+      if (event.key !== 'Escape') return;
+      if (accountOpen) { event.preventDefault(); setAccountOpen(false); accountButton.current?.focus(); }
+      else if (resourcesOpen) { event.preventDefault(); setResourcesOpen(false); resourcesButton.current?.focus(); }
+      else if (menuOpen) { event.preventDefault(); setMenuOpen(false); menuButton.current?.focus(); }
+    }}
+    onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) dismiss(); }}
+    onClick={event => { if ((event.target as Element).closest('a')) dismiss(); }}>
+    <div className="pn-float">
+      {announcement && <div className="pn-announcement">
+        {announcement.href ? <Link href={announcement.href}>{announcement.text}<ArrowRight size={14} aria-hidden="true"/></Link> : <span>{announcement.text}</span>}
+      </div>}
+      <div className="pn-bar">
+        <Link href="/" className="pn-brand" aria-label="AcademyOS home"><BrandMark/><BrandWordmark/></Link>
+
+        <nav className="pn-links" aria-label="Main">
+          {destinations.map(item => <Link key={item.href} href={item.href} className="pn-link" aria-current={current(item.href)}>{item.label}</Link>)}
+          <div className="pn-resources">
+            <button ref={resourcesButton} type="button" className="pn-link" aria-haspopup="menu" aria-expanded={resourcesOpen} aria-controls={`${id}-resources`}
+              data-current={resourcePaths.includes(path)}
+              onClick={event => { setAccountOpen(false); setResourcesOpen(!resourcesOpen); setFocusEdge(!resourcesOpen && event.detail === 0 ? 'first' : null); }}
+              onKeyDown={event => {
                 if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
                 event.preventDefault();
-                const edge = event.key === 'ArrowDown' ? 'first' : 'last';
-                if (resourcesOpen) focusResource(edge);
-                else { setResourcesOpen(true); setResourceFocus(edge); }
-              }}>Resources<Icon name="down" size={13}/></button>
-            <div ref={resourcesList} id={`${id}-resources`} className="public-navbar-resources" role="menu" aria-label="Resources" hidden={!resourcesOpen} onKeyDown={event => {
-              if (event.key === 'Home' || event.key === 'End') {
-                event.preventDefault();
-                focusResource(event.key === 'Home' ? 'first' : 'last');
-              } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                event.preventDefault();
-                const links = Array.from(event.currentTarget.querySelectorAll('a'));
-                const index = links.indexOf(document.activeElement as HTMLAnchorElement);
-                const step = event.key === 'ArrowDown' ? 1 : -1;
-                links[(index + step + links.length) % links.length]?.focus();
-              }
-            }}>
-              {resourceGroups.map(group => <div key={group.label} role="group" aria-label={group.label} className="public-navbar-resource-column">
-                <span className="public-navbar-resource-title" aria-hidden="true">{group.label}</span>
-                {group.pages.map(page => <Link key={page.path} href={'/' + page.path} role="menuitem" tabIndex={-1} aria-current={path === '/' + page.path ? 'page' : undefined}>
-                  <Icon name={page.icon === 'document' ? 'file' : page.icon} size={16}/>{page.label}
-                </Link>)}
-              </div>)}
-            </div>
+                setResourcesOpen(true);
+                setFocusEdge(event.key === 'ArrowDown' ? 'first' : 'last');
+              }}>
+              Resources<ChevronDown size={14} strokeWidth={2.4} aria-hidden="true" className="pn-caret"/>
+            </button>
+            <AnimatePresence>
+              {resourcesOpen && <motion.div ref={resourcesMenu} id={`${id}-resources`} role="menu" aria-label="Resources" className="pn-menu pn-resources-menu"
+                initial={{opacity: 0, scale: 0.96, y: -6}} animate={{opacity: 1, scale: 1, y: 0}} exit={{opacity: 0, scale: 0.98, transition: {duration: 0.12}}}
+                transition={menuSpring} onKeyDown={menuKeys}>
+                {resourceItems('menu')}
+              </motion.div>}
+            </AnimatePresence>
           </div>
-          <div className="public-navbar-theme"><span aria-hidden="true">Dark mode</span><ThemeToggle theme={theme} onToggle={toggleTheme}/></div>
-        </div>
-        {showGuestActions && <div className="public-navbar-mobile-actions">{bookDemo}{login}{cta}</div>}
-      </nav>
-      <div className="public-navbar-brand"><Brand compact href="/"/></div>
-      <div className="public-navbar-actions">
-        {showGuestActions && <div className="public-navbar-desktop-actions">{bookDemo}<span className="public-navbar-divider" aria-hidden="true"/>{login}</div>}
-        {loading && <span className="public-navbar-account-placeholder" aria-hidden="true"/>}
-        {signedIn && destination ? <div className="public-navbar-account" ref={accountMenu} onBlur={event => {
-          if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setAccountOpen(false);
-        }}>
-          <button type="button" ref={accountButton} className="public-navbar-avatar"
-            aria-label="Your account" aria-expanded={accountOpen} aria-controls={`${id}-account`} onClick={() => {
-              const opening = !accountOpen;
-              dismiss();
-              setAccountOpen(opening);
-            }}>
-            <span className="public-navbar-avatar-inner" aria-hidden="true">
+        </nav>
+
+        <div className="pn-actions">
+          <span className="pn-appearance"><AppearanceSwitch theme={theme} onToggle={toggleTheme}/></span>
+          {showGuestActions && <>
+            <Link href="/login" className="pn-link pn-login" aria-current={current('/login')}>Log in</Link>
+            <Link href="/book-a-demo" className="pn-btn pn-demo" data-tone="glass" aria-current={current('/book-a-demo')}>Book a demo</Link>
+            <Link href="/signup" className="pn-btn pn-start" data-tone="primary" aria-current={current('/signup')}>Get started</Link>
+          </>}
+          {loading && <span className="pn-account-placeholder" aria-hidden="true"/>}
+          {signedIn && destination && <div className="pn-account">
+            <button type="button" ref={accountButton} className="pn-avatar" aria-label="Your account" aria-haspopup="true" aria-expanded={accountOpen} aria-controls={`${id}-account`}
+              onClick={() => { const opening = !accountOpen; dismiss(); setAccountOpen(opening); }}>
               {profile?.imageUrl && failedImage !== profile.imageUrl
+                // eslint-disable-next-line @next/next/no-img-element
                 ? <img src={profile.imageUrl} alt="" referrerPolicy="no-referrer" onError={() => setFailedImage(profile.imageUrl)}/>
-                : initials}
-            </span>
+                : <span aria-hidden="true">{initials}</span>}
+            </button>
+            <AnimatePresence>
+              {accountOpen && <motion.div id={`${id}-account`} className="pn-menu pn-account-menu" initial={{opacity: 0, scale: 0.96, y: -6}} animate={{opacity: 1, scale: 1, y: 0}}
+                exit={{opacity: 0, transition: {duration: 0.12}}} transition={menuSpring}>
+                <div className="pn-account-identity"><strong>{profile?.name || 'Your account'}</strong>{profile?.email && <span>{profile.email}</span>}</div>
+                <span className="pn-menu-separator" role="separator"/>
+                <Link className="pn-menu-item" href={path === '/register-school' && destination === '/dashboard' ? path : destination}>
+                  <LayoutDashboard size={15} aria-hidden="true" className="pn-menu-icon"/>
+                  <span>{path === '/register-school' || destination === '/register-school' ? 'School setup' : 'Go to dashboard'}</span>
+                </Link>
+                <DemoSignOut className="pn-menu-item pn-signout" showProgress/>
+              </motion.div>}
+            </AnimatePresence>
+          </div>}
+          <button type="button" ref={menuButton} className="pn-toggle" aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-controls={`${id}-sheet`} aria-expanded={menuOpen} onClick={() => { const opening = !menuOpen; dismiss(); setMenuOpen(opening); }}>
+            <AnimatePresence initial={false} mode="wait">
+              <motion.span key={menuOpen ? 'x' : 'menu'} initial={{rotate: -45, opacity: 0}} animate={{rotate: 0, opacity: 1}} exit={{rotate: 45, opacity: 0}} transition={{duration: 0.15}}>
+                {menuOpen ? <X size={20} strokeWidth={2.2}/> : <Menu size={20} strokeWidth={2.2}/>}
+              </motion.span>
+            </AnimatePresence>
           </button>
-          <div id={`${id}-account`} className="public-navbar-account-panel" hidden={!accountOpen}>
-            <div className="public-navbar-account-identity">
-              <strong>{profile?.name || 'Your account'}</strong>
-              {profile?.email && <span>{profile.email}</span>}
-            </div>
-            <Link className="public-navbar-link" href={path === '/register-school' && destination === '/dashboard' ? path : destination}>
-              {path === '/register-school' || destination === '/register-school' ? 'School setup' : 'Go to dashboard'}
-              <Icon name="arrow" size={15}/>
-            </Link>
-            <DemoSignOut className="public-navbar-link" showProgress/>
-          </div>
-        </div> : cta}
-        <button type="button" ref={menuButton} className="public-navbar-toggle" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
-          aria-controls={`${id}-navigation`} aria-expanded={menuOpen} onClick={() => { const opening = !menuOpen; dismiss(); setMenuOpen(opening); }}><Icon name={menuOpen ? 'close' : 'menu'} size={21}/></button>
+        </div>
       </div>
-    </div>
+
+      <AnimatePresence>
+        {menuOpen && <motion.div ref={sheet} id={`${id}-sheet`} className="pn-sheet" data-lenis-prevent
+          initial={{opacity: 0, y: -12, scale: 0.98}} animate={{opacity: 1, y: 0, scale: 1}} exit={{opacity: 0, y: -8, scale: 0.98, transition: {duration: 0.15}}} transition={menuSpring}>
+          <nav aria-label="Mobile" className="pn-sheet-links">
+            {destinations.map(item => <Link key={item.href} href={item.href} className="pn-sheet-link" aria-current={current(item.href)}>{item.label}</Link>)}
+          </nav>
+          <div className="pn-sheet-resources">{resourceItems('sheet')}</div>
+          <div className="pn-sheet-foot">
+            <span className="pn-sheet-appearance"><span>Appearance</span><AppearanceSwitch theme={theme} onToggle={toggleTheme}/></span>
+            {showGuestActions && <div className="pn-sheet-ctas">
+              <Link href="/login" className="pn-btn" data-tone="glass">Log in</Link>
+              <Link href="/book-a-demo" className="pn-btn" data-tone="glass">Book a demo</Link>
+              <Link href="/signup" className="pn-btn" data-tone="primary">Get started</Link>
+            </div>}
+          </div>
+        </motion.div>}
+      </AnimatePresence>
     </div>
   </header>;
 }

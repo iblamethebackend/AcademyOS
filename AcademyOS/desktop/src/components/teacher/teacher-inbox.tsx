@@ -1,5 +1,5 @@
 'use client';
-import {useState,type FormEvent} from 'react';
+import {useEffect,useState,type FormEvent} from 'react';
 import {classes,classById,roster,dateLabel,addDays,type ClassId,type MessageDraft} from '@/lib/teacher/model';
 import {DashIcon as Icon} from '../dashboard-icons';
 import {useTeacher} from './teacher-context';
@@ -8,6 +8,8 @@ import {TeacherAvatar,TeacherBadge,TeacherDialog,TeacherEmpty,TeacherHeading,Tea
 export function TeacherInbox(){
  const {state,update}=useTeacher(),[tab,setTab]=useState('conversations'),[selected,setSelected]=useState(state.messages[0]?.id||''),[reply,setReply]=useState(''),[draft,setDraft]=useState<MessageDraft|null>(null),[audience,setAudience]=useState(false),[error,setError]=useState('');
  const message=state.messages.find(item=>item.id===selected);
+ // Like Mail, the conversation shown in the reading pane counts as read.
+ useEffect(()=>{if(tab==='conversations'&&message?.unread)update(current=>({...current,messages:current.messages.map(item=>item.id===message.id?{...item,unread:false}:item)}))},[tab,message?.id,message?.unread]);
  function choose(id:string){setSelected(id);setReply('');update(current=>({...current,messages:current.messages.map(item=>item.id===id?{...item,unread:false}:item)}))}
  function create(){setError('');setAudience(false);setDraft({id:crypto.randomUUID(),classId:'6a',subject:'',body:''})}
  function save(event:FormEvent){event.preventDefault();if(!draft)return;if(draft.subject.trim().length<3||draft.body.trim().length<10){setError('Add a subject and a message of at least 10 characters.');return}if(!audience){setAudience(true);return}update(current=>({...current,drafts:current.drafts.some(item=>item.id===draft.id)?current.drafts.map(item=>item.id===draft.id?draft:item):[draft,...current.drafts]}),'Class message saved as a device draft. Nothing was sent.');setDraft(null);setAudience(false);setTab('drafts')}

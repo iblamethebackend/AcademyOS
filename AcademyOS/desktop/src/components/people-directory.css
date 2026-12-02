@@ -1,101 +1,118 @@
-﻿.people-hub {
-  --directory-border: #e3ded7;
-  --directory-quiet: #69645f;
-  --directory-panel: #faf9f6;
+.people-hub {
+  --directory-border: var(--app-line);
+  --directory-quiet: var(--app-muted);
+  --directory-panel: var(--app-subtle);
   container: people / inline-size;
   display: grid;
-  gap: 22px;
+  gap: 16px;
   min-width: 0;
-  color: var(--ink);
+  color: var(--app-text);
 }
 .people-header, .people-tools, .people-actions, .people-filters,
 .people-view-label, .people-context, .people-invite-note { display: flex; align-items: center; }
-.people-header { justify-content: space-between; flex-wrap: wrap; gap: 16px 28px; margin: 4px 0 2px; }
-.people-header .people-context {
-  gap: 8px; margin: 0 0 10px; color: var(--directory-quiet);
-  font-size: 12px; line-height: 1.4; overflow-wrap: anywhere;
-}
-.people-context svg { color: var(--green); flex: none; }
-.people-context span { color: #a9a197; }
-.people-header h1 {
-  margin: 0; font-size: clamp(30px, 3.3vw, 46px); line-height: 1.09;
-  letter-spacing: -.05em; font-weight: 600; color: var(--ink);
-}
-.people-header .people-subtitle { margin: 9px 0 0; color: var(--directory-quiet); font-size: 14px; line-height: 1.5; }
+.people-header { justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; margin: 0; }
+.people-header .people-context { gap: 8px; margin: 0 0 8px; color: var(--app-muted); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.people-context svg { flex: none; color: var(--app-accent); }
+.people-context span { color: var(--app-tertiary); }
+.people-header .people-subtitle { margin: 5px 0 0; color: var(--app-muted); font-size: 14px; line-height: 1.5; }
 .people-actions, .people-filters { gap: 8px; }
-.people-hub .button { min-height: 40px; padding: 9px 15px; gap: 8px; font-size: 13px; border-radius: 9px; }
-.people-views {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: hidden;
-  border: 1px solid var(--directory-border); border-radius: 15px; background: var(--surface,white);
+
+/* Directory views: a macOS segmented control with counts. */
+.owner-workspace .people-hub .people-views {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  gap: 2px;
+  padding: 2px;
+  overflow-x: auto;
+  border: 0;
+  border-radius: 9px;
+  background: var(--mac-control-track);
+  scrollbar-width: none;
 }
-.people-views > button {
-  position: relative; display: grid; justify-items: start; align-content: start; gap: 10px;
-  min-width: 0; padding: 18px 22px; color: var(--ink); text-align: left; background: transparent;
-  border: 0; border-radius: 0; font: inherit; cursor: pointer; transition: background-color 150ms ease;
+.owner-workspace .people-hub .people-views > button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 28px;
+  padding: 3px 10px 3px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--app-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color 120ms ease;
 }
-.people-views > button + button { border-left: 1px solid var(--directory-border); }
-.people-views > button:hover { background: var(--directory-panel); }
-.people-views > button[aria-pressed="true"] { background: #fbf4ef; }
-.people-views > button[aria-pressed="true"]::after {
-  content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--action);
+.owner-workspace .people-hub .people-views > button:hover:not([aria-pressed="true"]) { background: var(--mac-hover); }
+.owner-workspace .people-hub .people-views > button[aria-pressed="true"] {
+  border: 0;
+  background: var(--mac-control-thumb);
+  color: var(--app-text);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 14%), 0 0 0 .5px rgb(0 0 0 / 6%);
 }
-.people-views > button:focus-visible { outline-offset: -4px; }
-.people-view-label { gap: 8px; color: var(--directory-quiet); font-size: 13px; font-weight: 550; line-height: 1.4; }
-.people-views [aria-pressed="true"] .people-view-label { color: var(--action-hover); }
-.people-views strong { font-size: 30px; line-height: 1; font-weight: 550; font-variant-numeric: tabular-nums; letter-spacing: -.05em; }
-.people-results { min-width: 0; border: 1px solid var(--directory-border); border-radius: 15px; background: var(--surface,white); }
-.people-tools { flex-wrap: wrap; justify-content: space-between; gap: 14px; padding: 18px 20px; }
-.people-tools h2 { margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -.035em; font-weight: 600; color: var(--ink); }
-.people-query, .people-filter {
-  display: flex; align-items: center; position: relative; min-width: 0;
-  min-height: 39px; border: 1px solid var(--directory-border); border-radius: 8px; background: var(--surface,white);
+.owner-workspace .people-hub .people-views > button:focus-visible { outline-offset: -2px; }
+.people-view-label { gap: 6px; color: inherit; font-size: inherit; font-weight: inherit; line-height: 1.3; }
+.people-view-label svg { color: var(--app-muted); }
+.people-views [aria-pressed="true"] .people-view-label svg { color: var(--app-accent); }
+.owner-workspace .people-hub .people-views strong {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--mac-control-track);
+  color: var(--app-muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
-.people-query { width: 235px; gap: 8px; padding-inline: 11px; }
-.people-query svg, .people-filter svg { color: var(--directory-quiet); flex: none; }
-.people-query input, .people-filter select {
-  font: inherit; font-size: 13px; line-height: 1.3; color: var(--ink); min-height: 38px;
-  width: 100%; min-width: 0; border: 0; background: transparent; padding: 0; outline: none;
-}
-.people-query input::placeholder { color: var(--directory-quiet); }
-.people-filter select { appearance: none; cursor: pointer; padding: 0 30px 0 12px; }
-.people-filter svg { position: absolute; right: 10px; pointer-events: none; }
-.people-query:focus-within, .people-filter:focus-within { outline: 2px solid var(--green); outline-offset: 2px; }
-.people-hub .people-list-footer { padding: 12px 20px; margin: 0; border-top: 1px solid var(--directory-border); color: var(--directory-quiet); font-size: 12px; }
-.people-empty { display: grid; justify-items: center; text-align: center; gap: 7px; padding: 38px 16px; border-top: 1px solid var(--directory-border); }
-.people-empty-icon, .people-review-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: #edf0e9; color: #506b56; }
-.people-empty h3 { color: var(--ink); font-size: 16px; font-weight: 600; margin: 5px 0 0; }
-.people-empty p, .people-review p, .people-invite-note { color: var(--directory-quiet); margin: 0; font-size: 13px; line-height: 1.6; }
-.people-invite-note { gap: 9px; align-items: baseline; }
+
+.people-results { min-width: 0; overflow: hidden; border: 1px solid var(--app-line); border-radius: var(--app-radius); background: var(--app-surface-raised); box-shadow: var(--app-card-shadow); }
+.people-tools { flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 12px 16px; }
+.people-tools h2 { margin: 0; color: var(--app-text); font-size: 15px; font-weight: 650; line-height: 1.3; letter-spacing: -.012em; }
+.people-query { width: 240px; }
+.people-filter { position: relative; display: flex; align-items: center; min-width: 0; min-height: var(--app-control); border: 1px solid var(--app-control-line); border-radius: 7px; background: var(--app-surface-raised); box-shadow: inset 0 .5px 1px rgb(0 0 0 / 4%); }
+.people-filter:focus-within { border-color: var(--app-accent); box-shadow: 0 0 0 3px var(--mac-focus-ring); }
+.people-filter select { width: 100%; min-width: 0; min-height: calc(var(--app-control) - 2px); padding: 0 30px 0 10px; border: 0; outline: 0; background: transparent; color: var(--app-text); font: inherit; font-size: 13px; appearance: none; cursor: pointer; }
+.people-filter > svg { position: absolute; right: 10px; color: var(--app-muted); pointer-events: none; }
+@media (max-width: 767.98px) { .people-filter, .people-filter select { min-height: 40px; } .people-filter select { font-size: 16px; } }
+.people-hub .people-list-footer { margin: 0; padding: 10px 16px; border-top: 1px solid var(--app-line); color: var(--app-muted); font-size: 12px; }
+.people-empty { display: grid; justify-items: center; gap: 6px; padding: 36px 16px; border-top: 1px solid var(--app-line); text-align: center; }
+.people-empty-icon, .people-review-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--app-active); color: var(--app-accent); }
+.people-empty h3 { margin: 4px 0 0; color: var(--app-text); font-size: 15px; font-weight: 650; }
+.people-empty p, .people-review p, .people-invite-note { margin: 0; color: var(--app-muted); font-size: 13px; line-height: 1.5; }
+.people-invite-note { align-items: baseline; gap: 8px; }
 .people-invite-note svg { flex: none; align-self: flex-start; margin-top: 2px; }
-.people-message { margin: 0 20px 12px; }
+.people-message { margin: 0 16px 12px; }
 .people-review {
-  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px;
-  background: var(--directory-panel); border: 1px solid var(--directory-border); border-radius: 12px; padding: 15px 18px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  padding: 16px; border: 1px solid var(--app-line); border-radius: var(--app-radius); background: var(--app-subtle);
 }
-.people-review h2 { margin: 0 0 2px; font-size: 15px; line-height: 1.4; font-weight: 600; color: var(--ink); }
-.people-review .button:disabled { opacity: .65; }
+.people-review h2 { margin: 0 0 2px; color: var(--app-text); font-size: 14px; font-weight: 650; line-height: 1.4; }
 @container people (max-width: 660px) {
   .people-hub .people-header { display: grid; }
-  .people-tools { align-items: stretch; flex-direction: column; }
-  .people-query { flex: 1; width: auto; }
-  .people-review { grid-template-columns: auto 1fr; }
-  .people-review .button { grid-column: 2; justify-self: start; }
+  .people-tools { flex-direction: column; align-items: stretch; }
+  .people-filters { flex-wrap: wrap; }
+  .people-query { flex: 1 1 160px; width: auto; }
+  .people-review { grid-template-columns: auto minmax(0, 1fr); }
+  .people-review .button { grid-column: 1 / -1; justify-self: stretch; }
 }
 @container people (max-width: 470px) {
-  .people-header .people-context { font-size: 11px; }
   .people-header .people-subtitle { font-size: 13px; }
-  .people-views > button { padding: 14px 10px; grid-template-rows: 34px auto; gap: 6px; }
-  .people-views strong { font-size: 25px; }
-  .people-view-label { font-size: 12px; }
+  .owner-workspace .people-hub .people-views { display: flex; width: 100%; }
+  .owner-workspace .people-hub .people-views > button { flex: 1 0 auto; justify-content: center; padding-inline: 8px; }
   .people-view-label svg { display: none; }
-  .people-tools { padding: 15px; }
-  .people-filters { flex-wrap: wrap; }
-  .people-query { flex: 1 1 145px; }
-  .people-query input, .people-filter select { min-height: 42px; font-size: 16px; }
-  .people-query input::placeholder { font-size: 13px; }
   .people-actions { flex-wrap: wrap; }
-  .people-hub .button { min-height: 44px; }
-  .people-review { padding: 14px; align-items: start; }
-  .people-review .button { grid-column: 1/-1; }
+  .people-actions > .button { flex: 1 1 auto; justify-content: center; }
+  .people-review { align-items: start; }
 }
-@media (prefers-reduced-motion: reduce) { .people-views > button { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .owner-workspace .people-hub .people-views > button { transition: none; } }

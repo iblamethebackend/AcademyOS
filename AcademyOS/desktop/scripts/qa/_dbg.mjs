@@ -1,0 +1,11 @@
+import {chromium} from 'playwright';
+const b=await chromium.launch({channel:'msedge'});const p=await b.newPage({viewport:{width:1440,height:900}});
+await p.goto('http://127.0.0.1:3000/',{waitUntil:'load',timeout:120000});await p.waitForSelector('html[data-landing-ready]');await p.waitForTimeout(800);
+const nav=p.locator('.public-navbar');
+await nav.getByRole('link',{name:'Product',exact:true}).click();await p.waitForTimeout(1500);
+console.log(p.url(), await p.evaluate(()=>[scrollY, document.querySelector('.public-navbar').dataset.scrollHidden]));
+await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(1200);
+console.log(await p.evaluate(()=>[scrollY, document.querySelector('.public-navbar').dataset.scrollHidden, getComputedStyle(document.querySelector('.pn-float')).transform]));
+await nav.getByRole('link',{name:'How it works',exact:true}).click({timeout:5000}).catch(e=>console.log('click fail',e.message.split('\n').slice(0,12).join('\n')));
+await p.waitForTimeout(1500);console.log(p.url(), await p.evaluate(()=>scrollY));
+await b.close();

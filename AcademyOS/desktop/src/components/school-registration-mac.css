@@ -1,28 +1,22 @@
-.app-entry--registration > .registration-layout {
-  display: grid;
-  align-content: start;
-  justify-items: center;
+.registration-mac {
+  width: 100%;
   min-width: 0;
-  padding: clamp(28px, 5svh, 52px) 20px max(32px, env(safe-area-inset-bottom));
+  --registration-control-radius: 9px;
+  --registration-ease: var(--mac-ease, cubic-bezier(.22, 1, .36, 1));
+  --registration-menu-shadow: var(--app-overlay);
 }
 
-.registration-layout .registration-mac[data-ui="mac"] {
-  width: min(100%, 560px);
-  min-width: 0;
-  --registration-control-radius: 10px;
-  --registration-ease: var(--signup-ease, cubic-bezier(.22, 1, .36, 1));
-  --registration-menu-shadow: 0 10px 28px color-mix(in srgb, var(--primary-bg) 13%, transparent);
-}
+.registration-progress { margin: -6px 0 24px; padding-bottom: 18px; border-bottom: .5px solid var(--separator); }
 
-.registration-progress { margin-bottom: 24px; }
-
-.registration-heading { margin-bottom: 24px; }
+.registration-heading { margin-bottom: 20px; }
 .registration-heading > p {
-  margin: 8px 0 0;
+  margin: 6px 0 0;
   color: var(--label-2);
-  line-height: 1.55;
+  font-size: 13.5px;
+  line-height: 1.5;
 }
-.registration-heading a { color: var(--accent); }
+.registration-heading a { color: var(--app-accent); font-weight: 600; text-decoration: none; }
+.registration-heading a:hover { text-decoration: underline; text-underline-offset: .15em; }
 .registration-heading h1:focus, .registration-alert:focus { outline: none; }
 .registration-stage { --registration-slide: 12px; }
 .registration-stage[data-back="true"] { --registration-slide: -12px; }
@@ -149,7 +143,9 @@
   padding: 4px;
   border: 1px solid var(--field-border);
   border-radius: var(--registration-control-radius);
-  background: var(--signup-surface);
+  background: color-mix(in srgb, var(--app-surface-raised) 94%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
   color: var(--label);
   box-shadow: var(--registration-menu-shadow);
 }
@@ -291,7 +287,6 @@
 @keyframes registration-spin { to { rotate: 360deg; } }
 
 @media (max-width: 639px), (pointer: coarse) {
-  .registration-layout .registration-mac[data-ui="mac"] { --field-height: 44px; --button-height: 44px; --field-text-size: 16px; }
   .registration-edit { min-height: 44px; }
   .mac-select-panel [role="option"] { min-height: 36px; }
 }

@@ -1,6 +1,6 @@
 .staff-payslips { min-width: 0; }
 .staff-payslip-list { list-style: none; margin: 0; padding: 0; }
-.staff-payslip-list li + li { border-top: 1px solid var(--line, #dce0e8); }
+.staff-payslip-list li + li { border-top: 1px solid var(--app-line); }
 .staff-payslip-list summary {
   cursor: pointer;
   display: grid;
@@ -34,7 +34,7 @@
   padding: 6px 0;
 }
 .staff-payslip-detail dl div:last-child {
-  border-top: 1px solid var(--line, #dce0e8);
+  border-top: 1px solid var(--app-line);
   font-weight: 700;
 }
 .staff-payslip-detail dd { margin: 0; font-variant-numeric: tabular-nums; }

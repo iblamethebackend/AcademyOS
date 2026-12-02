@@ -13,8 +13,6 @@ import {clerkAccountMode} from '@/lib/clerk-account';
 import '../workspace/workspace.css';
 import '../workspace/workspace-theme.css';
 import './teacher.css';
-import './teacher-theme.css';
-import './teacher-frame.css';
 export const metadata={title:'Teacher workspace · AcademyOS',description:'Your classes, lessons and teaching day in one calm workspace. Interactive teacher UI preview.'};
 export default async function TeacherLayout({children}:{children:React.ReactNode}){
  let account:TeacherAccount|null=null;

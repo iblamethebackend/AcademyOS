@@ -8,12 +8,12 @@
   z-index: -1;
   inset: 0;
   border-radius: inherit;
-  background: var(--app-subtle);
+  background: var(--mac-hover, var(--app-subtle));
   pointer-events: none;
 }
 
 .workspace-ui :is(.app-icon-rail, .app-sidebar-links) .workspace-highlight-item[aria-current] > .workspace-highlight {
-  background: var(--app-active);
+  background: var(--mac-selection, var(--app-active));
 }
 
 .workspace-ui :is(.app-icon-rail, .app-sidebar-links) .workspace-highlight-item:is(:hover, [aria-current]),

@@ -1,6 +1,6 @@
 .arts-participation-staff { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 .arts-participation-staff p,.arts-participation-event p { margin: 6px 0; color: var(--muted); font-size: .875rem; }
-.arts-participation-staff .error { color: var(--danger, #a21b2e); }
+.arts-participation-staff .error { color: var(--app-danger); }
 .arts-participation-actions,.arts-participation-event {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
 }

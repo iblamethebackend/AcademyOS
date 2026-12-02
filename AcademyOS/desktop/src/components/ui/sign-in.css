@@ -1,27 +1,12 @@
-.app-entry--signin > .app-signin-main {
-  display: grid;
-  width: 100%;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-}
-
-.academy-signin {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  min-width: 0;
-}
-.academy-signin[data-image="false"] { grid-template-columns: minmax(0, 1fr); }
-.academy-signin-description { margin: -8px 0 16px; color: var(--label-2); }
-
+/* Sign-in specifics on top of the shared account form styles. */
 .academy-signin .animated-email-input > svg {
-  inset-inline-start: 12px;
-  inset-block-start: calc(50% - 7.5px);
+  position: static;
+  flex: none;
   width: 15px;
   height: 15px;
   color: inherit;
 }
-.academy-signin .animated-email-input.animated-email-input > input { padding-inline-start: 24px; }
+.academy-signin .animated-email-input.animated-email-input > input { padding-inline-start: 0; }
 
 .academy-signin-options {
   display: flex;
@@ -29,82 +14,49 @@
   align-items: center;
   justify-content: space-between;
   gap: 0 12px;
-  margin-block: -6px;
+  margin-block: -4px;
 }
 .academy-signin-options label {
   display: flex;
   align-items: center;
   gap: 7px;
-  min-height: var(--field-height);
-  color: var(--label-2);
+  min-height: 32px;
+  color: var(--label);
+  font-size: 13px;
   cursor: pointer;
 }
 .academy-signin-options input {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   margin: 0;
-  accent-color: var(--accent);
+  accent-color: var(--app-accent);
 }
 .academy-signin :is(.academy-signin-options button, .academy-signin-back) {
-  min-height: var(--field-height);
-  border: 0;
+  min-height: 32px;
   padding: 0;
+  border: 0;
   background: transparent;
-  color: var(--accent);
+  color: var(--app-accent);
   font: inherit;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
 }
-.academy-signin :is(.academy-signin-options button, .academy-signin-back):enabled:is(:hover, :focus-visible) {
+.academy-signin :is(.academy-signin-options button, .academy-signin-back):enabled:hover {
   text-decoration: underline;
   text-underline-offset: .15em;
 }
-.academy-signin-back { margin-top: 10px; }
+.academy-signin-back { justify-self: center; display: block; margin: 12px auto 0; }
 
 .academy-signin .account-signup-submit { position: relative; }
 .academy-signin .account-signup-submit[aria-label="Signing in…"] { opacity: 1; }
 .academy-signin button:disabled { cursor: wait; }
-.academy-signin-other {
-  display: grid;
-  gap: 12px;
-  margin-top: 12px;
-}
+.academy-signin-other { display: grid; gap: 12px; margin-top: 14px; }
+.academy-signin-footer { margin: 18px 0 0; color: var(--label-2); font-size: 13px; text-align: center; }
+.academy-signin-footer a { color: var(--app-accent); font-weight: 600; text-decoration: none; }
+.academy-signin-footer a:hover { text-decoration: underline; text-underline-offset: .15em; }
 
-.academy-signin-visual {
-  position: relative;
-  min-height: 0;
-  margin: 12px 12px 12px 0;
-  overflow: hidden;
-  border-radius: 27px;
-  background: #31213e;
-}
-.academy-signin-image { object-fit: cover; }
-.academy-signin-quotes {
-  position: absolute;
-  inset: auto 20px 20px;
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-}
-.academy-signin-quote {
-  width: min(100%, 250px);
-  margin: 0;
-  padding: 14px;
-  border: 1px solid #ffffff3b;
-  border-radius: 16px;
-  background: #1c102fbd;
-  color: #fff;
-  backdrop-filter: blur(12px);
-}
-.academy-signin-quote blockquote { margin: 0 0 12px; font-size: 14px; }
-.academy-signin-quote figcaption { gap: 8px; }
-.academy-signin-quote img { border-radius: 9px; }
-.academy-signin-quote :is(strong, small) { display: block; }
-.academy-signin-quote small { color: #e5daef; }
-.academy-signin-quote:nth-child(n + 2) { display: none; }
-@media (min-width: 1200px) { .academy-signin-quote:nth-child(2) { display: block; } }
-@media (min-width: 1440px) { .academy-signin-quote:nth-child(3) { display: block; } }
-
-@media (max-width: 1023px) {
-  .academy-signin { grid-template-columns: minmax(0, 1fr); }
-  .academy-signin-visual { display: none; }
+@media (pointer: coarse), (max-width: 767.98px) {
+  .academy-signin-options label, .academy-signin :is(.academy-signin-options button, .academy-signin-back) { min-height: 44px; }
+  .academy-signin-options input { width: 18px; height: 18px; }
 }
