@@ -9,6 +9,95 @@ The web app uses a **macOS-inspired interface**: each workspace is a window on a
 ## Screenshots
 
 <!-- gallery:start -->
+
+### Public site
+
+| **Landing page** | **Landing page (dark)** |
+| --- | --- |
+| <img src="docs/screenshots/landing-light.png" alt="Landing page" width="100%"> | <img src="docs/screenshots/landing-dark.png" alt="Landing page (dark)" width="100%"> |
+| **Sign in** | **Register a school** |
+| <img src="docs/screenshots/sign-in-light.png" alt="Sign in" width="100%"> | <img src="docs/screenshots/register-school-light.png" alt="Register a school" width="100%"> |
+
+### Every dashboard (signed in as each seeded account)
+
+| **School owner** | **School owner (dark)** |
+| --- | --- |
+| <img src="docs/screenshots/dashboard-owner-light.png" alt="School owner" width="100%"> | <img src="docs/screenshots/dashboard-owner-dark.png" alt="School owner (dark)" width="100%"> |
+| **Director** | **Director (dark)** |
+| <img src="docs/screenshots/dashboard-director-light.png" alt="Director" width="100%"> | <img src="docs/screenshots/dashboard-director-dark.png" alt="Director (dark)" width="100%"> |
+| **Principal** | **Principal (dark)** |
+| <img src="docs/screenshots/dashboard-principal-light.png" alt="Principal" width="100%"> | <img src="docs/screenshots/dashboard-principal-dark.png" alt="Principal (dark)" width="100%"> |
+| **Teacher** | **Teacher (dark)** |
+| <img src="docs/screenshots/dashboard-teacher-light.png" alt="Teacher" width="100%"> | <img src="docs/screenshots/dashboard-teacher-dark.png" alt="Teacher (dark)" width="100%"> |
+| **Teacher** | **Front office** |
+| <img src="docs/screenshots/dashboard-teacher-2-light.png" alt="Teacher" width="100%"> | <img src="docs/screenshots/dashboard-front-office-light.png" alt="Front office" width="100%"> |
+| **Admissions** | **Finance** |
+| <img src="docs/screenshots/dashboard-admissions-light.png" alt="Admissions" width="100%"> | <img src="docs/screenshots/dashboard-finance-light.png" alt="Finance" width="100%"> |
+| **Finance (dark)** | **HR** |
+| <img src="docs/screenshots/dashboard-finance-dark.png" alt="Finance (dark)" width="100%"> | <img src="docs/screenshots/dashboard-hr-light.png" alt="HR" width="100%"> |
+| **Examinations** | **Library** |
+| <img src="docs/screenshots/dashboard-exams-light.png" alt="Examinations" width="100%"> | <img src="docs/screenshots/dashboard-library-light.png" alt="Library" width="100%"> |
+| **Science Labs** | **Performing Arts** |
+| <img src="docs/screenshots/dashboard-labs-light.png" alt="Science Labs" width="100%"> | <img src="docs/screenshots/dashboard-arts-light.png" alt="Performing Arts" width="100%"> |
+| **Sports & Physical Education** | **Facilities & Stores** |
+| <img src="docs/screenshots/dashboard-sports-light.png" alt="Sports & Physical Education" width="100%"> | <img src="docs/screenshots/dashboard-facilities-light.png" alt="Facilities & Stores" width="100%"> |
+| **Transport** | **Medical Room** |
+| <img src="docs/screenshots/dashboard-transport-light.png" alt="Transport" width="100%"> | <img src="docs/screenshots/dashboard-medical-light.png" alt="Medical Room" width="100%"> |
+| **Counsellor** | **School IT** |
+| <img src="docs/screenshots/dashboard-counsellor-light.png" alt="Counsellor" width="100%"> | <img src="docs/screenshots/dashboard-it-light.png" alt="School IT" width="100%"> |
+| **Hostel & meals** | **Canteen** |
+| <img src="docs/screenshots/dashboard-hostel-light.png" alt="Hostel & meals" width="100%"> | <img src="docs/screenshots/dashboard-canteen-light.png" alt="Canteen" width="100%"> |
+| **Uniform & Book Store** | **Alumni & Outreach** |
+| <img src="docs/screenshots/dashboard-store-light.png" alt="Uniform & Book Store" width="100%"> | <img src="docs/screenshots/dashboard-alumni-light.png" alt="Alumni & Outreach" width="100%"> |
+| **Communications** | **Department staff** |
+| <img src="docs/screenshots/dashboard-communications-light.png" alt="Communications" width="100%"> | <img src="docs/screenshots/dashboard-department-light.png" alt="Department staff" width="100%"> |
+| **Parent / guardian of Aarav Mehta** | **Parent / guardian of Aarav Mehta (dark)** |
+| <img src="docs/screenshots/dashboard-parent-light.png" alt="Parent / guardian of Aarav Mehta" width="100%"> | <img src="docs/screenshots/dashboard-parent-dark.png" alt="Parent / guardian of Aarav Mehta (dark)" width="100%"> |
+| **Student (Aarav Mehta, Grade 6)** |
+| <img src="docs/screenshots/dashboard-student-light.png" alt="Student (Aarav Mehta, Grade 6)" width="100%"> |
+
+### Inside the workspaces
+
+| **School owner · People** | **School owner · Campuses** |
+| --- | --- |
+| <img src="docs/screenshots/owner-people.png" alt="School owner · People" width="100%"> | <img src="docs/screenshots/owner-campuses.png" alt="School owner · Campuses" width="100%"> |
+| **School owner · Departments** | **School owner · Academic year** |
+| <img src="docs/screenshots/owner-departments.png" alt="School owner · Departments" width="100%"> | <img src="docs/screenshots/owner-academic-year.png" alt="School owner · Academic year" width="100%"> |
+| **School owner · Branding** | **Teacher · Timetable** |
+| <img src="docs/screenshots/owner-branding.png" alt="School owner · Branding" width="100%"> | <img src="docs/screenshots/teacher-timetable.png" alt="Teacher · Timetable" width="100%"> |
+| **Teacher · Attendance** | **Teacher · Assignments** |
+| <img src="docs/screenshots/teacher-attendance.png" alt="Teacher · Attendance" width="100%"> | <img src="docs/screenshots/teacher-assignments.png" alt="Teacher · Assignments" width="100%"> |
+| **Teacher · Assessments** |
+| <img src="docs/screenshots/teacher-assessments.png" alt="Teacher · Assessments" width="100%"> |
+
+### On a phone
+
+| **School owner** | **Teacher** | **Finance** | **Parent / guardian of Aarav Mehta** |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/mobile-owner.png" alt="School owner" width="100%"> | <img src="docs/screenshots/mobile-teacher.png" alt="Teacher" width="100%"> | <img src="docs/screenshots/mobile-finance.png" alt="Finance" width="100%"> | <img src="docs/screenshots/mobile-parent.png" alt="Parent / guardian of Aarav Mehta" width="100%"> |
+
+### 27 interactive role previews
+
+| **school admin** | **director** | **principal** |
+| --- | --- | --- |
+| <img src="docs/screenshots/preview-school-admin.png" alt="school admin" width="100%"> | <img src="docs/screenshots/preview-director.png" alt="director" width="100%"> | <img src="docs/screenshots/preview-principal.png" alt="principal" width="100%"> |
+| **school office** | **academic head** | **operations head** |
+| <img src="docs/screenshots/preview-school-office.png" alt="school office" width="100%"> | <img src="docs/screenshots/preview-academic-head.png" alt="academic head" width="100%"> | <img src="docs/screenshots/preview-operations-head.png" alt="operations head" width="100%"> |
+| **subject teacher** | **class teacher** | **student** |
+| <img src="docs/screenshots/preview-subject-teacher.png" alt="subject teacher" width="100%"> | <img src="docs/screenshots/preview-class-teacher.png" alt="class teacher" width="100%"> | <img src="docs/screenshots/preview-student.png" alt="student" width="100%"> |
+| **guardian** | **admissions** | **timetable** |
+| <img src="docs/screenshots/preview-guardian.png" alt="guardian" width="100%"> | <img src="docs/screenshots/preview-admissions.png" alt="admissions" width="100%"> | <img src="docs/screenshots/preview-timetable.png" alt="timetable" width="100%"> |
+| **exams** | **finance** | **hr** |
+| <img src="docs/screenshots/preview-exams.png" alt="exams" width="100%"> | <img src="docs/screenshots/preview-finance.png" alt="finance" width="100%"> | <img src="docs/screenshots/preview-hr.png" alt="hr" width="100%"> |
+| **library** | **transport** | **facilities** |
+| <img src="docs/screenshots/preview-library.png" alt="library" width="100%"> | <img src="docs/screenshots/preview-transport.png" alt="transport" width="100%"> | <img src="docs/screenshots/preview-facilities.png" alt="facilities" width="100%"> |
+| **communications** | **laboratories** | **arts** |
+| <img src="docs/screenshots/preview-communications.png" alt="communications" width="100%"> | <img src="docs/screenshots/preview-laboratories.png" alt="laboratories" width="100%"> | <img src="docs/screenshots/preview-arts.png" alt="arts" width="100%"> |
+| **sports** | **counseling** | **medical** |
+| <img src="docs/screenshots/preview-sports.png" alt="sports" width="100%"> | <img src="docs/screenshots/preview-counseling.png" alt="counseling" width="100%"> | <img src="docs/screenshots/preview-medical.png" alt="medical" width="100%"> |
+| **it** | **board** | **access** |
+| <img src="docs/screenshots/preview-it.png" alt="it" width="100%"> | <img src="docs/screenshots/preview-board.png" alt="board" width="100%"> | <img src="docs/screenshots/preview-access.png" alt="access" width="100%"> |
+
 <!-- gallery:end -->
 
 ## What's inside

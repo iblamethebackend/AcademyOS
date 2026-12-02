@@ -3,6 +3,7 @@
 // Needs: live-backend server (BASE_URL, default :3001), demo server (DEMO_URL, default :3000), seeded QA accounts.
 import {chromium} from 'playwright';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
 
 const live = process.env.BASE_URL || 'http://127.0.0.1:3001';
 const demo = process.env.DEMO_URL || 'http://127.0.0.1:3000';
@@ -39,7 +40,7 @@ async function capture({name, theme = 'light', mobile = false, run}) {
     await run(page);
     await page.waitForLoadState('networkidle', {timeout: 60000}).catch(() => {});
     await page.waitForTimeout(1800);
-    await page.screenshot({path: new URL(`${name}.png`, out)});
+    await page.screenshot({path: fileURLToPath(new URL(`${name}.png`, out))});
     ok = true;
     console.log('ok  ', name);
   } catch (e) { console.log('FAIL', name, e.message.split('\n')[0].slice(0, 140)); }
