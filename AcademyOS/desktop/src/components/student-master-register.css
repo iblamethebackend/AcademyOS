@@ -26,3 +26,8 @@
   :is(.student-register,.student-register-detail) :is(button,input,select) { min-height: 44px; }
   :is(.student-register,.student-register-detail) :is(input,select) { font-size: 16px; }
 }
+.student-identity-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.student-register-detail .student-identity-heading h3 { margin: 0; }
+.student-identity-value { display: block; margin-block-start: 4px; font-variant-numeric: tabular-nums; }
+.student-identity-editor { margin-block-start: 14px; padding-block-start: 12px; border-block-start: 1px solid var(--line); }
+.student-identity-editor .field { max-width: 28rem; min-width: 0; }

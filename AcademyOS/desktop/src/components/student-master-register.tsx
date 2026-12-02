@@ -6,6 +6,7 @@ import {
   type StudentRegisterAction,type StudentRegisterRecord,type StudentRegisterRow,type StudentRegisterSearch,
 } from '@/lib/student-register';
 import {Badge,Field,Modal} from './ui';
+import {StudentIdentifierSection} from './student-identifiers';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './student-master-register.css';
 
@@ -159,6 +160,8 @@ function StudentRegisterDetails({workspaceId,student,trigger,onClose,onSaved}:{
         </form> : <button type="button" className="button" disabled={!canEdit} onClick={()=>{reset();setEdit('sr')}}>
           {data.srNumber?'Edit SR number':'Set SR number'}
         </button>}
+
+        {!record.error && <StudentIdentifierSection workspaceId={workspaceId} studentId={student.id}/>}
 
         <section aria-labelledby="student-register-guardians">
           <h3 id="student-register-guardians">Guardian links</h3>

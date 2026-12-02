@@ -148,6 +148,72 @@ async function check() {
     assert.ok(events.some(e=>e.action==='search'&&e.student_ids.length===20));
     assert.equal((await db.query('select count(*)::integer count from public.academyos_family_links')).rows[0].count,5);
     console.log('Campus and school scope, imported and enrolled students, guardian reuse, SR uniqueness and retries, symmetric siblings, and auditing passed.');
+
+    await db.exec(migration('20261204100000_student_identifiers'));
+    const listIds=({workspace=school,revision=1,as=office,member='office',student='enrolled'}={})=>
+      rpc('read_student_identifiers',[workspace,revision,as,member,student]);
+    const changeId=({workspace=school,revision=1,as=office,member='office',student='enrolled',
+      kind='pen',session='',value='00123456789',expected=null}={})=>
+      rpc('write_student_identifier',[workspace,revision,as,member,student,kind,session,value,expected]);
+    await db.exec('set role authenticated');
+    await deny(listIds(),'42501');
+    await deny(changeId(),'42501');
+    await db.exec('set role service_role');
+    await deny(db.query('select identifier from public.academyos_student_identifiers'),'42501');
+    await deny(listIds({student:'sibling'}),'42501');
+    await deny(listIds({student:'foreign'}),'42501');
+    await deny(listIds({as:teacher,member:'teacher'}),'42501');
+    await deny(listIds({as:noCampus,member:'unassigned'}),'42501');
+    await deny(changeId({student:'sibling'}),'42501');
+    await deny(changeId({student:'foreign'}),'42501');
+    await deny(changeId({revision:2}),'40001');
+    assert.deepEqual(await listIds(),{records:[]});
+
+    await deny(changeId({kind:'apaar',value:'12345'}),'22023');
+    await deny(changeId({kind:'aadhaar',value:'000000000001'}),'22023');
+    await deny(changeId({kind:'board_roll',value:'009A'}),'22023');
+    await deny(changeId({kind:'pen',session:'Class 10'}),'22023');
+    await changeId();
+    await changeId();
+    await deny(changeId({student:'legacy'}),'23505');
+    await deny(changeId({as:admissions,member:'admissions',student:'sibling'}),'23505');
+    await changeId({workspace:otherSchool,student:'foreign'});
+    await changeId({kind:'apaar',value:'000000000002',as:admissions,member:'admissions'});
+    await changeId({kind:'board_roll',session:'Class 10 March 2025',value:'009A'});
+    const contest=await Promise.allSettled([
+      changeId({kind:'board_roll',session:'Class 12 March 2026',value:'019B'}),
+      changeId({kind:'board_roll',session:'CLASS 12 MARCH 2026',value:'029B'}),
+    ]);
+    assert.equal(contest.filter(item=>item.status==='fulfilled').length,1);
+    assert.equal(contest.find(item=>item.status==='rejected').reason.code,'40001');
+    const identifierRead = await listIds();
+    assert.deepEqual(identifierRead.records.map(({kind})=>kind),['board_roll','board_roll','pen','apaar']);
+    const board = identifierRead.records[0];
+    assert.equal(board.value,'009A');
+    await changeId({kind:'board_roll',session:board.session.toUpperCase(),value:'009Z',expected:board.revision});
+    await deny(changeId({kind:'board_roll',session:board.session,value:null,expected:board.revision}),'40001');
+    const updated = (await listIds()).records[0];
+    assert.equal(updated.value,'009Z');
+    assert.notEqual(updated.revision,board.revision);
+    await changeId({kind:'board_roll',session:board.session,value:null,expected:updated.revision});
+    await changeId({kind:'board_roll',session:board.session,value:null,expected:updated.revision});
+    assert.equal((await listIds()).records.length,3);
+    const ordinaryRead = await read({student:'enrolled'});
+    assert.equal(Object.hasOwn(ordinaryRead,'identifiers'),false);
+    assert.deepEqual((await read({q:'00123456789'})).students,[]);
+
+    await db.exec('reset role');
+    const identityEvents = (await db.query(
+      "select * from public.academyos_student_register_events where workspace_id=$1 and action in ('read_identifiers','save_identifier','remove_identifier')",
+      [school])).rows;
+    assert.equal(identityEvents.filter(event=>event.action==='read_identifiers').length,4);
+    assert.equal(identityEvents.filter(event=>event.action==='save_identifier').length,5);
+    assert.deepEqual(identityEvents.filter(event=>event.action==='remove_identifier').map(event=>event.identifier_kind),['board_roll']);
+    assert.ok(identityEvents.every(event=>event.student_ids.length===1&&event.student_ids[0]==='enrolled'&&event.actor_id));
+    for (const value of ['00123456789','000000000002','009Z','Class 10 March 2025'])
+      assert.equal(JSON.stringify(identityEvents).includes(value),false);
+    console.log('Student identifier formats, per-session uniqueness, optional IDs, revisions, campus privacy and metadata-only audit passed.');
+
   } finally {
     await db.close();
   }
