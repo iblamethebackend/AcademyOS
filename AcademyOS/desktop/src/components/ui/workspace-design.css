@@ -39,7 +39,6 @@
 .workspace-ui :is(.tr-panel, .rd-panel) > header { background: transparent; border-bottom: 1px solid var(--app-line); }
 .workspace-ui :is(.tr-panel-body, .rd-panel-body, .app-context-body) { padding-inline: var(--app-card-padding); }
 .workspace-ui .app-context-body dl > div { border-color: var(--app-line); }
-.workspace-ui .app-chart-grid { gap: var(--app-gap); }
 
 .workspace-ui .app-summary { margin-block-end: var(--app-gap); }
 .workspace-ui :is(.table-scroll, .table-wrap, .tr-table-scroll, .rd-table-scroll, .people-table-scroll) { max-inline-size: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-inline: contain; }
@@ -169,7 +168,6 @@
 .owner-workspace :is(.campus-editor-summary h3, .campus-section-heading h3, .campus-photo-copy h3, .invite-form legend) { color: var(--app-text); }
 .owner-workspace :is(.campus-editor-summary p, .campus-section-heading p, .campus-photo-copy p, .invite-preview-note) { color: var(--app-muted); }
 .owner-workspace :is(.invite-actions, .campus-editor-footer) { background: var(--app-surface); border-color: var(--app-line); }
-.owner-workspace .ws-section-loading { color: var(--app-muted); }
 
 /* Teaching, staff, and role previews. */
 .teacher-workspace {
@@ -206,7 +204,6 @@
 .teacher-workspace :is(.tr-person-row, .tr-message-item, .tr-search-results > a):hover { background: var(--app-subtle); }
 .teacher-workspace :is(.tr-panel-footer-link, .tr-schedule-action, .tr-week-switch > button, .tr-preparation-progress) { background: var(--app-subtle); border-color: var(--app-line); color: var(--app-muted); }
 .teacher-workspace :is(.tr-panel-footer-link:hover, .tr-week-switch > button:hover, .tr-preparation-bottom a, .tr-section-heading a, .tr-panel-heading a) { color: var(--app-accent); }
-.teacher-workspace .tr-preparation-progress > span { background: var(--app-accent); }
 .teacher-workspace :is(.tr-mini-notice .tr-meeting-icon, .tr-classroom-link .tr-class-symbol) { background: var(--app-active); color: var(--app-accent); }
 .teacher-workspace :is(.tr-classroom-link h3, .tr-mini-notice strong, .tr-timetable .tr-timetable-head strong, .tr-attendance-summary strong, .tr-preparation-card p strong, .tr-conversation-heading h2) { color: var(--app-text); }
 .teacher-workspace :is(.tr-week-switch, .tr-schedule-time small, .tr-schedule-detail small, .tr-mini-notice small, .tr-classroom-link div > span, .tr-conversation-heading p, .tr-message-item p, .tr-attendance-summary small, .tr-attendance-person small, .tr-form-help) { color: var(--app-muted); }

@@ -17,7 +17,6 @@
 .app-shell .button:disabled, .app-entry .button:disabled { opacity: .56; cursor: not-allowed; }
 .app-shell :is(.button.danger,.danger-text,.error) { color: var(--app-danger); }
 .app-shell .text-button, .app-text-link { color: var(--app-accent); font-size: 12px; font-weight: 600; }
-.app-text-link { display: inline-flex; align-items: center; gap: 5px; }
 .app-shell .text-button:hover, .app-text-link:hover { text-decoration: underline; }
 .app-shell :is(.field,.tr-field) { color: var(--app-text); font-size: 12px; }
 .app-shell :is(.field,.tr-field,.form-card,.modal,.tr-select,.dw-record-tools,.staff-filters,.campus-roster-picker) :is(select,textarea,input:not([type=checkbox],[type=radio],[type=color],[type=file],[data-search-field])):not(:where([data-input-frame] *)), .app-campus-filter {
@@ -99,12 +98,10 @@
 .app-pagination span { margin-inline-end: auto; color: var(--app-muted); font-size: 12px; }
 .app-shell .tr-view { min-width: 0; }
 .app-shell .tr-panel-heading, .app-shell .tr-panel-body { padding: 13px 16px; }
-.app-shell .tr-dash-header { color: var(--app-text); }
 .app-shell .tr-today-metrics, .app-shell .tr-dashboard-grid { gap: 12px; }
 .app-shell .tr-class-grid { gap: 12px; }
 
 .app-data-stack { display: grid; gap: 20px; min-width: 0; }
-.app-section-title { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .app-section-title h2, .app-data-panel h2 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -.014em; }
 .app-workload { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 0; }
 .app-workload > div { min-width: 0; padding: 13px; border: 1px solid var(--app-line); border-radius: var(--app-radius); }
@@ -114,10 +111,8 @@
 .app-workload i, .app-chart-legend i { width: 8px; height: 8px; flex: none; border-radius: 2px; background: var(--app-info); }
 :is(.app-workload,.app-chart-legend) i[data-state=submitted] { background: var(--app-warning); }
 :is(.app-workload,.app-chart-legend) i[data-state=completed] { background: var(--app-success); }
-.app-chart-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
 .app-data-panel { min-width: 0; border: 1px solid var(--app-line); border-radius: var(--app-radius); }
 .app-data-panel > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 14px; border-bottom: 1px solid var(--app-line); }
-.app-chart-grid .app-data-panel { min-height: 169px; }
 .app-bar-chart { display: grid; gap: 10px; max-height: 210px; overflow-y: auto; margin: 0; padding: 14px; list-style: none; }
 .app-bar-chart li { display: grid; grid-template-columns: minmax(50px,auto) minmax(0,1fr) minmax(16px,auto); align-items: center; gap: 10px; color: var(--app-muted); font-size: 12px; }
 .app-bar-chart strong { color: var(--app-text); text-align: end; }
@@ -174,7 +169,6 @@
 @media (max-width: 760px) {
   .app-workload > div { padding: 10px; }
   .app-workload dd { font-size: 21px; }
-  .app-chart-grid { grid-template-columns: minmax(0,1fr); }
   .app-shell :is(.app-content,.modal) label.gooey-search > input.gooey-search__input { font-size: 16px; }
   .app-shell :is(.field,.tr-field,.form-card,.modal,.tr-select) :is(select,textarea,input:not([type=checkbox],[type=radio],[type=color],[type=file],[data-search-field])) { font-size: 16px; }
 }
@@ -188,13 +182,6 @@
 .app-demo-surface .lp-demo-tablist button { min-height: 34px; border-radius: 5px; box-shadow: none; }
 .app-demo-surface .lp-demo-metrics > div { border-radius: 7px; box-shadow: none; }
 .app-demo-surface :is(.lp-demo-checklist,.lp-demo-agenda,.lp-demo-directory,.lp-demo-insight,.lp-demo-year-summary) { border-radius: 7px; box-shadow: none; }
-
-.os-public .os-detail .os-detail-hero { min-height: 0; padding-block: 36px 24px; }
-.os-public .os-detail .os-detail-hero h1 { font-size: clamp(26px, 4vw, 46px); letter-spacing: -.038em; }
-.os-public .os-detail .os-detail-mark { display: none; }
-.os-public .os-detail :is(.os-index > a,.md-role-layout > article,.md-contact > article,.md-empty) { border-radius: 8px; box-shadow: none; }
-.os-public .os-detail :is(.md-tools,.md-role,.md-contact,.md-comparison) h2 { font-size: 20px; letter-spacing: -.02em; }
-.os-public .os-detail .md-module-list article { padding-block: 14px; }
 
 /* ==========================================================================
    Shared app patterns (workspace-data.tsx). One heading scale, one summary
@@ -242,7 +229,6 @@
   background: var(--app-line);
   content: "";
 }
-.workspace-ui .app-summary-strip .app-metric-icon { display: none; }
 .workspace-ui .app-summary-strip dt { margin: 0; color: var(--app-muted); font-size: 12.5px; font-weight: 500; line-height: 1.35; }
 .workspace-ui .app-summary-strip dd {
   margin: 6px 0 0;
@@ -415,7 +401,6 @@
 
 /* Toolbar / filter row above lists and tables. */
 .workspace-ui .app-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 12px; }
-.workspace-ui .app-toolbar > .app-toolbar-spacer { flex: 1; }
 
 @media (width < 768px) {
   .workspace-ui .app-summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }

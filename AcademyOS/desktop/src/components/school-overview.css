@@ -45,7 +45,6 @@
 }
 .summary-layout .app-data-stack { gap: 40px; }
 .summary-first-sections { display: grid; gap: 24px; }
-.summary-layout .app-section-title { margin-block-end: 12px; }
 .summary-layout .app-campus-filter { min-height: var(--app-control); border-radius: var(--app-control-radius); }
 .summary-layout .app-data-panel { padding: var(--app-card-padding); }
 .summary-layout .app-data-panel > header { padding: 0; border: 0; }
@@ -56,7 +55,6 @@
   margin: 16px 0;
 }
 .summary-layout .app-workload > div { display: grid; grid-template-rows: 1fr auto; padding: 0 12px; border: 0; border-radius: 0; }
-.summary-layout .summary-invitation-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .summary-layout .app-workload > div:first-child { padding-inline-start: 0; }
 .summary-layout .app-workload > div + div { border-inline-start: 1px solid var(--app-line); }
 .summary-layout .app-workload dt { align-items: baseline; }

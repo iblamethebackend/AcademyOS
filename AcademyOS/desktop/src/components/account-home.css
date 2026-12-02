@@ -3,8 +3,6 @@
 .account-join form { display: grid; gap: 14px; margin-top: 16px; }
 .account-join > p[role="status"] { margin: 10px 0 0; color: var(--label-2); line-height: 1.5; }
 .account-home-retry { margin-top: 20px; }
-.account-join-code-copy, .account-join-matching { color: var(--label-2); overflow-wrap: anywhere; }
-.account-join-matching { display: flex; align-items: center; gap: 10px; }
 
 .account-choice-list {
   display: grid;

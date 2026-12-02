@@ -279,7 +279,6 @@ button.mac-account:active { background: var(--mac-pressed); }
 .app-sidebar-footer .academy-brand svg { width: 18px; height: 18px; }
 .app-sidebar-footer .academy-wordmark { font-size: 12.5px; }
 .workspace-ui[data-theme="dark"] .academy-wordmark { color: var(--app-text); }
-.app-sidebar-access { display: none; }
 .app-drawer-actions { display: none; }
 .app-nav-scrim { display: none; }
 
@@ -373,7 +372,6 @@ a.app-session:hover { background: var(--mac-pressed); color: var(--app-text); }
 .app-content-scroll { flex: 1; min-height: 0; min-width: 0; overflow: auto; scrollbar-gutter: stable; overscroll-behavior: contain; }
 .app-content { min-width: 0; max-width: 1320px; margin-inline: auto; padding: 26px var(--app-space) 40px; }
 .app-content:focus { outline: none; }
-.app-breadcrumbs { display: none; }
 .app-page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
 .app-page-header h1, .app-shell .app-content :is(.ws-page-heading, .tr-page-heading, .tr-page-head, .dw-heading, .rw-summary, .people-header) h1 {
   margin: 0; color: var(--app-text); font-family: var(--mac-font-display); font-size: 26px; font-weight: 700; letter-spacing: -.022em; line-height: 1.2; overflow-wrap: anywhere;

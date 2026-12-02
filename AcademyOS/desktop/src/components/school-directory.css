@@ -10,7 +10,6 @@
 }
 .school-directory li button { width:100%; padding:8px; border-radius:8px; }
 .school-directory li button:hover,.school-directory-person:hover { background:var(--canvas); }
-.school-directory-person { padding:4px; border-radius:8px; }
 .school-directory strong,.school-directory small,.school-directory-person strong,.school-directory-person small { display:block; overflow-wrap:anywhere; }
 .school-directory small,.school-directory-person small,.school-directory-empty { color:var(--muted); }
 .school-directory-avatar {

@@ -103,7 +103,5 @@
 .counselling-checkboxes input[type="checkbox"] { width: 1rem; height: 1rem; flex: none; padding: 0; }
 
 @media (max-width: 420px) {
-  .counselling-counts > div { padding-inline: .55rem; }
-  .counselling-counts dt { min-height: 2.6em; }
   .counselling-field-pair { grid-template-columns: 1fr; }
 }

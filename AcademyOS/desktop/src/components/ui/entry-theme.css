@@ -58,9 +58,6 @@
 .app-entry a { color: inherit; }
 
 .academy-auth { display: flex; flex-direction: column; }
-
-/* Legacy wrappers still used by a few account routes. */
-.app-entry-status { margin: 0 0 10px; color: var(--app-muted); font-size: 11px; }
 .app-entry .login-eyebrow { display: none; }
 .app-entry .modal-body p { color: var(--app-muted); line-height: 1.55; }
 .app-entry .modal-body p + p { margin-top: 8px; }

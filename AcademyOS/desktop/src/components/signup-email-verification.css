@@ -110,7 +110,6 @@
   cursor: default;
 }
 .signup-change-email { margin-top: 8px; }
-.signup-result-wrap { align-content: center; }
 
 @media (pointer: coarse) {
   .signup-verification { --otp-width: 48px; --otp-height: 56px; }

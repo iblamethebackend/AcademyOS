@@ -158,11 +158,6 @@
 .staff-workspace #staff-overview :is(.admissions-counts, .fee-totals) > div::after { position: absolute; inset: -1px 0 auto 0; height: 1px; background: var(--app-line); content: ""; }
 .staff-workspace #staff-overview :is(.admissions-counts, .fee-totals) dt { color: var(--app-muted); font-size: 12px; line-height: 1.35; }
 .staff-workspace #staff-overview :is(.admissions-counts, .fee-totals) dd { margin: 4px 0 0; color: var(--app-text); font-family: var(--mac-font-display); font-size: 22px; font-weight: 650; letter-spacing: -.022em; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.staff-workspace #staff-overview .admissions-counts .admissions-response-flag { color: var(--app-danger); }
-/* Pipeline stages: a quieter second strip directly under the activity strip. */
-.staff-workspace #staff-overview .admissions-counts + .admissions-stage-counts { margin-top: 8px; background: var(--app-subtle); border-color: transparent; }
-.staff-workspace #staff-overview .admissions-stage-counts > div { padding-block: 9px 10px; }
-.staff-workspace #staff-overview .admissions-stage-counts dd { font-size: 16px; }
 
 /* Panel titles nested one level deeper (title + lede wrappers) keep the 17px heading. */
 .staff-workspace #staff-overview .staff-card > :first-child > div > h2 { margin: 0; font-family: var(--mac-font-display); font-size: 17px; font-weight: 650; letter-spacing: -.016em; line-height: 1.3; }

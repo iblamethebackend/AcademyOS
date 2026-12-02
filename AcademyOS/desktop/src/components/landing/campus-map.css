@@ -22,6 +22,4 @@
 .cm-people i {display:grid;place-items:center;width:30px;height:30px;background:var(--lp-soft);border-radius:50%;font:550 11px Inter,sans-serif}
 .cm-people small,.cm-people strong {display:block;line-height:1.5}
 .cm-people strong {font-size:13px}
-.os-public[data-theme="dark"] .cm {--cm-field-margin:#293d35}
-.os-public[data-theme="dark"] .cm-map {--cm-grass:#293d35;--cm-grove:#425f4c;--cm-leaf:#54735a;--cm-path:#62695b;--cm-roof:#80695c;--cm-eave:#ab9380;--cm-track:#84695c;--cm-stripe:#c6c0a5}
 @media(max-width:720px){.cm-layout{grid-template-columns:1fr}.cm aside{border-inline-start:0;border-top:1px solid var(--lp-line)}.cm-details h3{margin-top:10px}.cm-people{display:flex;flex-wrap:wrap;gap:4px 16px}.cm-header{padding:12px 14px}}

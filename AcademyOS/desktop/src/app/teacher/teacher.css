@@ -34,10 +34,6 @@ html .app-shell.teacher-workspace .tr-page-heading > div:first-child { flex: 1 1
 html .app-shell.teacher-workspace .tr-page-heading p { margin-top: 5px; color: var(--app-muted); font-size: 14px; line-height: 1.45; }
 html .app-shell.teacher-workspace .tr-heading-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 html .app-shell.teacher-workspace .tr-heading-actions:empty { display: none; }
-html .app-shell.teacher-workspace .tr-year {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 3px 10px; border: 0; border-radius: 7px;
-  background: var(--mac-control-track); color: var(--app-muted); font-size: 12px; font-weight: 500; white-space: nowrap;
-}
 
 /* Cards and grouped lists. */
 html .app-shell.teacher-workspace :is(.tr-panel, .tr-class-card, .tr-lesson-card, .tr-assignment-card, .tr-classroom-link, .tr-attendance-summary > div, .tr-leave-balance > div) {
