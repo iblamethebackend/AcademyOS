@@ -6,6 +6,7 @@ import {NoticeItem} from './family-notice-item';
 import {NoticeArchivePagination} from './notice-archive-pagination';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './family-portal.css';
+import {AppLoading} from './ui/workspace-data';
 
 const endpoint='/api/staff/department-notices';
 
@@ -21,7 +22,7 @@ export function DepartmentNoticeInbox({workspaceId}:{workspaceId:string}) {
       <h2 id="department-notices-title">Department notices</h2>
       <button className="button" type="button" disabled={resource.loading} onClick={resource.reload}>Refresh</button>
     </div>
-    {resource.loading&&<p role="status">Loading department notices…</p>}
+    {resource.loading&&<AppLoading label="Loading department notices…"/>}
     {resource.error&&<p role="alert" className="error">{resource.error}{' '}
       <button className="text-button" type="button" onClick={resource.reload}>Retry</button>
     </p>}

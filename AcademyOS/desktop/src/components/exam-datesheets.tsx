@@ -8,6 +8,7 @@ import {dateLabel} from '@/lib/teacher/model';
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './exam-datesheets.css';
+import {AppLoading} from './ui/workspace-data';
 
 const endpoint='/api/staff/exam-datesheets';
 const longDate={day:'numeric',month:'short',year:'numeric'} as const;
@@ -90,7 +91,7 @@ export function ExamDatesheets({workspaceId}:{workspaceId:string}) {
     {resource.error&&<p role="alert" className="error">{resource.error}{' '}
       <button type="button" className="text-button" onClick={resource.reload}>Retry</button>
     </p>}
-    {resource.loading&&<p role="status">Loading datesheet…</p>}
+    {resource.loading&&<AppLoading label="Loading datesheet…"/>}
     <div className="exam-datesheet-filters">
       <nav aria-label="Datesheet period">
         <button type="button" className="button" aria-pressed={period==='upcoming'}

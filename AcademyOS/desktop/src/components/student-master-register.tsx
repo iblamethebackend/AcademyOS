@@ -9,6 +9,7 @@ import {Badge,Field,Modal} from './ui';
 import {StudentIdentifierSection} from './student-identifiers';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './student-master-register.css';
+import {AppLoading} from './ui/workspace-data';
 
 function registerUrl(workspaceId:string,params:Record<string,string>) {
   return studentRegisterPath+'?'+new URLSearchParams({workspaceId,...params});
@@ -70,7 +71,7 @@ export function StudentMasterRegister({workspaceId,campuses}:{
         </select>
       </Field>}
     </div>
-    {result.loading && <p role="status">Loading student records…</p>}
+    {result.loading && <AppLoading label="Loading student records…"/>}
     {result.error && <p role="alert">{result.error} <button type="button" className="text-button" onClick={result.reload}>Retry</button></p>}
     {data && !data.campuses.length && <p>Ask your School Admin to assign you to a campus.</p>}
     {data && data.campuses.length>0 && (data.students.length ? <ul className="student-register-list">
@@ -215,7 +216,7 @@ function SiblingSearch({workspaceId,studentId,busy,onCancel,onLink}:{
       if (query && query===term && !page) results.reload();
       setTerm(query);setPage(0);setCandidate(undefined);
     }}/>
-    {results.loading && <p role="status">Searching students…</p>}
+    {results.loading && <AppLoading label="Searching students…"/>}
     {results.error && <p role="alert">{results.error} <button type="button" className="text-button" onClick={results.reload}>Retry</button></p>}
     {results.data && (results.data.students.length ? <ul className="student-register-list">
       {results.data.students.map(student=><li key={student.id}>

@@ -5,6 +5,7 @@ import {hostelLeaveViews,type HostelLeaveAction,type HostelLeavePage,type Hostel
 import {TransportPagination} from './transport-pagination';
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {AppLoading} from './ui/workspace-data';
 
 const endpoint='/api/staff/hostel/leave';
 const labels:Record<HostelLeaveAction,string>={
@@ -166,7 +167,7 @@ function LeaveEditor({workspaceId,campus,editor,timezone,onClose,onSaved}:{
             <Field label="Find a boarding student" hint="Search by name or admission number. Enter at least two characters.">
               <input type="search" autoComplete="off" maxLength={100} value={query} onChange={event=>setQuery(event.target.value)}/>
             </Field>
-            {students.loading && <p role="status">Searching students…</p>}
+            {students.loading && <AppLoading label="Searching students…"/>}
             {students.error && <p role="alert" className="error">{students.error}{' '}
               <button className="text-button" type="button" onClick={students.reload}>Retry</button></p>}
             {students.data && (students.data.records.length ? <ul className="arts-assets-list hostel-student-results" aria-label="Matching students">

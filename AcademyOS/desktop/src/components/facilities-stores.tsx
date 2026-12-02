@@ -10,6 +10,7 @@ import './performing-arts-assets.css';
 import './facilities.css';
 
 import {PurchaseRequestButton} from './store-purchases';
+import {AppLoading} from './ui/workspace-data';
 
 const endpoint='/api/staff/facilities/stores';
 const labels={register:'Add item',edit:'Edit item',receive:'Receive stock',issue:'Issue stock',count:'Record stock count'};
@@ -104,7 +105,7 @@ export function DirectorStores({workspaceId}:{workspaceId:string}) {
   return <section className="arts-assets" aria-labelledby="stores-summary-title"><header className="arts-assets-heading"><div>
     <h2 id="stores-summary-title">Stores by campus</h2><p>Item counts and stock shortages.</p></div></header>
     <FacilitiesError error={resource.error} onRetry={resource.reload}/>
-    {resource.loading&&<p role="status">Loading stock totals…</p>}
+    {resource.loading&&<AppLoading label="Loading stock totals…"/>}
     <ul className="arts-assets-list facilities-summary">{resource.data?.records.map(row=><li className="arts-asset-row" key={row.campusId}>
       <div className="arts-asset-main"><h3>{resource.data?.campuses.find(c=>c.id===row.campusId)?.name}</h3></div><dl>
         <div><dt>Items</dt><dd>{row.items}</dd></div><div><dt>Below minimum</dt><dd>{row.lowStock}</dd></div><div><dt>Out of stock</dt><dd>{row.outOfStock}</dd></div>

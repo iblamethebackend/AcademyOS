@@ -9,6 +9,7 @@ import {dateLabel} from '@/lib/teacher/model';
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './report-cards.css';
+import {AppLoading} from './ui/workspace-data';
 
 const endpoint = '/api/staff/report-cards';
 const titles = {draft:'Prepare report cards',discard:'Discard draft'};
@@ -20,7 +21,7 @@ export function ReportOverview({workspaceId}:{workspaceId:string}) {
   const resource = useAcademicResource<{pending:number;published:number}>(endpoint+'?'+new URLSearchParams({workspaceId,view:'director'}));
   return <section className="staff-card report-panel" id="director-report-cards" aria-labelledby="director-report-cards-title">
     <h2 id="director-report-cards-title">Review and publishing status</h2>
-    {resource.loading && <p role="status">Loading report counts…</p>}
+    {resource.loading && <AppLoading label="Loading report counts…"/>}
     {resource.error && <p className="error" role="alert">{resource.error} <button className="text-button" onClick={resource.reload}>Retry</button></p>}
     {resource.data && (resource.data.pending||resource.data.published
       ? <p>{resource.data.pending} awaiting approval · {resource.data.published} published class reports</p>
@@ -118,7 +119,7 @@ function ReportEditor({editor,queue,query,busy,error,save,close}:{
           {classId && <fieldset className="report-window-options">
             <legend>Submitted marks windows</legend>
             <p>{windows.length} of {reportWindowLimit} selected · {queue.academicYear}</p>
-            {marked.loading && <p role="status">Loading submitted marks…</p>}
+            {marked.loading && <AppLoading label="Loading submitted marks…"/>}
             {marked.error && <p className="error" role="alert">{marked.error} <button className="text-button" onClick={marked.reload} type="button">Retry</button></p>}
             {marked.data && (marked.data.windows.length ? marked.data.windows.map(window=>{
               const checked = windows.includes(window.id);
@@ -148,12 +149,12 @@ export function StaffPreview({url}:{url:string}) {
   const student = selected || roster.data?.students?.[0]?.studentId;
   const result = useAcademicResource<ReportPreview>(student?url+'&student='+encodeURIComponent(student):undefined);
   return <div className="report-preview">
-    {roster.loading && <p role="status">Loading students…</p>}
+    {roster.loading && <AppLoading label="Loading students…"/>}
     {roster.error && <p className="error" role="alert">{roster.error} <button className="text-button" onClick={roster.reload}>Retry</button></p>}
     {roster.data?.students && <Field label="Student preview"><select value={student ?? ''} onChange={event=>setSelected(event.target.value)}>
       {roster.data.students.map(person=><option key={person.studentId} value={person.studentId}>{person.studentName} · {person.admissionNumber}</option>)}
     </select></Field>}
-    {result.loading && <p role="status">Loading results…</p>}
+    {result.loading && <AppLoading label="Loading results…"/>}
     {result.error && <p className="error" role="alert">{result.error} <button className="text-button" onClick={result.reload}>Retry</button></p>}
     {result.data?.card && <ReportResults card={result.data.card}/>}
   </div>;
@@ -170,7 +171,7 @@ export function FamilyReportCards({link}:{link:string}) {
   const card = result.data?.reports[0]?.card;
   return <section className="family-panel report-panel" id="family-report-cards" aria-labelledby="family-report-cards-title">
     <h2 id="family-report-cards-title">Report cards</h2>
-    {resource.loading && <p role="status">Loading report cards…</p>}
+    {resource.loading && <AppLoading label="Loading report cards…"/>}
     {resource.error && <p className="error" role="alert">{resource.error} <button className="text-button" onClick={resource.reload}>Retry</button></p>}
     {queue && <>
       {queue.reports.length ? <ul className="report-list">{queue.reports.map(report=><li key={report.id}>
@@ -181,7 +182,7 @@ export function FamilyReportCards({link}:{link:string}) {
             onClick={()=>setSelected(selected===report.id?'':report.id)}>{selected===report.id?'Close report card':'View report card'}</button>
         </div>
         {selected===report.id && <div className="report-preview">
-          {result.loading && <p role="status">Loading results…</p>}
+          {result.loading && <AppLoading label="Loading results…"/>}
           {result.error && <p className="error" role="alert">{result.error} <button className="text-button" onClick={result.reload}>Retry</button></p>}
           {card && <>
             <ReportResults card={card}/>

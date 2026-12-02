@@ -4,11 +4,10 @@ import Link from 'next/link';
 import {AnimatePresence, motion} from 'motion/react';
 import {ArrowUpRight, ChevronDown} from 'lucide-react';
 import {useId, useState} from 'react';
-import {BrandMark, BrandWordmark} from '../../brand';
-import {AppearanceSwitch} from '../../ui/mac-chrome';
+import {BrandMark} from '../../brand';
 import {usePublicSettings} from '../marketing-shell';
-import {faqs, footerColumns, links, roleDashboards} from './content';
-import {ActionLink, Reveal, SectionHeading, Wallpaper, spring} from './primitives';
+import {faqs, links, roleDashboards} from './content';
+import {ActionLink, Reveal, SectionHeading, Wallpaper, spring} from '../../site/primitives';
 
 /** The single marquee on the page: every role dashboard, each one a live preview link. */
 export function RoleMarquee() {
@@ -85,32 +84,4 @@ export function ClosingCta() {
       </div>
     </Reveal>
   </section>;
-}
-
-export function HomeFooter() {
-  const {theme, toggleTheme, paused, reduced, toggleMotion} = usePublicSettings();
-  return <footer className="mh-footer">
-    <div className="mh-wrap">
-      <div className="mh-footer-grid">
-        <div className="mh-footer-brand">
-          <Link href="/" className="mh-brand" aria-label="AcademyOS home"><BrandMark/><BrandWordmark/></Link>
-          <p>The operating system for schools, from a single campus to a multi-campus group.</p>
-          <div className="mh-footer-controls">
-            <AppearanceSwitch theme={theme} onToggle={toggleTheme}/>
-            <button type="button" className="mh-footer-motion" disabled={reduced} aria-pressed={paused} onClick={toggleMotion}>
-              {reduced ? 'Motion reduced by your system' : paused ? 'Turn motion on' : 'Reduce motion'}
-            </button>
-          </div>
-        </div>
-        {footerColumns.map(column => <nav key={column.label} aria-label={column.label}>
-          <h2>{column.label}</h2>
-          <ul>{column.links.map(([label, href]) => <li key={href}><Link href={href} prefetch={false}>{label}</Link></li>)}</ul>
-        </nav>)}
-      </div>
-      <div className="mh-footer-legal">
-        <span>© {new Date().getFullYear()} AcademyOS. All rights reserved.</span>
-        <nav aria-label="Legal"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/refunds">Refunds</Link><Link href="/dpa">DPA</Link></nav>
-      </div>
-    </div>
-  </footer>;
 }

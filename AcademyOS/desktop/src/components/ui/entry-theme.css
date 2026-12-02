@@ -34,9 +34,9 @@
   --secondary-pressed: color-mix(in srgb, var(--app-surface-raised) 88%, var(--app-text));
   --focus-glow: 0 0 0 3px var(--mac-focus-ring);
   --autofill-surface: var(--app-surface-raised);
-  --field-height: 34px;
-  --field-text-size: 13.5px;
-  --button-height: 36px;
+  --field-height: 38px;
+  --field-text-size: 14px;
+  --button-height: 40px;
   --segment-height: 32px;
   min-height: 100dvh;
   background: var(--app-bg);

@@ -5,6 +5,7 @@ import {familyNoticeSearchLimit,type FamilyNoticeArchivePage,type FamilyNoticeRe
 import {NoticeItem} from './family-notice-item';
 import {NoticeArchivePagination} from './notice-archive-pagination';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {AppLoading} from './ui/workspace-data';
 
 export function FamilySchoolNotices({link,recent}:{link:string;recent:FamilyPortalNotice[]}) {
   const [archive,setArchive] = useState(false);
@@ -48,7 +49,7 @@ export function FamilySchoolNotices({link,recent}:{link:string;recent:FamilyPort
       <button className="button" type="submit">Search</button>
       {query&&<button className="button" type="button" onClick={clearSearch}>Clear search</button>}
     </form>}
-    {resource.loading&&<p role="status">Loading notices…</p>}
+    {resource.loading&&<AppLoading label="Loading notices…"/>}
     {resource.error&&<p role="alert" className="error">{resource.error}{' '}
       <button className="text-button" type="button" onClick={resource.reload}>Retry</button>
     </p>}

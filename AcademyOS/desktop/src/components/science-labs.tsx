@@ -9,6 +9,7 @@ import {Badge,Field,Modal} from './ui';
 import {LabEquipmentPlan,LabPracticalChoice,LabPracticalFields,SessionTitle} from './lab-practicals';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './science-labs.css';
+import {AppLoading} from './ui/workspace-data';
 
 const actionCopy:Record<LabAction,[title:string,button:string,success:string]> = {
   request_booking:['Request a lab slot','Send request','Lab slot requested.'],
@@ -304,7 +305,7 @@ function LabEditor({editor,data,date,endpoint,workspaceId,computer,busy,error,on
           {action==='decline_booking' && <Field label="Reason for declining"><input name="reason" maxLength={240} required/></Field>}
           {action==='restock' && <Field label="Quantity to add"><input name="quantity" type="number" min="1" max={100000-(equipment?.quantity ?? 0)} step="1" required/></Field>}
           {action==='issue' && <>
-            {stock.loading && <p role="status">Loading equipment…</p>}
+            {stock.loading && <AppLoading label="Loading equipment…"/>}
             {stock.error && <p role="alert" className="error">{stock.error} <button className="text-button" type="button" onClick={stock.reload}>Retry</button></p>}
             {stock.data && <>
               {stock.data.equipment.length>0 ? <Field label="Equipment"><select name="equipmentId" required value={equipmentId} onChange={event=>setEquipmentId(event.target.value)}>

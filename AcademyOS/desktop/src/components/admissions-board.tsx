@@ -21,6 +21,7 @@ import {SiblingPriorityBadge} from './sibling-priority-badge';
 import {AdmissionsSeatMatrix} from './admissions-seat-matrix';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './admissions-board.css';
+import {AppLoading,AppToast} from './ui/workspace-data';
 
 const path = '/api/staff/admissions';
 const advance = {
@@ -46,7 +47,7 @@ export function AdmissionsOverview({workspaceId}:{workspaceId:string}) {
   const resource = useAcademicResource<{summary:AdmissionSummary;classes:AdmissionSection[];responseMetrics:AdmissionResponseMetrics}>(path+'?'+new URLSearchParams({workspaceId,view:'director'}));
   return <section className="staff-card admissions-panel" id="director-admissions" aria-labelledby="director-admissions-title">
     <h2 id="director-admissions-title">Applications by stage</h2>
-    {resource.loading && <p role="status">Loading admissions totals…</p>}
+    {resource.loading && <AppLoading label="Loading admissions totals…"/>}
     {resource.error && <p role="alert">{resource.error} <button type="button" className="text-button" onClick={resource.reload}>Retry</button></p>}
     {resource.data && <>
       <AdmissionsCounts summary={resource.data.summary} responseMetrics={resource.data.responseMetrics}/>
@@ -158,8 +159,8 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
       {data && <button className="button primary" type="button" disabled={!data.grades.length}
         onClick={()=>choose({action:'create',id:crypto.randomUUID()})}>New enquiry</button>}
     </div>
-    {message && <p role="status">{message}</p>}
-    {resource.loading && <p role="status">Loading admissions…</p>}
+    <AppToast message={message||undefined}/>
+    {resource.loading && <AppLoading label="Loading admissions…"/>}
     {resource.error && <p role="alert">{resource.error} <button type="button" className="text-button" onClick={resource.reload}>Retry</button></p>}
     {data && <>
       <AdmissionsCounts summary={data.summary} responseMetrics={data.responseMetrics}/>

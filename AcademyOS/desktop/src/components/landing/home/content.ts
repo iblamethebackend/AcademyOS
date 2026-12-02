@@ -115,10 +115,3 @@ export const faqs: [string, string][] = [
   ['Can we run several campuses?', 'Yes. Owners create campus profiles, assign campus leads and map staff to one or more campuses, with reporting across all of them.'],
   ['What does it cost?', 'Plans are priced per school after a short discovery call. Book a demo and we will share a quote for your campuses and modules.'],
 ];
-
-export const footerColumns: {label: string; links: [string, string][]}[] = [
-  {label: 'Product', links: [['School management', '/product/school'], ['People & admissions', '/product/students'], ['Teaching & learning', '/product/learning'], ['Operations & fees', '/product/operations'], ['Campus services', '/product/campus-life'], ['Try the sample school', '/platform/try-now']]},
-  {label: 'Workspaces', links: [['Director', '/workspaces/director'], ['Teacher', '/workspaces/teacher'], ['Staff', '/workspaces/staff'], ['Families', '/workspaces/families'], ['Students', '/workspaces/students']]},
-  {label: 'Resources', links: [['Pricing', '/pricing'], ['How it works', '/how-it-works'], ['Field guides', '/blog'], ['Compare', '/compare'], ['FAQ', '/faq']]},
-  {label: 'Company', links: [['About', '/about'], ['Contact', '/contact'], ['Book a demo', '/book-a-demo'], ['Trust Centre', '/legal'], ['Security', '/security']]},
-];

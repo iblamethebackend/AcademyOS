@@ -3,7 +3,7 @@
  * The inline script in layout.tsx sets <html data-theme="dark" class="theme-pending"> before first paint when the
  * saved appearance is dark. Until React renders the same theme (useTheme removes the class), server-rendered
  * wrappers still say data-theme="light"; these rules give them the dark surfaces so no light frame is painted.
- * Public pages (.academy-home, .lp-root.os-public, .public-navbar) handle this in their own stylesheets.
+ * Public pages (.site-page, .public-navbar) handle this in their own stylesheets (components/site/site.css).
  */
 .theme-pending[data-theme="dark"],
 .theme-pending[data-theme="dark"] body { background: #0e0e12; color: #f5f5f7; color-scheme: dark; }

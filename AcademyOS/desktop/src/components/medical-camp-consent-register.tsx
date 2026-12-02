@@ -6,6 +6,7 @@ import type {MedicalStudent} from '@/lib/medical-room';
 import {download} from '@/lib/model';
 import {Badge,Field} from './ui';
 import {useAcademicResource} from './use-academic-resource';
+import {AppLoading} from './ui/workspace-data';
 
 
 type RegisterPage={records:(MedicalStudent & {status:ConsentStatus})[];hasMore:boolean};
@@ -54,7 +55,7 @@ export function MedicalCampConsentRegister({workspaceId,camp}:{workspaceId:strin
       </button>
     </div>
     {exportError&&<p role="alert" className="error">{exportError}</p>}
-    {resource.loading&&<p role="status">Loading consent register…</p>}
+    {resource.loading&&<AppLoading label="Loading consent register…"/>}
     {resource.error&&<p role="alert" className="error">{resource.error}</p>}
     {resource.data&&!resource.data.records.length&&<p>{filter==='all'?'No students on this page.':'No students on this page with that consent status.'}</p>}
     {!!resource.data?.records.length&&<ul className="arts-assets-list" aria-label="Student consent">

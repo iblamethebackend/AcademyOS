@@ -5,6 +5,7 @@ import {useDeferredValue,useState,type RefObject} from 'react';
 import type {MedicalStudent} from '@/lib/medical-room';
 import {Field} from './ui';
 import {useAcademicResource} from './use-academic-resource';
+import {AppLoading} from './ui/workspace-data';
 
 export function MedicalStudentSearch({workspaceId,campus,inputRef,onSelect,viewProfile=false,campId}:{
   workspaceId:string;campus:string;inputRef:RefObject<HTMLInputElement|null>;
@@ -20,7 +21,7 @@ export function MedicalStudentSearch({workspaceId,campus,inputRef,onSelect,viewP
       placeholder="Name or admission number" maxLength={100} onChange={event=>setQuery(event.target.value)}/></Field>
     {results.error&&<p className="error" role="alert">{results.error}{' '}
       <button type="button" className="text-button" onClick={results.reload}>Retry</button></p>}
-    {results.loading&&<p role="status">Finding students…</p>}
+    {results.loading&&<AppLoading label="Finding students…"/>}
     {results.data&&search===query.trim()&&(results.data.records.length
       ?<ul className="medical-student-results" aria-label="Matching students">{results.data.records.map(item=>{
         const label=item.name+(item.reference?' · '+item.reference:'');

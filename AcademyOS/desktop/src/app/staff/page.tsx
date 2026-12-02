@@ -68,6 +68,7 @@ import {AlumniOutreach} from '@/components/alumni-outreach';
 import {alumniRole} from '@/lib/alumni-outreach';
 import {UniformBookStore} from '@/components/uniform-book-store';
 import {uniformBookStoreRole} from '@/lib/uniform-book-store';
+import {AppEmpty,AppSection} from '@/components/ui/workspace-data';
 import './staff.css';
 export const metadata={title:'Your school dashboard · AcademyOS'};
 export default async function Page(){
@@ -233,13 +234,13 @@ export default async function Page(){
   {reports&&<StaffReportCards workspaceId={account.workspaceId} view={reports}/>}
   {office&&<PeriodSubstitutions workspaceId={account.workspaceId}/>}
   <div className="staff-overview-columns">
-   <section className="staff-card staff-tasks" id="assigned-work">
-    <h2>Your assigned work</h2>
+   <AppSection id="assigned-work" className="staff-tasks" title="Your assigned work"
+    description={account.tasks.length ? `${account.tasks.filter(t=>t.status!=='Completed').length} open of ${account.tasks.length}` : undefined}>
     {account.tasks.length ? account.tasks.map(task => <article key={task.id}>
      <div><h3>{task.title}</h3>{task.description && <p>{task.description}</p>}<small>Due {task.dueDate}</small></div>
      <span data-task-status={task.status}>{task.status}</span>
-    </article>) : <p>No tasks assigned yet. Work from your school will appear here.</p>}
-   </section>
+    </article>) : <AppEmpty compact title="No tasks assigned yet">Work from your school will appear here.</AppEmpty>}
+   </AppSection>
    <aside id="school-directory" aria-label="School directory"><SchoolDirectory school={account.slug}/></aside>
   </div>
  </StaffWorkspaceFrame>;

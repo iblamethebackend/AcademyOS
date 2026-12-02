@@ -8,6 +8,7 @@ import {
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './office-visitor-log.css';
+import {AppLoading} from './ui/workspace-data';
 
 const endpoint='/api/staff/visitors';
 type Editor={campus:string;campusName:string;visit?:VisitorVisit};
@@ -103,7 +104,7 @@ export function OfficeVisitorLog({workspaceId}:{workspaceId:string}) {
       <p role="status">{result.text}</p>
       {result.passId&&<a className="button" href={passUrl(result.passId)} target="_blank" rel="noreferrer">Open gate pass</a>}
     </div>}
-    {resource.loading&&<p role="status">Loading visitor log…</p>}
+    {resource.loading&&<AppLoading label="Loading visitor log…"/>}
     {resource.error&&<p role="alert" className="error">{resource.error} <button className="text-button" type="button"
       onClick={()=>{if(campus){setCampus('');setPage(0)}else resource.reload()}}>Reload assigned campuses</button></p>}
     {data&&(!data.campusId?<p>Ask School Admin to assign you to a campus.</p>:<>

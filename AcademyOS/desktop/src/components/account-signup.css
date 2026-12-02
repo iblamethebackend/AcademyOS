@@ -25,17 +25,17 @@
   margin: 0;
   color: var(--label);
   font-family: var(--mac-font-display);
-  font-size: 26px;
+  font-size: clamp(24px, 2.1vw, 28px);
   font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -.024em;
+  line-height: 1.12;
+  letter-spacing: -.03em;
   text-wrap: balance;
 }
 .account-signup-form h1:focus { outline: none; }
 .account-signup-lede, .academy-signin-description {
-  margin: 0 0 20px;
+  margin: 6px 0 22px;
   color: var(--label-2);
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -83,9 +83,9 @@
 .account-signup-form form[hidden] { display: none; }
 .account-signup-field { display: grid; gap: 0; min-width: 0; }
 .account-signup-field > label {
-  margin-bottom: 5px;
+  margin-bottom: 6px;
   color: var(--label);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
 }
 .account-signup-input {
@@ -207,13 +207,13 @@
   border: 0;
   border-radius: 8px;
   font: inherit;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 120ms ease-out, filter 120ms ease-out, box-shadow 120ms ease-out;
+  transition: background-color 120ms ease-out, filter 120ms ease-out, box-shadow 120ms ease-out, transform 120ms ease-out;
 }
 :is(.account-signup-form, .app-entry) .account-signup-submit {
   background: linear-gradient(180deg, color-mix(in srgb, var(--app-primary-bg) 84%, #fff), var(--app-primary-bg));
@@ -224,7 +224,7 @@
     inset 0 .5px 0 rgb(255 255 255 / 25%);
 }
 :is(.account-signup-form, .app-entry) .account-signup-submit:hover:is(a, :enabled) { filter: brightness(1.07); }
-:is(.account-signup-form, .app-entry) .account-signup-submit:active:is(a, :enabled) { filter: brightness(.92); }
+:is(.account-signup-form, .app-entry) .account-signup-submit:active:is(a, :enabled) { filter: brightness(.92); transform: scale(.99); }
 :is(.account-signup-form, .app-entry) :is(.account-signup-google, .account-signup-secondary) {
   background: var(--app-surface-raised);
   color: var(--label);

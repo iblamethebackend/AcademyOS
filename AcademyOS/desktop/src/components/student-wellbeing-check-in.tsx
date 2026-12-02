@@ -5,6 +5,7 @@ import {studentCheckInEndpoint as endpoint,wellbeingRatings,type WellbeingReceip
 import {CounsellingError,counsellingDateLabel,saveCounselling} from './counselling-controls';
 import {useAcademicResource} from './use-academic-resource';
 import './wellbeing-check-in.css';
+import {AppLoading} from './ui/workspace-data';
 
 const moodLabels = ['Very low','Low','Okay','Good','Very good'];
 const schoolworkLabels = ['Very difficult','Difficult','Manageable','Easy','Very easy'];
@@ -20,7 +21,7 @@ export function StudentWellbeingCheckIn({link}:{link:string}) {
       {data&&<p>Week of {counsellingDateLabel(data.weekOf)}</p>}
     </div>
     <CounsellingError error={receipt.error} retry={receipt.reload}/>
-    {receipt.loading&&<p role="status">Checking this week’s check-in…</p>}
+    {receipt.loading&&<AppLoading label="Checking this week’s check-in…"/>}
     {data&&(data.submitted||submittedWeek===data.weekOf
       ? <p role="status">Thanks. Your check-in for this week is recorded.</p>
       : <CheckInForm key={data.weekOf} weekOf={data.weekOf} link={link}

@@ -244,3 +244,8 @@
 .family-ride-alert .button, .family-ride-alert-pages .button { min-height: 44px; }
 .family-ride-alert time { font-variant-numeric: tabular-nums; }
 .family-ride-alert-pages { margin-top: 10px; }
+
+/* Family home: today strip first, then the day grid; an odd last panel spans the row. */
+.family-today { display: grid; gap: 8px; min-width: 0; }
+.family-today .family-footnote { margin: 0; color: var(--app-muted); font-size: 12px; }
+.family-day-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }

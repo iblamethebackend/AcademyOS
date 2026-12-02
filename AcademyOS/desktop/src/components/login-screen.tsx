@@ -10,7 +10,8 @@ import { Modal } from './ui';
 import { useTheme } from './theme-toggle';
 import { PublicNavbar } from './landing/public-navbar';
 import { SignupVerificationResult } from './signup-email-verification';
-import { EntryFootnote, EntryHelpButton, EntryLocalBadge, EntrySegmented, EntrySidebar, EntryWindow, accountSegments, schoolSegments } from './ui/mac-entry';
+import Link from 'next/link';
+import { EntryAside, EntryFootnote, EntryHelpButton, EntryLocalBadge, EntrySegmented, EntryWindow, accountSegments, schoolSegments, signInDestinations, signUpSteps } from './ui/mac-entry';
 import type {Registration} from '@/lib/school-registration';
 import '@/app/login/login.css';
 
@@ -48,7 +49,10 @@ export function LoginScreen({
   } : undefined;
   const accountWindow = variant === 'login' || variant === 'account-signup';
   const schoolChoice = variant === 'register-school' || variant === 'signup';
-  const size = accountWindow ? 'split' : variant === 'register-school' ? 'lg' : variant === 'signup-result' ? 'sm' : 'md';
+  // The setup assistant carries its school switch in the toolbar, like a macOS window.
+  const setupChoice = variant === 'register-school' && !registrationAccount && !accountContent;
+  const size = accountWindow ? 'md' : variant === 'register-school' ? 'lg' : variant === 'signup-result' ? 'sm' : 'md';
+  const layout = accountWindow ? 'aside' : variant === 'register-school' ? 'setup' : 'single';
 
   let content: ReactNode;
   if (variant === 'login') content = accountContent ?? <LiveLoginForm/>;
@@ -61,13 +65,21 @@ export function LoginScreen({
 
   return <div data-theme={theme} data-entry-variant={variant} className="app-entry mac-entry academy-auth">
     <PublicNavbar theme={theme} toggleTheme={toggleTheme} initialAccount={initialAccount}/>
-    <main className="mac-entry-stage" id="main">
-      <EntryWindow title={windowTitles[variant]} size={size} sidebar={accountWindow ? <EntrySidebar/> : undefined}
-        toolbarEnd={<>{!liveSupabase && <EntryLocalBadge/>}<EntryHelpButton onClick={() => setHelp(true)}/></>}>
+    <main className="mac-entry-stage" id="main" data-layout={layout}>
+      <EntryWindow title={windowTitles[variant]} size={size}
+        toolbarEnd={<>{setupChoice && <EntrySegmented label="Get started" items={schoolSegments} current="/register-school"/>}{!liveSupabase && <EntryLocalBadge/>}<EntryHelpButton onClick={() => setHelp(true)}/></>}>
         {accountWindow && <EntrySegmented label="Account" items={accountSegments} current={variant === 'login' ? '/login' : '/signup'}/>}
-        {schoolChoice && !registrationAccount && <EntrySegmented label="Get started" items={schoolSegments} current={variant === 'signup' ? '/signup/join' : '/register-school'}/>}
+        {schoolChoice && !setupChoice && !registrationAccount && <EntrySegmented label="Get started" items={schoolSegments} current={variant === 'signup' ? '/signup/join' : '/register-school'}/>}
         {content}
       </EntryWindow>
+      {variant === 'login' && <EntryAside label="Where signing in takes you" display="Sign in once. Start where you work."
+        lede="AcademyOS opens the workspace that matches your role at your school." listTitle="Where you’ll land" items={signInDestinations}>
+        <p>Invited by your school? Open the link in your invitation email, or <Link href="/signup">create an account</Link> with the email it was sent to.</p>
+      </EntryAside>}
+      {variant === 'account-signup' && <EntryAside label="What happens after you sign up" display="Your account first. Your school next."
+        lede="Use the email your school has on file. Verifying it takes one code." listTitle="After you continue" items={signUpSteps}>
+        <p>Not ready to set up? <Link href="/book-a-demo">Book a demo</Link> and we’ll walk your team through it.</p>
+      </EntryAside>}
       <EntryFootnote onHelp={() => setHelp(true)}/>
     </main>
     {help && <Modal title="Account help" eyebrow="" onClose={() => setHelp(false)}><div className="modal-body">

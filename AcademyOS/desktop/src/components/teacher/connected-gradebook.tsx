@@ -7,6 +7,7 @@ import {Modal} from '../ui';
 import {academicRequest,useAcademicResource} from '../use-academic-resource';
 import {TeacherBadge,TeacherEmpty,TeacherPanel} from './teacher-ui';
 import '../gradebook.css';
+import {AppLoading} from '../ui/workspace-data';
 
 const endpoint = '/api/teacher/marks';
 
@@ -21,7 +22,7 @@ export function ConnectedGradebook({workspaceId}:{workspaceId:string}) {
     <div className="gradebook-body">
       {id && <button className="text-button gradebook-back" type="button" onClick={()=>{setId('');setMessage('');list.reload()}}>Back to marks windows</button>}
       {message && <p role="status">{message}</p>}
-      {resource.loading && <p role="status">Loading marks…</p>}
+      {resource.loading && <AppLoading label="Loading marks…"/>}
       {resource.error && <p role="alert" className="tr-error">{resource.error} <button className="text-button" type="button" onClick={resource.reload}>Retry</button></p>}
       {!id && list.data && <>
         {list.data.windows.length ? <ul className="gradebook-list">{list.data.windows.map(window=><li key={window.id}>

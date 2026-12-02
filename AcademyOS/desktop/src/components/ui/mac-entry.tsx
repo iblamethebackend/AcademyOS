@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {useSyncExternalStore, type ReactNode} from 'react';
-import {CalendarCheck, CircleHelp, LoaderCircle, MessagesSquare, ShieldCheck, Wallet} from 'lucide-react';
+import {BookOpen, Building2, CircleHelp, KeyRound, LayoutGrid, LoaderCircle, MailCheck, Users, type LucideIcon} from 'lucide-react';
 import {BrandMark} from '../brand';
 import {useTheme} from '../theme-toggle';
 import {AppearanceSwitch, TrafficLights} from './mac-chrome';
@@ -98,32 +98,50 @@ export function EntryFootnote({onHelp}: {onHelp?: () => void}) {
   </footer>;
 }
 
-const features = [
-  {label: 'Attendance and timetables', icon: CalendarCheck, tone: 'blue'},
-  {label: 'Admissions and fees', icon: Wallet, tone: 'green'},
-  {label: 'Parent and staff messages', icon: MessagesSquare, tone: 'orange'},
-  {label: 'School-managed access', icon: ShieldCheck, tone: 'purple'},
-] as const;
+type AsideItem = {icon: LucideIcon; title: string; detail: string};
 
-/** Frosted sidebar used by the sign-in and account windows. */
-export function EntrySidebar() {
-  return <div className="mac-entry-sidebar-body">
-    <Link href="/" className="mac-entry-brand" aria-label="AcademyOS home"><BrandMark/><span>AcademyOS</span></Link>
-    <p className="mac-entry-sidebar-lede">Your school.<br/>One connected system.</p>
-    <p className="mac-entry-sidebar-copy">Run the school day, from the front office to the classroom, in one workspace.</p>
-    <h2 className="mac-entry-sidebar-heading">Included</h2>
-    <ul className="mac-entry-source-list">
-      {features.map(({label, icon: Icon, tone}) => <li key={label}>
-        <span className="mac-entry-source-icon" data-tone={tone}><Icon size={14} strokeWidth={2} aria-hidden="true"/></span>{label}
-      </li>)}
-    </ul>
-    <figure className="mac-entry-sample" aria-label="Illustrative sample: attendance today 98 percent">
-      <figcaption>Sample school · Today</figcaption>
-      <div><strong>98%</strong><span>attendance</span></div>
-      <svg viewBox="0 0 100 28" fill="none" aria-hidden="true"><path d="M2 24L18 20L32 22L47 12L63 15L79 7L98 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-    </figure>
-  </div>;
+/**
+ * Supporting column beside an entry window on wide screens (below it on phones):
+ * one display line, a short lede and a Settings-style grouped list that answers the
+ * question a visitor has on this page. It is placed after the window in the DOM so
+ * keyboard and screen-reader users reach the form first.
+ */
+export function EntryAside({label, display, lede, listTitle, items, children}: {
+  label: string;
+  display: ReactNode;
+  lede: ReactNode;
+  listTitle: string;
+  items: readonly AsideItem[];
+  children?: ReactNode;
+}) {
+  return <aside className="mac-entry-aside" aria-label={label}>
+    <p className="mac-entry-display">{display}</p>
+    <p className="mac-entry-lede">{lede}</p>
+    <div className="mac-entry-group">
+      <h2 className="mac-entry-group-title">{listTitle}</h2>
+      <ul role="list">
+        {items.map(({icon: Icon, title, detail}) => <li key={title}>
+          <span className="mac-entry-group-icon" aria-hidden="true"><Icon size={16} strokeWidth={1.9}/></span>
+          <span className="mac-entry-group-text"><strong>{title}</strong><span>{detail}</span></span>
+        </li>)}
+      </ul>
+    </div>
+    {children && <div className="mac-entry-aside-foot">{children}</div>}
+  </aside>;
 }
+
+export const signInDestinations: readonly AsideItem[] = [
+  {icon: Building2, title: 'Owners and administrators', detail: 'Open the school workspace'},
+  {icon: BookOpen, title: 'Teachers', detail: 'Go straight to your classes'},
+  {icon: Users, title: 'Parents and guardians', detail: 'Open the family portal'},
+  {icon: LayoutGrid, title: 'More than one role', detail: 'Choose a workspace after you sign in'},
+];
+
+export const signUpSteps: readonly AsideItem[] = [
+  {icon: MailCheck, title: 'Verify your email', detail: 'Enter the six-digit code we send you'},
+  {icon: KeyRound, title: 'Join your school', detail: 'Use the invite code your school shared'},
+  {icon: Building2, title: 'Or register a new school', detail: 'You become its owner and invite your team'},
+];
 
 /**
  * Wallpaper scene with a slim macOS menu bar, for entry pages without the public navbar.

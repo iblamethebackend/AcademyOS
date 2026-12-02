@@ -13,6 +13,7 @@ import {CounsellingParentSummaries} from './counselling-parent-summaries';
 import {CounsellingCaseThemes} from './counselling-case-themes';
 import {Modal} from './ui';
 import {useAcademicResource} from './use-academic-resource';
+import {AppLoading} from './ui/workspace-data';
 
 const endpoint = '/api/staff/counselling';
 type ExtraView = 'career'|'safeguarding'|'wellbeing'|'parent-summaries'|'case-themes';
@@ -134,7 +135,7 @@ function Schedule({workspaceId,id,today,onSaved}:{workspaceId:string;id:string;t
 
   return <form className="counselling-form" onSubmit={submit} data-ph-no-capture data-ph-no-record>
     <CounsellingError error={cases.error} retry={cases.reload}/>
-    {cases.loading&&<p role="status">Loading assigned students…</p>}
+    {cases.loading&&<AppLoading label="Loading assigned students…"/>}
     {cases.data?.records.length===0&&<p>No students are assigned. A teacher referral can start a new case.</p>}
     <fieldset disabled={busy||!cases.data?.records.length}>
       <div className="counselling-field"><label htmlFor={studentFieldId}>Student</label><select id={studentFieldId} value={studentId} onChange={event=>setStudent(event.target.value)} required>
@@ -183,7 +184,7 @@ function RecordDetails({url,workspaceId,today,onSaved}:{url:string;workspaceId:s
 
   return <div className="counselling-workspace" data-ph-no-capture data-ph-no-record>
     <CounsellingError error={resource.error} retry={resource.reload}/>
-    {resource.loading&&<p role="status">Opening the private record…</p>}
+    {resource.loading&&<AppLoading label="Opening the private record…"/>}
     {data&&<><div><h3 className="counselling-header">{data.studentName}</h3><p>{statusLabels[data.status]}</p></div>
       <CounsellingError error={error}/>
       {'sessionOn' in data ? <div className="counselling-form">

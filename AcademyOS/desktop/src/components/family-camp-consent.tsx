@@ -5,6 +5,7 @@ import {consentLabels,type ConsentDecision,type GuardianConsentCamp} from '@/lib
 import {dateLabel} from '@/lib/teacher/model';
 import {Badge} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {AppLoading} from './ui/workspace-data';
 
 const endpoint='/api/family/medical-room/camp-consent';
 
@@ -69,7 +70,7 @@ export function FamilyCampConsent({link,child,target}:{link:string;child:string;
   return <section ref={section} tabIndex={-1} className="family-panel medical-room" id="family-camp-consent" aria-labelledby="family-consent-title"
     data-ph-no-capture data-ph-no-record>
     <h2 id="family-consent-title">Vaccination consent</h2>
-    {camps.loading&&<p role="status">Loading vaccination camps…</p>}
+    {camps.loading&&<AppLoading label="Loading vaccination camps…"/>}
     {camps.error&&<p role="alert" className="error">{camps.error} <button className="text-button" onClick={camps.reload}>Retry</button></p>}
     {failure&&<p role="alert" className="error">{failure}</p>}
     {notice&&<p role="status">{notice}</p>}

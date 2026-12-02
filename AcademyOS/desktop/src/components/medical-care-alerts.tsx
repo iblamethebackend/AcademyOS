@@ -10,6 +10,7 @@ import {Field} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 import './medical-care-alerts.css';
+import {AppLoading} from './ui/workspace-data';
 
 const staffEndpoint='/api/staff/medical-room/care-alerts';
 const foodLabels=Object.entries(canteenAllergens) as [CanteenAllergen,string][];
@@ -193,7 +194,7 @@ export function TeacherCareAlerts({workspaceId,classes}:{workspaceId:string;clas
       <button type="button" className="button" onClick={resource.reload} disabled={resource.loading}>Refresh alerts</button>
     </div>}
     <AlertError error={resource.error} onRetry={resource.reload}/>
-    {resource.loading&&<p role="status">Loading care alerts…</p>}
+    {resource.loading&&<AppLoading label="Loading care alerts…"/>}
     {!classes.length&&<p>No classes are assigned to you yet.</p>}
     {resource.data&&!resource.data.records.length&&<p>No active care alerts for {classId?'this class':'your assigned classes'}.</p>}
     {!!resource.data?.records.length&&<AlertList records={resource.data.records} student={alert=>

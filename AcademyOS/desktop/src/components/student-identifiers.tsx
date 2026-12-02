@@ -7,6 +7,7 @@ import {
 } from '@/lib/student-identifiers';
 import {Field} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {AppLoading} from './ui/workspace-data';
 
 export function StudentIdentifierSection({workspaceId,studentId}:{workspaceId:string;studentId:string}) {
   const heading = useId();
@@ -76,7 +77,7 @@ function StudentIdentifiersPanel({workspaceId,studentId}:{workspaceId:string;stu
 
   return <>
     {message && <p role="status">{message}</p>}
-    {resource.loading && <p role="status">Loading identifiers…</p>}
+    {resource.loading && <AppLoading label="Loading identifiers…"/>}
     {resource.error && <p role="alert">{resource.error}{' '}
       <button className="text-button" type="button" onClick={resource.reload}>Retry</button>
     </p>}

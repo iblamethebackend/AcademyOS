@@ -16,6 +16,7 @@ import {MedicalStudentSearch} from './medical-student-search';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 import './medical-room.css';
+import {AppLoading} from './ui/workspace-data';
 
 const endpoint='/api/staff/medical-room';
 type View=keyof typeof medicalViews;
@@ -320,7 +321,7 @@ export function FamilyMedicalVisits({link}:{link:string}) {
     </header>
     <div id="family-medical-history" hidden={!open}>
       <MedicalError error={resource.error} onRetry={resource.reload}/>
-      {resource.loading&&<p role="status">Loading visit history…</p>}
+      {resource.loading&&<AppLoading label="Loading visit history…"/>}
       {resource.data&&!resource.data.records.length&&<p>No visits have been recorded.</p>}
       {!!resource.data?.records.length&&<ul className="arts-assets-list" aria-label="Your child’s visits">
         {resource.data.records.map(visit=><li key={visit.id} className="medical-visit">

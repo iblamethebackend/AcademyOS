@@ -3,7 +3,7 @@
 import {AnimatePresence, animate, motion, useInView} from 'motion/react';
 import {BadgeIndianRupee, BookOpenCheck, CalendarDays, Check, IndianRupee, RotateCcw} from 'lucide-react';
 import {useEffect, useRef, useState, type ReactNode} from 'react';
-import {Reveal, SectionHeading, spring} from './primitives';
+import {Reveal, SectionHeading, spring} from '../../site/primitives';
 
 export function FeatureBento() {
   return <section className="mh-section mh-bento-section" id="features" aria-labelledby="mh-bento-title">

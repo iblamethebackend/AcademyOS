@@ -6,7 +6,7 @@ import {ArrowRight} from 'lucide-react';
 import {Fragment, useRef, useState} from 'react';
 import {usePublicSettings} from '../marketing-shell';
 import {dockModules, type Module} from './content';
-import {AppIcon, Reveal, SectionHeading, spring} from './primitives';
+import {AppIcon, Reveal, SectionHeading, spring} from '../../site/primitives';
 
 const allModules = dockModules.flat();
 

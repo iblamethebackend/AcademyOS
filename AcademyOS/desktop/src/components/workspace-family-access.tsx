@@ -6,6 +6,7 @@ import type {Student} from '@/lib/model';
 import {Badge,Field} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './family-portal.css';
+import {AppLoading} from './ui/workspace-data';
 
 const endpoint = '/api/workspace/family-access';
 type Access = {links:FamilyAdminLink[]; guardian:boolean; student:boolean};
@@ -88,7 +89,7 @@ function StudentLinks({workspaceId,studentId}:{workspaceId:string;studentId:stri
        catch{setMessage('Select the invitation code and copy it.')}
       }}>Copy invite code</button>
     </div>}
-    {resource.loading && <p role="status">Loading access links…</p>}
+    {resource.loading && <AppLoading label="Loading access links…"/>}
     {resource.error && <p className="error" role="alert">{resource.error} <button className="text-button" type="button" onClick={resource.reload}>Retry</button></p>}
     {access && !access.guardian && !access.student && <p>Family access is disabled for this student under School appearance &amp; settings.</p>}
     {adding && access && <form className="family-admin-form" onSubmit={(event:FormEvent)=>{event.preventDefault();if (approved) void write('add',adding)}}>

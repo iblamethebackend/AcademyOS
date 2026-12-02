@@ -305,3 +305,57 @@
   .registration-field-error { animation-name: registration-item-in; }
   .registration-mac[data-ui="mac"] .registration-primary .registration-spinner { animation: none; }
 }
+
+/* Setup assistant ---------------------------------------------------------- */
+/* Wide windows: steps sit in a sidebar like the macOS Setup Assistant; the pane holds one step. */
+.registration-progress-title, .registration-progress-note { display: none; }
+@media (min-width: 900px) {
+  [data-layout="setup"] .mac-entry-content:has(> .registration-mac) { padding: 0; }
+  [data-layout="setup"] .registration-mac {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    min-height: min(620px, calc(100dvh - 200px));
+  }
+  [data-layout="setup"] .registration-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 26px 14px 22px;
+    border-bottom: 0;
+    border-right: .5px solid var(--separator);
+    border-radius: 0 0 0 12px;
+    background: var(--app-sidebar);
+  }
+  [data-layout="setup"] .registration-progress-title {
+    display: block;
+    margin: 0 10px;
+    color: var(--label);
+    font-family: var(--mac-font-display);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+  }
+  [data-layout="setup"] .registration-progress .mac-stepper ol { flex-direction: column; align-items: stretch; gap: 2px; }
+  [data-layout="setup"] .registration-progress .mac-stepper li { flex: none; min-height: 34px; padding: 0 10px; border-radius: 8px; font-size: 13.5px; }
+  [data-layout="setup"] .registration-progress .mac-stepper li::after { content: none; }
+  [data-layout="setup"] .registration-progress .mac-stepper li[aria-current="step"] { background: color-mix(in srgb, var(--app-accent) 12%, transparent); color: var(--label); }
+  [data-layout="setup"] .registration-progress .mac-stepper-label button { margin-inline: -4px; }
+  [data-layout="setup"] .registration-progress-note {
+    display: block;
+    margin: auto 10px 0;
+    color: var(--label-2);
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  [data-layout="setup"] .registration-progress-note a { color: var(--app-accent); font-weight: 600; text-decoration: none; }
+  [data-layout="setup"] .registration-progress-note a:hover { text-decoration: underline; text-underline-offset: .15em; }
+  [data-layout="setup"] .registration-mac > div:not(.registration-progress) { min-width: 0; padding: 34px clamp(28px, 4vw, 48px) 36px; }
+  [data-layout="setup"] .registration-heading h1 { font-size: 28px; letter-spacing: -.03em; }
+  [data-layout="setup"] .registration-heading > p { font-size: 14px; }
+  /* Back on the left, the primary action on the right, on one row. */
+  [data-layout="setup"] .registration-form { grid-template-columns: minmax(0, 1fr) auto; grid-auto-flow: row dense; }
+  [data-layout="setup"] .registration-form > * { grid-column: 1 / -1; }
+  [data-layout="setup"] .registration-mac .registration-primary { grid-column: 2; width: auto; min-width: 180px; margin-top: 12px; padding-inline: 20px; }
+  [data-layout="setup"] .registration-form > .registration-back { grid-column: 1; justify-self: start; margin-top: 12px; padding-inline: 4px; }
+}

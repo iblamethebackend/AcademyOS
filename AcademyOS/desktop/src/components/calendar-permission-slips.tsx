@@ -9,6 +9,7 @@ import {dateLabel} from '@/lib/teacher/model';
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './calendar-permission-slips.css';
+import {AppLoading} from './ui/workspace-data';
 
 const staffEndpoint='/api/staff/permission-slips';
 const familyEndpoint='/api/family/permission-slips';
@@ -115,7 +116,7 @@ export function CalendarPermissionSlipDialog({workspaceId,event,title,returnFocu
             {filter==='all'?'All':permissionLabels[filter]+' '+data.counts[filter]}
           </button>)}
         </div>
-        {resource.loading&&<p role="status">Updating responses…</p>}
+        {resource.loading&&<AppLoading label="Updating responses…"/>}
         {!!data.records.length?<ul className="permission-slip-list">
           {data.records.map(row=><li key={row.id} className="permission-slip-heading">
             <div><strong>{row.name}</strong><p>{[row.className,row.reference].filter(Boolean).join(' · ')}</p></div>

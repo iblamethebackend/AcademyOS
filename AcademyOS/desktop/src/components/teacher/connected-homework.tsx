@@ -8,6 +8,7 @@ import {academicRequest,useAcademicResource} from '../use-academic-resource';
 import {Modal} from '../ui';
 import {TeacherBadge,TeacherEmpty,TeacherPanel} from './teacher-ui';
 import './connected-homework.css';
+import {AppLoading} from '../ui/workspace-data';
 
 const homeworkLabels = {draft:'Draft',published:'Published',closed:'Closed'};
 const reviewLabels = {not_received:'Not received',received:'Received',graded:'Graded'};
@@ -99,7 +100,7 @@ export function ConnectedHomework({workspaceId}:{workspaceId:string}) {
       {view && <button type="button" className="text-button homework-back" disabled={pending}
         onClick={() => open(view.type === 'editor' && view.revision ? {type:'detail',id:view.id} : undefined)}>Back to {view.type === 'editor' && view.revision ? 'homework details' : 'class homework'}</button>}
       <div role="status">{message && <p className="homework-feedback">{message}</p>}</div>
-      {resource.loading && <p role="status">Loading homework…</p>}
+      {resource.loading && <AppLoading label="Loading homework…"/>}
       {resource.error && <div className="homework-error" role="alert"><p>{resource.error}</p>
         <button className="button" type="button" onClick={resource.reload}>Retry</button>
         {!view && filter && <button className="text-button" type="button" onClick={() => {setFilter(undefined);setPage(0)}}>Reset class filter</button>}

@@ -1,6 +1,7 @@
 'use client';
 
 import {useDeferredValue,useState,type FormEvent} from 'react';
+import {AppToast} from './ui/workspace-data';
 import {shiftSchoolDate} from '@/lib/academic-timetable';
 import {libraryTabs,type LibraryAction,type LibraryCopy,type LibraryLoan,type LibraryPage,type LibraryStudent,type LibraryTab,type LibraryTitle} from '@/lib/library';
 import {dateLabel} from '@/lib/teacher/model';
@@ -86,7 +87,7 @@ export function LibraryCirculation({workspaceId}:{workspaceId:string}) {
       placeholder={tab==='catalogue'?'Title, author, ISBN or copy code':'Title, copy code or student'} onSearch={value=>{
         setQuery(value);setPage(0);showCopies('');
       }}/>
-    {message && <p role="status">{message}</p>}
+    <AppToast message={message||undefined}/>
     {resource.loading && !records && <p role="status">Loading library records…</p>}
     {resource.error && <p className="error" role="alert">{resource.error} <button type="button" className="text-button" onClick={resource.reload}>Retry</button></p>}
     {records && <>

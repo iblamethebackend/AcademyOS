@@ -8,6 +8,7 @@ import {RazorpayTestButton} from './razorpay-test-button';
 import {Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './fee-ledger.css';
+import {AppLoading,AppError,AppToast} from './ui/workspace-data';
 
 const endpoint = '/api/staff/fees';
 type Edit = {action:'charge'|'receipt'|'reverse';id:string;charge?:FeeCharge;receipt?:FeeReceipt};
@@ -23,8 +24,8 @@ export function DirectorFeeOverview({workspaceId}:{workspaceId:string}) {
   const resource = useAcademicResource<{totals:FeeOverview}>(endpoint+'?'+new URLSearchParams({workspaceId,view:'director'}));
   return <section id="director-fees" className="staff-card fee-panel" aria-labelledby="director-fees-title">
     <h2 id="director-fees-title">Collections and balances</h2>
-    {resource.loading && <p role="status">Loading fee totals…</p>}
-    {resource.error && <p role="alert">{resource.error} <button className="text-button" onClick={resource.reload}>Retry</button></p>}
+    {resource.loading && <AppLoading label="Loading fee totals…"/>}
+    {resource.error && <AppError message={resource.error} onRetry={resource.reload}/>}
     {resource.data?.totals && <Totals totals={resource.data.totals} overview={resource.data.totals}/>}
   </section>;
 }
@@ -34,8 +35,8 @@ export function FinanceLedger({workspaceId}:{workspaceId:string}) {
   const roster = useAcademicResource<{today:string;students:Student[]}>(endpoint+'?'+new URLSearchParams({workspaceId}));
   return <section className="staff-card fee-panel" id="staff-fees" aria-labelledby="staff-fees-title">
     <h2 id="staff-fees-title">Fee ledger</h2>
-    {roster.loading && <p role="status">Loading student records…</p>}
-    {roster.error && <p role="alert">{roster.error} <button className="text-button" onClick={roster.reload}>Retry</button></p>}
+    {roster.loading && <AppLoading label="Loading student records…"/>}
+    {roster.error && <AppError message={roster.error} onRetry={roster.reload}/>}
     {roster.data && (roster.data.students.length ? <Field label="Student record">
       <select value={student} onChange={event=>setStudent(event.target.value)}>
         <option value="">Select a student</option>{roster.data.students.map(person=><option key={person.id} value={person.id}>
@@ -87,9 +88,9 @@ function StudentStatement({url,finance,guardianLink}:{
   }
 
   return <div className="fee-statement">
-    {message && <p role="status">{message}</p>}
-    {resource.loading && <p role="status">Loading the fee statement…</p>}
-    {resource.error && <p role="alert">{resource.error} <button className="text-button" type="button" onClick={resource.reload}>Retry</button></p>}
+    <AppToast message={message||undefined}/>
+    {resource.loading && <AppLoading label="Loading the fee statement…"/>}
+    {resource.error && <AppError message={resource.error} onRetry={resource.reload}/>}
     {statement && <>
       <Totals totals={statement.totals}/>
       {statement.testCheckout && <p className="fee-test-note">Test mode. UPI payments here are simulated.</p>}
