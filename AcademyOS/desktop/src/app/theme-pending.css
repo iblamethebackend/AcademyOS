@@ -1,0 +1,45 @@
+/*
+ * Pre-hydration dark appearance.
+ * The inline script in layout.tsx sets <html data-theme="dark" class="theme-pending"> before first paint when the
+ * saved appearance is dark. Until React renders the same theme (useTheme removes the class), server-rendered
+ * wrappers still say data-theme="light"; these rules give them the dark surfaces so no light frame is painted.
+ * Public pages (.academy-home, .lp-root.os-public, .public-navbar) handle this in their own stylesheets.
+ */
+.theme-pending[data-theme="dark"],
+.theme-pending[data-theme="dark"] body { background: #0e0e12; color: #f5f5f7; color-scheme: dark; }
+
+.theme-pending[data-theme="dark"] :is(.app-shell, .app-entry, .workspace-ui) {
+  color-scheme: dark;
+  --app-accent: #7d7aff;
+  --app-accent-hover: #9795ff;
+  --app-bg: #161618;
+  --app-surface: #1e1e20;
+  --app-surface-raised: #2a2a2d;
+  --app-sidebar: rgb(58 58 64 / 42%);
+  --app-sidebar-solid: rgb(36 36 40 / 96%);
+  --app-subtle: #262629;
+  --app-active: color-mix(in srgb, var(--app-accent) 18%, #1e1e20);
+  --app-text: #f5f5f7;
+  --app-muted: #a1a1a6;
+  --app-tertiary: #8e8e93;
+  --app-line: #2f2f33;
+  --app-control-line: #454549;
+  --app-primary-bg: #6e6bff;
+  --app-card-shadow: 0 0 0 .5px rgb(255 255 255 / 6%), 0 1px 3px rgb(0 0 0 / 30%);
+  --app-overlay: 0 0 0 .5px rgb(255 255 255 / 12%), 0 18px 50px rgb(0 0 0 / 55%);
+  --mac-window-glass: rgb(30 30 34 / 66%);
+  --mac-glass-edge: rgb(255 255 255 / 9%);
+  --mac-separator: rgb(255 255 255 / 9%);
+  --mac-hover: rgb(255 255 255 / 7%);
+  --mac-selection: rgb(255 255 255 / 11%);
+  --mac-field: rgb(255 255 255 / 7%);
+  --mac-control-track: rgb(255 255 255 / 9%);
+  --mac-control-thumb: #636366;
+  color: var(--app-text);
+}
+.theme-pending[data-theme="dark"] .app-shell,
+.theme-pending[data-theme="dark"] .app-entry.mac-entry { background: var(--mac-wallpaper-dark) fixed; }
+
+/* The appearance switch renders "light" on the server; show the saved choice until hydration. */
+.theme-pending[data-theme="dark"] .mac-appearance-option:first-child { background: none; box-shadow: none; }
+.theme-pending[data-theme="dark"] .mac-appearance-option:last-child { background: #636366; color: #f5f5f7; box-shadow: 0 1px 2px rgb(0 0 0 / 14%); }

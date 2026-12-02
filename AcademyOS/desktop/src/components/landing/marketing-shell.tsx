@@ -17,6 +17,7 @@ import './landing-motion.css';
 import './connected-school.css';
 import './school-platform.css';
 import './public-theme.css';
+import './public-mac.css';
 
 type PublicSettings={accountHref:string;accountLabel:string;accountLoading:boolean;signedIn:boolean;guest:boolean;theme:'light'|'dark';toggleTheme:()=>void;paused:boolean;reduced:boolean;toggleMotion:()=>void};
 const Settings=createContext<PublicSettings|null>(null);
