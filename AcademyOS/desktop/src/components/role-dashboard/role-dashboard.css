@@ -53,7 +53,7 @@
 .rd-table-scroll {overflow-x:auto}.rd-table-scroll table {width:100%;border-collapse:collapse;text-align:left;font-size:13px}
 .rd-panel :is(td,th) {padding:12px 8px;white-space:pre-line;border-bottom:1px solid var(--rd-line)}
 .rd-panel th {background:#f5f6f8;font-size:11px;color:var(--rd-muted);font-weight:600}
-.rd-panel tr:nth-child(even) td {background:#fafafb}.rd-panel td:first-child,.rd-panel td button {font-weight:550}.rd-panel td button {padding:0}
+.rd-panel tr:nth-child(even) td {background:transparent}.rd-panel td:first-child,.rd-panel td button {font-weight:550}.rd-panel td button {padding:0}
 .rd-panel table[data-kind=table] td:last-child,.rd-app .rd-link {color:var(--rd-violet)}
 .rd-cell {display:block;padding:10px;background:#eaf5ee;text-align:center;border-radius:5px}.rd-cell[data-low=true] {background:#fff0e0}
 .rd-lanes {display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:14px;padding:12px 0}
