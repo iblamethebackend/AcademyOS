@@ -407,10 +407,12 @@ async function academics(page) {
     await page.getByRole('button', {name: /Add holiday/}).first().click();
     await page.getByLabel('Holiday name').fill('Diwali break');
     await page.getByLabel('Date').fill('2026-11-09');
-    await page.keyboard.press('Enter');
-    await page.waitForTimeout(400);
+    await page.getByRole('button', {name: 'Add holiday', exact: true}).last().click();
+    await page.getByText('Diwali break').first().waitFor();
     await shot(page, 'academics-edit');
-    await page.getByRole('button', {name: /Save & complete step/}).click();
+    // The step saves as you edit; the explicit save button only shows while the step is incomplete.
+    const save = page.getByRole('button', {name: /Save & complete step/});
+    if (await save.count()) await save.click();
     await page.waitForTimeout(600);
     await assertNoOverflow(page, 'academics after edits');
   });
@@ -583,16 +585,19 @@ async function staffTasks(page) {
 async function profileAndAchievements(page) {
   await goto(page, '/workspace/school');
   await step('edit the school profile', async () => {
-    await page.locator('.school-profile-form').getByRole('button', {name: /^Edit/}).click();
+    await page.locator('.school-profile-form').getByRole('button', {name: 'Edit', exact: true}).click();
     await page.getByLabel('Legal / registered name').fill('Riverdale Public School Trust');
     await page.getByRole('button', {name: /Save/}).first().click();
-    await page.getByText('Riverdale Public School Trust').first().waitFor();
+    // Edits happen inline; the field keeps the value and the save state confirms it.
+    await page.getByText(/All changes saved|Saved/).first().waitFor();
+    if (await page.getByLabel('Legal / registered name').inputValue() !== 'Riverdale Public School Trust') throw new Error('Legal name was not kept after saving');
   });
   await step('change the default language', async () => {
-    await page.locator('.school-detail-heading').getByRole('button', {name: /Change/}).click();
-    const box = page.getByRole('dialog').last();
-    await box.waitFor();
-    await closeDialogWith(page, 'escape');
+    // In edit mode the language is an inline pop-up button.
+    const language = page.getByLabel('Default language');
+    await language.waitFor();
+    if (await language.evaluate(el => el.tagName) === 'SELECT') await language.selectOption({index: 0});
+    await page.getByRole('button', {name: 'Done'}).first().click();
   });
   await step('add an achievement with a certificate', async () => {
     await page.getByRole('button', {name: 'Add achievement'}).click();
@@ -616,10 +621,10 @@ async function profileAndAchievements(page) {
     await edit.waitFor({state: 'detached', timeout: 20000});
   });
   await step('edit reply hours', async () => {
+    // Reply hours open as an inline form below the summary.
     await page.getByRole('button', {name: 'Edit reply hours'}).click();
-    const box = page.getByRole('dialog').last();
-    await box.waitFor();
-    await closeDialogWith(page, 'escape');
+    await page.locator('.reply-hours-settings form').waitFor();
+    await page.locator('.reply-hours-settings').getByRole('button', {name: /Cancel/}).click();
   });
 }
 
