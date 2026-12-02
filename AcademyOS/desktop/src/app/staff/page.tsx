@@ -14,6 +14,7 @@ import {FrontOfficeAuthorisedPickup} from '@/components/authorised-pickup';
 import {OfficeVisitorLog} from '@/components/office-visitor-log';
 import {FrontOfficeMailRegister} from '@/components/front-office-mail-register';
 import {AdmissionsBoard} from '@/components/admissions-board';
+import {AdmissionsConversion} from '@/components/admissions-conversion';
 import {StudentMasterRegister} from '@/components/student-master-register';
 import {FinanceLedger} from '@/components/fee-ledger';
 import {StaffCertificates} from '@/components/certificate-requests';
@@ -107,7 +108,8 @@ export default async function Page(){
   ...(principal?[{id:'approvals',label:'Approvals inbox',href:'#approvals-inbox',icon:'check'},
     {id:'transport-incidents',label:'Transport incidents',href:'#transport-incident-inbox',icon:'shield'},
     {id:'medical-room-summary',label:'Medical Room activity',href:'#medical-room-summary',icon:'shield'},
-    {id:'counselling-trends',label:'Counselling trends',href:'#counselling-leadership-trends',icon:'chat'}]:[]),
+    {id:'counselling-trends',label:'Counselling trends',href:'#counselling-leadership-trends',icon:'chat'},
+    {id:'admissions-conversion',label:'Admissions conversion',href:'#admissions-conversion',icon:'chart'}]:[]),
   ...(office||principal?[{id:'announcement-approvals',label:office?'Announcement requests':'Announcement approvals',href:'#announcement-approvals',icon:'file'}]:[]),
   ...(account.hasCustomDepartment?[{id:'custom-department',label:'Department tools',href:'#custom-department',icon:'file'}]:[]),
   ...(alumni?[{id:'alumni-upcoming',label:'Upcoming events',href:'#alumni-upcoming',icon:'calendar'},
@@ -187,6 +189,7 @@ export default async function Page(){
   <SchoolCalendar key={'calendar-'+account.workspaceId} workspaceId={account.workspaceId}/>
   {account.hasCustomDepartment&&<CustomDepartmentWorkspace key={account.workspaceId} workspaceId={account.workspaceId}/>}
   {principal&&<><MedicalRoomSummary workspaceId={account.workspaceId} audience="principal"/><CounsellingLeadershipTrends workspaceId={account.workspaceId} audience="principal"/><TransportIncidentAlerts workspaceId={account.workspaceId} audience="principal"/><TransportIncidentInbox workspaceId={account.workspaceId} audience="principal"/><ApprovalsInbox workspaceId={account.workspaceId} view="principal"/><StorePurchases workspaceId={account.workspaceId} view="principal"/></>}
+  {principal&&<AdmissionsConversion key={account.workspaceId} workspaceId={account.workspaceId} audience="principal"/>}
   {(office||principal)&&<FamilyNoticeApprovalPanel workspaceId={account.workspaceId} view={office?'office':'principal'}/>}
   {office&&<OfficeVisitorLog key={'visitors-'+account.workspaceId} workspaceId={account.workspaceId}/>}
   {office&&<FrontOfficeMailRegister key={'mail-'+account.workspaceId} workspaceId={account.workspaceId}/>}

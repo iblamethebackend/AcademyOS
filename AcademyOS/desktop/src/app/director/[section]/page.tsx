@@ -26,6 +26,7 @@ import {DepartmentNoticeInbox} from '@/components/department-notice-inbox';
 import {SchoolCalendar} from '@/components/school-calendar';
 import {FamilyNoticeApprovalPanel} from '@/components/family-notice-approval-panel';
 import {AdmissionsOverview} from '@/components/admissions-board';
+import {AdmissionsConversion} from '@/components/admissions-conversion';
 import {DirectorFeeOverview} from '@/components/fee-ledger';
 import {CertificateOverview} from '@/components/certificate-requests';
 import {ReportOverview} from '@/components/report-cards';
@@ -65,7 +66,8 @@ export default async function Page({params,searchParams}:Props) {
       <DirectorPayrollApprovals workspaceId={workspaceId}/></>,
     'my-leave': <StaffLeave workspaceId={workspaceId}/>,
     'my-payslips': <StaffPayslips key={workspaceId} workspaceId={workspaceId} title="Approved payslips"/>,
-    'admissions-pipeline': <AdmissionsOverview workspaceId={workspaceId}/>,
+    'admissions-pipeline': <><AdmissionsConversion key={workspaceId} workspaceId={workspaceId} audience="director"/>
+      <AdmissionsOverview workspaceId={workspaceId}/></>,
     'fee-collection': <DirectorFeeOverview workspaceId={workspaceId}/>,
     certificates: <CertificateOverview workspaceId={workspaceId}/>,
     'report-cards': <ReportOverview workspaceId={workspaceId}/>,
