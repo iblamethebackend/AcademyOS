@@ -1,5 +1,6 @@
 'use client';
 
+import { AppLoading } from './ui/workspace-data';
 import {useDeferredValue,useEffect,useState,type FormEvent} from 'react';
 import {
   payrollCsvFilename,payrollExportEndpoint,payrollMonthValid,payrollPaise,payrollReviewEndpoint,payrollStatusLabels,
@@ -147,7 +148,7 @@ export function HrPayroll({workspaceId}:{workspaceId:string}) {
       <button type="button" className="text-button" onClick={()=>{
         setCreateError('');setMonth('');setCampus('');setPage(0);setPayoutStatus('all');reload();
       }}>Reload payroll</button></p>}
-    {loading&&!data&&<p role="status" className="arts-assets-message">Loading payroll…</p>}
+    {loading&&!data&&<AppLoading label="Loading payroll…"/>}
     {data&&!data.campusId&&<p className="arts-assets-message">Ask your School Admin to assign you to a campus.</p>}
     {data?.campusId&&!data.hasDraft&&<p className="arts-assets-message">This campus has no draft for the selected month.</p>}
     {data?.hasDraft&&<div className="hr-payroll-summary">

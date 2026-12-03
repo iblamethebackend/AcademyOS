@@ -1,5 +1,6 @@
 'use client';
 
+import { AppLoading } from './ui/workspace-data';
 import {useState,type FormEvent} from 'react';
 import {
   recruitmentActions,recruitmentStages,type RecruitmentAction,type RecruitmentCandidate,type RecruitmentPage,type RecruitmentVacancy,
@@ -71,7 +72,7 @@ export function Recruitment({workspaceId,approvals=false,onHire}:{workspaceId:st
       </select>
     </div>}
     {message&&<p className="arts-assets-message" role="status">{message}</p>}
-    {resource.loading&&!data&&<p className="arts-assets-message" role="status">Loading recruitment…</p>}
+    {resource.loading&&!data&&<AppLoading label="Loading recruitment…"/>}
     {resource.error&&<p className="error" role="alert">{resource.error}{' '}
       <button type="button" className="text-button" onClick={resource.reload}>Retry</button></p>}
     {data&&!data.records.length&&<p className="arts-assets-message">{approvals?'No recruitment offers awaiting approval.'

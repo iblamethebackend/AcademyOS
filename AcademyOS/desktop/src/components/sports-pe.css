@@ -1,8 +1,7 @@
 .sports-time { font-variant-numeric: tabular-nums; }
-.sports-roster h3 { margin: 16px 0 8px; font-size: 1rem; }
+.sports-roster h3 { margin: 16px 0 8px; font-size: 14px; font-weight: 600; }
 .sports-roster form fieldset > .button { justify-self: start; }
 .sports-roster .arts-ensemble-member .text-button { flex-shrink: 0; }
-
 
 .sports-summary-campuses { display: none; }
 @media (max-width: 640px) {
@@ -18,17 +17,17 @@
 .sports-booking-date { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .sports-booking-date input { width: auto; }
 .sports-booking-date .sports-day-arrow { width: 44px; padding-inline: 0; }
-.sports-venue-list { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.sports-venue-list { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--mac-separator, var(--app-line)); }
 .sports-venue-list summary { cursor: pointer; font-weight: 650; }
 .sports-venue-list li { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 8px 0; overflow-wrap: anywhere; }
-.sports-venue-list li span { color: var(--muted); }
+.sports-venue-list li span { color: var(--app-muted); }
 
 .fitness-back { margin: 12px 0 8px; }
 .fitness-scores { margin-top: 8px; }
-.fitness-scores h4 { font-size: 1rem; margin: 0; }
+.fitness-scores h4 { font-size: 14px; font-weight: 600; margin: 0; }
 .fitness-scores .arts-asset-controls :is(select,input) {
-  border: 1px solid var(--app-control-line,var(--line)); border-radius: 9px;
-  background: var(--surface); color: var(--ink); padding: 8px 10px; min-height: 42px; max-width: 100%;
+  border: 1px solid var(--app-control-line); border-radius: var(--app-control-radius, 8px);
+  background: var(--app-surface); color: var(--app-text); padding: 8px 10px; min-height: 42px; max-width: 100%;
 }
 .fitness-scores .arts-asset-controls input { width: 8rem; }
 @media (max-width: 600px) {
@@ -38,15 +37,15 @@
 .awards-tally { margin-top: 12px; }
 .awards-tally h3 { flex: 1 1 12rem; overflow-wrap: anywhere; }
 .awards-tally dl { flex: 2 1 19rem; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px 12px; margin: 0; }
-.awards-tally dt { color: var(--muted); overflow-wrap: anywhere; }
+.awards-tally dt { color: var(--app-muted); overflow-wrap: anywhere; }
 .awards-tally dd { margin: 2px 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
 @media (max-width: 400px) { .awards-tally dl { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 
 .house-standings { display: grid; gap: 16px; }
-.house-standings h3,.house-history h3 { margin: 6px 0; font-size: 1rem; }
-.house-standing { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.house-standings h3,.house-history h3 { margin: 6px 0; font-size: 14px; font-weight: 600; }
+.house-standing { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding: 10px 0; border-top: 1px solid var(--mac-separator, var(--app-line)); }
 .house-standing strong { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.house-standing > span:first-child { color: var(--muted); min-width: 1ch; }
+.house-standing > span:first-child { color: var(--app-muted); min-width: 1ch; }
 .house-standing > span:last-child { font-weight: 650; font-variant-numeric: tabular-nums; }
 .house-history { margin-top: 18px; }
-.house-history h4 { margin: 0; font-size: 1rem; }
+.house-history h4 { margin: 0; font-size: 14px; font-weight: 600; }

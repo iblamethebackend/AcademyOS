@@ -7,6 +7,7 @@ import {housePointLimit,type House,type HouseCampus,type HousePeriod,type HouseP
 import {dateLabel} from '@/lib/teacher/model';
 import {SportsError,SportsPagination} from './sports-pe';
 import {Badge,Field,Modal} from './ui';
+import {AppLoading,AppToast} from './ui/workspace-data';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 
 const endpoint='/api/workspace/houses';
@@ -70,9 +71,9 @@ export function HousePointsPanel({workspaceId,view}:{workspaceId:string;view:Hou
         <option value="all">All dates</option>
       </select>}
     </div>
-    {message && <p className="arts-assets-message" role="status">{message}</p>}
+    <AppToast message={message||undefined}/>
     <SportsError error={resource.error} reload={resource.reload}/>
-    {resource.loading && !data && <p className="arts-assets-message" role="status">Loading houses…</p>}
+    {resource.loading && !data&&<AppLoading label="Loading houses…"/>}
     {data && (setup?<ul className="arts-assets-list" aria-label="Configured houses">
       {data.houses.map(house=><li className="arts-asset-row" key={house.id}>
         <div className="arts-asset-main"><h3>{house.name}</h3><p>{campusNames.get(house.campusId)}</p></div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { AppEmpty, AppError, AppLoading, AppSection, AppToast } from './ui/workspace-data';
 import {useDeferredValue,useState,type FormEvent} from 'react';
 import {leaveKinds,leaveStatuses,type HrPage,type HrStaffRecord,type LeaveBalance,type LeaveRequest} from '@/lib/hr';
 import {dateLabel} from '@/lib/teacher/model';
@@ -25,9 +26,9 @@ type View='mine'|'hr_history'|'principal'|'director';
 
 function HrFeedback({message,error,onRetry,loading}:{message:string;error?:string;onRetry:()=>void;loading:boolean}) {
   return <>
-    {message&&<p role="status" className="arts-assets-message">{message}</p>}
-    {loading&&<p role="status" className="arts-assets-message">Loading HR records…</p>}
-    {error&&<p role="alert" className="error">{error}{' '}<button type="button" className="text-button" onClick={onRetry}>Retry</button></p>}
+    <AppToast message={message||undefined}/>
+    {loading&&<AppLoading label="Loading HR records…"/>}
+    {error&&<AppError message={error} onRetry={onRetry}/>}
   </>;
 }
 
@@ -45,19 +46,15 @@ export function HrRegister({workspaceId}:{workspaceId:string}) {
   );
   const {data}=resource;
   return <>
-    <HrDocuments key={documentStaff?'documents:'+documentStaff.id:'documents'} workspaceId={workspaceId}
-      staff={documentStaff} onClearSelection={()=>setDocumentStaff(undefined)}/>
-    <section id="hr-register" className="arts-assets" aria-labelledby="hr-register-title">
-    <header className="arts-assets-heading">
-      <div><h2 id="hr-register-title">Staff register</h2><p>Manage work details and leave entitlements at your assigned campuses.</p></div>
-    </header>
-    <div className="arts-assets-filters">
+    <AppSection id="hr-register" className="arts-assets hr-register" title="Staff register"
+      description="Manage work details and leave entitlements at your assigned campuses.">
+    <div className="app-toolbar">
       <input type="search" aria-label="Search staff" placeholder="Name, email, role or designation" maxLength={100}
         value={query} onChange={event=>{setQuery(event.target.value);setPage(0);setMessage('')}}/>
     </div>
     <HrFeedback message={message} error={resource.error} onRetry={resource.reload} loading={resource.loading&&!data}/>
-    {data&&!data.records.length&&<p className="arts-assets-message">{data.campuses.length
-      ?'No staff match this search.':'Ask your School Admin to assign you to a campus.'}</p>}
+    {data&&!data.records.length&&<AppEmpty compact title={data.campuses.length?'No matching staff':'No campus assigned'}>{data.campuses.length
+      ?'No staff match this search.':'Ask your School Admin to assign you to a campus.'}</AppEmpty>}
     {!!data?.records.length&&<ul className="arts-assets-list" aria-label="Staff register">
       {data.records.map(staff=><li className="arts-asset-row" key={staff.id}>
         <div className="arts-asset-main">
@@ -78,11 +75,11 @@ export function HrRegister({workspaceId}:{workspaceId:string}) {
           <Badge tone={staff.status==='Active'?'sage':'neutral'}>{staff.status}</Badge>
           <button type="button" className="button" aria-label={'Edit staff profile for '+staff.name}
             onClick={()=>setEditor({action:'profile',staff})}>Edit profile</button>
-          <a href="#hr-documents" className="button" aria-label={'Documents for '+staff.name}
+          <a href="#hr-documents" className="text-button" aria-label={'Documents for '+staff.name}
             onClick={()=>setDocumentStaff({id:staff.id,name:staff.name})}>Documents</a>
-          <a href="#hr-appraisals" className="button" aria-label={'Appraisals for '+staff.name}
+          <a href="#hr-appraisals" className="text-button" aria-label={'Appraisals for '+staff.name}
             onClick={()=>setAppraisalStaff({id:staff.id,name:staff.name})}>Appraisals</a>
-          <a href="#hr-staff-exits" className="button" aria-label={'Exits for '+staff.name}
+          <a href="#hr-staff-exits" className="text-button" aria-label={'Exits for '+staff.name}
             onClick={()=>setExitingStaff({id:staff.id,name:staff.name})}>Exits</a>
         </div>
       </li>)}
@@ -90,11 +87,15 @@ export function HrRegister({workspaceId}:{workspaceId:string}) {
     <SportsPagination page={page} hasMore={data?.hasMore} loading={resource.loading} onChange={setPage}/>
     {editor&&<HrEditor workspaceId={workspaceId} editor={editor} onClose={()=>setEditor(undefined)}
       onSaved={()=>{setEditor(undefined);setMessage('Staff record saved.');resource.reload()}}/>}
-    </section>
-    <HrAppraisals key={'appraisals:'+(appraisalStaff?.id??'all')} workspaceId={workspaceId}
-      staff={appraisalStaff} onClearSelection={()=>setAppraisalStaff(undefined)}/>
-    <HrStaffExits key={'exits:'+(exitingStaff?.id??'all')} workspaceId={workspaceId}
-      staff={exitingStaff} onClearSelection={()=>setExitingStaff(undefined)}/>
+    </AppSection>
+    <div className="dept-grid hr-records">
+      <HrDocuments key={documentStaff?'documents:'+documentStaff.id:'documents'} workspaceId={workspaceId}
+        staff={documentStaff} onClearSelection={()=>setDocumentStaff(undefined)}/>
+      <HrAppraisals key={'appraisals:'+(appraisalStaff?.id??'all')} workspaceId={workspaceId}
+        staff={appraisalStaff} onClearSelection={()=>setAppraisalStaff(undefined)}/>
+      <HrStaffExits key={'exits:'+(exitingStaff?.id??'all')} workspaceId={workspaceId}
+        staff={exitingStaff} onClearSelection={()=>setExitingStaff(undefined)}/>
+    </div>
   </>;
 }
 

@@ -1,3 +1,4 @@
+import { AppLoading } from './ui/workspace-data';
 import type {FormEvent} from 'react';
 import {
   admissionAppointmentKinds,admissionAppointmentOutcomes,
@@ -28,8 +29,8 @@ export function AdmissionsAppointments({queue,timezone,period,page,onPeriod,onPa
   return <section className="admissions-appointments" aria-labelledby="admissions-appointments-title">
     <div className="admissions-heading">
       <div>
-        <h3 id="admissions-appointments-title">Interviews and entrance tests</h3>
-        <small>{timezone}</small>
+        <h3 id="admissions-appointments-title">Appointments</h3>
+        <small>Interviews and entrance tests · {timezone}</small>
       </div>
       <Field label="Appointment view">
         <select value={period} onChange={event=>onPeriod(event.target.value as AppointmentPeriod)}>
@@ -38,7 +39,7 @@ export function AdmissionsAppointments({queue,timezone,period,page,onPeriod,onPa
         </select>
       </Field>
     </div>
-    {queue.loading && <p role="status">Loading appointments…</p>}
+    {queue.loading && <AppLoading label="Loading appointments…"/>}
     {queue.error && <p role="alert">{queue.error} <button type="button" className="text-button" onClick={queue.reload}>Retry</button></p>}
     {data && (data.records.length ? <ul className="admissions-appointment-list">
       {data.records.map(({application,...appointment})=><li key={appointment.id}>
@@ -51,7 +52,7 @@ export function AdmissionsAppointments({queue,timezone,period,page,onPeriod,onPa
           action:due?'record_appointment_outcome':'schedule_appointment',record:application,appointment,
         })}>{due?'Record outcome':'Reschedule'}</button>
       </li>)}
-    </ul> : <p>{due?'No appointments awaiting an outcome.':'No upcoming appointments. Schedule one from an applied application below.'}</p>)}
+    </ul> : <p>{due?'No appointments awaiting an outcome.':'No upcoming appointments. Schedule one from an applied application.'}</p>)}
     {data && (page>0 || data.hasMore) && <div className="admissions-actions">
       <button type="button" className="button" disabled={!page} onClick={()=>onPage(page-1)}>Previous appointments</button>
       <span>Page {page+1}</span>

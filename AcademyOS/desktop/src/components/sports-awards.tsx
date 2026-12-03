@@ -7,6 +7,7 @@ import {awardKinds,type AwardFixture,type AwardKind,type AwardPage,type AwardRec
 import {dateLabel} from '@/lib/teacher/model';
 import {SportsError,SportsPagination} from './sports-pe';
 import {Badge,Field,Modal} from './ui';
+import {AppLoading,AppToast} from './ui/workspace-data';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 
 const endpoint='/api/staff/sports/awards';
@@ -56,9 +57,9 @@ export function SportsAwards({workspaceId}:{workspaceId:string}) {
         {Object.entries(awardKinds).map(([value,label])=><option key={value} value={value}>{label}</option>)}
       </select>
     </div>
-    {message && <p className="arts-assets-message" role="status">{message}</p>}
+    <AppToast message={message||undefined}/>
     <SportsError error={resource.error} reload={resource.reload}/>
-    {resource.loading && !data && <p className="arts-assets-message" role="status">Loading awards…</p>}
+    {resource.loading && !data&&<AppLoading label="Loading awards…"/>}
     {data && (data.records.length?<ul className="arts-assets-list" aria-label="Sports awards">
       {data.records.map(award=><li key={award.id} className="arts-asset-row">
         <div className="arts-asset-main">
@@ -200,7 +201,7 @@ export function DirectorAwardsTally({workspaceId}:{workspaceId:string}) {
       <div><h2 id="director-awards-title">Medal tally</h2><p>Recorded sports medals and recognitions by campus.</p></div>
     </header>
     <SportsError error={resource.error} reload={resource.reload}/>
-    {resource.loading && !data && <p className="arts-assets-message" role="status">Loading medal tally…</p>}
+    {resource.loading && !data&&<AppLoading label="Loading medal tally…"/>}
     {data && (data.records.length?<ul className="arts-assets-list awards-tally" aria-label="Campus medal totals">
       {data.records.map(row=><li key={row.campusId} className="arts-asset-row">
         <h3>{campusNames.get(row.campusId)}</h3>

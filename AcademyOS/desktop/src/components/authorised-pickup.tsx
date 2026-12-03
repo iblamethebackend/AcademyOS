@@ -1,5 +1,6 @@
 'use client';
 
+import { AppLoading } from './ui/workspace-data';
 import {useEffect,useRef,useState,type FormEvent,type RefObject} from 'react';
 import {
   pickupNameLimit,pickupRelationshipLimit,type FamilyPickup,
@@ -75,7 +76,7 @@ export function FamilyAuthorisedPickup({link,child}:{link:string;child:string}) 
         onClick={event=>open(event.currentTarget)}>Add pickup person</button>}
     </div>
     {message&&<p role="status">{message}</p>}
-    {register.loading&&!register.data&&<p role="status">Loading pickup permissions…</p>}
+    {register.loading&&!register.data&&<AppLoading label="Loading pickup permissions…"/>}
     {register.error&&<p className="error" role="alert">{register.error} <button className="text-button"
       type="button" onClick={register.reload}>Retry</button></p>}
     {register.data&&(register.data.people.length?<ul className="pickup-list">
@@ -140,7 +141,7 @@ export function FrontOfficeAuthorisedPickup({workspaceId}:{workspaceId:string}) 
         autoComplete="off" disabled={busy}/></Field>
       <button className="button primary" type="submit" disabled={busy}>{busy?'Searching…':'Find student'}</button>
     </form>
-    {busy&&<p role="status">Searching assigned campuses…</p>}
+    {busy&&<AppLoading label="Searching assigned campuses…"/>}
     {error&&<p className="error" role="alert">{error}</p>}
     {results&&(results.students.length?<ul className="pickup-list">
       {results.students.map(student=><li key={student.id} className="pickup-row">
@@ -178,7 +179,7 @@ function PickupCheckDialog({workspaceId,studentId,returnFocus,onClose}:{
   },[reload]);
   return <Modal title="Pickup permissions" eyebrow="" className="pickup-dialog" returnFocus={returnFocus} onClose={onClose}>
     <div className="modal-body pickup-form" data-ph-no-capture data-ph-no-record>
-      {loading&&<p role="status">Checking current pickup permissions…</p>}
+      {loading&&<AppLoading label="Checking current pickup permissions…"/>}
       {error&&<p className="error" role="alert">{error} <button className="text-button" type="button" onClick={reload}>Retry</button></p>}
       {data&&<>
         <div className="pickup-row">

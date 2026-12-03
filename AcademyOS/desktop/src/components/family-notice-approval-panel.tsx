@@ -1,5 +1,6 @@
 'use client';
 
+import { AppError, AppLoading, AppSection, AppToast } from './ui/workspace-data';
 import {useRef,useState,type FormEvent} from 'react';
 import type {FamilyNoticeApprovalPage,FamilyNoticeApprovalRequest,FamilyNoticeApprovalView} from '@/lib/family-notice-approvals';
 import {Badge,Field,Modal} from './ui';
@@ -59,13 +60,12 @@ export function FamilyNoticeApprovalPanel({workspaceId,view}:{workspaceId:string
     setDecision({request,action});
   }
 
-  return <section className="staff-card approvals-panel family-admin" id="announcement-approvals" aria-labelledby="announcement-approvals-title">
-    <div className="family-admin-actions family-notice-approval-heading">
-      <h2 id="announcement-approvals-title">{office?'Announcement requests':'Announcement approvals'}</h2>
-      {office&&data&&!draft&&<button className="button primary" type="button" onClick={()=>{
-        setDraft(crypto.randomUUID());setError('');setMessage('');
-      }}>New whole-school notice</button>}
-    </div>
+  return <AppSection className="approvals-panel family-admin" id="announcement-approvals"
+    title={office?'Announcement requests':'Announcement approvals'}
+    description={office?'Whole-school notices you have sent for review.':'Whole-school notices waiting for your decision.'}
+    actions={office&&data&&!draft&&<button className="button primary" type="button" onClick={()=>{
+      setDraft(crypto.randomUUID());setError('');setMessage('');
+    }}>New whole-school notice</button>}>
     {draft&&<form className="family-admin-form" onSubmit={event=>void save(event,draft,'submit')}>
       <fieldset disabled={busy}>
         <p>All linked parents and students will see this notice after approval.</p>
@@ -77,12 +77,10 @@ export function FamilyNoticeApprovalPanel({workspaceId,view}:{workspaceId:string
         <button className="button primary" type="submit" disabled={busy}>{busy?'Submitting…':'Submit for review'}</button>
       </div>
     </form>}
-    {message&&<p role="status">{message}</p>}
+    <AppToast message={message||undefined}/>
     {!decision&&error&&<p role="alert" className="error">{error}</p>}
-    {resource.error&&<p role="alert" className="error">{resource.error}{' '}
-      <button className="text-button" type="button" onClick={resource.reload}>Retry</button>
-    </p>}
-    {resource.loading&&!data&&<p role="status">Loading announcement approvals…</p>}
+    {resource.error&&<AppError message={resource.error} onRetry={resource.reload}/>}
+    {resource.loading&&!data&&<AppLoading label="Loading announcement approvals…"/>}
     {data&&(office||data.canReview?<>
       <nav className="approvals-tabs" aria-label="Announcement approval views">
         <button className="button" type="button" aria-pressed={tab==='pending'} onClick={()=>changeTab('pending')}>Pending</button>
@@ -129,5 +127,5 @@ export function FamilyNoticeApprovalPanel({workspaceId,view}:{workspaceId:string
         </div>
       </form>
     </Modal>}
-  </section>;
+  </AppSection>;
 }

@@ -17,9 +17,9 @@
 .pickup-list { margin: 0; padding: 0; list-style: none; }
 .pickup-list > li {
   padding-block: 11px;
-  border-block-start: 1px solid var(--app-line,var(--line));
+  border-block-start: 1px solid var(--app-line);
   overflow-wrap: anywhere;
 }
 .pickup-list > li:last-child { padding-block-end: 0; }
-dialog.modal.pickup-dialog .modal-head h2 { color: var(--app-text,var(--ink)); }
+dialog.modal.pickup-dialog .modal-head h2 { color: var(--app-text); }
 .pickup-dialog h3 { font-size: 1rem; }

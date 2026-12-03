@@ -1,5 +1,6 @@
 'use client';
 
+import { AppLoading } from './ui/workspace-data';
 import {useEffect,useState,type FormEvent} from 'react';
 import {hrDocumentKinds,hrDocumentViews,type HrDocument,type HrDocumentPage,type HrDocumentView} from '@/lib/hr';
 import {dateLabel} from '@/lib/teacher/model';
@@ -70,7 +71,7 @@ export function HrDocuments({workspaceId,staff,onClearSelection}:{
       <button type="button" className="button" disabled={loading} onClick={reload}>Refresh</button>
     </div>}
     {message&&<p className="arts-assets-message" role="status">{message}</p>}
-    {loading&&!data&&<p className="arts-assets-message" role="status">Loading staff documents…</p>}
+    {loading&&!data&&<AppLoading label="Loading staff documents…"/>}
     {error&&<p className="error" role="alert">{error}{' '}
       <button type="button" className="text-button" onClick={reload}>Retry</button></p>}
     {data&&!data.records.length&&<p className="arts-assets-message">

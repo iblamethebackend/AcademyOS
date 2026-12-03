@@ -6,6 +6,7 @@ import {artsReservationChangeEvent,performanceKinds,performanceStatuses,type Per
 import type {AssetCampus} from '@/lib/performing-arts';
 import {dateLabel} from '@/lib/teacher/model';
 import {Badge,Field,Modal} from './ui';
+import {AppError,AppLoading,AppToast} from './ui/workspace-data';
 import {StaffParticipation} from './arts-participation';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
@@ -90,8 +91,8 @@ export function PerformingArtsPerformances({workspaceId}:{workspaceId:string}) {
       {(Object.keys(viewLabels) as View[]).map(name=><button type="button" className="button" key={name} aria-pressed={view===name}
         onClick={()=>{if (view!==name) showView(name)}}>{viewLabels[name]}</button>)}
     </nav>
-    {message && <p role="status" className="arts-assets-message">{message}</p>}
-    {listing.loading && !data && <p role="status" className="arts-assets-message">Loading performances…</p>}
+    <AppToast message={message||undefined}/>
+    {listing.loading && !data&&<AppLoading label="Loading performances…"/>}
     {listing.error && <LoadError message={listing.error} retry={listing.reload}/>}
     {data && (data.records.length ? <ul className="arts-assets-list" aria-label={viewLabels[view]+' performances'}>
       {data.records.map(performance=><li className="arts-asset-row" key={performance.id}>
@@ -112,7 +113,7 @@ export function PerformingArtsPerformances({workspaceId}:{workspaceId:string}) {
             <button className="text-button" type="button" onClick={refreshPlan} disabled={plan.loading}>Refresh plan</button>
           </div>
           {plan.error && <LoadError message={plan.error} retry={plan.reload}/>}
-          {plan.loading && !plan.data && <p role="status">Loading performance plan…</p>}
+          {plan.loading && !plan.data&&<AppLoading label="Loading performance plan…"/>}
           {plan.data && <div className="arts-performance-sections">
             {(Object.keys(performanceKinds) as PerformanceKind[]).map(kind=><PlanSection key={kind} kind={kind}
               performance={performance} records={plan.data?.records.filter(record=>record.kind===kind) ?? []}
@@ -177,7 +178,7 @@ function ResourceDetails({resource,performance}:{resource:PerformanceResource;pe
 }
 
 function LoadError({message,retry}:{message:string;retry:()=>void}) {
-  return <p role="alert" className="error">{message} <button className="text-button" type="button" onClick={retry}>Retry</button></p>;
+  return <AppError message={message} onRetry={retry}/>;
 }
 
 function PerformancePaging({page,more,loading,setPage}:{page:number;more?:boolean;loading:boolean;setPage:(page:number)=>void}) {

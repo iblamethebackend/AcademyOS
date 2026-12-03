@@ -51,7 +51,7 @@ export function StudentDocuments({link}:{link:string}) {
   const {data,error,loading,reload} = useAcademicResource<{card:StudentIdCard|null}>(url);
   return <section className="family-panel certificate-panel" id="family-documents" aria-labelledby="family-documents-title">
     <h2 id="family-documents-title">My documents</h2>
-    {loading && <p role="status">Loading your ID card…</p>}
+    {loading && <AppLoading label="Loading your ID card…"/>}
     {error && <p role="alert" className="error">{error} <button className="text-button" type="button" onClick={reload}>Retry</button></p>}
     {data && (data.card ? <div className="certificate-heading">
       <div><h3>Student ID card</h3><p>{data.card.serial} · Issued {dateLabel(data.card.issuedOn)}</p></div>
@@ -120,7 +120,7 @@ function CertificateRequests({endpoint,filters,view}:{endpoint:string;filters:Re
         onClick={()=>open('request')}>Request certificate</button>}
     </div>
     {message && <p role="status">{message}</p>}
-    {resource.loading && !data && <p role="status">Loading certificate requests…</p>}
+    {resource.loading && !data && <AppLoading label="Loading certificate requests…"/>}
     {resource.error && <p className="error" role="alert">{resource.error} <button className="text-button" type="button" onClick={resource.reload}>Retry</button></p>}
     {data && <>
       {data.records.length ? <ul className="certificate-list">{data.records.map(record=><li key={record.id}>

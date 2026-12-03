@@ -3,6 +3,7 @@
 import {useDeferredValue,useState,type FormEvent} from 'react';
 import {ensembleKinds,type AssetCampus,type Ensemble,type EnsembleAction,type EnsembleMember,type EnsemblePage} from '@/lib/performing-arts';
 import {Badge,Field,Modal} from './ui';
+import {AppError,AppLoading,AppToast} from './ui/workspace-data';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 
@@ -69,8 +70,8 @@ export function PerformingArtsEnsembles({workspaceId}:{workspaceId:string}) {
     </header>
     <div className="arts-assets-filters"><input type="search" aria-label="Search ensembles" placeholder="Ensemble name" maxLength={100} value={query}
       onChange={event=>{setQuery(event.target.value);setPage(0);setSelectedId('')}}/></div>
-    {message && <p role="status" className="arts-assets-message">{message}</p>}
-    {groups.loading && !data && <p role="status" className="arts-assets-message">Loading ensembles…</p>}
+    <AppToast message={message||undefined}/>
+    {groups.loading && !data&&<AppLoading label="Loading ensembles…"/>}
     {groups.error && <EnsembleError message={groups.error} retry={groups.reload}/>}
     {data && (data.records.length ? <ul className="arts-assets-list" aria-label="Ensembles">
       {data.records.map(group=><li key={group.id} className="arts-asset-row">
@@ -90,7 +91,7 @@ export function PerformingArtsEnsembles({workspaceId}:{workspaceId:string}) {
             {group.active && <button className="button" type="button" onClick={()=>open('add_member',group)}>Add student</button>}
           </div>
           {roster.error && <EnsembleError message={roster.error} retry={roster.reload}/>}
-          {roster.loading && !roster.data && <p role="status">Loading roster…</p>}
+          {roster.loading && !roster.data&&<AppLoading label="Loading roster…"/>}
           {roster.data && (roster.data.records.length ? <ul className="arts-assets-list" aria-label="Roster members">
             {roster.data.records.map(member=><li key={member.id} className="arts-ensemble-member">
               <span>{member.name ?? 'Student no longer at this campus'}</span>
@@ -112,7 +113,7 @@ export function PerformingArtsEnsembles({workspaceId}:{workspaceId:string}) {
 }
 
 function EnsembleError({message,retry}:{message:string;retry:()=>void}) {
-  return <p role="alert" className="error">{message} <button type="button" className="text-button" onClick={retry}>Retry</button></p>;
+  return <AppError message={message} onRetry={retry}/>;
 }
 
 function EnsemblePaging({page,more,loading,setPage}:{page:number;more?:boolean;loading:boolean;setPage:(page:number)=>void}) {

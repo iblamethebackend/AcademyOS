@@ -8,6 +8,7 @@ import {assetCategories,assetConditions,assetViews,type AssetAction,type AssetBo
   type AssetCondition,type AssetPage,type AssetView,type BorrowerKind,type DepartmentAsset,type DepartmentAssetLoan} from '@/lib/performing-arts';
 import {dateLabel} from '@/lib/teacher/model';
 import {Badge,Field,Modal} from './ui';
+import {AppError,AppLoading,AppToast} from './ui/workspace-data';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 
@@ -103,10 +104,10 @@ export function DepartmentAssets({workspaceId,department='arts'}:{workspaceId:st
         {data.campuses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
       </select>}
     </div>
-    {message && <p role="status" className="arts-assets-message">{message}</p>}
-    {resource.loading && !data && <p role="status" className="arts-assets-message">Loading asset records…</p>}
-    {resource.error && <p role="alert" className="error">{resource.error} <button type="button" className="text-button" onClick={resource.reload}>Retry</button>
-      {campus && <button type="button" className="text-button" onClick={()=>{setCampus('');setPage(0)}}>Clear campus filter</button>}</p>}
+    <AppToast message={message||undefined}/>
+    {resource.loading && !data&&<AppLoading label="Loading asset records…"/>}
+    {resource.error && <AppError message={<>{resource.error}{campus && <> <button type="button" className="text-button"
+        onClick={()=>{setCampus('');setPage(0)}}>Clear campus filter</button></>}</>} onRetry={resource.reload}/>}
     {data && (data.records.length ? <ul className="arts-assets-list" aria-label={assetViews[view]}>
       {data.records.map(record=><li key={record.id} className="arts-asset-row">
         <div className="arts-asset-main">

@@ -1,5 +1,6 @@
 'use client';
 
+import { AppLoading } from './ui/workspace-data';
 import {useState,type FormEvent} from 'react';
 import {
   payrollReviewEndpoint,payrollStatusLabels,type PayrollReviewDetail,type PayrollReviewItem,type PayrollReviewQueue,
@@ -38,7 +39,7 @@ export function DirectorPayrollApprovals({workspaceId}:{workspaceId:string}) {
       </select>
     </div>
     {message&&<p className="arts-assets-message" role="status">{message}</p>}
-    {loading&&!data&&<p className="arts-assets-message" role="status">Loading payroll approvals…</p>}
+    {loading&&!data&&<AppLoading label="Loading payroll approvals…"/>}
     {error&&<p className="error" role="alert">{error}</p>}
     {data&&!data.records.length&&<p className="arts-assets-message">
       {status==='submitted'?'No payroll drafts are awaiting approval.':'No approved payroll yet.'}
@@ -93,7 +94,7 @@ function PayrollReview({workspaceId,item,status,onClose,onSaved}:{
   return <Modal title="Review monthly payroll" wide className="arts-asset-editor hr-payroll-review" onClose={dismiss} closeOnBackdrop={!busy}>
     <form className="modal-body" onSubmit={save}>
       <p className="arts-asset-context"><strong>{item.campus}</strong> · {monthName(item.month)}</p>
-      {loading&&<p className="arts-assets-message" role="status">Loading submitted amounts…</p>}
+      {loading&&<AppLoading label="Loading submitted amounts…"/>}
       {(error||failure)&&<p className="error" role="alert">{error||failure}{' '}
         <button type="button" className="text-button" onClick={()=>{setDecision(undefined);setFailure('');reload()}}>Refresh review</button>
       </p>}

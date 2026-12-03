@@ -5,13 +5,13 @@
 }
 .counselling-trend-campus {
   min-width: 0;
-  border: 1px solid var(--line);
+  border: 1px solid var(--app-line);
   border-radius: .65rem;
   padding: 1rem;
 }
 .counselling-trend-campus :is(h3,h4,p) { margin: 0; }
 .counselling-trend-campus header { display: grid; gap: .3rem; }
-.counselling-trend-campus header p, .counselling-trend-hidden { color: var(--muted); font-size: .875rem; }
+.counselling-trend-campus header p, .counselling-trend-hidden { color: var(--app-muted); font-size: .875rem; }
 .counselling-trend-campus h4 { margin-block: 1rem .3rem; font-size: .9rem; }
 .counselling-trend-months, .counselling-trend-themes { list-style: none; padding: 0; margin: 0; }
 .counselling-trend-months li {
@@ -20,12 +20,12 @@
   align-items: center;
   gap: .55rem;
   min-height: 2.25rem;
-  border-block-end: 1px solid var(--line);
+  border-block-end: 1px solid var(--app-line);
   font-size: .875rem;
   font-variant-numeric: tabular-nums;
 }
 .counselling-trend-months li > :last-child { grid-column: 3; text-align: end; }
-.counselling-trend-track { block-size: .4rem; border-radius: 1rem; background: var(--action-soft,var(--line)); }
+.counselling-trend-track { block-size: .4rem; border-radius: 1rem; background: var(--action-soft,var(--app-line)); }
 .counselling-trend-track span { display: block; block-size: 100%; border-radius: inherit; background: var(--app-accent); }
 .counselling-trend-themes { display: flex; flex-wrap: wrap; gap: .35rem; }
-.counselling-trend-themes li { padding: .3rem .55rem; border: 1px solid var(--line); border-radius: .5rem; font-size: .82rem; }
+.counselling-trend-themes li { padding: .3rem .55rem; border: 1px solid var(--app-line); border-radius: .5rem; font-size: .82rem; }

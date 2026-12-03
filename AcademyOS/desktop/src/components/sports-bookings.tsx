@@ -7,6 +7,7 @@ import {bookingActivities,roomActivities,roomKinds,sportsCalendarChanged,venueKi
 import {dateLabel} from '@/lib/teacher/model';
 import {saveSports,SportsError,SportsPagination,sportsUrl} from './sports-pe';
 import {Badge,Field,Modal} from './ui';
+import {AppLoading,AppToast} from './ui/workspace-data';
 import {useAcademicResource} from './use-academic-resource';
 
 type Editor =
@@ -74,9 +75,9 @@ export function SportsBookings({workspaceId,readOnly=false,facilities=false}:{wo
         {campusOptions.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
       </select>
     </div>
-    {message && <p role="status" className="arts-assets-message">{message}</p>}
+    <AppToast message={message||undefined}/>
     <SportsError error={resource.error} reload={reload}/>
-    {resource.loading && !data && <p role="status" className="arts-assets-message">Loading bookings…</p>}
+    {resource.loading && !data&&<AppLoading label="Loading bookings…"/>}
     {data && <>
       {data.records.length>0?<ul className="arts-assets-list" aria-label={'Venue schedule for '+dateLabel(data.day)}>
         {data.records.map(slot=>{

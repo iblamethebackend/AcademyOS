@@ -1,11 +1,12 @@
 'use client';
 
 import {useDeferredValue,useState,type FormEvent} from 'react';
-import {AppToast} from './ui/workspace-data';
+import {BookOpen,CheckCircle2,Inbox,Search} from 'lucide-react';
+import {AppEmpty,AppError,AppLoading,AppToast} from './ui/workspace-data';
 import {shiftSchoolDate} from '@/lib/academic-timetable';
 import {libraryTabs,type LibraryAction,type LibraryCopy,type LibraryLoan,type LibraryPage,type LibraryStudent,type LibraryTab,type LibraryTitle} from '@/lib/library';
 import {dateLabel} from '@/lib/teacher/model';
-import {Badge,Field,Modal} from './ui';
+import {Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './library-circulation.css';
 
@@ -74,70 +75,84 @@ export function LibraryCirculation({workspaceId}:{workspaceId:string}) {
     } finally {setBusy(false)}
   }
 
+  const overdueView = tab==='overdue';
   return <section id="library-circulation" className="staff-card library-panel" aria-labelledby="library-circulation-title">
-    <div className="library-heading">
-      <h2 id="library-circulation-title">Library circulation</h2>
+    <header className="library-desk-head">
+      <div>
+        <h2 id="library-circulation-title">Circulation desk</h2>
+        <p>Check out copies from the catalogue, take returns from the loan list and follow up overdue books.</p>
+      </div>
       {tab==='catalogue' && <button type="button" className="button primary" onClick={()=>open('add_book')}>Add title</button>}
+    </header>
+    <div className="library-desk-bar">
+      <nav className="library-tabs" aria-label="Library views">
+        {(Object.keys(libraryTabs) as LibraryTab[]).map(key=><button className="button" key={key} type="button"
+          aria-pressed={key===tab} onClick={()=>changeTab(key)}>{libraryTabs[key]}</button>)}
+      </nav>
+      <LibrarySearch key={tab} label={tab==='catalogue'?'Search catalogue':'Search loans'}
+        placeholder={tab==='catalogue'?'Title, author, ISBN or copy code':'Title, copy code or student'} onSearch={value=>{
+          setQuery(value);setPage(0);showCopies('');
+        }}/>
     </div>
-    <nav className="library-tabs" aria-label="Library views">
-      {(Object.keys(libraryTabs) as LibraryTab[]).map(key=><button className="button" key={key} type="button"
-        aria-pressed={key===tab} onClick={()=>changeTab(key)}>{libraryTabs[key]}</button>)}
-    </nav>
-    <LibrarySearch key={tab} label={tab==='catalogue'?'Search catalogue':'Search loans'}
-      placeholder={tab==='catalogue'?'Title, author, ISBN or copy code':'Title, copy code or student'} onSearch={value=>{
-        setQuery(value);setPage(0);showCopies('');
-      }}/>
     <AppToast message={message||undefined}/>
-    {resource.loading && !records && <p role="status">Loading library records…</p>}
-    {resource.error && <p className="error" role="alert">{resource.error} <button type="button" className="text-button" onClick={resource.reload}>Retry</button></p>}
+    {resource.loading && !records && <AppLoading label="Loading library records…" variant="skeleton"/>}
+    {resource.error && <AppError message={resource.error} onRetry={resource.reload}/>}
     {records && <>
-      {records.records.length ? <ul className="library-records">{records.records.map(record=>'copies' in record
+      {records.records.length ? <ul className="library-records" data-view={tab}>{records.records.map(record=>'copies' in record
         ? <li key={record.id}>
-          <div className="library-heading"><div>
-            <h3>{record.title}</h3>
-            {(record.author||record.isbn) && <p>{[record.author,record.isbn?'ISBN '+record.isbn:''].filter(Boolean).join(' · ')}</p>}
-          </div><span className="library-availability">{record.copies-record.onLoan} of {record.copies} available</span></div>
-          <div className="library-actions">
-            <button type="button" className="button" aria-expanded={expanded===record.id} onClick={()=>showCopies(expanded===record.id?'':record.id)}>
-              {expanded===record.id?'Close copies':'View copies'}
-            </button>
-            <button type="button" className="text-button" onClick={()=>open('edit_book',{book:record})}>Edit title</button>
+          <div className="library-row">
+            <div className="library-row-main">
+              <h3>{record.title}</h3>
+              {(record.author||record.isbn) && <p>{[record.author,record.isbn?'ISBN '+record.isbn:''].filter(Boolean).join(' · ')}</p>}
+            </div>
+            <span className="library-availability" data-none={record.copies-record.onLoan<=0 || undefined}>
+              <strong>{record.copies-record.onLoan}</strong> of {record.copies} available
+            </span>
+            <div className="library-actions">
+              <button type="button" className="button" aria-expanded={expanded===record.id} onClick={()=>showCopies(expanded===record.id?'':record.id)}>
+                {expanded===record.id?'Close copies':'View copies'}
+              </button>
+              <button type="button" className="text-button" onClick={()=>open('edit_book',{book:record})}>Edit title</button>
+            </div>
           </div>
           {expanded===record.id && <div className="library-copies">
-            <div className="library-heading">
+            <div className="library-copies-head">
               <h4>Copies</h4>
               <button type="button" className="button" onClick={()=>open('add_copy',{book:record})}>Add copy</button>
             </div>
             {(record.copies>20||copyQuery) && <LibrarySearch key={record.id} label="Search copy codes" placeholder="Enter a copy code"
               onSearch={value=>{setCopyQuery(value);setCopyPage(0)}}/>}
-            {copies.loading && !copies.data && <p role="status">Loading copies…</p>}
-            {copies.error && <p className="error" role="alert">{copies.error} <button type="button" className="text-button" onClick={copies.reload}>Retry</button></p>}
+            {copies.loading && !copies.data && <AppLoading label="Loading copies…"/>}
+            {copies.error && <AppError message={copies.error} onRetry={copies.reload}/>}
             {copies.data && <>
               {copies.data.records.length ? <ul className="library-copy-list">
-                {copies.data.records.map(copy=><li key={copy.id} className="library-heading">
-                  <div><strong>{copy.code}</strong>{copy.dueOn && <small>Due {dateLabel(copy.dueOn)}</small>}</div>
-                  {copy.dueOn ? <Badge tone="neutral">On loan</Badge> : <button type="button" className="button"
+                {copies.data.records.map(copy=><li key={copy.id}>
+                  <div><strong>{copy.code}</strong>{copy.dueOn && <small>Due back {dateLabel(copy.dueOn)}</small>}</div>
+                  {copy.dueOn ? <span className="library-copy-state">On loan</span> : <button type="button" className="button"
                     onClick={()=>open('checkout',{book:record,copy})}>Check out copy</button>}
                 </li>)}
-              </ul> : <p>{copyQuery?'No copies match this code.':'No copies registered for this title.'}</p>}
+              </ul> : <p className="library-empty-line">{copyQuery?'No copies match this code.':'No copies registered for this title.'}</p>}
               <LibraryPaging page={copyPage} hasMore={copies.data.hasMore} busy={copies.loading} change={setCopyPage}/>
             </>}
           </div>}
         </li>
         : <li key={record.id}>
-          <div className="library-heading"><div>
-            <h3>{record.title}</h3>
-            <p>{record.code} · {record.studentName}{record.admissionNumber?' · '+record.admissionNumber:''}</p>
-            <small>Checked out {dateLabel(record.issuedOn)} · Due {dateLabel(record.dueOn)}
-              {record.returnedOn && ' · Returned '+dateLabel(record.returnedOn)}
-            </small>
+          <div className="library-row" data-overdue={record.overdue || undefined}>
+            <div className="library-row-main">
+              <h3>{record.title}</h3>
+              <p>{record.code} · {record.studentName}{record.admissionNumber?' · '+record.admissionNumber:''}</p>
+            </div>
+            <span className="library-due">
+              {record.returnedOn ? <>Returned {dateLabel(record.returnedOn)}</> : record.overdue ? <><strong>Overdue</strong> · due {dateLabel(record.dueOn)}</> : <>Due {dateLabel(record.dueOn)}</>}
+              <small>Checked out {dateLabel(record.issuedOn)}{record.returnedOn && ' · due '+dateLabel(record.dueOn)}</small>
+            </span>
+            {!record.returnedOn && <div className="library-actions"><button type="button" className={'button'+(overdueView?' primary':'')}
+              onClick={()=>open('return',{loan:record})}>Return copy</button></div>}
           </div>
-            {record.overdue && <Badge tone="neutral">Overdue</Badge>}
-          </div>
-          {!record.returnedOn && <div className="library-actions"><button type="button" className="button"
-            onClick={()=>open('return',{loan:record})}>Return copy</button></div>}
         </li>
-      )}</ul> : <p>{query?'No records match your search.':empties[tab]}</p>}
+      )}</ul> : <AppEmpty compact icon={tab==='catalogue'?BookOpen:tab==='overdue'?CheckCircle2:Inbox}
+        title={query?'No matches':tab==='catalogue'?'The catalogue is empty':tab==='overdue'?'Nothing overdue':tab==='loans'?'No copies on loan':'No returns yet'}>
+        {query?'No records match your search.':empties[tab]}</AppEmpty>}
       <LibraryPaging page={page} hasMore={records.hasMore} busy={resource.loading} change={value=>{setPage(value);showCopies('')}}/>
     </>}
     {editor && <LibraryEditor key={editor.id} editor={editor} workspaceId={workspaceId}
@@ -147,17 +162,18 @@ export function LibraryCirculation({workspaceId}:{workspaceId:string}) {
 }
 
 function LibrarySearch({label,placeholder,onSearch}:{label:string;placeholder:string;onSearch:(q:string)=>void}) {
-  return <form className="library-search" onSubmit={event=>{
+  return <form className="library-search" role="search" onSubmit={event=>{
     event.preventDefault();onSearch(String(new FormData(event.currentTarget).get('q') ?? '').trim());
   }}>
-    <input type="search" name="q" aria-label={label} placeholder={placeholder} maxLength={100}/>
+    <label className="library-search-field"><Search size={14} aria-hidden="true"/>
+      <input type="search" name="q" aria-label={label} placeholder={placeholder} maxLength={100}/></label>
     <button type="submit" className="button">Search</button>
   </form>;
 }
 
 function LibraryPaging({page,hasMore,busy,change}:{page:number;hasMore:boolean;busy:boolean;change:(page:number)=>void}) {
   if (!page && !hasMore) return null;
-  return <div className="library-actions">
+  return <div className="library-paging">
     <button type="button" className="button" disabled={!page||busy} onClick={()=>change(page-1)}>Previous</button>
     <span>Page {page+1}</span>
     <button type="button" className="button" disabled={!hasMore||page===10000||busy} onClick={()=>change(page+1)}>Next</button>

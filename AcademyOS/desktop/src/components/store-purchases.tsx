@@ -2,6 +2,7 @@
 import {useEffect,useState,type FormEvent} from 'react';
 import type {StoresItem} from '@/lib/facilities-stores';
 import {Field,Modal,Badge} from './ui';
+import {AppLoading} from './ui/workspace-data';
 import {FacilitiesError} from './facilities';
 import {SportsPagination} from './sports-pe';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
@@ -36,7 +37,7 @@ export function StorePurchases({workspaceId,view}:{workspaceId:string;view:'faci
  const data=resource.data;
  return <section id="store-purchases" className="arts-assets" aria-labelledby="purchases-title"><header className="arts-assets-heading"><div>
  <h2 id="purchases-title">Store purchases</h2><p>{view==='facilities'?'Request purchases from an item in the stock ledger. Record orders and receive approved goods here.':view==='principal'?'Review requests before they go to Finance.':'Review campus purchasing and receiving progress.'}</p></div></header>
- <FacilitiesError error={resource.error} onRetry={resource.reload}/>{resource.loading&&!data&&<p role="status">Loading purchases…</p>}
+ <FacilitiesError error={resource.error} onRetry={resource.reload}/>{resource.loading&&!data&&<AppLoading label="Loading purchases…"/>}
  <ul className="arts-assets-list">{data?.records.map(purchase=><li key={purchase.id} className="arts-asset-row"><div className="arts-asset-main">
  <h3>{purchase.name}</h3><p>{data.campuses.find(c=>c.id===purchase.campusId)?.name} · {purchase.quantity} {purchase.unit} · Estimated {money(purchase.estimatedPaise)}</p>
  <p>{purchase.supplier} · {purchase.reason}</p>{purchase.orderReference&&<p>Order reference {purchase.orderReference}</p>}{purchase.decisionNote&&<p>{purchase.decisionNote}</p>}

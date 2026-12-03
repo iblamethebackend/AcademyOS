@@ -1,5 +1,6 @@
 'use client';
 
+import { AppLoading } from './ui/workspace-data';
 import {useDeferredValue,useState,type FormEvent} from 'react';
 import {staffAttendanceMarks,staffAttendanceStatuses,type StaffAttendanceDay,type StaffAttendanceRow} from '@/lib/hr';
 import {validTaskDate} from '@/lib/staff-tasks';
@@ -58,7 +59,7 @@ export function StaffAttendance({workspaceId,view}:{workspaceId:string;view:View
       </Badge>)}
     </div>}
     {message&&<p className="arts-assets-message" role="status">{message}</p>}
-    {resource.loading&&!data&&<p className="arts-assets-message" role="status">Loading staff attendance…</p>}
+    {resource.loading&&!data&&<AppLoading label="Loading staff attendance…"/>}
     {resource.error&&<p className="error" role="alert">{resource.error}{' '}
       <button type="button" className="text-button" onClick={()=>{
         if(campus){setCampus('');resetList()}

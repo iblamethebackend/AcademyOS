@@ -135,7 +135,7 @@ function StudentRegisterDetails({workspaceId,student,trigger,onClose,onSaved}:{
   return <Modal title={data?.name ?? student.name} eyebrow="Student record" returnFocus={trigger}
     className="student-register-dialog" closeOnBackdrop={!busy} onClose={()=>{if (!busy) onClose()}}>
     <div className="modal-body student-register-detail" data-ph-no-capture data-ph-no-record>
-      {record.loading && !data && <p role="status">Loading student record…</p>}
+      {record.loading && !data && <AppLoading label="Loading student record…"/>}
       {record.error && <p role="alert">{record.error} <button type="button" className="text-button" onClick={record.reload}>Retry</button></p>}
       {message && <p role="status">{message}</p>}
       {data && <>

@@ -1,3 +1,4 @@
+import { AppLoading } from './ui/workspace-data';
 import {useState,type FormEvent} from 'react';
 import {
   admissionFamilyInvitePath,admissionFamilyInviteStatuses,type AdmissionFamilyLink,type AdmissionFamilyOnboarding,
@@ -87,7 +88,7 @@ function FamilyInvites({workspaceId,admissionId}:{workspaceId:string;admissionId
         }}>Copy invite code</button>
       </div>
     </div>}
-    {resource.loading && !data && <p role="status">Loading family invitations…</p>}
+    {resource.loading && !data && <AppLoading label="Loading family invitations…"/>}
     {resource.error && <p role="alert">{resource.error} <button type="button" className="text-button" onClick={resource.reload}>Retry</button></p>}
     {error && !edit && <p role="alert" className="error">{error}</p>}
     {data && <>

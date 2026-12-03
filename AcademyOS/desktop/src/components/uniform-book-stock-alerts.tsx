@@ -35,7 +35,7 @@ export function UniformBookStockAlerts({workspaceId,campusId,refresh}:{
     } catch(caught) {setError(caught instanceof Error?caught.message:'The alert could not be updated.')}
     finally {setBusy('')}
   }
-  return <section className="arts-assets" aria-labelledby="store-stock-alerts-title" aria-busy={loading}>
+  return <section id="store-stock-alerts" className="arts-assets uniform-book-alerts" aria-labelledby="store-stock-alerts-title" aria-busy={loading}>
     <header className="arts-assets-heading">
       <div><h2 id="store-stock-alerts-title">Low-stock alerts</h2>
         <p role="status">{data?data.unreadCount+' unread':'Checking stock alerts…'}</p></div>
@@ -50,7 +50,7 @@ export function UniformBookStockAlerts({workspaceId,campusId,refresh}:{
           <h3>{alert.name}{alert.size?' · Size '+alert.size:''}</h3>
           <p>{alert.quantity} on hand · Reorder level {alert.minimum}</p>
         </div>
-        <Badge tone={alert.seen?'sage':'sand'}>{alert.seen?'Seen':'New'}</Badge>
+        {!alert.seen && <Badge tone="sand">New</Badge>}
         {!alert.seen && <button type="button" className="button" disabled={!!busy || loading}
           aria-label={'Mark '+alert.name+(alert.size?' size '+alert.size:'')+' alert seen'}
           onClick={()=>markSeen(alert.id)}>{busy===alert.id?'Saving…':'Mark seen'}</button>}

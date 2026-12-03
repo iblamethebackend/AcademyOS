@@ -7,6 +7,7 @@ import {fitnessStatuses,fitnessUnits,validFitnessValue,type FitnessList,type Fit
 import {dateLabel} from '@/lib/teacher/model';
 import {SportsError,SportsPagination} from './sports-pe';
 import {Badge,Field,Modal} from './ui';
+import {AppLoading,AppToast} from './ui/workspace-data';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 
 const endpoint='/api/staff/sports/fitness';
@@ -48,13 +49,13 @@ export function SportsFitness({workspaceId,readOnly=false}:{workspaceId:string;r
       {!readOnly && !testId && !!data?.classes.length && <button className="button primary" type="button"
         onClick={()=>setEditor({id:crypto.randomUUID()})}>Create test</button>}
     </header>
-    {message && <p role="status" className="arts-assets-message">{message}</p>}
+    <AppToast message={message||undefined}/>
     {testId ? <>
       <button className="text-button fitness-back" type="button" onClick={()=>{setTestId('');setMessage('');list.reload()}}>
         Back to fitness tests
       </button>
       <SportsError error={sheet.error} reload={sheet.reload}/>
-      {sheet.loading && !sheet.data && <p role="status" className="arts-assets-message">Loading score sheet…</p>}
+      {sheet.loading && !sheet.data&&<AppLoading label="Loading score sheet…"/>}
       {sheet.data && <FitnessScores key={sheet.data.test.id} workspaceId={workspaceId}
         data={sheet.data} refreshing={sheet.loading} onReload={sheet.reload} onSaved={()=>{
           setMessage('Fitness results saved.');sheet.reload();list.reload();
@@ -69,7 +70,7 @@ export function SportsFitness({workspaceId,readOnly=false}:{workspaceId:string;r
         </select>
       </div>
       <SportsError error={list.error} reload={list.reload}/>
-      {list.loading && !data && <p role="status" className="arts-assets-message">Loading fitness tests…</p>}
+      {list.loading && !data&&<AppLoading label="Loading fitness tests…"/>}
       {data && (data.records.length?<ul className="arts-assets-list" aria-label={heading}>
         {data.records.map(test=><li key={test.id} className="arts-asset-row">
           <div className="arts-asset-main">
