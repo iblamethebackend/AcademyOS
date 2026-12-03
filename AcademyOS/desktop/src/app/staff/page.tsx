@@ -69,6 +69,7 @@ import {alumniRole} from '@/lib/alumni-outreach';
 import {UniformBookStore} from '@/components/uniform-book-store';
 import {uniformBookStoreRole} from '@/lib/uniform-book-store';
 import {AppEmpty,AppSection} from '@/components/ui/workspace-data';
+import {departmentSummary} from '@/lib/supabase/department-summary';
 import './staff.css';
 import './department.css';
 export const metadata={title:'Your school dashboard · AcademyOS'};
@@ -120,6 +121,9 @@ export default async function Page(){
  const reports=account.member.role==='Examinations'?'exams':account.member.role==='Principal'?'principal':null;
  const heading=departmentHeadings[account.member.role]??{title:account.department&&account.department!=='Not assigned'?account.department:'Staff overview',description:account.member.role};
  const certificates=office?'office':finance?'finance':library?'library':account.member.role==='Principal'?'principal':null;
+ // Department numbers replace the generic strip for department roles; null keeps the generic strip.
+ const departmentStats=await departmentSummary(account.member.role,{workspaceId:account.workspaceId,memberId:account.member.id,
+  userId:user.id,verified:!!user.email_confirmed_at});
  const ownPanels=office||admissions||finance||library||labs||arts||sports||facilities||transport||principal||medical||counsellor||safeguardingLead||it||hostel||canteen||alumni||uniformBookStore||account.member.role===hrRole||!!reports||!!certificates||account.hasCustomDepartment;
  return <StaffWorkspaceFrame workspaceId={account.workspaceId} school={account.school} session={account.academicYear} name={account.member.name} role={account.member.role} anchors={[
   ...(reports==='exams'?[{id:'exam-datesheets',label:'Exam datesheets',href:'#exam-datesheets',icon:'calendar'}]:[]),
@@ -199,7 +203,7 @@ export default async function Page(){
   {id:'staff-payslips',label:'My payslips',href:'#staff-payslips',icon:'file'},
   {id:'work',label:'Assigned work',href:'#assigned-work',icon:'file'},
   {id:'directory',label:'School directory',href:'#school-directory',icon:'people'},
- ]}>{alumni?<AlumniOutreach key={account.workspaceId} workspaceId={account.workspaceId}/>:uniformBookStore?<UniformBookStore key={account.workspaceId} workspaceId={account.workspaceId}/>:canteen?<Canteen key={account.workspaceId} workspaceId={account.workspaceId}/>:hostel?<HostelBoard key={account.workspaceId} workspaceId={account.workspaceId}/>:it?<SchoolIt key={account.workspaceId} workspaceId={account.workspaceId}/>:medical?<MedicalRoom key={account.workspaceId} workspaceId={account.workspaceId}/>:counsellor?<CounsellingDashboard key={account.workspaceId} workspaceId={account.workspaceId}/>:safeguardingLead?<CounsellingSafeguarding key={account.workspaceId} workspaceId={account.workspaceId} audience="lead"/>:<WorkspaceSummary context={account.school+' · '+account.academicYear} title={heading.title} description={heading.description} action={<a className="button" href="#assigned-work">View assigned work</a>} stats={[
+ ]}>{alumni?<AlumniOutreach key={account.workspaceId} workspaceId={account.workspaceId}/>:uniformBookStore?<UniformBookStore key={account.workspaceId} workspaceId={account.workspaceId}/>:canteen?<Canteen key={account.workspaceId} workspaceId={account.workspaceId}/>:hostel?<HostelBoard key={account.workspaceId} workspaceId={account.workspaceId}/>:it?<SchoolIt key={account.workspaceId} workspaceId={account.workspaceId}/>:medical?<MedicalRoom key={account.workspaceId} workspaceId={account.workspaceId}/>:counsellor?<CounsellingDashboard key={account.workspaceId} workspaceId={account.workspaceId}/>:safeguardingLead?<CounsellingSafeguarding key={account.workspaceId} workspaceId={account.workspaceId} audience="lead"/>:<WorkspaceSummary context={account.school+' · '+account.academicYear} title={heading.title} description={heading.description} action={<a className="button" href="#assigned-work">View assigned work</a>} stats={departmentStats??[
  {label:'Assigned campuses',value:account.campuses.length,note:account.campuses.map(c=>c.name).join(', ')||'No campus assigned'},
  {label:'Assigned classes',value:account.classes.length,note:account.department},
  {label:'Open tasks',value:account.tasks.filter(t=>t.status!=='Completed').length,note:'Work awaiting completion'},

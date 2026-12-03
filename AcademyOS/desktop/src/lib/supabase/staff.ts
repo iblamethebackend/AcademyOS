@@ -81,7 +81,7 @@ export async function staffAccount(userId: string, slug?: string, workspaceId?: 
     schoolLogo: state.brand?.logo,
     schoolInitials: state.brand?.initials,
     slug: workspace.slug,
-    member: { name: member.name, email: member.email, role },
+    member: { id: member.id, name: member.name, email: member.email, role },
     department: state.departments?.find(department => department.id === member.departmentId)?.name || 'Not assigned',
     hasCustomDepartment: (workspace.owner_id!==userId||membership.roles.includes(departmentStaffRole))&&
       hasCustomTools(state.departments?.find(item=>item.id===member.departmentId)),
