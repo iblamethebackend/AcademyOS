@@ -17,6 +17,12 @@ const uses=[
 
 type Route={kind:'picker';options:WorkspaceOption[]}|{kind:'invitation';invites:readonly PendingSchoolInvite[];confirmedCode?:boolean}|{kind:'purpose'}|{kind:'pending-approval'};
 
+/** Two-letter mark for a school, e.g. "Greenfield Public School" becomes "GP". */
+function monogram(name:string){
+ const words=name.trim().split(/\s+/).filter(Boolean);
+ return (words.length>1?words[0][0]+words[1][0]:name.trim().slice(0,2)).toUpperCase();
+}
+
 async function post(path:string,body:object) {
  const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const data=await response.json();
@@ -101,11 +107,15 @@ export function AccountHome({route,invitationCode}:{route:Route;invitationCode?:
       if(invitationCode)await post('/api/account/invite',{code:''});
       setStep(route.kind==='pending-approval'?'approval':'start');
      })}>Back</button>
-    </>:route.kind==='picker'?<ul className="account-choice-list">
-     {route.options.map(option=><li key={option.workspaceId+option.role}><button type="button" disabled={busy} onClick={()=>open(option)}>
-      <Building2 size={18} aria-hidden="true"/><span><strong>{option.school}</strong><small>{option.role}</small></span><ArrowRight size={16} aria-hidden="true"/>
-     </button></li>)}
-    </ul>:route.kind==='invitation'?<>
+    </>:route.kind==='picker'?<>
+     <p className="account-join-intro">Your account has access to more than one workspace. Choose where to start.</p>
+     <ul className="account-choice-list account-workspace-list">
+      {route.options.map(option=><li key={option.workspaceId+option.role}><button type="button" disabled={busy} onClick={()=>open(option)}>
+       <span className="account-workspace-mark" aria-hidden="true">{monogram(option.school)}</span>
+       <span><strong>{option.school}</strong><small>{option.role}</small></span><ArrowRight size={16} aria-hidden="true"/>
+      </button></li>)}
+     </ul>
+    </>:route.kind==='invitation'?<>
      <p className="account-join-intro">Your school invited the email address you verified. Joining connects your account to the access it assigned.</p>
      <ul className="account-choice-list">
       {invites.map(invite=><li key={invite.id}><button type="button" disabled={busy} onClick={()=>void run(()=>accept(route.confirmedCode?{action:'join-code',code:invitationCode}:{action:'accept-matching',invitation:invite.id}))}>

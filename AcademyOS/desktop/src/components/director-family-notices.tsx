@@ -9,6 +9,7 @@ import {NoticeArchivePagination} from './notice-archive-pagination';
 import {DirectorNoticeReceipts} from './director-notice-receipts';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './family-portal.css';
+import {AppLoading} from './ui/workspace-data';
 
 const endpoint = '/api/staff/family-notices';
 const archiveDateFormat = {day:'numeric',month:'short',year:'numeric'} as const;
@@ -81,7 +82,7 @@ export function DirectorFamilyNotices({workspaceId}:{workspaceId:string}) {
         setId(crypto.randomUUID());setTitle('');setBody('');setAudienceKind('');setAudienceKey('');setError('');setMessage('');
       }}>New notice</button>}
     </div>
-    {resource.loading && <p role="status">Loading notices…</p>}
+    {resource.loading && <AppLoading label="Loading notices…"/>}
     {resource.error && <p role="alert" className="error">{resource.error} <button className="text-button" type="button" onClick={resource.reload}>Retry</button></p>}
     {message && <p role="status">{message}</p>}
     {id && <form className="family-admin-form" onSubmit={(event:FormEvent)=>{event.preventDefault();void write('publish',id)}}>

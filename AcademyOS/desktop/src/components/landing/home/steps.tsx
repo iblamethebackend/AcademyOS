@@ -6,7 +6,7 @@ import {useEffect, useId, useRef, useState} from 'react';
 import {TrafficLights} from '../../ui/mac-chrome';
 import {usePublicSettings} from '../marketing-shell';
 import {steps} from './content';
-import {Reveal, SectionHeading, spring} from './primitives';
+import {Reveal, SectionHeading, spring} from '../../site/primitives';
 
 export function SetupSteps() {
   const {paused} = usePublicSettings();

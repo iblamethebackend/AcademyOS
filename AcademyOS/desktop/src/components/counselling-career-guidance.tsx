@@ -8,6 +8,7 @@ import {
 import {CounsellingError,CounsellingPages,counsellingDateLabel,counsellingUrl,saveCounselling} from './counselling-controls';
 import {Modal} from './ui';
 import {useAcademicResource} from './use-academic-resource';
+import {AppLoading} from './ui/workspace-data';
 
 function sessionTime(session: CareerGuidanceSession) {
   return counsellingDateLabel(session.sessionOn)+' at '+session.startsAt;
@@ -98,7 +99,7 @@ function ScheduleCareerGuidance({workspaceId,id,onSaved}:{workspaceId:string;id:
 
   return <form className="counselling-form" autoComplete="off" onSubmit={save} data-ph-no-capture data-ph-no-record>
     <CounsellingError error={classes.error} retry={classes.reload}/>
-    {classes.loading&&<p role="status">Loading eligible classes…</p>}
+    {classes.loading&&<AppLoading label="Loading eligible classes…"/>}
     {classes.data?.records.length===0&&<p>No students in Classes 9–12 are currently assigned to your caseload.</p>}
     {!!classes.data?.records.length&&<>
       <fieldset disabled={busy}>
@@ -118,7 +119,7 @@ function ScheduleCareerGuidance({workspaceId,id,onSaved}:{workspaceId:string;id:
         </div>
       </fieldset>
       <CounsellingError error={students.error} retry={students.reload}/>
-      {students.loading&&<p role="status">Loading students in your caseload…</p>}
+      {students.loading&&<AppLoading label="Loading students in your caseload…"/>}
       {students.data&&<fieldset className="counselling-choice-group" disabled={busy}>
         <legend>Students in your caseload</legend>
         <div className="counselling-checkboxes">
@@ -164,7 +165,7 @@ function CareerGuidanceParticipants({workspaceId,session,onCancelled}:{workspace
 
   return <div className="counselling-workspace" data-ph-no-capture data-ph-no-record>
     <CounsellingError error={students.error} retry={students.reload}/>
-    {students.loading&&<p role="status">Opening the private participant list…</p>}
+    {students.loading&&<AppLoading label="Opening the private participant list…"/>}
     {students.data&&<>
       <div><h3 className="counselling-header">{session.topic}</h3><p>{session.className} · {sessionTime(session)}</p></div>
       <ul className="counselling-rows" aria-label="Students scheduled for this session">

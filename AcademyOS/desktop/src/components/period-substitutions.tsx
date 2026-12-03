@@ -6,6 +6,7 @@ import {validTaskDate} from '@/lib/staff-tasks';
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './academic-loop.css';
+import {AppLoading} from './ui/workspace-data';
 
 const endpoint = '/api/staff/substitutions';
 type CoveragePeriod = TimetablePeriod & {teacherOnLeave:boolean;coverOnLeave:boolean};
@@ -70,7 +71,7 @@ export function PeriodSubstitutions({workspaceId,readonly=false}:{workspaceId:st
       <button type="button" className="button" disabled={resource.loading} onClick={resource.reload}>Refresh</button>
     </div>
     {saved&&<p role="status">{saved}</p>}
-    {resource.loading&&<p role="status">Loading periods…</p>}
+    {resource.loading&&<AppLoading label="Loading periods…"/>}
     {resource.error&&<p role="alert" className="error">{resource.error} <button type="button" className="text-button" onClick={resource.reload}>Retry</button></p>}
     {resource.data&&!resource.data.coverageAvailable&&<p>Approved leave will appear after the school database is updated.</p>}
     {resource.data&&!periods.length&&<p>{onlyNeedsCover?'No periods need cover for this date.'

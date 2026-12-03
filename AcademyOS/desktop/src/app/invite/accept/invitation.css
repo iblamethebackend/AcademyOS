@@ -4,8 +4,8 @@
 .invitation-card form { margin-top: 18px; }
 .invitation-card > .account-signup-submit { margin-top: 20px; }
 .invitation-heading { display: grid; gap: 6px; }
-.invitation-heading h1 { font-size: 24px; }
-.invitation-heading p { margin: 0; color: var(--label-2); font-size: 13.5px; line-height: 1.5; }
+.invitation-heading h1 { font-size: clamp(24px, 2.1vw, 28px); letter-spacing: -.03em; }
+.invitation-heading p { margin: 0; color: var(--label-2); font-size: 14px; line-height: 1.5; text-wrap: pretty; }
 .invitation-heading strong { color: var(--label); }
 .invitation-symbol {
   display: grid;

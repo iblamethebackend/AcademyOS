@@ -21,6 +21,7 @@ import {SiblingPriorityBadge} from './sibling-priority-badge';
 import {AdmissionsSeatMatrix} from './admissions-seat-matrix';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './admissions-board.css';
+import {AppError,AppLoading,AppSection,AppToast,SummaryStrip} from './ui/workspace-data';
 
 const path = '/api/staff/admissions';
 const advance = {
@@ -44,30 +45,35 @@ function missingDocuments(record:Admission) {
 
 export function AdmissionsOverview({workspaceId}:{workspaceId:string}) {
   const resource = useAcademicResource<{summary:AdmissionSummary;classes:AdmissionSection[];responseMetrics:AdmissionResponseMetrics}>(path+'?'+new URLSearchParams({workspaceId,view:'director'}));
-  return <section className="staff-card admissions-panel" id="director-admissions" aria-labelledby="director-admissions-title">
-    <h2 id="director-admissions-title">Applications by stage</h2>
-    {resource.loading && <p role="status">Loading admissions totals…</p>}
-    {resource.error && <p role="alert">{resource.error} <button type="button" className="text-button" onClick={resource.reload}>Retry</button></p>}
+  return <AppSection id="director-admissions" className="admissions-panel" title="Applications by stage">
+    {resource.loading && <AppLoading label="Loading admissions totals…"/>}
+    {resource.error && <AppError message={resource.error} onRetry={resource.reload}/>}
     {resource.data && <>
       <AdmissionsCounts summary={resource.data.summary} responseMetrics={resource.data.responseMetrics}/>
       <AdmissionsSeatMatrix sections={resource.data.classes}/>
     </>}
-  </section>;
+  </AppSection>;
 }
 
-function AdmissionsCounts({summary,responseMetrics}:{summary:AdmissionSummary;responseMetrics:AdmissionResponseMetrics}) {
+function AdmissionsCounts({summary,responseMetrics,stage,onStage}:{
+  summary:AdmissionSummary;responseMetrics:AdmissionResponseMetrics;stage?:string;onStage?:(stage:string)=>void;
+}) {
   const counts = new Map(summary.map(item=>[item.stage,item.total]));
   const {newToday,overdueEnquiries,averageResponseSeconds} = responseMetrics;
   return <>
-    <dl className="admissions-counts" aria-label="Enquiry activity">
-      <div><dt>New enquiries today</dt><dd>{newToday}</dd></div>
-      <div><dt>Follow-ups due</dt><dd>{summary.reduce((total,item)=>total+item.due,0)}</dd></div>
-      <div><dt>Unanswered for 24 hours</dt><dd className={overdueEnquiries?'admissions-response-flag':undefined}>{overdueEnquiries}</dd></div>
-      <div><dt>Average first response today</dt><dd>{averageResponseSeconds===null?'—':admissionResponseTime(averageResponseSeconds)}</dd></div>
-    </dl>
-    <dl className="admissions-counts admissions-stage-counts" aria-label="Applications by stage">
-      {admissionStages.map(stage=><div key={stage}><dt>{admissionLabels[stage]}</dt><dd>{counts.get(stage) ?? 0}</dd></div>)}
-    </dl>
+    <ol className="admissions-pipeline" aria-label="Applications by stage">
+      {admissionStages.map(value=><li key={value}>{onStage
+        ? <button type="button" aria-pressed={stage===value} onClick={()=>onStage(stage===value?'':value)}>
+            <span>{admissionLabels[value]}</span><strong>{counts.get(value) ?? 0}</strong>
+          </button>
+        : <div><span>{admissionLabels[value]}</span><strong>{counts.get(value) ?? 0}</strong></div>}</li>)}
+    </ol>
+    <SummaryStrip label="Enquiry activity" entries={[
+      {label:'New enquiries today',value:newToday},
+      {label:'Follow-ups due',value:summary.reduce((total,item)=>total+item.due,0)},
+      {label:'Unanswered for 24 hours',value:overdueEnquiries,tone:overdueEnquiries?'warning':'neutral'},
+      {label:'Average first response today',value:averageResponseSeconds===null?'—':admissionResponseTime(averageResponseSeconds)},
+    ]}/>
   </>;
 }
 
@@ -152,24 +158,20 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
     reload:()=>{choose();resource.reload();queue.reload()},
   };
 
-  return <section className="staff-card admissions-panel" id="staff-admissions" aria-labelledby="admissions-title">
-    <div className="admissions-heading">
-      <h2 id="admissions-title">Admissions</h2>
-      {data && <button className="button primary" type="button" disabled={!data.grades.length}
-        onClick={()=>choose({action:'create',id:crypto.randomUUID()})}>New enquiry</button>}
-    </div>
-    {message && <p role="status">{message}</p>}
-    {resource.loading && <p role="status">Loading admissions…</p>}
-    {resource.error && <p role="alert">{resource.error} <button type="button" className="text-button" onClick={resource.reload}>Retry</button></p>}
+  return <AppSection variant="plain" id="staff-admissions" className="admissions-panel" title="Enquiry pipeline"
+    description="Enquiries, interviews, offers and seats, from first contact to admission."
+    actions={data && <button className="button primary" type="button" disabled={!data.grades.length}
+      onClick={()=>choose({action:'create',id:crypto.randomUUID()})}>New enquiry</button>}>
+    <AppToast message={message||undefined}/>
+    {resource.loading && <AppLoading label="Loading admissions…"/>}
+    {resource.error && <AppError message={resource.error} onRetry={resource.reload}/>}
     {data && <>
-      <AdmissionsCounts summary={data.summary} responseMetrics={data.responseMetrics}/>
-      <AdmissionsAppointments queue={queue} timezone={data.timezone} period={appointmentPeriod} page={appointmentPage}
-        onPeriod={period=>{setAppointmentPeriod(period);setAppointmentPage(0)}} onPage={setAppointmentPage} choose={choose}/>
-      <AdmissionOfferRegister workspaceId={workspaceId} open={registerOpen} onOpen={setRegisterOpen}
-        register={register} page={registerPage} onPage={setRegisterPage}/>
-      <AdmissionsSeatMatrix sections={data.classes}/>
+      <AdmissionsCounts summary={data.summary} responseMetrics={data.responseMetrics}
+        stage={stage} onStage={value=>{setStage(value);setPage(0)}}/>
       {!data.grades.length && <p>Configure grades in the academic year before adding enquiries.</p>}
-      <Field label="Filter applications"><select value={stage} onChange={event=>{setStage(event.target.value);setPage(0)}}>
+      <div className="admissions-desk">
+      <div className="admissions-applications">
+      <div className="app-toolbar"><Field label="Filter applications"><select value={stage} onChange={event=>{setStage(event.target.value);setPage(0)}}>
         <option value="">All stages</option>
         <optgroup label="Enquiry activity">
           {Object.entries(admissionActivityFilters).map(([value,label])=><option key={value} value={value}>{label}</option>)}
@@ -177,7 +179,7 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
         <optgroup label="Application stage">
           {admissionStages.map(value=><option key={value} value={value}>{admissionLabels[value]}</option>)}
         </optgroup>
-      </select></Field>
+      </select></Field></div>
       {data.records.length ? <ul className="admissions-list">{data.records.map(record=><AdmissionRow key={record.id} record={record}
         workspaceId={workspaceId} today={data.today} responseCutoff={data.responseCutoff} choose={choose} refresh={resource.reload}/>)}</ul>
         : <p>{stage ? 'No applications match this filter.' : 'Add the first enquiry to start tracking admissions.'}</p>}
@@ -186,13 +188,20 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
         <span>Page {page+1}</span>
         <button type="button" className="button" disabled={!data.hasMore} onClick={()=>setPage(page+1)}>Next</button>
       </div>}
+      </div>
+      <AdmissionsAppointments queue={queue} timezone={data.timezone} period={appointmentPeriod} page={appointmentPage}
+        onPeriod={period=>{setAppointmentPeriod(period);setAppointmentPage(0)}} onPage={setAppointmentPage} choose={choose}/>
+      </div>
+      <AdmissionsSeatMatrix sections={data.classes}/>
+      <AdmissionOfferRegister workspaceId={workspaceId} open={registerOpen} onOpen={setRegisterOpen}
+        register={register} page={registerPage} onPage={setRegisterPage}/>
     </>}
     {edit && data && (isOfferEdit(edit)
       ? <AdmissionOfferForm edit={edit} campuses={data.campuses} {...formProps}/>
       : isAppointmentEdit(edit)
       ? <AdmissionAppointmentForm edit={edit} timezone={data.timezone} {...formProps}/>
       : <AdmissionForm edit={edit} data={data} {...formProps}/>)}
-  </section>;
+  </AppSection>;
 }
 
 function AdmissionRow({record,workspaceId,today,responseCutoff,choose,refresh}:{

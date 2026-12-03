@@ -10,6 +10,7 @@ import {dateLabel} from '@/lib/teacher/model';
 import {Field} from './ui';
 import {useAcademicResource} from './use-academic-resource';
 import './admissions-conversion.css';
+import {AppLoading} from './ui/workspace-data';
 
 type Filters = {from:string;through:string;grade:string;campus:string};
 type FilterOptions = Pick<AdmissionsConversionReport,'grades'|'campuses'|'today'>;
@@ -57,7 +58,7 @@ export function AdmissionsConversion({workspaceId,audience}:{workspaceId:string;
     {resource.error && <p role="alert">{resource.error}{' '}
       <button type="button" className="text-button" onClick={resource.reload}>Retry</button>
     </p>}
-    {resource.loading && <p role="status">Loading admissions conversion…</p>}
+    {resource.loading && <AppLoading label="Loading admissions conversion…"/>}
     {data?.campusMissing && <p>Ask your School Admin to assign you to a campus to view this report.</p>}
     {data && !data.campusMissing && <>
       <div className="conversion-summary" aria-label="Conversion for the selected enquiries">

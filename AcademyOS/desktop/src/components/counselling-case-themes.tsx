@@ -7,6 +7,7 @@ import {
 } from '@/lib/counselling-leadership';
 import {CounsellingError,CounsellingPages,counsellingUrl,saveCounselling} from './counselling-controls';
 import {useAcademicResource} from './use-academic-resource';
+import {AppLoading} from './ui/workspace-data';
 
 export function CounsellingCaseThemes({workspaceId}:{workspaceId:string}) {
   const [page,setPage] = useState(0);
@@ -18,7 +19,7 @@ export function CounsellingCaseThemes({workspaceId}:{workspaceId:string}) {
       {resource.data&&<button className="button" type="button" onClick={resource.reload}>Refresh</button>}
     </header>
     <CounsellingError error={resource.error} retry={resource.reload}/>
-    {resource.loading&&<p role="status">Loading case themes…</p>}
+    {resource.loading&&<AppLoading label="Loading case themes…"/>}
     {message&&<p className="counselling-message" role="status">{message}</p>}
     {resource.data?.records.length===0&&<p className="counselling-message">No cases on this page.</p>}
     {!!resource.data?.records.length&&<ul className="counselling-rows" aria-label="Cases in your caseload">

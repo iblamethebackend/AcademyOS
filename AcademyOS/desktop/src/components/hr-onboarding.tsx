@@ -1,5 +1,6 @@
 'use client';
 
+import { AppLoading } from './ui/workspace-data';
 import {useEffect,useState,type FormEvent} from 'react';
 import {
   onboardingAccessLabels,onboardingChecks,onboardingFilters,type OnboardingFilter,type OnboardingPage,type OnboardingRecord,
@@ -61,7 +62,7 @@ function HrOnboarding({workspaceId,refresh,onSaved}:{workspaceId:string;refresh:
       </div>
     </>}
     {message&&<p className="arts-assets-message" role="status">{message}</p>}
-    {loading&&!data&&<p className="arts-assets-message" role="status">Loading new hires…</p>}
+    {loading&&!data&&<AppLoading label="Loading new hires…"/>}
     {error&&<p className="error" role="alert">{error}{' '}
       <button type="button" className="text-button" onClick={()=>{setCampus('');resetList();reload()}}>Reload onboarding</button></p>}
     {data&&!data.records.length&&<p className="arts-assets-message">

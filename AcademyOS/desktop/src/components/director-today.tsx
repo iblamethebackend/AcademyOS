@@ -3,14 +3,15 @@
 import Link from 'next/link';
 import {Fragment,useEffect,useState} from 'react';
 import {
-  Activity, ArrowRight, CalendarDays, CalendarOff, ChevronRight, CircleCheck, ClipboardCheck,
-  Clock3, NotebookPen, RefreshCw, UsersRound,
+  Activity, ArrowRight, CalendarOff, ChevronRight, CircleCheck,
+  Clock3, RefreshCw,
 } from 'lucide-react';
 import {directorCampus,directorCampusAttendance,type DailyAttendance,type DirectorAbsences,type DirectorDay,type DirectorPeriod} from '@/lib/director-today';
 import {dateLabel} from '@/lib/teacher/model';
 import {schoolAdminRole} from '@/lib/workspace-roles';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
-import {Card,DataTable,EmptyState,PageHeader,StatTile,StatusChip,type StatusTone} from './ui/workspace-surface';
+import {Card,DataTable,EmptyState,PageHeader,StatusChip,type StatusTone} from './ui/workspace-surface';
+import {AppError,AppLoading,SummaryStrip} from './ui/workspace-data';
 import {Modal} from './ui';
 import {DirectorSyllabusCoverage} from './director/syllabus-coverage';
 
@@ -56,9 +57,8 @@ export function DirectorToday({workspaceId,section='today',campus,teacher,filter
     {resource.data ? <DailyOverview day={resource.data} workspaceId={workspaceId} section={section}
       campus={campus} teacher={teacher} initialFilter={filter} refresh={reload} refreshing={resource.loading}/>
       : <PageHeader title={sections[section]}/>}
-    {resource.loading && !resource.data && <Card title="School activity"><p role="status">Loading school activity…</p></Card>}
-    {resource.error && <Card title="School activity could not be loaded"><p role="alert">{resource.error}</p>
-      <button className="director-button" type="button" onClick={reload}>Retry</button></Card>}
+    {resource.loading && !resource.data && <AppLoading label="Loading school activity…"/>}
+    {resource.error && <AppError title="School activity could not be loaded" message={resource.error} onRetry={reload}/>}
   </div>;
 }
 
@@ -178,21 +178,16 @@ function DailyOverview({day,workspaceId,section,campus,teacher,initialFilter,ref
       </>}/>
 
     {section==='today' && <>
-      <div className="director-kpis">
-        <StatTile href={href('attendance-by-campus')} icon={UsersRound} value={hasAttendance?onSite:'—'} label="Students on site"
-          tone={onSite>0?'good':'neutral'} status={hasAttendance?'Recorded':'Awaiting data'}
-          hint={hasAttendance?`${onSite} of ${recorded} with recorded marks`:'No attendance submitted yet'}/>
-        <StatTile href={href('classes-today',{view:'live'})} icon={CalendarDays} value={view.periods.length?view.live.length:'—'}
-          label="Classes in session" status={view.live.length?'Live now':view.periods.length?'Scheduled':'No schedule'}
-          hint={view.periods.length?`${view.periods.length} periods scheduled today`:'No periods published for today'}/>
-        <StatTile href={href('classes-today',{view:'not-submitted'})} icon={ClipboardCheck} value={view.periods.length?view.late.length:'—'}
-          label="Attendance not submitted" tone={view.late.length?'warning':'neutral'} status={view.late.length?'Follow-up':view.periods.length?'Up to date':'No schedule'}
-          hint={view.periods.length?'Ended periods awaiting attendance':'No periods to check yet'}/>
-        <StatTile href={href('marks-windows')} icon={NotebookPen} value={hasMarks?view.marks.due:'—'}
-          label="Marks due today" tone={view.marks.overdue?'critical':view.marks.due?'warning':'neutral'}
-          status={view.marks.overdue?'Overdue':view.marks.due?'Due today':hasMarks?'Scheduled':'No windows'}
-          hint={hasMarks?`${view.marks.overdue} overdue`:'No marks window activity yet'}/>
-      </div>
+      <SummaryStrip label="Today at a glance" entries={[
+        {label:'Students on site',value:hasAttendance?onSite:'—',href:href('attendance-by-campus'),
+          note:hasAttendance?`${onSite} of ${recorded} with recorded marks`:'No attendance submitted yet'},
+        {label:'Classes in session',value:view.periods.length?view.live.length:'—',href:href('classes-today',{view:'live'}),
+          note:view.periods.length?`${view.periods.length} periods scheduled today`:'No periods published for today'},
+        {label:'Attendance not submitted',value:view.periods.length?view.late.length:'—',href:href('classes-today',{view:'not-submitted'}),
+          tone:view.late.length?'warning':undefined,note:view.periods.length?'Ended periods awaiting attendance':'No periods to check yet'},
+        {label:'Marks due today',value:hasMarks?view.marks.due:'—',href:href('marks-windows'),
+          tone:view.marks.overdue?'critical':view.marks.due?'warning':undefined,note:hasMarks?`${view.marks.overdue} overdue`:'No marks window activity yet'},
+      ]}/>
 
       <div className="director-summary-row">
         <Card title="Classes now" action={<ViewLink href={href('classes-today')}>View all</ViewLink>}>
@@ -275,7 +270,7 @@ function DailyOverview({day,workspaceId,section,campus,teacher,initialFilter,ref
       onClose={()=>{if (!absences.loading) setAbsences(undefined)}}>
       <div className="modal-body">
         <p>{absences.period.subject} · {absences.period.startsAt}–{absences.period.endsAt}</p>
-        {absences.loading && <p role="status">Loading recorded absences…</p>}
+        {absences.loading && <AppLoading label="Loading recorded absences…"/>}
         {absences.error && <p role="alert" className="error">{absences.error} <button type="button" className="text-button" onClick={()=>void loadAbsences(absences.period)}>Retry</button></p>}
         {absences.result && (absences.result.students.length ? <ul className="director-absence-list">
           {absences.result.students.map(item=><li key={item.id}><strong>{item.name}</strong><small>{item.admissionNo}</small></li>)}

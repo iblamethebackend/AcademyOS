@@ -10,6 +10,7 @@ import {dateLabel} from '@/lib/teacher/model';
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './certificate-requests.css';
+import {AppLoading,AppError} from './ui/workspace-data';
 
 const guardianEndpoint = '/api/family/certificates';
 const queueTitles = {office:'Certificate register',finance:'Finance clearance',library:'Library clearance',
@@ -29,8 +30,8 @@ export function CertificateOverview({workspaceId}:{workspaceId:string}) {
   const resource = useAcademicResource<{pending:number}>(staffCertificatesPath+'?'+new URLSearchParams({workspaceId,view:'director'}));
   return <section className="staff-card certificate-panel" id="director-certificates" aria-labelledby="director-certificates-title">
     <h2 id="director-certificates-title">Requests awaiting review</h2>
-    {resource.loading && <p role="status">Loading certificate counts…</p>}
-    {resource.error && <p role="alert">{resource.error} <button className="text-button" onClick={resource.reload}>Retry</button></p>}
+    {resource.loading && <AppLoading label="Loading certificate counts…"/>}
+    {resource.error && <AppError message={resource.error} onRetry={resource.reload}/>}
     {resource.data && (resource.data.pending
       ? <p><strong>{resource.data.pending}</strong> pending {resource.data.pending===1?'request':'requests'} · <a href="/director/approvals-inbox">Open approvals inbox</a></p>
       : <p>No certificate requests are waiting for review.</p>)}
@@ -50,7 +51,7 @@ export function StudentDocuments({link}:{link:string}) {
   const {data,error,loading,reload} = useAcademicResource<{card:StudentIdCard|null}>(url);
   return <section className="family-panel certificate-panel" id="family-documents" aria-labelledby="family-documents-title">
     <h2 id="family-documents-title">My documents</h2>
-    {loading && <p role="status">Loading your ID card…</p>}
+    {loading && <AppLoading label="Loading your ID card…"/>}
     {error && <p role="alert" className="error">{error} <button className="text-button" type="button" onClick={reload}>Retry</button></p>}
     {data && (data.card ? <div className="certificate-heading">
       <div><h3>Student ID card</h3><p>{data.card.serial} · Issued {dateLabel(data.card.issuedOn)}</p></div>
@@ -119,7 +120,7 @@ function CertificateRequests({endpoint,filters,view}:{endpoint:string;filters:Re
         onClick={()=>open('request')}>Request certificate</button>}
     </div>
     {message && <p role="status">{message}</p>}
-    {resource.loading && !data && <p role="status">Loading certificate requests…</p>}
+    {resource.loading && !data && <AppLoading label="Loading certificate requests…"/>}
     {resource.error && <p className="error" role="alert">{resource.error} <button className="text-button" type="button" onClick={resource.reload}>Retry</button></p>}
     {data && <>
       {data.records.length ? <ul className="certificate-list">{data.records.map(record=><li key={record.id}>

@@ -13,6 +13,7 @@ import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 import './medical-room.css';
 import './medicine-stock.css';
+import {AppLoading} from './ui/workspace-data';
 
 const endpoint='/api/staff/medical-room/medicine-stock';
 const stockFilters=Object.keys(medicineStockFilters) as MedicineStockFilter[];
@@ -172,7 +173,7 @@ function MedicineBatches({workspaceId,medicine,onChanged}:{
       close();setPage(0);resource.reload();onChanged(edit?'Batch updated.':'Batch added.');
     }}/>}
     <StockError error={resource.error} onRetry={resource.reload}/>
-    {resource.loading&&<p role="status">Loading batches…</p>}
+    {resource.loading&&<AppLoading label="Loading batches…"/>}
     {data&&!data.records.length&&<p>No batches recorded for this medicine.</p>}
     {!!data?.records.length&&<ul className="arts-assets-list" aria-label="Medicine batches">
       {data.records.map(batch=><li key={batch.id} className="arts-asset-row">

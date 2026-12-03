@@ -12,6 +12,7 @@ import {dateLabel} from '@/lib/teacher/model';
 import {TransportPagination} from './transport-pagination';
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {AppLoading} from './ui/workspace-data';
 
 const endpoint='/api/staff/hostel/incidents';
 type IncidentLink=Pick<HostelIncidentHeader,'id'|'campusId'|'title'>;
@@ -161,7 +162,7 @@ function ReportIncident({workspaceId,id,campuses,timezone,onClose,onSaved}:{
             <Field label="Find a boarding student" hint="Search by name or admission number. Enter at least two characters.">
               <input type="search" autoComplete="off" maxLength={100} value={query} onChange={event=>setQuery(event.target.value)}/>
             </Field>
-            {students.loading && <p role="status">Searching boarders…</p>}
+            {students.loading && <AppLoading label="Searching boarders…"/>}
             {students.error && <p role="alert" className="error">{students.error}{' '}
               <button type="button" className="text-button" onClick={students.reload}>Retry</button></p>}
             {choices && (choices.length ? <ul className="arts-assets-list hostel-student-results" aria-label="Matching boarders">

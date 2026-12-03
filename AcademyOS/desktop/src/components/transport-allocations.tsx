@@ -5,6 +5,7 @@ import type {TransportAllocation,TransportRoster,TransportRoute,TransportStop,Tr
 import {TransportPagination} from './transport-pagination';
 import {Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {AppLoading} from './ui/workspace-data';
 
 const endpoint='/api/staff/transport/allocations';
 type Editor =
@@ -105,7 +106,7 @@ function AllocationEditor({workspaceId,routeId,editor,stops,busy,setBusy,onBack,
         <Field label="Find student by name or admission number"><input type="search" autoComplete="off" maxLength={100}
           value={query} onChange={event=>setQuery(event.target.value)}/></Field>
         {search.length<2&&<p className="arts-asset-context">Enter at least two characters to search this campus.</p>}
-        {students.loading&&<p role="status">Searching…</p>}
+        {students.loading&&<AppLoading label="Searching…"/>}
         {students.error&&<p className="error" role="alert">{students.error}{' '}
           <button type="button" className="text-button" onClick={students.reload}>Retry</button></p>}
         {students.data&&(students.data.records.length?<ul className="arts-assets-list transport-student-picker" aria-label="Matching students">

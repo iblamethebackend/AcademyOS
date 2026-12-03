@@ -36,7 +36,7 @@
   letter-spacing: -.01em;
 }
 .public-navbar:has(.pn-announcement) { block-size: calc(var(--public-nav-space) + 44px); }
-.public-navbar[data-theme="dark"] {
+:is(.public-navbar[data-theme="dark"], .theme-pending[data-theme="dark"] .public-navbar) {
   color-scheme: dark;
   --pn-glass: rgb(36 36 42 / .55);
   --pn-glass-scrolled: rgb(36 36 42 / .78);
@@ -213,7 +213,7 @@
 }
 @media (prefers-reduced-transparency: reduce) {
   .public-navbar { --pn-glass: rgb(250 250 252); --pn-glass-scrolled: rgb(250 250 252); --pn-menu-bg: rgb(246 246 248); }
-  .public-navbar[data-theme="dark"] { --pn-glass: rgb(36 36 42); --pn-glass-scrolled: rgb(36 36 42); --pn-menu-bg: rgb(40 40 46); }
+  :is(.public-navbar[data-theme="dark"], .theme-pending[data-theme="dark"] .public-navbar) { --pn-glass: rgb(36 36 42); --pn-glass-scrolled: rgb(36 36 42); --pn-menu-bg: rgb(40 40 46); }
 }
 @media (forced-colors: active) {
   .pn-bar, .pn-menu, .pn-sheet { border: 1px solid CanvasText; }

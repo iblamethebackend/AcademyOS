@@ -22,15 +22,15 @@
   gap: 8px 16px;
   margin-top: 14px;
   padding: 12px 14px;
-  border: 1px solid color-mix(in srgb, var(--line), var(--app-warning) 42%);
+  border: 1px solid color-mix(in srgb, var(--app-line), var(--app-warning) 42%);
   border-radius: 10px;
-  background: color-mix(in srgb, var(--surface), var(--app-warning) 10%);
+  background: color-mix(in srgb, var(--app-surface), var(--app-warning) 10%);
 }
 .school-it-licence-alert[data-expired=true] {
-  border-color: color-mix(in srgb, var(--line), var(--app-danger) 45%);
-  background: color-mix(in srgb, var(--surface), var(--app-danger) 10%);
+  border-color: color-mix(in srgb, var(--app-line), var(--app-danger) 45%);
+  background: color-mix(in srgb, var(--app-surface), var(--app-danger) 10%);
 }
-.school-it-licence-alert p { margin: 3px 0 0; color: var(--muted); }
+.school-it-licence-alert p { margin: 3px 0 0; color: var(--app-muted); }
 .school-it-licence-register { margin-top: 16px; }
 .school-it-licence-archive { display: flex; align-items: center; gap: 8px; font-size: .875rem; }
 .school-it-editor .field :is(select,input,textarea) { max-width: 100%; }

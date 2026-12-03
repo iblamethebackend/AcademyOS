@@ -34,16 +34,16 @@ export function ConnectedTeacherScreen({account,screen}:{account:TeacherAccount;
  </TeacherPanel>;
  return <>{screen!=='today'&&<TeacherHeading eyebrow={current.group} title={current.label} description={screen==='lessons'||screen==='my-class'?account.school:account.school+' · '+account.department}/>}
  {screen==='today'?<>
-  <WorkspaceSummary context={account.school+' · '+account.academicYear} title="Make room for great teaching." description="Your assigned classes and the work shared with you by your school." action={<Link href="/teacher/work">View assigned work</Link>} stats={[
-   {label:'Assigned classes',value:account.classes.length,note:account.department},
-   {label:'Assigned campuses',value:account.campuses.length,note:account.member.role},
-   {label:'Work to review',value:open.length,note:'Open tasks assigned to you'},
+  <WorkspaceSummary context={account.school+' · '+account.academicYear} title="My day" description={account.school+' · '+account.academicYear} action={<Link className="button primary" href="/teacher/attendance">Take attendance</Link>} stats={[
+   {label:'Assigned classes',value:account.classes.length,note:account.classes.map(c=>c.name).join(', ')||'No classes yet',href:'/teacher/classes'},
+   {label:'Assigned campuses',value:account.campuses.length,note:account.campuses.map(c=>c.name).join(', ')||account.member.role},
+   {label:'Open work',value:open.length,note:'Tasks assigned to you',href:'/teacher/work',tone:open.length?'warning':undefined},
   ]}/>
+  <ConnectedAcademicTimetable workspaceId={account.workspaceId} todayOnly/>
   {account.classes.some(item=>item.role==='Class teacher')&&<ParentTeacherMessageSummary workspaceId={account.workspaceId}>
    <Link className="button" href="/teacher/messages">Open parent messages</Link>
   </ParentTeacherMessageSummary>}
-  <ConnectedAcademicTimetable workspaceId={account.workspaceId} todayOnly/>
-  <div className="tr-grid-two">{tasks}<TeacherPanel title="Your school" description={account.academicYear}><div className="tr-panel-body"><div className="tr-profile-details"><span>Department<strong>{account.department}</strong></span><span>Campuses<strong>{account.campuses.map(c=>c.name).join(', ')||'Not assigned yet'}</strong></span><span>Account<strong>{account.member.email}</strong></span></div></div></TeacherPanel></div>
+  <div className="tr-day-columns">{tasks}<TeacherPanel title="Your school" description={account.academicYear}><div className="tr-panel-body"><div className="tr-profile-details"><span>Department<strong>{account.department}</strong></span><span>Campuses<strong>{account.campuses.map(c=>c.name).join(', ')||'Not assigned yet'}</strong></span><span>Account<strong>{account.member.email}</strong></span></div></div></TeacherPanel></div>
   <SchoolDirectory school={account.slug}/>
  </>:screen==='work'?tasks:screen==='classes'?<>
    {account.classes.some(schoolClass=>schoolClass.role==='Class teacher') && <TeacherParticipation key={account.workspaceId} workspaceId={account.workspaceId}/>}

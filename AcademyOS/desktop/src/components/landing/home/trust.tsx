@@ -6,7 +6,7 @@ import {ArrowUpRight, Building2, FileCheck2, KeyRound, LockKeyhole, ShieldCheck,
 import {useId, useState} from 'react';
 import {TrafficLights} from '../../ui/mac-chrome';
 import {trustPoints} from './content';
-import {Reveal, SectionHeading, spring} from './primitives';
+import {Reveal, SectionHeading, spring} from '../../site/primitives';
 
 type Row = {label: string; value: string; tone?: 'ok' | 'lock' | 'off'; href?: string};
 const panes: {icon: LucideIcon; tint: [string, string]; rows: Row[]}[] = [

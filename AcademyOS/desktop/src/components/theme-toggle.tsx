@@ -2,7 +2,7 @@
 // MIT License, Copyright (c) https://youtu.be/S6T6hrc8cQo, Galahhad (Galahad)
 'use client';
 
-import {useSyncExternalStore} from 'react';
+import {useEffect,useSyncExternalStore} from 'react';
 import {flushSync} from 'react-dom';
 import './theme-toggle.css';
 
@@ -28,6 +28,14 @@ function subscribe(refresh:()=>void){
 
 export function useTheme(){
  const theme=useSyncExternalStore(subscribe,readTheme,()=>'light' as Theme);
+ useEffect(()=>{
+  // The hydration pass renders the server snapshot ('light'); wait until React matches the saved theme.
+  if(theme!==readTheme())return;
+  const root=document.documentElement;
+  root.dataset.theme=theme;
+  root.style.colorScheme=theme;
+  root.classList.remove('theme-pending');
+ },[theme]);
  function toggleTheme(){
   fallback=theme==='light'?'dark':'light';
   try{localStorage.setItem(themeKey,fallback)}catch{/* Keep this tab's preference in memory. */}

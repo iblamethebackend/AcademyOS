@@ -1,5 +1,6 @@
 'use client';
 
+import { AppLoading } from './ui/workspace-data';
 import {useState,type FormEvent} from 'react';
 import {
   payrollPayoutEndpoint,payoutReason,payoutReasonMaxLength,payoutReference,payoutReferenceMaxLength,
@@ -59,7 +60,7 @@ export function PayrollPayoutEditor({workspaceId,campus,month,today,staff,amount
     <div className="modal-body" data-ph-no-capture>
       <p className="arts-asset-context"><strong>{staff.name}</strong>{' · '+dateLabel(month+'-01',{month:'long',year:'numeric'})}</p>
       <p>Net pay <strong>{amount}</strong></p>
-      {loading&&<p role="status">Loading payment details…</p>}
+      {loading&&<AppLoading label="Loading payment details…"/>}
       {error&&<p role="alert" className="error">{error}{' '}
         <button type="button" className="text-button" onClick={reload}>Try again</button>
       </p>}

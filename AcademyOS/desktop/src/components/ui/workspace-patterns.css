@@ -106,13 +106,10 @@
 .app-data-stack { display: grid; gap: 20px; min-width: 0; }
 .app-section-title { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .app-section-title h2, .app-data-panel h2 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -.014em; }
-.app-metrics, .app-workload { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 0; }
-.app-metrics > div, .app-workload > div { min-width: 0; padding: 13px; border: 1px solid var(--app-line); border-radius: var(--app-radius); }
-.app-metrics > div { display: flex; align-items: flex-start; gap: 10px; }
-.app-metric-icon { display: grid; min-width: 30px; height: 30px; place-items: center; border-radius: var(--app-control-radius); background: var(--app-subtle); color: var(--app-accent); }
-.app-metrics dt, .app-workload dt { color: var(--app-muted); font-size: 12px; }
-.app-metrics dd, .app-workload dd { margin: 2px 0 0; color: var(--app-text); font-size: 24px; font-weight: 650; letter-spacing: -.025em; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.app-metrics small { display: block; margin-top: 4px; color: var(--app-muted); font-size: 11px; }
+.app-workload { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 0; }
+.app-workload > div { min-width: 0; padding: 13px; border: 1px solid var(--app-line); border-radius: var(--app-radius); }
+.app-workload dt { color: var(--app-muted); font-size: 12px; }
+.app-workload dd { margin: 2px 0 0; color: var(--app-text); font-size: 24px; font-weight: 650; letter-spacing: -.025em; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .app-workload dt, .app-chart-legend dt { display: flex; align-items: center; gap: 7px; }
 .app-workload i, .app-chart-legend i { width: 8px; height: 8px; flex: none; border-radius: 2px; background: var(--app-info); }
 :is(.app-workload,.app-chart-legend) i[data-state=submitted] { background: var(--app-warning); }
@@ -175,15 +172,13 @@
 
 @media (max-width: 1000px) { .app-shell .form-layout { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
-  .app-metrics > div, .app-workload > div { padding: 10px; }
-  .app-metrics > div { display: grid; gap: 6px; }
-  .app-metric-icon { width: 30px; }
-  .app-metrics dd, .app-workload dd { font-size: 21px; }
+  .app-workload > div { padding: 10px; }
+  .app-workload dd { font-size: 21px; }
   .app-chart-grid { grid-template-columns: minmax(0,1fr); }
   .app-shell :is(.app-content,.modal) label.gooey-search > input.gooey-search__input { font-size: 16px; }
   .app-shell :is(.field,.tr-field,.form-card,.modal,.tr-select) :is(select,textarea,input:not([type=checkbox],[type=radio],[type=color],[type=file],[data-search-field])) { font-size: 16px; }
 }
-@media (max-width: 430px) { .app-metrics, .app-workload { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 430px) { .app-workload { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (prefers-reduced-motion: reduce) { .app-shell * { scroll-behavior: auto !important; } }
 
 /* Embedded demonstration and public tools share the same compact component rhythm. */
@@ -200,3 +195,247 @@
 .os-public .os-detail :is(.os-index > a,.md-role-layout > article,.md-contact > article,.md-empty) { border-radius: 8px; box-shadow: none; }
 .os-public .os-detail :is(.md-tools,.md-role,.md-contact,.md-comparison) h2 { font-size: 20px; letter-spacing: -.02em; }
 .os-public .os-detail .md-module-list article { padding-block: 14px; }
+
+/* ==========================================================================
+   Shared app patterns (workspace-data.tsx). One heading scale, one summary
+   strip, one inset list, four states. Applies inside every workspace window.
+   ========================================================================== */
+
+/* Page header: 26px title, one muted line, actions on the baseline. */
+.workspace-ui .app-page-header { align-items: flex-end; margin-block-end: 24px; }
+.workspace-ui .app-page-header h1 { text-wrap: balance; }
+.workspace-ui .app-page-header p { max-width: 68ch; margin-block-start: 6px; color: var(--app-muted); font-size: 14px; text-wrap: pretty; }
+
+/* Summary strip: one grouped surface, hairline-separated cells, no icon chips. */
+.workspace-ui .app-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(156px, 100%), 1fr));
+  gap: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius);
+  background: var(--app-surface);
+}
+.workspace-ui .app-summary-strip > div {
+  position: relative;
+  display: block;
+  min-width: 0;
+  padding: 16px 20px 17px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+/* Hairlines between cells, drawn outside each cell so wrapped rows stay clean (clipped by the strip). */
+.workspace-ui .app-summary-strip > div::before {
+  position: absolute;
+  inset: 0 auto 0 -1px;
+  width: 1px;
+  background: var(--app-line);
+  content: "";
+}
+.workspace-ui .app-summary-strip > div::after {
+  position: absolute;
+  inset: -1px 0 auto 0;
+  height: 1px;
+  background: var(--app-line);
+  content: "";
+}
+.workspace-ui .app-summary-strip .app-metric-icon { display: none; }
+.workspace-ui .app-summary-strip dt { margin: 0; color: var(--app-muted); font-size: 12.5px; font-weight: 500; line-height: 1.35; }
+.workspace-ui .app-summary-strip dd {
+  margin: 6px 0 0;
+  color: var(--app-text);
+  font-family: var(--mac-font-display);
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -.028em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.workspace-ui .app-summary-strip small { display: block; margin-top: 6px; color: var(--app-muted); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.workspace-ui .app-summary-strip [data-tone="warning"] dd { color: var(--app-warning-ink); }
+.workspace-ui .app-summary-strip [data-tone="critical"] dd { color: var(--app-danger); }
+.workspace-ui .app-summary-strip [data-tone="good"] dd { color: var(--app-success-ink); }
+.workspace-ui .app-strip-link { display: block; margin: -16px -20px -17px; padding: 16px 20px 17px; color: inherit; transition: background-color 120ms ease; }
+.workspace-ui .app-strip-link:hover { background: var(--mac-hover); }
+.workspace-ui .app-strip-link:focus-visible { outline-offset: -3px; }
+.workspace-ui .app-strip-chevron { position: absolute; inset: 17px 14px auto auto; color: var(--app-tertiary); opacity: 0; transition: opacity 120ms ease; }
+.workspace-ui .app-strip-link:is(:hover, :focus-visible) .app-strip-chevron { opacity: 1; }
+.workspace-ui .app-summary { display: grid; gap: 0; margin-block-end: 8px; }
+
+/* Section / panel: one heading style everywhere (17px / 650). */
+.workspace-ui .app-section { min-width: 0; scroll-margin-top: 16px; }
+.workspace-ui .app-section[data-variant="card"] { border: 1px solid var(--app-line); border-radius: var(--app-radius); background: var(--app-surface); }
+.workspace-ui .app-section-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+.workspace-ui .app-section[data-variant="card"] > .app-section-head { padding: 16px var(--app-card-padding) 0; }
+.workspace-ui .app-section[data-variant="card"] > .app-section-body { padding: 12px var(--app-card-padding) var(--app-card-padding); }
+.workspace-ui .app-section[data-variant="plain"] > .app-section-body { margin-top: 12px; }
+.workspace-ui .app-section-head > div:first-child { min-width: 0; flex: 1 1 240px; }
+.workspace-ui .app-section-head p { margin: 3px 0 0; max-width: 68ch; color: var(--app-muted); font-size: 13px; line-height: 1.45; }
+.workspace-ui .app-section-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.workspace-ui :is(
+  .app-section-head :is(h2, h3),
+  .app-data-panel > header h2,
+  .app-section-title h2,
+  .staff-card > h2, .staff-card > header h2, .staff-card > div:first-child > h2,
+  .family-panel > h2, .family-panel > header h2, .family-panel > div:first-child > h2,
+  .ws-panel > h2, .ws-panel > header h2,
+  .tr-panel-heading h2, .tr-section-heading h2,
+  .surface-card-header h2,
+  .dw-section-heading h2, .rd-panel > header h2,
+  #staff-overview > :is(section, div, article) > h2,
+  #staff-overview > :is(section, div, article) > :is(header, div:first-child) > h2,
+  #staff-overview > .app-data-stack > :is(section, div, article) > h2
+) {
+  margin: 0;
+  color: var(--app-text);
+  font-family: var(--mac-font-display);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -.016em;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+/* Department panels share one quiet surface: hairline, 12px radius, 20px padding, no shadow. */
+.workspace-ui :is(.staff-card, .family-panel) { border: 1px solid var(--app-line); border-radius: var(--app-radius); background: var(--app-surface); box-shadow: none; }
+.workspace-ui #staff-overview > .staff-card { padding: var(--app-card-padding); }
+.workspace-ui :is(.staff-card, .family-panel) > h2 + p:not([role]) { margin-top: 4px; color: var(--app-muted); font-size: 13px; }
+
+/* Settings-style grouped inset list. */
+.workspace-ui .app-inset-list { margin: 0; padding: 0; overflow: hidden; list-style: none; border: 1px solid var(--app-line); border-radius: var(--app-radius); background: var(--app-surface); }
+.workspace-ui .app-inset-list > li + li .app-inset-row { box-shadow: inset 0 1px 0 var(--app-line); }
+.workspace-ui .app-inset-list > li + li .app-inset-row:has(.app-inset-icon) {
+  box-shadow: none;
+  background-image: linear-gradient(var(--app-line), var(--app-line));
+  background-size: calc(100% - 46px) 1px;
+  background-position: right top;
+  background-repeat: no-repeat;
+}
+.workspace-ui .app-inset-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 9px 14px;
+  border: 0;
+  background-color: transparent;
+  color: var(--app-text);
+  font: inherit;
+  text-align: start;
+}
+.workspace-ui :is(a, button).app-inset-row { cursor: pointer; transition: background-color 120ms ease; }
+.workspace-ui :is(a, button).app-inset-row:hover { background-color: var(--mac-hover); }
+.workspace-ui .app-inset-row:focus-visible { outline-offset: -3px; }
+.workspace-ui .app-inset-icon { display: inline-grid; place-items: center; flex: none; width: 20px; color: var(--app-muted); }
+.workspace-ui .app-inset-text { display: grid; flex: 1; min-width: 0; gap: 1px; }
+.workspace-ui .app-inset-text strong { overflow-wrap: anywhere; font-size: 13.5px; font-weight: 550; }
+.workspace-ui .app-inset-text small { overflow-wrap: anywhere; color: var(--app-muted); font-size: 12px; }
+.workspace-ui .app-inset-value { flex: none; color: var(--app-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.workspace-ui .app-inset-chevron { flex: none; color: var(--app-tertiary); }
+
+/* The four states. One icon, a title, one sentence, at most one action. */
+.workspace-ui .app-state {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 168px;
+  padding: 24px 16px;
+  color: var(--app-muted);
+  text-align: center;
+}
+.workspace-ui .app-state[data-compact] { grid-template-columns: auto minmax(0, 1fr); justify-items: start; column-gap: 10px; min-height: 0; padding: 12px 0; text-align: start; }
+.workspace-ui .app-state[data-compact] > :not(.app-state-icon, .app-spinner) { grid-column: 2; }
+.workspace-ui .app-state[data-compact] > :is(.app-state-icon, .app-spinner) { grid-row: 1 / span 3; margin: 0; }
+.workspace-ui .app-state-icon { margin-bottom: 6px; color: var(--app-tertiary); }
+.workspace-ui .app-state > strong { color: var(--app-text); font-family: var(--mac-font-display); font-size: 17px; font-weight: 650; letter-spacing: -.014em; }
+.workspace-ui .app-state[data-compact] > strong { font-size: 14px; }
+.workspace-ui .app-state > p { margin: 0; max-width: 44ch; font-size: 13px; line-height: 1.45; text-wrap: pretty; }
+.workspace-ui .app-state-action { margin-top: 10px; }
+.workspace-ui .app-state[data-compact] .app-state-action { margin-top: 6px; }
+.workspace-ui .app-state[data-state="error"] .app-state-icon { color: var(--app-warning); }
+.workspace-ui .app-loading { display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 10px 0; opacity: 0; transition: opacity 160ms ease; }
+.workspace-ui .app-loading[data-visible] { opacity: 1; }
+.workspace-ui .app-loading-label { font-size: 13px; }
+.app-spinner { position: relative; display: inline-block; flex: none; width: 18px; height: 18px; color: var(--app-muted); }
+.app-spinner i { position: absolute; top: 0; left: calc(50% - 1px); width: 2px; height: 5px; border-radius: 1px; background: currentColor; transform-origin: 1px 9px; animation: app-spinner-fade 800ms linear infinite; }
+.app-spinner i:nth-child(1) { transform: rotate(0deg); animation-delay: -700ms; }
+.app-spinner i:nth-child(2) { transform: rotate(45deg); animation-delay: -600ms; }
+.app-spinner i:nth-child(3) { transform: rotate(90deg); animation-delay: -500ms; }
+.app-spinner i:nth-child(4) { transform: rotate(135deg); animation-delay: -400ms; }
+.app-spinner i:nth-child(5) { transform: rotate(180deg); animation-delay: -300ms; }
+.app-spinner i:nth-child(6) { transform: rotate(225deg); animation-delay: -200ms; }
+.app-spinner i:nth-child(7) { transform: rotate(270deg); animation-delay: -100ms; }
+.app-spinner i:nth-child(8) { transform: rotate(315deg); animation-delay: 0ms; }
+@keyframes app-spinner-fade { from { opacity: 1; } to { opacity: .18; } }
+.workspace-ui .app-skeleton { display: grid; gap: 0; }
+.workspace-ui .app-skeleton > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; padding: 14px 0; border-top: 1px solid var(--app-line); }
+.workspace-ui .app-skeleton i { height: 10px; border-radius: 5px; background: var(--mac-control-track); animation: app-skeleton-pulse 1.4s ease-in-out infinite; }
+.workspace-ui .app-skeleton i:last-child { width: 60%; justify-self: end; }
+@keyframes app-skeleton-pulse { 50% { opacity: .5; } }
+.workspace-ui .app-toast-region { position: fixed; z-index: 40; inset: auto 0 24px 0; display: grid; justify-items: center; pointer-events: none; }
+.workspace-ui .app-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: var(--app-surface-raised);
+  color: var(--app-text);
+  font-size: 13px;
+  font-weight: 550;
+  box-shadow: var(--app-overlay);
+  animation: app-toast-in 240ms var(--mac-ease) both;
+}
+.workspace-ui .app-toast svg { color: var(--app-success); }
+@keyframes app-toast-in { from { opacity: 0; transform: translateY(8px); } }
+.app-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Legacy inline states inside department panels read as quiet state lines, not body copy. */
+.workspace-ui :is(.staff-card, .family-panel, .ws-panel, .tr-panel, .app-section-body) > p[role="status"] { margin: 10px 0 0; color: var(--app-muted); font-size: 13px; }
+.workspace-ui :is(.staff-card, .family-panel, .ws-panel, .tr-panel, .app-section-body) > p[role="alert"] {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--app-control-radius);
+  background: color-mix(in srgb, var(--app-warning) 9%, var(--app-surface));
+  color: var(--app-text);
+  font-size: 13px;
+}
+
+/* Data tables: hairline rows, quiet header, tabular figures. */
+.workspace-ui .app-content table { font-variant-numeric: tabular-nums; }
+.workspace-ui .app-content table thead th { background: transparent; color: var(--app-muted); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; border-bottom: 1px solid var(--app-line); }
+.workspace-ui .app-content table tbody tr:hover { background: var(--mac-hover); }
+
+/* Toolbar / filter row above lists and tables. */
+.workspace-ui .app-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 12px; }
+.workspace-ui .app-toolbar > .app-toolbar-spacer { flex: 1; }
+
+@media (width < 768px) {
+  .workspace-ui .app-summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .workspace-ui .app-summary-strip > div { padding: 13px 14px 14px; }
+  .workspace-ui .app-strip-link { margin: -13px -14px -14px; padding: 13px 14px 14px; }
+  .workspace-ui .app-summary-strip dd { font-size: 23px; }
+  .workspace-ui .app-page-header { align-items: flex-start; margin-block-end: 18px; }
+  .workspace-ui .app-inset-row { min-height: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-spinner i, .workspace-ui .app-skeleton i, .workspace-ui .app-toast { animation: none; }
+  .app-spinner i { opacity: .6; }
+  .workspace-ui .app-loading { transition: none; }
+}
+
+/* Phones: two columns; a lone last cell spans the row, and text values (not numbers) use a calmer size. */
+@media (max-width: 767.98px) {
+  .workspace-ui .app-summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .workspace-ui .app-summary-strip > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .workspace-ui .app-summary-strip > div { padding: 14px 16px 15px; }
+  .workspace-ui .app-summary-strip dd { font-size: 24px; }
+}
+.workspace-ui .app-summary-strip dd[data-text="true"] { font-size: 19px; letter-spacing: -.015em; }

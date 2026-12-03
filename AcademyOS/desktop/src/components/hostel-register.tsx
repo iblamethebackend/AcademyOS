@@ -16,6 +16,7 @@ import {Metrics} from './ui/workspace-data';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 import './hostel-register.css';
+import {AppLoading} from './ui/workspace-data';
 
 const endpoint='/api/staff/hostel';
 type Editor=
@@ -223,7 +224,7 @@ function HostelEditor({workspaceId,editor,campuses,onClose,onSaved}:{
           <Field label="Find student by name or admission number" hint="Enter at least two characters.">
             <input type="search" autoComplete="off" maxLength={100} value={query} onChange={event=>setQuery(event.target.value)}/>
           </Field>
-          {students.loading && <p role="status">Searching students…</p>}
+          {students.loading && <AppLoading label="Searching students…"/>}
           {students.error && <p className="error" role="alert">{students.error}{' '}
             <button type="button" className="text-button" onClick={students.reload}>Retry</button>
           </p>}

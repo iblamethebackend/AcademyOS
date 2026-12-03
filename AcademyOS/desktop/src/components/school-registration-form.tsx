@@ -23,8 +23,10 @@ const backLabels=['','owner details','email preview','school details'];
 
 function RegistrationProgress({step,onSchool}: {step:number;onSchool:()=>void}){
  return <div className="registration-progress">
+  <p className="registration-progress-title" aria-hidden="true">School setup</p>
   <MacStepper steps={steps} current={step} label="School registration progress"
    renderLabel={(label,index)=>step===3&&index===2?<button type="button" onClick={onSchool}>{label}</button>:label}/>
+  <p className="registration-progress-note">Want a walkthrough first? <Link href="/book-a-demo">Book a demo</Link></p>
  </div>;
 }
 

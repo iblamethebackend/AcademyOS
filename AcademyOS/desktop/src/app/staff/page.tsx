@@ -68,8 +68,26 @@ import {AlumniOutreach} from '@/components/alumni-outreach';
 import {alumniRole} from '@/lib/alumni-outreach';
 import {UniformBookStore} from '@/components/uniform-book-store';
 import {uniformBookStoreRole} from '@/lib/uniform-book-store';
+import {AppEmpty,AppSection} from '@/components/ui/workspace-data';
 import './staff.css';
+import './department.css';
 export const metadata={title:'Your school dashboard · AcademyOS'};
+// Each department opens on its own name and purpose rather than a generic "Staff overview".
+const departmentHeadings:Record<string,{title:string;description:string}>={
+ 'Front office':{title:'Front office',description:'Visitors on site, authorised pickup, substitutions and the mail register.'},
+ Admissions:{title:'Admissions',description:'Move enquiries through the pipeline and keep the student register complete.'},
+ Finance:{title:'Finance',description:'The fee ledger, collections and store purchase approvals.'},
+ Library:{title:'Library',description:'The circulation desk, catalogue and library clearance.'},
+ 'Science Labs':{title:'Science labs',description:'Lab bookings, practical sessions and stock across your campuses.'},
+ [performingArtsRole]:{title:'Performing arts',description:'Rehearsals, performances, ensembles and the instrument and costume store.'},
+ [sportsRole]:{title:'Sports & PE',description:'Teams and fixtures, venue bookings, fitness tests, awards and house points.'},
+ [facilitiesRole]:{title:'Facilities & stores',description:'Work orders, safety audits, room bookings, stores and assets.'},
+ [transportRole]:{title:'Transport',description:'Vehicles, drivers, routes and trips across your campuses.'},
+ [hrRole]:{title:'People & HR',description:'The staff register, recruitment, leave, attendance and payroll.'},
+ Examinations:{title:'Examinations',description:'Datesheets and report cards for this session.'},
+ Principal:{title:'Principal',description:'Approvals, campus activity and staff across your school.'},
+ Communications:{title:'Communications',description:'Department notices and the school calendar.'},
+};
 export default async function Page(){
  const client=await serverSupabase(),{data:{user}}=await client.auth.getUser();if(!user)redirect('/login?next=/staff');
  const {workspaceId,role}=await selectedStaffWorkspace();
@@ -100,16 +118,20 @@ export default async function Page(){
  const alumni=account.member.role===alumniRole;
  const uniformBookStore=account.member.role===uniformBookStoreRole;
  const reports=account.member.role==='Examinations'?'exams':account.member.role==='Principal'?'principal':null;
+ const heading=departmentHeadings[account.member.role]??{title:account.department&&account.department!=='Not assigned'?account.department:'Staff overview',description:account.member.role};
  const certificates=office?'office':finance?'finance':library?'library':account.member.role==='Principal'?'principal':null;
+ const ownPanels=office||admissions||finance||library||labs||arts||sports||facilities||transport||principal||medical||counsellor||safeguardingLead||it||hostel||canteen||alumni||uniformBookStore||account.member.role===hrRole||!!reports||!!certificates||account.hasCustomDepartment;
  return <StaffWorkspaceFrame workspaceId={account.workspaceId} school={account.school} session={account.academicYear} name={account.member.name} role={account.member.role} anchors={[
-  {id:'department-notices',label:'Department notices',href:'#department-notices',icon:'file'},
-  {id:'school-calendar',label:'School calendar',href:'#school-calendar',icon:'calendar'},
   ...(reports==='exams'?[{id:'exam-datesheets',label:'Exam datesheets',href:'#exam-datesheets',icon:'calendar'}]:[]),
   ...(principal?[{id:'approvals',label:'Approvals inbox',href:'#approvals-inbox',icon:'check'},
     {id:'transport-incidents',label:'Transport incidents',href:'#transport-incident-inbox',icon:'shield'},
     {id:'medical-room-summary',label:'Medical Room activity',href:'#medical-room-summary',icon:'shield'},
     {id:'counselling-trends',label:'Counselling trends',href:'#counselling-leadership-trends',icon:'chat'},
     {id:'admissions-conversion',label:'Admissions conversion',href:'#admissions-conversion',icon:'chart'}]:[]),
+  ...(office?[{id:'visitors',label:'Visitor log',href:'#staff-visitors',icon:'people'},
+    {id:'authorised-pickup',label:'Authorised pickup',href:'#staff-authorised-pickup',icon:'people'},
+    {id:'substitutions',label:'Substitutions',href:'#period-substitutions',icon:'calendar'},
+    {id:'mail-register',label:'Inward and dispatch',href:'#staff-mail-register',icon:'file'}]:[]),
   ...(office||principal?[{id:'announcement-approvals',label:office?'Announcement requests':'Announcement approvals',href:'#announcement-approvals',icon:'file'}]:[]),
   ...(account.hasCustomDepartment?[{id:'custom-department',label:'Department tools',href:'#custom-department',icon:'file'}]:[]),
   ...(alumni?[{id:'alumni-upcoming',label:'Upcoming events',href:'#alumni-upcoming',icon:'calendar'},
@@ -136,14 +158,14 @@ export default async function Page(){
     {id:'medical-camps',label:'Vaccination & health camps',href:'#medical-camps',icon:'calendar'},
     {id:'medical-health-profiles',label:'Health profiles & care alerts',href:'#medical-health-profiles',icon:'file'},
     {id:'medical-medicine-stock',label:'Medicine stock',href:'#medical-medicine-stock',icon:'grid'}]:[]),
-  ...((finance||facilities||principal)?[{id:'purchases',label:'Store purchases',href:'#store-purchases',icon:'coins'}]:[]),
   ...(finance?[{id:'fees',label:'Fee ledger',href:'#staff-fees',icon:'coins'}]:[]),
+  ...((finance||facilities||principal)?[{id:'purchases',label:'Store purchases',href:'#store-purchases',icon:'coins'}]:[]),
   ...(library?[{id:'library',label:'Library circulation',href:'#library-circulation',icon:'book'}]:[]),
   ...(labs?[{id:'science-labs',label:'Science labs',href:'#science-labs',icon:'flask'}]:[]),
-  ...(arts?[{id:'performing-arts',label:'Performing Arts assets',href:'#performing-arts-assets',icon:'palette'},
-    {id:'performing-arts-rehearsals',label:'Rehearsal schedule',href:'#performing-arts-rehearsals',icon:'calendar'},
+  ...(arts?[{id:'performing-arts-rehearsals',label:'Rehearsal schedule',href:'#performing-arts-rehearsals',icon:'calendar'},
+    {id:'performing-arts-performances',label:'Performances',href:'#performing-arts-performances',icon:'calendar'},
     {id:'performing-arts-ensembles',label:'Ensembles',href:'#performing-arts-ensembles',icon:'people'},
-    {id:'performing-arts-performances',label:'Performances',href:'#performing-arts-performances',icon:'calendar'}]:[]),
+    {id:'performing-arts',label:'Performing Arts assets',href:'#performing-arts-assets',icon:'palette'}]:[]),
   ...(sports?[{id:'sports',label:'Teams & fixtures',href:'#sports-pe',icon:'cap'},
     {id:'sports-bookings',label:'Venue bookings',href:'#sports-bookings',icon:'calendar'},
     {id:'sports-fitness',label:'Fitness tests',href:'#sports-fitness',icon:'chart'},
@@ -162,84 +184,86 @@ export default async function Page(){
     {id:'hr-leave',label:'Staff leave',href:'#hr-leave',icon:'calendar'}]:[]),
   ...(principal?[{id:'leave-approvals',label:'Leave approvals',href:'#leave-approvals',icon:'check'}]:[]),
   ...(principal||account.member.role===hrRole?[{id:'staff-attendance',label:'Staff attendance',href:'#staff-attendance',icon:'calendar'}]:[]),
-  {id:'staff-leave',label:'My leave',href:'#staff-leave',icon:'calendar'},
-  {id:'staff-payslips',label:'My payslips',href:'#staff-payslips',icon:'file'},
   ...(facilities?[{id:'facilities-orders',label:'Maintenance work orders',href:'#facilities-orders',icon:'building'},
     {id:'facilities-safety',label:'Safety audits',href:'#facilities-safety',icon:'shield'},
     {id:'facilities-bookings',label:'Hall and room bookings',href:'#facilities-bookings',icon:'calendar'},
     {id:'facilities-stores',label:'Stores stock ledger',href:'#facilities-stores',icon:'grid'},
     {id:'facilities-assets',label:'Asset register & service',href:'#facilities-assets',icon:'grid'}]:[]),
-  ...(certificates?[{id:'certificates',label:'Certificates',href:'#staff-certificates',icon:'file'}]:[]),
-  ...(reports?[{id:'report-cards',label:reports==='exams'?'Report cards':'Campus report cards',href:'#staff-report-cards',icon:'chart'}]:[]),
   ...(admissions?[{id:'admissions',label:'Admissions',href:'#staff-admissions',icon:'addperson'},
     {id:'student-master-register',label:'Student Master Register',href:'#student-master-register',icon:'people'}]:[]),
-  ...(office?[{id:'visitors',label:'Visitor log',href:'#staff-visitors',icon:'people'},
-    {id:'mail-register',label:'Inward and dispatch',href:'#staff-mail-register',icon:'file'},
-    {id:'authorised-pickup',label:'Authorised pickup',href:'#staff-authorised-pickup',icon:'people'},
-    {id:'substitutions',label:'Substitutions',href:'#period-substitutions',icon:'calendar'}]:[]),
+  ...(reports?[{id:'report-cards',label:reports==='exams'?'Report cards':'Campus report cards',href:'#staff-report-cards',icon:'chart'}]:[]),
+  ...(certificates?[{id:'certificates',label:'Certificates',href:'#staff-certificates',icon:'file'}]:[]),
+  {id:'department-notices',label:'Department notices',href:'#department-notices',icon:'file'},
+  {id:'school-calendar',label:'School calendar',href:'#school-calendar',icon:'calendar'},
+  {id:'staff-leave',label:'My leave',href:'#staff-leave',icon:'calendar'},
+  {id:'staff-payslips',label:'My payslips',href:'#staff-payslips',icon:'file'},
   {id:'work',label:'Assigned work',href:'#assigned-work',icon:'file'},
   {id:'directory',label:'School directory',href:'#school-directory',icon:'people'},
- ]}>{alumni?<AlumniOutreach key={account.workspaceId} workspaceId={account.workspaceId}/>:uniformBookStore?<UniformBookStore key={account.workspaceId} workspaceId={account.workspaceId}/>:canteen?<Canteen key={account.workspaceId} workspaceId={account.workspaceId}/>:hostel?<HostelBoard key={account.workspaceId} workspaceId={account.workspaceId}/>:it?<SchoolIt key={account.workspaceId} workspaceId={account.workspaceId}/>:medical?<MedicalRoom key={account.workspaceId} workspaceId={account.workspaceId}/>:counsellor?<CounsellingDashboard key={account.workspaceId} workspaceId={account.workspaceId}/>:safeguardingLead?<CounsellingSafeguarding key={account.workspaceId} workspaceId={account.workspaceId} audience="lead"/>:<WorkspaceSummary context={account.school+' · '+account.academicYear} title="Staff overview" description={account.member.role+' · '+account.department} action={<a className="button" href="#assigned-work">View assigned work</a>} stats={[
+ ]}>{alumni?<AlumniOutreach key={account.workspaceId} workspaceId={account.workspaceId}/>:uniformBookStore?<UniformBookStore key={account.workspaceId} workspaceId={account.workspaceId}/>:canteen?<Canteen key={account.workspaceId} workspaceId={account.workspaceId}/>:hostel?<HostelBoard key={account.workspaceId} workspaceId={account.workspaceId}/>:it?<SchoolIt key={account.workspaceId} workspaceId={account.workspaceId}/>:medical?<MedicalRoom key={account.workspaceId} workspaceId={account.workspaceId}/>:counsellor?<CounsellingDashboard key={account.workspaceId} workspaceId={account.workspaceId}/>:safeguardingLead?<CounsellingSafeguarding key={account.workspaceId} workspaceId={account.workspaceId} audience="lead"/>:<WorkspaceSummary context={account.school+' · '+account.academicYear} title={heading.title} description={heading.description} action={<a className="button" href="#assigned-work">View assigned work</a>} stats={[
  {label:'Assigned campuses',value:account.campuses.length,note:account.campuses.map(c=>c.name).join(', ')||'No campus assigned'},
  {label:'Assigned classes',value:account.classes.length,note:account.department},
  {label:'Open tasks',value:account.tasks.filter(t=>t.status!=='Completed').length,note:'Work awaiting completion'},
  ]}/>}
   {reports==='exams'&&<ExamDatesheets key={account.workspaceId} workspaceId={account.workspaceId}/>}
-  <DepartmentNoticeInbox key={'notices-'+account.workspaceId} workspaceId={account.workspaceId}/>
-  <SchoolCalendar key={'calendar-'+account.workspaceId} workspaceId={account.workspaceId}/>
   {account.hasCustomDepartment&&<CustomDepartmentWorkspace key={account.workspaceId} workspaceId={account.workspaceId}/>}
   {principal&&<><MedicalRoomSummary workspaceId={account.workspaceId} audience="principal"/><CounsellingLeadershipTrends workspaceId={account.workspaceId} audience="principal"/><TransportIncidentAlerts workspaceId={account.workspaceId} audience="principal"/><TransportIncidentInbox workspaceId={account.workspaceId} audience="principal"/><ApprovalsInbox workspaceId={account.workspaceId} view="principal"/><StorePurchases workspaceId={account.workspaceId} view="principal"/></>}
   {principal&&<AdmissionsConversion key={account.workspaceId} workspaceId={account.workspaceId} audience="principal"/>}
-  {(office||principal)&&<FamilyNoticeApprovalPanel workspaceId={account.workspaceId} view={office?'office':'principal'}/>}
   {office&&<OfficeVisitorLog key={'visitors-'+account.workspaceId} workspaceId={account.workspaceId}/>}
+  {office&&<div className="dept-columns">
+    <FrontOfficeAuthorisedPickup key={'pickup-'+account.workspaceId} workspaceId={account.workspaceId}/>
+    <PeriodSubstitutions workspaceId={account.workspaceId}/>
+  </div>}
   {office&&<FrontOfficeMailRegister key={'mail-'+account.workspaceId} workspaceId={account.workspaceId}/>}
-  {office&&<FrontOfficeAuthorisedPickup key={'pickup-'+account.workspaceId} workspaceId={account.workspaceId}/>}
+  {(office||principal)&&<FamilyNoticeApprovalPanel workspaceId={account.workspaceId} view={office?'office':'principal'}/>}
   {admissions&&<><AdmissionsBoard workspaceId={account.workspaceId}/>
     <StudentMasterRegister key={account.workspaceId} workspaceId={account.workspaceId} campuses={account.campuses}/></>}
   {finance&&<><FinanceLedger workspaceId={account.workspaceId}/><StorePurchases workspaceId={account.workspaceId} view="finance"/></>}
   {library&&<LibraryCirculation workspaceId={account.workspaceId}/>}
   {labs&&<ScienceLabs key={account.workspaceId} workspaceId={account.workspaceId}/>}
   {arts&&<div className="app-data-stack" key={account.workspaceId}>
-   <DepartmentAssets workspaceId={account.workspaceId}/>
    <PerformingArtsRehearsals workspaceId={account.workspaceId}/>
-   <PerformingArtsEnsembles workspaceId={account.workspaceId}/>
    <PerformingArtsPerformances workspaceId={account.workspaceId}/>
+   <div className="dept-grid"><PerformingArtsEnsembles workspaceId={account.workspaceId}/>
+   <DepartmentAssets workspaceId={account.workspaceId}/></div>
   </div>}
   {sports&&<div className="app-data-stack" key={account.workspaceId}>
    <SportsBoard workspaceId={account.workspaceId}/>
    <SportsBookings workspaceId={account.workspaceId}/>
    <SportsFitness workspaceId={account.workspaceId}/>
-   <SportsAwards workspaceId={account.workspaceId}/>
-   <HousePointsPanel workspaceId={account.workspaceId} view="ledger"/>
+   <div className="dept-grid"><SportsAwards workspaceId={account.workspaceId}/>
+   <HousePointsPanel workspaceId={account.workspaceId} view="ledger"/></div>
    <DepartmentAssets workspaceId={account.workspaceId} department="sports"/>
   </div>}
   {transport&&<TransportRegister key={account.workspaceId} workspaceId={account.workspaceId}/>}
   {account.member.role===hrRole&&<><HrRegister key={account.workspaceId} workspaceId={account.workspaceId}/>
-    <HrRecruitmentAndOnboarding key={account.workspaceId+'-recruitment'} workspaceId={account.workspaceId}/>
+    <div className="dept-grid"><HrRecruitmentAndOnboarding key={account.workspaceId+'-recruitment'} workspaceId={account.workspaceId}/></div>
     <StaffLeave key={account.workspaceId+'-hr'} workspaceId={account.workspaceId} view="hr_history"/>
     <HrPayroll key={account.workspaceId+'-payroll'} workspaceId={account.workspaceId}/></>}
   {principal&&<StaffLeave key={account.workspaceId+'-review'} workspaceId={account.workspaceId} view="principal"/>}
   {(principal||account.member.role===hrRole)&&<StaffAttendance key={account.workspaceId+account.member.role}
     workspaceId={account.workspaceId} view={principal?'principal':'hr'}/>}
-  <StaffLeave key={account.workspaceId+'-leave'} workspaceId={account.workspaceId}/>
-  <StaffPayslips key={account.workspaceId+'-payslips'} workspaceId={account.workspaceId}/>
   {facilities&&<div className="app-data-stack" key={account.workspaceId}>
     <FacilitiesOrders workspaceId={account.workspaceId} view="facilities"/>
     <FacilitiesSafetyAudits workspaceId={account.workspaceId}/>
     <SportsBookings workspaceId={account.workspaceId} facilities/>
-    <FacilitiesAssets workspaceId={account.workspaceId}/><FacilitiesStores workspaceId={account.workspaceId}/><StorePurchases workspaceId={account.workspaceId} view="facilities"/>
+    <FacilitiesStores workspaceId={account.workspaceId}/><FacilitiesAssets workspaceId={account.workspaceId}/><StorePurchases workspaceId={account.workspaceId} view="facilities"/>
   </div>}
-  {certificates&&<StaffCertificates workspaceId={account.workspaceId} view={certificates}/>}
   {reports&&<StaffReportCards workspaceId={account.workspaceId} view={reports}/>}
-  {office&&<PeriodSubstitutions workspaceId={account.workspaceId}/>}
+  {certificates&&<StaffCertificates workspaceId={account.workspaceId} view={certificates}/>}
+  {ownPanels&&<header className="dept-band"><h2>Around school</h2></header>}
+  <DepartmentNoticeInbox key={'notices-'+account.workspaceId} workspaceId={account.workspaceId}/>
+  <SchoolCalendar key={'calendar-'+account.workspaceId} workspaceId={account.workspaceId}/>
+  <header className="dept-band"><h2>Your leave, pay and tasks</h2></header>
+  <StaffLeave key={account.workspaceId+'-leave'} workspaceId={account.workspaceId}/>
+  <StaffPayslips key={account.workspaceId+'-payslips'} workspaceId={account.workspaceId}/>
   <div className="staff-overview-columns">
-   <section className="staff-card staff-tasks" id="assigned-work">
-    <h2>Your assigned work</h2>
+   <AppSection id="assigned-work" className="staff-tasks" title="Your assigned work"
+    description={account.tasks.length ? `${account.tasks.filter(t=>t.status!=='Completed').length} open of ${account.tasks.length}` : undefined}>
     {account.tasks.length ? account.tasks.map(task => <article key={task.id}>
      <div><h3>{task.title}</h3>{task.description && <p>{task.description}</p>}<small>Due {task.dueDate}</small></div>
      <span data-task-status={task.status}>{task.status}</span>
-    </article>) : <p>No tasks assigned yet. Work from your school will appear here.</p>}
-   </section>
+    </article>) : <AppEmpty compact title="No tasks assigned yet">Work from your school will appear here.</AppEmpty>}
+   </AppSection>
    <aside id="school-directory" aria-label="School directory"><SchoolDirectory school={account.slug}/></aside>
   </div>
  </StaffWorkspaceFrame>;

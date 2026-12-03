@@ -9,6 +9,7 @@ import {
 import {CounsellingError,CounsellingPages,counsellingUrl,saveCounselling} from './counselling-controls';
 import {Modal} from './ui';
 import {useAcademicResource} from './use-academic-resource';
+import {AppLoading} from './ui/workspace-data';
 
 const reference = (id:string) => id.slice(-8).toUpperCase();
 const sentAt = (iso:string) => new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(iso));
@@ -105,7 +106,7 @@ function EscalationForm({workspaceId,id,onSent}:{workspaceId:string;id:string;on
 
   return <form className="counselling-form" onSubmit={submit} autoComplete="off" data-ph-no-capture data-ph-no-record>
     <CounsellingError error={cases.error} retry={cases.reload}/>
-    {cases.loading&&<p role="status">Loading your caseload…</p>}
+    {cases.loading&&<AppLoading label="Loading your caseload…"/>}
     {cases.data?.records.length===0&&<p>No students are assigned on this page.</p>}
     <fieldset disabled={busy||!cases.data?.records.length}>
       <div className="counselling-field">
@@ -156,7 +157,7 @@ function CounsellorEscalation({workspaceId,id}:{workspaceId:string;id:string}) {
   const resource = useAcademicResource<SafeguardingDetails>(counsellingUrl(endpoint,workspaceId,{audience:'counsellor',view:'detail',id}));
   return <div className="counselling-workspace" data-ph-no-capture data-ph-no-record>
     <CounsellingError error={resource.error} retry={resource.reload}/>
-    {resource.loading&&<p role="status">Opening the private escalation…</p>}
+    {resource.loading&&<AppLoading label="Opening the private escalation…"/>}
     {resource.data&&<EscalationDetails record={resource.data}/>}
   </div>;
 }

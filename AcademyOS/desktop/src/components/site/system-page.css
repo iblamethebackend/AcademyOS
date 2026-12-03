@@ -1,0 +1,18 @@
+/* 404 and error screens (see SystemPage). */
+.sys-page { display: flex; flex-direction: column; font-family: var(--mac-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", system-ui, sans-serif); --mac-font-display: var(--mac-font); }
+.sys-page::before { position: absolute; inset: 0 0 auto; z-index: -1; height: 420px; content: ''; background: linear-gradient(180deg, color-mix(in srgb, var(--mh-accent) 10%, var(--mh-bg)), var(--mh-bg)); pointer-events: none; }
+.sys-bar { display: flex; align-items: center; height: 72px; }
+.sys-main { display: grid; justify-items: start; align-content: center; flex: 1; max-width: 760px; padding-block: clamp(32px, 8vh, 96px); }
+.sys-code { margin-bottom: 14px; color: var(--mh-accent-text); font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.sys-main .mh-actions { margin-top: 28px; }
+.sys-main .mh-btn svg { transform: none; }
+.sys-links { width: 100%; margin-top: clamp(40px, 6vw, 64px); }
+.sys-links h2 { margin: 0 0 12px 4px; color: var(--mh-muted); font-size: 14px; font-weight: 600; }
+.sys-links .mh-group-row { min-height: 60px; }
+.sys-links strong { display: block; font-size: 15.5px; font-weight: 650; }
+.sys-links small { display: block; color: var(--mh-muted); font-size: 14px; }
+.sys-links svg { flex: none; color: var(--mh-faint); }
+@media (max-width: 560px) { .sys-main .mh-actions { flex-direction: column; align-items: stretch; width: 100%; } }
+/* Beat the legacy global `main {}` rule: centred 760px reading column with the page gutter. */
+.sys-page .sys-main { width: min(100% - var(--mh-gutter, 24px) * 2, 760px); max-width: none; margin-inline: auto; padding-inline: 0; }
+.sys-page .sys-bar { width: min(100% - var(--mh-gutter, 24px) * 2, 760px); margin-inline: auto; }

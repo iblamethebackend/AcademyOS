@@ -1,5 +1,6 @@
 'use client';
 
+import { AppLoading } from './ui/workspace-data';
 import {useEffect,useRef,useState,type FormEvent,type RefObject} from 'react';
 import type {AlumniEvent,AlumniPerson,AlumniSnapshot,AlumniView} from '@/lib/alumni-outreach';
 import {AlumniMentoring} from './alumni-mentoring';
@@ -83,7 +84,7 @@ export function AlumniOutreach({workspaceId}:{workspaceId:string}) {
         {label:'Alumni in directory',value:data?.counts.alumni??'—',note:''},
         {label:'Upcoming events',value:data?.counts.upcoming??'—',note:''},
       ]}/>
-    {loading&&!data&&<p role="status" className="arts-assets-message">Loading Alumni & Outreach…</p>}
+    {loading&&!data&&<AppLoading label="Loading Alumni &amp; Outreach…"/>}
     {error&&<div role="alert" className="arts-assets-message">
       <p>{error}</p>
       <button type="button" className="text-button" onClick={reload}>Retry</button>

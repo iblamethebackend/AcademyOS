@@ -6,6 +6,7 @@ import {guardianParentSummariesEndpoint as endpoint,type ParentSummary,type Pare
 import {CounsellingError,CounsellingPages} from './counselling-controls';
 import {Modal} from './ui';
 import {useAcademicResource} from './use-academic-resource';
+import {AppLoading} from './ui/workspace-data';
 
 export function GuardianCounsellingSummaries({link}:{link:string}) {
   const [page,setPage] = useState(0);
@@ -16,7 +17,7 @@ export function GuardianCounsellingSummaries({link}:{link:string}) {
     aria-labelledby="family-counselling-summaries-title" data-ph-no-capture data-ph-no-record>
     <h2 id="family-counselling-summaries-title" className="counselling-header">Counselling summaries</h2>
     <CounsellingError error={resource.error} retry={resource.reload}/>
-    {resource.loading&&<p role="status">Loading shared summaries…</p>}
+    {resource.loading&&<AppLoading label="Loading shared summaries…"/>}
     {resource.data?.records.length===0&&<p className="counselling-message">No summaries have been shared with you for this child.</p>}
     {!!resource.data?.records.length&&<ul className="counselling-rows" aria-label="Summaries shared with you">
       {resource.data.records.map(item=><li className="counselling-row" key={item.id}>
@@ -38,7 +39,7 @@ function GuardianSummaryDetail({link,id}:{link:string;id:string}) {
   const detail = useAcademicResource<ParentSummaryDetail>(endpoint+'?'+new URLSearchParams({link,id}));
   return <div className="counselling-workspace" data-ph-no-capture data-ph-no-record>
     <CounsellingError error={detail.error} retry={detail.reload}/>
-    {detail.loading&&<p role="status">Opening your summary…</p>}
+    {detail.loading&&<AppLoading label="Opening your summary…"/>}
     {detail.data&&<div><h3 className="counselling-header">{detail.data.title}</h3>
       <p className="counselling-note">{detail.data.body}</p></div>}
   </div>;

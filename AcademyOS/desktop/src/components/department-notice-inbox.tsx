@@ -6,6 +6,7 @@ import {NoticeItem} from './family-notice-item';
 import {NoticeArchivePagination} from './notice-archive-pagination';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './family-portal.css';
+import {AppEmpty,AppError,AppLoading,AppSection} from './ui/workspace-data';
 
 const endpoint='/api/staff/department-notices';
 
@@ -16,15 +17,11 @@ export function DepartmentNoticeInbox({workspaceId}:{workspaceId:string}) {
     endpoint+'?'+new URLSearchParams({workspaceId,page:String(page)}),
   );
   const data=resource.data;
-  return <section className="staff-card family-admin" id="department-notices" aria-labelledby="department-notices-title">
-    <div className="family-admin-actions family-notices-heading">
-      <h2 id="department-notices-title">Department notices</h2>
-      <button className="button" type="button" disabled={resource.loading} onClick={resource.reload}>Refresh</button>
-    </div>
-    {resource.loading&&<p role="status">Loading department notices…</p>}
-    {resource.error&&<p role="alert" className="error">{resource.error}{' '}
-      <button className="text-button" type="button" onClick={resource.reload}>Retry</button>
-    </p>}
+  return <AppSection className="family-admin" id="department-notices" title="Department notices"
+    description="Notices sent to your department. Open one to mark it read or acknowledge it."
+    actions={<button className="button" type="button" disabled={resource.loading} onClick={resource.reload}>Refresh</button>}>
+    {resource.loading&&<AppLoading label="Loading department notices…"/>}
+    {resource.error&&<AppError message={resource.error} onRetry={resource.reload}/>}
     {data&&(data.notices.length?<ul className="family-list">{data.notices.map(notice=>{
       const receipt=receipts[notice.id];
       return <NoticeItem key={notice.id} notice={{
@@ -34,7 +31,7 @@ export function DepartmentNoticeInbox({workspaceId}:{workspaceId:string}) {
         method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(8000),
         body:JSON.stringify({workspaceId,id:notice.id,action}),
       })} onReceipt={value=>setReceipts(previous=>({...previous,[notice.id]:value}))}/>;
-    })}</ul>:<p>{page>0?'No notices on this page.':'No department notices have been sent to you.'}</p>)}
+    })}</ul>:<AppEmpty compact title={page>0?'Nothing on this page':'Inbox is empty'}>{page>0?'No notices on this page.':'No department notices have been sent to you.'}</AppEmpty>)}
     <NoticeArchivePagination page={page} hasMore={data?.hasMore} loading={resource.loading} onPageChange={setPage}/>
-  </section>;
+  </AppSection>;
 }

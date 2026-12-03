@@ -20,9 +20,9 @@
   justify-self: center;
 }
 .staff-payslip-list details[open] summary::after { transform: rotate(225deg); }
-.staff-payslip-list summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.staff-payslip-list summary:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 2px; }
 .staff-payslip-list summary span { display: grid; gap: 2px; overflow-wrap: anywhere; }
-.staff-payslip-list small { color: var(--muted); }
+.staff-payslip-list small { color: var(--app-muted); }
 .staff-payslip-net { text-align: right; font-variant-numeric: tabular-nums; }
 .staff-payslip-detail { padding: 4px 4px 16px; }
 .staff-payslip-detail p { margin: 4px 0; overflow-wrap: anywhere; }

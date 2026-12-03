@@ -13,6 +13,8 @@ import {CounsellingParentSummaries} from './counselling-parent-summaries';
 import {CounsellingCaseThemes} from './counselling-case-themes';
 import {Modal} from './ui';
 import {useAcademicResource} from './use-academic-resource';
+import {AppEmpty,AppLoading,SummaryStrip} from './ui/workspace-data';
+import {WorkspaceHeader} from './ui/application-shell';
 
 const endpoint = '/api/staff/counselling';
 type ExtraView = 'career'|'safeguarding'|'wellbeing'|'parent-summaries'|'case-themes';
@@ -33,6 +35,7 @@ export function CounsellingDashboard({workspaceId}:{workspaceId:string}) {
   const [editor,setEditor] = useState<string>();
   const [record,setRecord] = useState<RecordSelection>();
   const [message,setMessage] = useState('');
+  const [counts,setCounts] = useState<DashboardData<CounsellingSession|CounsellingReferral>['counts']>();
   const opener = useRef<HTMLButtonElement>(null);
   const standardView = view!=='career' && view!=='safeguarding' && view!=='wellbeing' && view!=='parent-summaries' && view!=='case-themes';
   const resource = useAcademicResource<DashboardData<CounsellingSession|CounsellingReferral>>(
@@ -47,23 +50,40 @@ export function CounsellingDashboard({workspaceId}:{workspaceId:string}) {
     resource.reload();
   }
 
-  return <section id="counselling" className="arts-assets counselling-workspace" aria-labelledby="counselling-title" data-ph-no-capture data-ph-no-record>
-    <header className="counselling-heading">
-      <div><h2 id="counselling-title">Counselling</h2>
-        <p>{data ? dateLabel(data.date)+' · Your caseload' : 'Your caseload'}</p></div>
-      {standardView&&<button type="button" className="button primary" disabled={!data} onClick={event=>{
+  if (data && data.counts!==counts) setCounts(data.counts);
+  const viewButton = (option: keyof typeof views) => <button key={option} type="button" className="button" aria-pressed={view===option}
+    onClick={()=>{setView(option);setPage(0);setMessage('')}}>{views[option]}</button>;
+
+  return <><div className="app-summary">
+    <WorkspaceHeader title="Counselling" description={(data?dateLabel(data.date)+' · ':'')+'Your caseload, teacher referrals and safeguarding concerns.'}
+      actions={standardView&&<button type="button" className="button primary" disabled={!data} onClick={event=>{
         opener.current=event.currentTarget;setMessage('');setEditor(crypto.randomUUID());
-      }}>Schedule a session</button>}
-    </header>
-    {data&&<dl className="counselling-counts">
-      <div><dt>Sessions today</dt><dd>{data.counts.today}</dd></div>
-      <div><dt>Pending follow-ups</dt><dd>{data.counts.followups}</dd></div>
-      <div><dt>New referrals</dt><dd>{data.counts.referrals}</dd></div>
-    </dl>}
+      }}>Schedule a session</button>}/>
+    <SummaryStrip label="Caseload today" entries={[
+      {label:'Sessions today',value:counts?counts.today:'—',note:'Private sessions on your calendar'},
+      {label:'Pending follow-ups',value:counts?counts.followups:'—',tone:counts?.followups?'warning':undefined,note:'Agreed after completed sessions'},
+      {label:'New referrals',value:counts?counts.referrals:'—',tone:counts?.referrals?'warning':undefined,note:'Waiting for your review'},
+    ]}/>
+  </div>
+  <section id="counselling" className="arts-assets counselling-workspace counselling-desk" aria-labelledby="counselling-title" data-ph-no-capture data-ph-no-record>
     <nav className="counselling-views" aria-label="Counselling views">
-      {(Object.keys(views) as (keyof typeof views)[]).map(option=><button key={option} type="button" className="button" aria-pressed={view===option}
-        onClick={()=>{setView(option);setPage(0);setMessage('')}}>{views[option]}</button>)}
+      <div role="group" aria-labelledby="counselling-group-caseload">
+        <h3 id="counselling-group-caseload">Caseload</h3>
+        {(['today','followups','referrals','upcoming','past'] as const).map(viewButton)}
+      </div>
+      <div role="group" aria-labelledby="counselling-group-care">
+        <h3 id="counselling-group-care">Safeguarding and care</h3>
+        {(['safeguarding','wellbeing','case-themes'] as const).map(viewButton)}
+      </div>
+      <div role="group" aria-labelledby="counselling-group-guidance">
+        <h3 id="counselling-group-guidance">Guidance</h3>
+        {(['career','parent-summaries'] as const).map(viewButton)}
+      </div>
     </nav>
+    <div className="counselling-pane">
+    <header className="counselling-heading">
+      <div><h2 id="counselling-title">{views[view]}</h2></div>
+    </header>
     {view==='career'&&<CounsellingCareerGuidance workspaceId={workspaceId}/>}
     {view==='safeguarding'&&<CounsellingSafeguarding workspaceId={workspaceId} audience="counsellor"/>}
     {view==='wellbeing'&&<CounsellingWellbeingTrends workspaceId={workspaceId}/>}
@@ -72,8 +92,8 @@ export function CounsellingDashboard({workspaceId}:{workspaceId:string}) {
     {standardView&&<>
     <CounsellingError error={resource.error} retry={resource.reload}/>
     {message&&<p role="status" className="counselling-message">{message}</p>}
-    {resource.loading&&<p role="status" className="counselling-message">Loading your caseload…</p>}
-    {data?.records.length===0&&<p className="counselling-message">{empty[view]}</p>}
+    {resource.loading&&<AppLoading label="Loading your caseload…"/>}
+    {data?.records.length===0&&<AppEmpty compact title={empty[view]}/>}
     {!!data?.records.length&&<ul className="counselling-rows" aria-label={views[view]}>
       {data.records.map(item=>{
         const session = 'sessionOn' in item;
@@ -105,7 +125,8 @@ export function CounsellingDashboard({workspaceId}:{workspaceId:string}) {
       <RecordDetails key={record.id} url={target} workspaceId={workspaceId} today={data.date} onSaved={changed}/>
     </Modal>}
     </>}
-  </section>;
+    </div>
+  </section></>;
 }
 
 function Schedule({workspaceId,id,today,onSaved}:{workspaceId:string;id:string;today:string;onSaved:()=>void}) {
@@ -134,7 +155,7 @@ function Schedule({workspaceId,id,today,onSaved}:{workspaceId:string;id:string;t
 
   return <form className="counselling-form" onSubmit={submit} data-ph-no-capture data-ph-no-record>
     <CounsellingError error={cases.error} retry={cases.reload}/>
-    {cases.loading&&<p role="status">Loading assigned students…</p>}
+    {cases.loading&&<AppLoading label="Loading assigned students…"/>}
     {cases.data?.records.length===0&&<p>No students are assigned. A teacher referral can start a new case.</p>}
     <fieldset disabled={busy||!cases.data?.records.length}>
       <div className="counselling-field"><label htmlFor={studentFieldId}>Student</label><select id={studentFieldId} value={studentId} onChange={event=>setStudent(event.target.value)} required>
@@ -183,7 +204,7 @@ function RecordDetails({url,workspaceId,today,onSaved}:{url:string;workspaceId:s
 
   return <div className="counselling-workspace" data-ph-no-capture data-ph-no-record>
     <CounsellingError error={resource.error} retry={resource.reload}/>
-    {resource.loading&&<p role="status">Opening the private record…</p>}
+    {resource.loading&&<AppLoading label="Opening the private record…"/>}
     {data&&<><div><h3 className="counselling-header">{data.studentName}</h3><p>{statusLabels[data.status]}</p></div>
       <CounsellingError error={error}/>
       {'sessionOn' in data ? <div className="counselling-form">

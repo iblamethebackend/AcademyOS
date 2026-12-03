@@ -9,6 +9,7 @@ import {
 import {CounsellingError,CounsellingPages,counsellingUrl,saveCounselling} from './counselling-controls';
 import {Modal} from './ui';
 import {useAcademicResource} from './use-academic-resource';
+import {AppLoading} from './ui/workspace-data';
 
 const sentOn = (value:string) => new Intl.DateTimeFormat('en-IN',{dateStyle:'medium'}).format(new Date(value));
 
@@ -99,7 +100,7 @@ function ParentSummaryForm({workspaceId,id,onSaved}:{workspaceId:string;id:strin
   return <form className="counselling-form" onSubmit={share} autoComplete="off" data-ph-no-capture data-ph-no-record>
     <p className="counselling-message">Write only what the selected parents should see in Parent Home.</p>
     <CounsellingError error={cases.error} retry={cases.reload}/>
-    {cases.loading&&<p role="status">Loading your caseload…</p>}
+    {cases.loading&&<AppLoading label="Loading your caseload…"/>}
     {cases.data?.records.length===0&&<p>No students are assigned on this page.</p>}
     <fieldset disabled={busy||!cases.data?.records.length}>
       <div className="counselling-field">
@@ -114,7 +115,7 @@ function ParentSummaryForm({workspaceId,id,onSaved}:{workspaceId:string;id:strin
       <CounsellingPages page={page} hasMore={cases.data?.hasMore} disabled={busy||cases.loading}
         onChange={next=>{changeStudent('');setPage(next)}}/>
       <CounsellingError error={recipients.error} retry={recipients.reload}/>
-      {recipients.loading&&<p role="status">Loading linked parents…</p>}
+      {recipients.loading&&<AppLoading label="Loading linked parents…"/>}
       {recipients.data?.length===0&&<p>No active parent links for this student. Check with your school office.</p>}
       {!!recipients.data?.length&&<fieldset className="counselling-choice-group">
         <legend>Share with</legend>
@@ -160,7 +161,7 @@ function SummaryReview({workspaceId,id,onWithdrawn}:{workspaceId:string;id:strin
 
   return <div className="counselling-workspace" data-ph-no-capture data-ph-no-record>
     <CounsellingError error={detail.error} retry={detail.reload}/>
-    {detail.loading&&<p role="status">Opening the parent summary…</p>}
+    {detail.loading&&<AppLoading label="Opening the parent summary…"/>}
     {data&&<>
       <div><h3 className="counselling-header">{data.title}</h3>
         <p>{data.studentName} · {sentOn(data.publishedAt)}{data.withdrawn?' · Withdrawn':''}</p>

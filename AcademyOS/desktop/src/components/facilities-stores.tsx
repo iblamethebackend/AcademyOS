@@ -10,6 +10,7 @@ import './performing-arts-assets.css';
 import './facilities.css';
 
 import {PurchaseRequestButton} from './store-purchases';
+import {AppLoading,AppToast} from './ui/workspace-data';
 
 const endpoint='/api/staff/facilities/stores';
 const labels={register:'Add item',edit:'Edit item',receive:'Receive stock',issue:'Issue stock',count:'Record stock count'};
@@ -42,9 +43,9 @@ export function FacilitiesStores({workspaceId}:{workspaceId:string}) {
       {view==='stock'&&<select aria-label="Stock level" value={filter} onChange={e=>{setFilter(e.target.value);setPage(0)}}>
         <option value="all">All stock levels</option><option value="low">Below minimum</option><option value="out">Out of stock</option></select>}
       {item&&<button className="text-button" onClick={()=>{setItem('');setPage(0)}}>Show all items</button>}</div>
-    {message&&<p role="status">{message}</p>}
+    <AppToast message={message||undefined}/>
     <FacilitiesError error={resource.error} onRetry={resource.reload}/>
-    {resource.loading&&!data&&<p role="status">Loading stock…</p>}
+    {resource.loading&&!data&&<AppLoading label="Loading stock…"/>}
     {data&&<ul className="arts-assets-list">{data.records.map(record=><li className="arts-asset-row" key={record.id}>
       <div className="arts-asset-main"><h3>{record.name} <small>{record.code}</small></h3><p>{data.campuses.find(c=>c.id===record.campusId)?.name}</p>
         {'kind' in record?<><p>{storesMovementLabels[record.kind]} · {record.occurredOn} · {record.delta>0?'+':''}{record.delta} {record.unit}</p>
@@ -104,7 +105,7 @@ export function DirectorStores({workspaceId}:{workspaceId:string}) {
   return <section className="arts-assets" aria-labelledby="stores-summary-title"><header className="arts-assets-heading"><div>
     <h2 id="stores-summary-title">Stores by campus</h2><p>Item counts and stock shortages.</p></div></header>
     <FacilitiesError error={resource.error} onRetry={resource.reload}/>
-    {resource.loading&&<p role="status">Loading stock totals…</p>}
+    {resource.loading&&<AppLoading label="Loading stock totals…"/>}
     <ul className="arts-assets-list facilities-summary">{resource.data?.records.map(row=><li className="arts-asset-row" key={row.campusId}>
       <div className="arts-asset-main"><h3>{resource.data?.campuses.find(c=>c.id===row.campusId)?.name}</h3></div><dl>
         <div><dt>Items</dt><dd>{row.items}</dd></div><div><dt>Below minimum</dt><dd>{row.lowStock}</dd></div><div><dt>Out of stock</dt><dd>{row.outOfStock}</dd></div>

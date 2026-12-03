@@ -29,6 +29,7 @@ import {FamilyHealthProfile} from './medical-health-profile';
 import {StudentWellbeingCheckIn} from './student-wellbeing-check-in';
 import {GuardianCounsellingSummaries} from './guardian-counselling-summaries';
 import {FamilyPortalFrame} from './family-portal-frame';
+import {AppEmpty,AppError,AppLoading,SummaryStrip} from './ui/workspace-data';
 
 const endpoint = '/api/family';
 const homeworkStatus = {not_received:'Not received',received:'Received',graded:'Graded'};
@@ -53,10 +54,10 @@ export function FamilyPortal({account}:{account:{name:string;email:string}}) {
         </select>
       </label>}
     </div>
-    {access.loading && <p role="status">Checking your school access…</p>}
-    {access.error && <p role="alert" className="error">{access.error} <button className="text-button" type="button" onClick={access.reload}>Retry</button></p>}
+    {access.loading && <AppLoading label="Checking your school access…"/>}
+    {access.error && <AppError title="School access could not be checked" message={access.error} onRetry={access.reload}/>}
     {access.data && !current && !pending.length && <section className="family-panel">
-      <h2>No school access yet</h2><p>Ask your school office to link your verified email to the student record.</p>
+      <AppEmpty title="No school access yet">Ask your school office to link your verified email to the student record.</AppEmpty>
     </section>}
     {pending.length>0 && <section className="family-panel" aria-labelledby="family-invitations">
       <h2 id="family-invitations">School access to accept</h2>
@@ -114,8 +115,8 @@ function StudentDay({link,guardian,child,review}:{link:string;guardian:boolean;c
   const [calendarRefresh,setCalendarRefresh]=useState(0);
   const resource = useAcademicResource<FamilyDay>(endpoint+'?'+new URLSearchParams({link}));
   const day = resource.data;
-  if (resource.loading) return <p role="status">Loading this school day…</p>;
-  if (resource.error) return <p role="alert" className="error">{resource.error} <button className="text-button" type="button" onClick={resource.reload}>Retry</button></p>;
+  if (resource.loading) return <AppLoading variant="skeleton" rows={4} label="Loading this school day…"/>;
+  if (resource.error) return <AppError title="This school day could not load" message={resource.error} onRetry={resource.reload}/>;
   if (!day) return null;
   const attendance = day.attendance;
   return <>
@@ -124,19 +125,18 @@ function StudentDay({link,guardian,child,review}:{link:string;guardian:boolean;c
       setCampHistory({open:true,camp});
       requestAnimationFrame(()=>document.getElementById('family-camp-history-title')?.focus());
     }}/><FamilyTransportAlerts link={link}/></>}
-    {guardian && <StudentLeaveRequests link={link} child={child}/>}
-    {guardian && <ParentTeacherMessaging link={link}/>}
-    {guardian ? <GuardianCounsellingSummaries link={link}/> : <StudentWellbeingCheckIn link={link}/>}
+    <section className="family-today" id="family-attendance" aria-labelledby="family-attendance-title">
+      <h2 id="family-attendance-title" className="app-sr-only">Attendance</h2>
+      <SummaryStrip entries={[
+        {label:'Attendance today',value:attendance.today ?? 'Awaiting register'},
+        {label:'Attendance this month',value:ratio(attendance.monthOnSite,attendance.monthRecorded)},
+        ...(day.yearLabel?[{label:'Academic year',value:ratio(attendance.yearOnSite,attendance.yearRecorded),note:day.yearLabel}]:[]),
+        {label:'Periods today',value:day.periods.length,note:day.periods.length?`${day.periods[0].startsAt} to ${day.periods[day.periods.length-1].endsAt}`:'No periods scheduled'},
+        {label:'Homework',value:day.homework.length,note:'Current from your class'},
+      ]}/>
+      <p className="family-footnote">Attendance uses the latest finalized mark each day. Late counts as present and excused days are excluded from percentages.</p>
+    </section>
     <div className="family-day-grid">
-      <section className="family-panel" id="family-attendance" aria-labelledby="family-attendance-title">
-        <h2 id="family-attendance-title">Attendance</h2>
-        <dl className="family-stats">
-          <div><dt>Today</dt><dd>{attendance.today ?? 'Awaiting register'}</dd></div>
-          <div><dt>This month</dt><dd>{ratio(attendance.monthOnSite,attendance.monthRecorded)}</dd></div>
-          {day.yearLabel && <div><dt>Academic year</dt><dd>{ratio(attendance.yearOnSite,attendance.yearRecorded)}</dd></div>}
-        </dl>
-        <p>Based on the latest finalized mark each day. Late counts as present and excused days are excluded from percentages.</p>
-      </section>
       <section className="family-panel" id="family-timetable" aria-labelledby="family-timetable-title">
         <h2 id="family-timetable-title">Today’s timetable</h2>
         {day.periods.length ? <ul className="family-list">{day.periods.map(period=><li className="family-period" key={period.id}>
@@ -156,6 +156,9 @@ function StudentDay({link,guardian,child,review}:{link:string;guardian:boolean;c
       </section>
       <FamilySchoolNotices link={link} recent={day.notices}/>
     </div>
+    {guardian && <StudentLeaveRequests link={link} child={child}/>}
+    {guardian && <ParentTeacherMessaging link={link}/>}
+    {guardian ? <GuardianCounsellingSummaries link={link}/> : <StudentWellbeingCheckIn link={link}/>}
     {guardian&&<ParentTeacherMeetings link={link} onChanged={()=>setCalendarRefresh(value=>value+1)}/>}
     <SchoolCalendar link={link} refresh={calendarRefresh}/>
     {guardian&&<FamilyPermissionSlips link={link} child={child}/>}

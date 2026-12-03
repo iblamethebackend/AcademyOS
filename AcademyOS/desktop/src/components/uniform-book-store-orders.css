@@ -1,12 +1,3 @@
-.uniform-book-orders .uniform-order-views .button[aria-pressed='true'] {
-  background: var(--app-active,var(--action-soft));
-  border-color: var(--app-accent,var(--action));
-}
-
-.uniform-order-refresh {
-  min-height: 42px;
-  margin-inline-start: auto;
-}
 
 .uniform-order-list .arts-asset-row {
   align-items: flex-start;
@@ -26,7 +17,7 @@
 }
 
 .uniform-order-items :is(span,small) {
-  color: var(--muted);
+  color: var(--app-muted);
 }
 
 .uniform-order-editor :is(.field,p) {
@@ -44,13 +35,13 @@
 
 .uniform-order-editor .uniform-order-line {
   padding: 8px 12px 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-control-radius, 8px);
 }
 
 .uniform-order-line legend {
   padding-inline: 4px;
-  color: var(--muted);
+  color: var(--app-muted);
   font-size: .85rem;
 }
 
@@ -99,7 +90,7 @@
 
 .uniform-order-choices small {
   flex-shrink: 0;
-  color: var(--muted);
+  color: var(--app-muted);
 }
 
 @media (max-width: 600px) {

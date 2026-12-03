@@ -8,6 +8,7 @@ import {dateLabel} from '@/lib/teacher/model';
 import {useAcademicResource} from '../use-academic-resource';
 import {TeacherEmpty,TeacherPanel} from './teacher-ui';
 import '../academic-loop.css';
+import {AppLoading} from '../ui/workspace-data';
 
 export function ConnectedAcademicTimetable({workspaceId,attendance=false,todayOnly=false}:{workspaceId:string;attendance?:boolean;todayOnly?:boolean}){
   const [date,setDate] = useState('');
@@ -33,7 +34,7 @@ export function ConnectedAcademicTimetable({workspaceId,attendance=false,todayOn
         {date&&<button type="button" className="text-button" onClick={()=>setDate('')}>This week</button>}
       </div>
     </div>}
-    {resource.loading&&<p role="status">Loading your periods…</p>}
+    {resource.loading&&<AppLoading label="Loading your periods…"/>}
     {resource.error&&<p className="tr-error" role="alert">{resource.error} <button type="button" className="text-button" onClick={resource.reload}>Retry</button></p>}
     {week&&!todayOnly&&<p className="academic-week-range">{dateLabel(week.from)} – {dateLabel(week.through,{day:'numeric',month:'short',year:'numeric'})}</p>}
     {week&&!days.size&&<TeacherEmpty icon="calendar" title={todayOnly?'No periods today':'No periods this week'} description="Your assigned periods will appear here when your school adds them."/>}

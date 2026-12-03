@@ -5,6 +5,7 @@ import type {StaffAccount} from '@/lib/supabase/staff';
 import type {TeacherReferralsPage} from '@/lib/counselling';
 import {CounsellingError,CounsellingPages,counsellingUrl,saveCounselling} from './counselling-controls';
 import {useAcademicResource} from './use-academic-resource';
+import {AppLoading} from './ui/workspace-data';
 
 const endpoint = '/api/teacher/counselling-referrals';
 
@@ -87,7 +88,7 @@ export function TeacherCounsellingReferrals({workspaceId,classes}:{workspaceId:s
     <section className="counselling-forms-separator" aria-labelledby="teacher-referral-status">
       <h3 id="teacher-referral-status" className="counselling-header">Your referral statuses</h3>
       <CounsellingError error={referrals.error} retry={referrals.reload}/>
-      {referrals.loading&&<p role="status">Loading referral statuses…</p>}
+      {referrals.loading&&<AppLoading label="Loading referral statuses…"/>}
       {referrals.data?.records.length===0&&<p>No referrals to show.</p>}
       <ul className="counselling-rows">
         {referrals.data?.records.map(record=><li key={record.id} className="counselling-row">

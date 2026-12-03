@@ -1,5 +1,6 @@
 'use client';
 
+import { AppLoading } from './ui/workspace-data';
 import {useState,type FormEvent} from 'react';
 import {
   staffExitChecklist,staffExitStatuses,type StaffExitAction,type StaffExitPage,type StaffExitRecord,type StaffExitStatus,
@@ -51,7 +52,7 @@ export function HrStaffExits({workspaceId,staff,onClearSelection}:{
     {message&&<p role="status" className="arts-assets-message">{message}</p>}
     {error&&<p role="alert" className="error">{error}{' '}
       <button type="button" className="text-button" onClick={reload}>Reload staff exits</button></p>}
-    {loading&&!data&&<p role="status" className="arts-assets-message">Loading staff exits…</p>}
+    {loading&&!data&&<AppLoading label="Loading staff exits…"/>}
     {staff&&data?.assigned&&!data.eligibleCampuses.length&&<p className="arts-assets-message">
       Choose another staff member at one of your assigned campuses to record an exit.
     </p>}

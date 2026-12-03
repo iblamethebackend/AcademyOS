@@ -8,6 +8,7 @@ import {dateLabel} from '@/lib/teacher/model';
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './parent-teacher-meetings.css';
+import {AppLoading} from './ui/workspace-data';
 
 type MeetingProps={workspaceId:string;link?:never;onChanged?:never}|{link:string;workspaceId?:never;onChanged:()=>void};
 type Decision={action:'book'|'cancel'|'close';slot:MeetingSlot};
@@ -81,7 +82,7 @@ export function ParentTeacherMeetings({workspaceId,link,onChanged}:MeetingProps)
     {resource.error&&<p className="error" role="alert">{resource.error}{' '}
       <button className="text-button" type="button" onClick={resource.reload}>Retry</button>
     </p>}
-    {resource.loading&&<p role="status">Loading meeting slots…</p>}
+    {resource.loading&&<AppLoading label="Loading meeting slots…"/>}
     {data&&(data.slots.length>0?<>
       <p className="ptm-timezone">Times shown in {data.timezone.replaceAll('_',' ')}.</p>
       <ul className="ptm-slots">{data.slots.map(slot=>{

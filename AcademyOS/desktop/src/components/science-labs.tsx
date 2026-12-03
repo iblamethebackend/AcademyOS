@@ -9,6 +9,7 @@ import {Badge,Field,Modal} from './ui';
 import {LabEquipmentPlan,LabPracticalChoice,LabPracticalFields,SessionTitle} from './lab-practicals';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './science-labs.css';
+import {AppError,AppLoading,AppToast} from './ui/workspace-data';
 
 const actionCopy:Record<LabAction,[title:string,button:string,success:string]> = {
   request_booking:['Request a lab slot','Send request','Lab slot requested.'],
@@ -127,9 +128,9 @@ export function ScienceLabs({workspaceId,teacher=false,computer=false,campusId}:
       {(Object.keys(staffLabViews) as LabView[]).map(view=><button key={view} type="button" className="button" aria-pressed={tab===view}
         onClick={()=>{if (view!==tab) {setTab(view);setPage(0);setMessage('');setQuery('')}}}>{staffLabViews[view]}</button>)}
     </nav>}
-    {message && <p className="science-lab-message" role="status">{message}</p>}
-    {resource.error && <p className="error" role="alert">{resource.error} <button className="text-button" type="button" onClick={resource.reload}>Retry</button></p>}
-    {resource.loading && !data && <p className="science-lab-message" role="status">Loading lab records…</p>}
+    <AppToast message={message||undefined}/>
+    {resource.error && <AppError message={resource.error} onRetry={resource.reload}/>}
+    {resource.loading && !data && <AppLoading label="Loading lab records…" variant="skeleton"/>}
     {data && <>
       {!teacher && !data.campuses.length && <p className="science-lab-message">Ask your School Admin to assign you to a campus to manage its labs.</p>}
       {!teacher && data.campuses.length>0 && !data.rooms.length && <p className="science-lab-message">Add a lab so teachers at its campus can request a slot.</p>}
@@ -304,7 +305,7 @@ function LabEditor({editor,data,date,endpoint,workspaceId,computer,busy,error,on
           {action==='decline_booking' && <Field label="Reason for declining"><input name="reason" maxLength={240} required/></Field>}
           {action==='restock' && <Field label="Quantity to add"><input name="quantity" type="number" min="1" max={100000-(equipment?.quantity ?? 0)} step="1" required/></Field>}
           {action==='issue' && <>
-            {stock.loading && <p role="status">Loading equipment…</p>}
+            {stock.loading && <AppLoading label="Loading equipment…"/>}
             {stock.error && <p role="alert" className="error">{stock.error} <button className="text-button" type="button" onClick={stock.reload}>Retry</button></p>}
             {stock.data && <>
               {stock.data.equipment.length>0 ? <Field label="Equipment"><select name="equipmentId" required value={equipmentId} onChange={event=>setEquipmentId(event.target.value)}>

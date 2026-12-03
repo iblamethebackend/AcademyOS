@@ -7,7 +7,7 @@ import {useEffect, useId, useRef, useState, type KeyboardEvent} from 'react';
 import {BrandMark} from '../../brand';
 import {usePublicSettings} from '../marketing-shell';
 import {links, roleViews} from './content';
-import {ActionLink, Wallpaper, easeOut, spring} from './primitives';
+import {ActionLink, Wallpaper, easeOut, spring} from '../../site/primitives';
 
 const CYCLE_SECONDS = 7;
 const headline = ['Run your whole school', 'from one window.'];

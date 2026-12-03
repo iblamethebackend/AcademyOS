@@ -11,6 +11,7 @@ import {ConnectedAcademicTimetable} from './connected-academic-timetable';
 import {TeacherBadge,TeacherEmpty,TeacherPanel} from './teacher-ui';
 import Link from 'next/link';
 import '../academic-loop.css';
+import {AppLoading} from '../ui/workspace-data';
 
 const endpoint = '/api/teacher/attendance';
 
@@ -21,7 +22,7 @@ export function ConnectedAttendance({workspaceId}:{workspaceId:string}){
   if (!periodId) return <ConnectedAcademicTimetable workspaceId={workspaceId} attendance/>;
   return <>
     <Link className="text-button academic-register-back" href="/teacher/attendance">Choose another period</Link>
-    {resource.loading&&<p role="status">Loading the class register…</p>}
+    {resource.loading&&<AppLoading label="Loading the class register…"/>}
     {resource.error&&<p className="tr-error" role="alert">{resource.error} <button type="button" className="text-button" onClick={resource.reload}>Retry</button></p>}
     {resource.data&&<RegisterEditor key={periodId+':'+resource.data.revision} register={resource.data}
       workspaceId={workspaceId} onSaved={resource.reload}/>}

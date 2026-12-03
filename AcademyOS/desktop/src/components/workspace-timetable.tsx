@@ -10,6 +10,7 @@ import {useSetup} from './setup-context';
 import {Empty,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './academic-loop.css';
+import {AppLoading} from './ui/workspace-data';
 
 const endpoint = '/api/workspace/timetable';
 const emptyPeriod = (date:string):PeriodDetails=>({date,classId:'',teacherId:'',subject:'',startsAt:'',endsAt:'',room:''});
@@ -58,7 +59,7 @@ export function WorkspaceTimetable(){
         <Icon name="plus" size={16}/>Add period
       </button>
     </div>
-    {resource.loading&&<p role="status">Loading periods…</p>}
+    {resource.loading&&<AppLoading label="Loading periods…"/>}
     {resource.error&&<p className="error" role="alert">{resource.error} <button className="text-button" onClick={resource.reload}>Retry</button></p>}
     {resource.data&&(!resource.data.periods.length
       ?<Empty title="No periods scheduled" body="Add a period for an assigned class and teacher."/>

@@ -8,6 +8,7 @@ import {
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './office-visitor-log.css';
+import {AppEmpty,AppError,AppLoading} from './ui/workspace-data';
 
 const endpoint='/api/staff/visitors';
 type Editor={campus:string;campusName:string;visit?:VisitorVisit};
@@ -84,18 +85,20 @@ export function OfficeVisitorLog({workspaceId}:{workspaceId:string}) {
       <button className="button primary" type="button" disabled={!data?.campusId||resource.loading}
         onClick={event=>open(event.currentTarget)}>Check in visitor</button>
     </header>
-    {!!visibleCampuses.length&&<div className="visitor-controls">
+    {!!visibleCampuses.length&&<div className="app-toolbar visitor-controls">
       <Field label="Campus"><select value={currentCampus} onChange={event=>{
         setCampus(event.target.value);setPage(0);setResult(undefined);
       }}>
         {!currentCampus&&<option value="" disabled>Select campus</option>}
         {visibleCampuses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
       </select></Field>
-      <div className="visitor-actions" role="group" aria-label="Visitor log view">
-        <button className={'button'+(view==='active'?' primary':'')} type="button" aria-pressed={view==='active'}
-          onClick={()=>{setView('active');setPage(0)}}>On campus{data?' ('+data.activeCount+')':''}</button>
-        <button className={'button'+(view==='history'?' primary':'')} type="button" aria-pressed={view==='history'}
-          onClick={()=>{setView('history');setPage(0)}}>Visit history</button>
+      <div className="visitor-view-bar">
+        <div className="dept-segmented" role="group" aria-label="Visitor log view">
+          <button className="button" type="button" aria-pressed={view==='active'}
+            onClick={()=>{setView('active');setPage(0)}}>On campus{data?' ('+data.activeCount+')':''}</button>
+          <button className="button" type="button" aria-pressed={view==='history'}
+            onClick={()=>{setView('history');setPage(0)}}>Visit history</button>
+        </div>
         <button className="text-button" type="button" disabled={resource.loading} onClick={resource.reload}>Refresh</button>
       </div>
     </div>}
@@ -103,9 +106,9 @@ export function OfficeVisitorLog({workspaceId}:{workspaceId:string}) {
       <p role="status">{result.text}</p>
       {result.passId&&<a className="button" href={passUrl(result.passId)} target="_blank" rel="noreferrer">Open gate pass</a>}
     </div>}
-    {resource.loading&&<p role="status">Loading visitor log…</p>}
-    {resource.error&&<p role="alert" className="error">{resource.error} <button className="text-button" type="button"
-      onClick={()=>{if(campus){setCampus('');setPage(0)}else resource.reload()}}>Reload assigned campuses</button></p>}
+    {resource.loading&&<AppLoading label="Loading visitor log…"/>}
+    {resource.error&&<AppError message={resource.error}
+      onRetry={()=>{if(campus){setCampus('');setPage(0)}else resource.reload()}}/>}
     {data&&(!data.campusId?<p>Ask School Admin to assign you to a campus.</p>:<>
       {!!data.visits.length?<ul className="visitor-list">
         {data.visits.map(visit=><li key={visit.id}>
@@ -126,8 +129,8 @@ export function OfficeVisitorLog({workspaceId}:{workspaceId:string}) {
               onClick={event=>open(event.currentTarget,visit)}>Check out</button>
           </div>}
         </li>)}
-      </ul>:!resource.loading&&<p>{view==='active'?'No visitors currently on campus.':'No checked-out visits at this campus.'}</p>}
-      {(page>0||data.hasMore)&&<div className="visitor-actions">
+      </ul>:!resource.loading&&<AppEmpty compact title={view==='active'?'Nobody signed in':'No past visits'}>{view==='active'?'No visitors currently on campus.':'No checked-out visits at this campus.'}</AppEmpty>}
+      {(page>0||data.hasMore)&&<div className="visitor-actions visitor-paging">
         <button className="button" type="button" disabled={!page||resource.loading} onClick={()=>setPage(page-1)}>Previous</button>
         <span>Page {page+1}</span>
         <button className="button" type="button" disabled={!data.hasMore||page===10000||resource.loading}

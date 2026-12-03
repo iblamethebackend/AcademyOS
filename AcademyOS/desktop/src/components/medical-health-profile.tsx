@@ -14,6 +14,7 @@ import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 import './medical-room.css';
 import './medical-health-profile.css';
+import {AppLoading} from './ui/workspace-data';
 
 const familyEndpoint='/api/family/medical-room/profile';
 const staffEndpoint='/api/staff/medical-room/profile';
@@ -77,7 +78,7 @@ function FamilyProfileContent({link}:{link:string}) {
   const profile=resource.data?.profile;
   return <div className="health-profile-body">
     <ProfileError error={resource.error} onRetry={resource.reload}/>
-    {resource.loading&&<p role="status">Loading health profile…</p>}
+    {resource.loading&&<AppLoading label="Loading health profile…"/>}
     {saved&&<p role="status">Health profile saved.</p>}
     {resource.data&&(editing?<ProfileEditor link={link} profile={profile??null} onCancel={()=>{
       setEditing(false);resource.reload();
@@ -266,7 +267,7 @@ function StaffProfileContent({workspaceId,campus,student,onStudentHealthChanged}
     <ProfileError error={resource.error} onRetry={resource.reload}/>
     {saveError&&<p role="alert" className="error">{saveError}</p>}
     {message&&<p role="status">{message}</p>}
-    {resource.loading&&<p role="status">Loading health profile…</p>}
+    {resource.loading&&<AppLoading label="Loading health profile…"/>}
     {resource.data&&(profile?<ProfileDetails profile={profile} onVerify={verifyContact} saving={saving}/>
       :<p>No health profile has been submitted for this child.</p>)}
     {resource.data&&<button type="button" className="button" disabled={saving} onClick={()=>{

@@ -6,6 +6,7 @@ import {marksDateRange} from '@/lib/teacher/model';
 import {Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './gradebook.css';
+import {AppLoading} from './ui/workspace-data';
 
 const endpoint = '/api/staff/marks';
 type TargetOptions = {targets: MarksTarget[]; today: string};
@@ -50,14 +51,14 @@ export function DirectorMarks({workspaceId}:{workspaceId:string}) {
     </div>
     {message && <p role="status">{message}</p>}
     {formId ? <div className="gradebook-editor">
-      {options.loading && <p role="status">Loading teaching assignments…</p>}
+      {options.loading && <AppLoading label="Loading teaching assignments…"/>}
       {options.error && <p role="alert" className="error">{options.error} <button className="text-button" type="button" onClick={options.reload}>Retry</button></p>}
       {options.data?.targets.length ? <WindowForm key={formId} options={options.data} pending={pending} error={error}
         onSave={draft=>void write('create',formId,0,draft)} onCancel={()=>setFormId('')}/>
         : <>{options.data && <p>No active subject teachers are assigned. Your School Admin can assign teachers in Classes & rosters.</p>}
           <button className="text-button gradebook-back" type="button" onClick={()=>setFormId('')}>Back to marks windows</button></>}
     </div> : <>
-      {list.loading && <p role="status">Loading marks windows…</p>}
+      {list.loading && <AppLoading label="Loading marks windows…"/>}
       {list.error && <p role="alert" className="error">{list.error} <button className="text-button" type="button" onClick={list.reload}>Retry</button></p>}
       {list.data && (list.data.windows.length ? <ul className="gradebook-list">{list.data.windows.map(window=><li key={window.id}>
         <div><h3>{window.title}</h3><p>{window.className} · {window.subject} · {window.teacherName}</p>
