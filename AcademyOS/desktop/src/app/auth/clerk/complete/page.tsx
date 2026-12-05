@@ -1,13 +1,13 @@
 import {ClerkProvider} from '@clerk/nextjs';
 import {auth} from '@clerk/nextjs/server';
 import {notFound,redirect} from 'next/navigation';
-import {ClerkAccountScreen,ClerkAccountSignOut} from '@/components/clerk-account-screen';
-import {ClerkWorkspaceHandoff} from '@/components/clerk-workspace-handoff';
-import {ClerkRecoverySignOut} from '@/components/clerk-recovery-sign-out';
-import {Brand} from '@/components/brand';
+import {ClerkAccountScreen,ClerkAccountSignOut} from '@/features/account/components/clerk-account-screen';
+import {ClerkWorkspaceHandoff} from '@/features/account/components/clerk-workspace-handoff';
+import {ClerkRecoverySignOut} from '@/features/account/components/clerk-recovery-sign-out';
+import {Brand} from '@/shared/ui/brand';
 import './handoff.css';
-import {clerkAccount,clerkAccountConfigured,clerkAccountMode} from '@/lib/clerk-account';
-import {clerkSessionEndedStatus} from '@/lib/clerk-account-routes';
+import {clerkAccount,clerkAccountConfigured,clerkAccountMode} from '@/features/account/server/clerk-account';
+import {clerkSessionEndedStatus} from '@/features/account/lib/clerk-account-routes';
 
 const messages={
  'verify-email':'Verify your primary email in Clerk, then try signing in again.',

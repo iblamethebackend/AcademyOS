@@ -1,11 +1,12 @@
 import type {NextRequest} from 'next/server';
-import {academicToday,periodTeacherSubjects} from '@/lib/academic-timetable';
-import {rosterStudents} from '@/lib/classes';
-import {readMarksEntries as validateEntries,type MarksSheet,type TeacherMarks} from '@/lib/gradebook';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope,type AcademicScope} from '@/lib/supabase/academic-timetable';
-import {marksDatabaseError,marksPage,marksTimezone,marksWindowView,readMarksEntries,readMarksWindows,readTeacherWindow,type MarksWindowRow} from '@/lib/supabase/gradebook';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday,periodTeacherSubjects} from '@/features/academics/lib/academic-timetable';
+import {rosterStudents} from '@/features/school-setup/lib/classes';
+import {readMarksEntries as validateEntries,type MarksSheet,type TeacherMarks} from '@/features/academics/lib/gradebook';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope,type AcademicScope} from '@/server/tenancy/academic-scope';
+import {marksDatabaseError,marksPage,marksTimezone,marksWindowView,readMarksEntries,readMarksWindows,readTeacherWindow,type MarksWindowRow} from '@/features/academics/server/gradebook';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 function assignedClass(scope: AcademicScope, row: MarksWindowRow) {
   return periodTeacherSubjects(scope.state,row.class_id,scope.teacherId!).includes(row.subject)
@@ -50,8 +51,8 @@ export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body = await request.json().catch(()=>null);
   const {workspaceId,id,revision,action} = body ?? {};
-  if (typeof workspaceId !== 'string' || !workspaceIdPattern.test(workspaceId) ||
-      typeof id !== 'string' || !workspaceIdPattern.test(id) ||
+  if (!isUuid(workspaceId) ||
+      !isUuid(id) ||
       !Number.isInteger(revision) || revision < 1 || revision > 2147483646 || (action !== 'save' && action !== 'submit'))
     return academicReply({error:'Choose a valid marks sheet and action.'},400);
   try {

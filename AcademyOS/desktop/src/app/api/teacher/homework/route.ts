@@ -1,13 +1,14 @@
 import type {NextRequest} from 'next/server';
-import {academicToday} from '@/lib/academic-timetable';
-import {rosterStudents} from '@/lib/classes';
+import {academicToday} from '@/features/academics/lib/academic-timetable';
+import {rosterStudents} from '@/features/school-setup/lib/classes';
 import {
   homeworkPageSize, homeworkScopes, readHomeworkDraft, readHomeworkReview,
   type Homework, type HomeworkDetail, type HomeworkList,
-} from '@/lib/homework';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply, academicScope, type AcademicScope} from '@/lib/supabase/academic-timetable';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+} from '@/features/academics/lib/homework';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope,type AcademicScope} from '@/server/tenancy/academic-scope';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 const homeworkFields = 'id,class_id,subject,title,instructions,due_date,max_points,status,revision';
 type HomeworkRow = {
@@ -109,8 +110,8 @@ export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body = await request.json().catch(() => null);
   const {workspaceId,id,action,revision} = body ?? {};
-  if (typeof workspaceId !== 'string' || !workspaceIdPattern.test(workspaceId) ||
-      typeof id !== 'string' || !workspaceIdPattern.test(id) ||
+  if (!isUuid(workspaceId) ||
+      !isUuid(id) ||
       !Number.isInteger(revision) || revision < 0 || revision > 2147483646 ||
       !['save','publish','close','review'].includes(action))
     return academicReply({error:'Choose a valid homework record and action.'},400);

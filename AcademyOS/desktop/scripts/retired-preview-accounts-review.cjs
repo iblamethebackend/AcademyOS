@@ -11,10 +11,10 @@ class MemoryStorage{
 }
 const local=new MemoryStorage(),session=new MemoryStorage();
 global.localStorage=local;global.sessionStorage=session;global.window={localStorage:local,sessionStorage:session};
-const {initialState}=require('../src/lib/model.ts');
-const {removeRetiredPreviewAccounts}=require('../src/lib/retired-preview-accounts.ts');
-const {getDemoSession,startDemoSession,clearDemoSession,SESSION_KEY}=require('../src/lib/demo-auth.ts');
-const {createSchoolPreview,registeredSetupKey}=require('../src/lib/school-registration.ts');
+const {initialState}=require('../src/features/school-setup/lib/model.ts');
+const {removeRetiredPreviewAccounts}=require('../src/features/account/lib/retired-preview-accounts.ts');
+const {getDemoSession,startDemoSession,clearDemoSession,SESSION_KEY}=require('../src/features/account/lib/demo-auth.ts');
+const {createSchoolPreview,registeredSetupKey}=require('../src/features/account/lib/school-registration.ts');
 const emails=['ananya@greenfield.example','priya@greenfield.example'];
 assert(initialState.members.every(member=>!emails.includes(member.email)));
 const legacySession={version:1,email:emails[0],role:'school-admin',school:'greenfield',expiresAt:Date.now()+60000};

@@ -1,21 +1,22 @@
 import type {NextRequest} from 'next/server';
-import {isSameOrigin} from '@/lib/request-origin';
-import {srNumberLimit,studentRegisterSearchLimit,type StudentRegisterAction} from '@/lib/student-register';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {srNumberLimit,studentRegisterSearchLimit,type StudentRegisterAction} from '@/features/people/lib/student-register';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
 const usableText = (value:unknown,max:number):value is string =>
   typeof value==='string' && value.length>0 && value.length<=max && !/[\u0000-\u001f\u007f]/.test(value);
 const validId = (value:unknown):value is string => usableText(value,64);
 
 function failure(error:unknown) {
-  const {code,message} = (error ?? {}) as {code?:string;message?:string};
-  if (code==='23505') return academicReply({error:'That SR number is already in use at this school.'},409);
-  if (code==='40001' && message) return academicReply({error:message},409);
-  if ((code==='22023' || code==='42501') && message) return academicReply({error:message},code==='42501'?403:400);
-  if (familyStorageMissing(error)) return academicReply({error:'The Student Master Register is waiting for the school database update.'},503);
-  return academicReply({error:'The Student Master Register could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'23505',status:409,error:'That SR number is already in use at this school.'},
+    {code:'40001',status:409,db:'only'},
+    {code:'22023',status:400,db:'only'},
+    {code:'42501',status:403,db:'only'},
+  ],{missing:'The Student Master Register is waiting for the school database update.',unreachable:'The Student Master Register could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {
@@ -61,7 +62,7 @@ function readAction(value:Record<string,unknown>):StudentRegisterAction|null {
 export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body = await request.json().catch(()=>null);
-  if (!body || typeof body.workspaceId!=='string' || !workspaceIdPattern.test(body.workspaceId) || !validId(body.studentId))
+  if (!body || !isUuid(body.workspaceId) || !validId(body.studentId))
     return academicReply({error:'Choose a valid student record.'},400);
   const values = readAction(body);
   if (!values) return academicReply({error:'Enter a valid SR number or choose a sibling from the register.'},400);

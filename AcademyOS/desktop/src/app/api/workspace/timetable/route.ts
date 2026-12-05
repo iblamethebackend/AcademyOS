@@ -1,9 +1,10 @@
 import type { NextRequest } from 'next/server';
-import { academicToday, validatePeriod, type PeriodDetails } from '@/lib/academic-timetable';
-import { isSameOrigin } from '@/lib/request-origin';
-import { validTaskDate } from '@/lib/staff-tasks';
-import { academicDatabaseError, academicReply, academicScope, readPeriods } from '@/lib/supabase/academic-timetable';
-import { workspaceIdPattern } from '@/lib/workspace-roles';
+import { academicToday, validatePeriod, type PeriodDetails } from '@/features/academics/lib/academic-timetable';
+import { isSameOrigin } from '@/server/http/request-origin';
+import { validTaskDate } from '@/shared/lib/dates';
+import { academicDatabaseError, academicScope, readPeriods } from '@/server/tenancy/academic-scope';
+import { workspaceIdPattern, isUuid } from '@/shared/lib/ids';
+import { academicReply } from '@/server/http/reply';
 
 export async function GET(request: NextRequest) {
   const workspaceId = request.nextUrl.searchParams.get('workspaceId') ?? '';
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   if (typeof body?.workspaceId !== 'string' || !workspaceIdPattern.test(body.workspaceId) ||
     (body.operation !== 'save' && body.operation !== 'delete') ||
-    (body.periodId !== null && (typeof body.periodId !== 'string' || !workspaceIdPattern.test(body.periodId))) ||
+    (body.periodId !== null && (!isUuid(body.periodId))) ||
     (body.periodId === null ? body.revision !== 0 || body.operation !== 'save' :
       !Number.isSafeInteger(body.revision) || body.revision < 1))
     return academicReply({error:'Choose a valid school timetable period.'},400);

@@ -8,7 +8,7 @@ const ts = require('typescript');
 require.extensions['.ts'] = (module, filename) => module._compile(ts.transpileModule(readFileSync(filename, 'utf8'), {
   compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020},
 }).outputText, filename);
-const {marketingPages, products, guides, comparisons, trustPages} = require('../src/components/landing/marketing-catalog.ts');
+const {marketingPages, products, guides, comparisons, trustPages} = require('../src/features/site/components/landing/marketing-catalog.ts');
 const base = new URL(process.env.BASE_URL || 'http://127.0.0.1:3000');
 assert(['localhost', '127.0.0.1', '[::1]'].includes(base.hostname), 'Use a local AcademyOS server.');
 const browser = await chromium.launch({channel: process.env.PLAYWRIGHT_CHANNEL || 'msedge'});

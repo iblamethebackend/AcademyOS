@@ -1,14 +1,15 @@
 import type {NextRequest} from 'next/server';
-import {academicTimezone,academicToday} from '@/lib/academic-timetable';
-import {payrollIdentifier,payrollMonthValid,payoutReason,payoutReference} from '@/lib/hr-payroll';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicTimezone,academicToday} from '@/features/academics/lib/academic-timetable';
+import {payrollIdentifier,payrollMonthValid,payoutReason,payoutReference} from '@/features/hr/lib/hr-payroll';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate} from '@/shared/lib/dates';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 function payoutSelection(workspaceId:unknown,campus:unknown,month:unknown,staff:unknown) {
-  if(typeof workspaceId==='string'&&workspaceIdPattern.test(workspaceId)&&payrollIdentifier(campus)
+  if(isUuid(workspaceId)&&payrollIdentifier(campus)
     &&payrollMonthValid(month)&&payrollIdentifier(staff)) {
     return {workspaceId,campus,period:month+'-01',staff};
   }

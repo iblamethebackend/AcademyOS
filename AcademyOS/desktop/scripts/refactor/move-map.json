@@ -1,0 +1,2895 @@
+{
+ "version": 1,
+ "generatedBy": "node scripts/refactor/build-move-map.mjs",
+ "note": "Paths are relative to the app root (AcademyOS/desktop). src/app/** route files are not listed: they stay and only get import updates. Entries with from === to are listed for completeness and are skipped by apply-moves. status \"dead\" = unreachable from any route/proxy (delete instead of moving).",
+ "stats": {
+  "files": 604,
+  "moves": 571,
+  "unchanged": 33,
+  "dead": 1,
+  "byDomain": {
+   "academics": 22,
+   "account": 47,
+   "admin": 0,
+   "admissions": 19,
+   "alumni": 5,
+   "arts": 8,
+   "canteen": 6,
+   "communications": 23,
+   "counselling": 17,
+   "custom-department": 9,
+   "director": 8,
+   "exams": 7,
+   "facilities": 11,
+   "family-portal": 16,
+   "finance": 6,
+   "front-office": 18,
+   "hostel": 14,
+   "hr": 25,
+   "it": 10,
+   "labs": 5,
+   "library": 3,
+   "medical": 21,
+   "people": 30,
+   "root": 0,
+   "school-setup": 50,
+   "server/auth": 4,
+   "server/documents": 3,
+   "server/http": 2,
+   "server/supabase": 3,
+   "server/tenancy": 4,
+   "shared/hooks": 3,
+   "shared/lib": 10,
+   "shared/styles": 6,
+   "shared/ui": 44,
+   "site": 46,
+   "sports": 8,
+   "staff-shell": 10,
+   "store": 9,
+   "teacher": 30,
+   "transport": 9
+  }
+ },
+ "domains": {
+  "academics": [
+   {
+    "from": "src/components/academic-loop.css",
+    "to": "src/features/academics/styles/academic-loop.css",
+    "reason": "Shared by timetable, attendance and substitutions screens"
+   },
+   {
+    "from": "src/components/calendar-permission-slips.css",
+    "to": "src/features/academics/components/calendar-permission-slips.css"
+   },
+   {
+    "from": "src/components/calendar-permission-slips.tsx",
+    "to": "src/features/academics/components/calendar-permission-slips.tsx"
+   },
+   {
+    "from": "src/components/gradebook.css",
+    "to": "src/features/academics/styles/gradebook.css",
+    "reason": "Used by director marks and teacher gradebook"
+   },
+   {
+    "from": "src/components/school-calendar.css",
+    "to": "src/features/academics/components/school-calendar.css"
+   },
+   {
+    "from": "src/components/school-calendar.tsx",
+    "to": "src/features/academics/components/school-calendar.tsx"
+   },
+   {
+    "from": "src/components/student-leave-requests.css",
+    "to": "src/features/academics/components/student-leave-requests.css"
+   },
+   {
+    "from": "src/components/student-leave-requests.tsx",
+    "to": "src/features/academics/components/student-leave-requests.tsx"
+   },
+   {
+    "from": "src/components/workspace-timetable.tsx",
+    "to": "src/features/academics/components/workspace-timetable.tsx"
+   },
+   {
+    "from": "src/lib/academic-timetable.ts",
+    "to": "src/features/academics/lib/academic-timetable.ts",
+    "pathRefs": [
+     "scripts/academic-timetable-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/gradebook.ts",
+    "to": "src/features/academics/lib/gradebook.ts"
+   },
+   {
+    "from": "src/lib/homework.ts",
+    "to": "src/features/academics/lib/homework.ts"
+   },
+   {
+    "from": "src/lib/lesson-planner.ts",
+    "to": "src/features/academics/lib/lesson-planner.ts"
+   },
+   {
+    "from": "src/lib/permission-slips.ts",
+    "to": "src/features/academics/lib/permission-slips.ts"
+   },
+   {
+    "from": "src/lib/school-calendar.ts",
+    "to": "src/features/academics/lib/school-calendar.ts"
+   },
+   {
+    "from": "src/lib/student-leave.ts",
+    "to": "src/features/academics/lib/student-leave.ts"
+   },
+   {
+    "from": "src/lib/supabase/academic-teachers.ts",
+    "to": "src/features/academics/server/academic-teachers.ts"
+   },
+   {
+    "from": "src/lib/supabase/gradebook.ts",
+    "to": "src/features/academics/server/gradebook.ts"
+   },
+   {
+    "from": "src/lib/supabase/lesson-planner.ts",
+    "to": "src/features/academics/server/lesson-planner.ts"
+   },
+   {
+    "from": "src/lib/supabase/permission-slips.ts",
+    "to": "src/features/academics/server/permission-slips.ts"
+   },
+   {
+    "from": "src/lib/supabase/school-calendar.ts",
+    "to": "src/features/academics/server/school-calendar.ts"
+   },
+   {
+    "from": "src/lib/supabase/student-leave.ts",
+    "to": "src/features/academics/server/student-leave.ts"
+   }
+  ],
+  "account": [
+   {
+    "from": "src/components/account-home.css",
+    "to": "src/features/account/components/account-home.css"
+   },
+   {
+    "from": "src/components/account-home.tsx",
+    "to": "src/features/account/components/account-home.tsx"
+   },
+   {
+    "from": "src/components/account-signup-form.tsx",
+    "to": "src/features/account/components/account-signup-form.tsx"
+   },
+   {
+    "from": "src/components/account-signup-mac.css",
+    "to": "src/features/account/styles/account-signup-mac.css"
+   },
+   {
+    "from": "src/components/account-signup.css",
+    "to": "src/features/account/styles/account-signup.css"
+   },
+   {
+    "from": "src/components/clerk-account-screen.tsx",
+    "to": "src/features/account/components/clerk-account-screen.tsx"
+   },
+   {
+    "from": "src/components/clerk-recovery-sign-out.tsx",
+    "to": "src/features/account/components/clerk-recovery-sign-out.tsx"
+   },
+   {
+    "from": "src/components/clerk-signup.tsx",
+    "to": "src/features/account/components/clerk-signup.tsx"
+   },
+   {
+    "from": "src/components/clerk-workspace-handoff.tsx",
+    "to": "src/features/account/components/clerk-workspace-handoff.tsx"
+   },
+   {
+    "from": "src/components/connected-session-activity.css",
+    "to": "src/features/account/components/connected-session-activity.css"
+   },
+   {
+    "from": "src/components/connected-session-activity.tsx",
+    "to": "src/features/account/components/connected-session-activity.tsx",
+    "pathRefs": [
+     "scripts/session-refresh-review.cjs"
+    ]
+   },
+   {
+    "from": "src/components/demo-session-gate.tsx",
+    "to": "src/features/account/components/demo-session-gate.tsx"
+   },
+   {
+    "from": "src/components/invitation-accept.tsx",
+    "to": "src/features/account/components/invitation-accept.tsx",
+    "reason": "Entry flow for /invite/accept (account), not people admin"
+   },
+   {
+    "from": "src/components/live-auth.tsx",
+    "to": "src/features/account/components/live-auth.tsx"
+   },
+   {
+    "from": "src/components/login-screen.tsx",
+    "to": "src/features/account/components/login-screen.tsx"
+   },
+   {
+    "from": "src/components/preregistration-form.tsx",
+    "to": "src/features/account/components/preregistration-form.tsx"
+   },
+   {
+    "from": "src/components/preview-account-cleanup.tsx",
+    "to": "src/features/account/components/preview-account-cleanup.tsx"
+   },
+   {
+    "from": "src/components/school-board-field.tsx",
+    "to": "src/features/account/components/school-board-field.tsx"
+   },
+   {
+    "from": "src/components/school-registration-form.tsx",
+    "to": "src/features/account/components/school-registration-form.tsx"
+   },
+   {
+    "from": "src/components/school-registration-mac.css",
+    "to": "src/features/account/styles/school-registration-mac.css"
+   },
+   {
+    "from": "src/components/session-activity.tsx",
+    "to": "src/features/account/components/session-activity.tsx"
+   },
+   {
+    "from": "src/components/signup-email-verification.css",
+    "to": "src/features/account/components/signup-email-verification.css"
+   },
+   {
+    "from": "src/components/signup-email-verification.tsx",
+    "to": "src/features/account/components/signup-email-verification.tsx"
+   },
+   {
+    "from": "src/components/signup-form.tsx",
+    "to": "src/features/account/components/signup-form.tsx"
+   },
+   {
+    "from": "src/components/signup-invite-code.css",
+    "to": "src/features/account/components/signup-invite-code.css"
+   },
+   {
+    "from": "src/components/signup-invite-code.tsx",
+    "to": "src/features/account/components/signup-invite-code.tsx"
+   },
+   {
+    "from": "src/components/ui/sign-in-loader.css",
+    "to": "src/features/account/components/sign-in-loader.css"
+   },
+   {
+    "from": "src/components/ui/sign-in-loader.tsx",
+    "to": "src/features/account/components/sign-in-loader.tsx"
+   },
+   {
+    "from": "src/components/ui/sign-in.css",
+    "to": "src/features/account/components/sign-in.css"
+   },
+   {
+    "from": "src/components/ui/sign-in.tsx",
+    "to": "src/features/account/components/sign-in.tsx",
+    "reason": "Only used by the account entry screens"
+   },
+   {
+    "from": "src/lib/account-routing.ts",
+    "to": "src/features/account/lib/account-routing.ts",
+    "pathRefs": [
+     "scripts/teacher-access-review.cjs",
+     "scripts/verified-account-routing-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/auth-providers.ts",
+    "to": "src/features/account/lib/auth-providers.ts"
+   },
+   {
+    "from": "src/lib/clerk-account-routes.ts",
+    "to": "src/features/account/lib/clerk-account-routes.ts",
+    "pathRefs": [
+     "scripts/clerk-handoff-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/clerk-account.ts",
+    "to": "src/features/account/server/clerk-account.ts"
+   },
+   {
+    "from": "src/lib/clerk-preview.ts",
+    "to": "src/features/account/lib/clerk-preview.ts"
+   },
+   {
+    "from": "src/lib/clerk-session-cookies.ts",
+    "to": "src/features/account/lib/clerk-session-cookies.ts",
+    "pathRefs": [
+     "scripts/clerk-signout-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/demo-auth.ts",
+    "to": "src/features/account/lib/demo-auth.ts",
+    "pathRefs": [
+     "scripts/retired-preview-accounts-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/retired-preview-accounts.ts",
+    "to": "src/features/account/lib/retired-preview-accounts.ts",
+    "pathRefs": [
+     "scripts/retired-preview-accounts-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/school-boards.ts",
+    "to": "src/features/account/lib/school-boards.ts"
+   },
+   {
+    "from": "src/lib/school-registration.ts",
+    "to": "src/features/account/lib/school-registration.ts",
+    "pathRefs": [
+     "scripts/campus-creation-review.cjs",
+     "scripts/registration-location-review.cjs",
+     "scripts/retired-preview-accounts-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/session-policy.ts",
+    "to": "src/features/account/lib/session-policy.ts"
+   },
+   {
+    "from": "src/lib/signup-availability.ts",
+    "to": "src/features/account/lib/signup-availability.ts"
+   },
+   {
+    "from": "src/lib/signup-verification-client.ts",
+    "to": "src/features/account/lib/signup-verification-client.ts"
+   },
+   {
+    "from": "src/lib/supabase/account-onboarding.ts",
+    "to": "src/features/account/server/account-onboarding.ts",
+    "pathRefs": [
+     "scripts/verified-account-routing-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/supabase/pending-signup.ts",
+    "to": "src/features/account/server/pending-signup.ts"
+   },
+   {
+    "from": "src/lib/supabase/signup-source.ts",
+    "to": "src/features/account/server/signup-source.ts"
+   },
+   {
+    "from": "src/lib/supabase/signup-verification.ts",
+    "to": "src/features/account/server/signup-verification.ts"
+   }
+  ],
+  "admin": [
+   {
+    "from": "src/features/admin/components/admin-shell.tsx",
+    "to": "src/features/admin/components/admin-shell.tsx"
+   },
+   {
+    "from": "src/features/admin/components/admin.css",
+    "to": "src/features/admin/components/admin.css"
+   },
+   {
+    "from": "src/features/admin/components/announcements-view.tsx",
+    "to": "src/features/admin/components/announcements-view.tsx"
+   },
+   {
+    "from": "src/features/admin/components/audit-view.tsx",
+    "to": "src/features/admin/components/audit-view.tsx"
+   },
+   {
+    "from": "src/features/admin/components/charts.tsx",
+    "to": "src/features/admin/components/charts.tsx"
+   },
+   {
+    "from": "src/features/admin/components/command-palette.tsx",
+    "to": "src/features/admin/components/command-palette.tsx"
+   },
+   {
+    "from": "src/features/admin/components/flags-view.tsx",
+    "to": "src/features/admin/components/flags-view.tsx"
+   },
+   {
+    "from": "src/features/admin/components/invoice-detail-view.tsx",
+    "to": "src/features/admin/components/invoice-detail-view.tsx"
+   },
+   {
+    "from": "src/features/admin/components/invoices-view.tsx",
+    "to": "src/features/admin/components/invoices-view.tsx"
+   },
+   {
+    "from": "src/features/admin/components/overview-view.tsx",
+    "to": "src/features/admin/components/overview-view.tsx"
+   },
+   {
+    "from": "src/features/admin/components/plans-view.tsx",
+    "to": "src/features/admin/components/plans-view.tsx"
+   },
+   {
+    "from": "src/features/admin/components/subscription-sheet.tsx",
+    "to": "src/features/admin/components/subscription-sheet.tsx"
+   },
+   {
+    "from": "src/features/admin/components/subscriptions-view.tsx",
+    "to": "src/features/admin/components/subscriptions-view.tsx"
+   },
+   {
+    "from": "src/features/admin/components/support-view.tsx",
+    "to": "src/features/admin/components/support-view.tsx"
+   },
+   {
+    "from": "src/features/admin/components/system-view.tsx",
+    "to": "src/features/admin/components/system-view.tsx"
+   },
+   {
+    "from": "src/features/admin/components/team-view.tsx",
+    "to": "src/features/admin/components/team-view.tsx"
+   },
+   {
+    "from": "src/features/admin/components/tenant-banner.css",
+    "to": "src/features/admin/components/tenant-banner.css"
+   },
+   {
+    "from": "src/features/admin/components/tenant-banner.tsx",
+    "to": "src/features/admin/components/tenant-banner.tsx"
+   },
+   {
+    "from": "src/features/admin/components/tenant-detail-view.tsx",
+    "to": "src/features/admin/components/tenant-detail-view.tsx"
+   },
+   {
+    "from": "src/features/admin/components/tenant-gate.tsx",
+    "to": "src/features/admin/components/tenant-gate.tsx"
+   },
+   {
+    "from": "src/features/admin/components/tenants-view.tsx",
+    "to": "src/features/admin/components/tenants-view.tsx"
+   },
+   {
+    "from": "src/features/admin/components/ticket-view.tsx",
+    "to": "src/features/admin/components/ticket-view.tsx"
+   },
+   {
+    "from": "src/features/admin/components/ui.tsx",
+    "to": "src/features/admin/components/ui.tsx"
+   },
+   {
+    "from": "src/features/admin/components/users-view.tsx",
+    "to": "src/features/admin/components/users-view.tsx"
+   },
+   {
+    "from": "src/features/admin/lib/format.ts",
+    "to": "src/features/admin/lib/format.ts"
+   },
+   {
+    "from": "src/features/admin/lib/permissions.ts",
+    "to": "src/features/admin/lib/permissions.ts"
+   },
+   {
+    "from": "src/features/admin/lib/types.ts",
+    "to": "src/features/admin/lib/types.ts"
+   },
+   {
+    "from": "src/features/admin/server/actions.ts",
+    "to": "src/features/admin/server/actions.ts"
+   },
+   {
+    "from": "src/features/admin/server/admin-lookup.ts",
+    "to": "src/features/admin/server/admin-lookup.ts"
+   },
+   {
+    "from": "src/features/admin/server/auth.ts",
+    "to": "src/features/admin/server/auth.ts"
+   },
+   {
+    "from": "src/features/admin/server/data.ts",
+    "to": "src/features/admin/server/data.ts"
+   },
+   {
+    "from": "src/features/admin/server/tenant-access.ts",
+    "to": "src/features/admin/server/tenant-access.ts"
+   }
+  ],
+  "admissions": [
+   {
+    "from": "src/components/admission-offers.tsx",
+    "to": "src/features/admissions/components/admission-offers.tsx"
+   },
+   {
+    "from": "src/components/admissions-appointments.tsx",
+    "to": "src/features/admissions/components/admissions-appointments.tsx"
+   },
+   {
+    "from": "src/components/admissions-board.css",
+    "to": "src/features/admissions/components/admissions-board.css"
+   },
+   {
+    "from": "src/components/admissions-board.tsx",
+    "to": "src/features/admissions/components/admissions-board.tsx"
+   },
+   {
+    "from": "src/components/admissions-conversion.css",
+    "to": "src/features/admissions/components/admissions-conversion.css"
+   },
+   {
+    "from": "src/components/admissions-conversion.tsx",
+    "to": "src/features/admissions/components/admissions-conversion.tsx"
+   },
+   {
+    "from": "src/components/admissions-family-onboarding.tsx",
+    "to": "src/features/admissions/components/admissions-family-onboarding.tsx"
+   },
+   {
+    "from": "src/components/admissions-seat-matrix.tsx",
+    "to": "src/features/admissions/components/admissions-seat-matrix.tsx"
+   },
+   {
+    "from": "src/components/admissions-sibling-priority.tsx",
+    "to": "src/features/admissions/components/admissions-sibling-priority.tsx"
+   },
+   {
+    "from": "src/components/admissions-student-id-card.tsx",
+    "to": "src/features/admissions/components/admissions-student-id-card.tsx"
+   },
+   {
+    "from": "src/components/sibling-priority-badge.tsx",
+    "to": "src/features/admissions/components/sibling-priority-badge.tsx"
+   },
+   {
+    "from": "src/lib/admission-offer-pdf.ts",
+    "to": "src/features/admissions/server/admission-offer-pdf.ts"
+   },
+   {
+    "from": "src/lib/admission-offers.ts",
+    "to": "src/features/admissions/lib/admission-offers.ts"
+   },
+   {
+    "from": "src/lib/admission-sibling-priority.ts",
+    "to": "src/features/admissions/lib/admission-sibling-priority.ts"
+   },
+   {
+    "from": "src/lib/admissions-conversion.ts",
+    "to": "src/features/admissions/lib/admissions-conversion.ts"
+   },
+   {
+    "from": "src/lib/admissions-family-onboarding.ts",
+    "to": "src/features/admissions/lib/admissions-family-onboarding.ts"
+   },
+   {
+    "from": "src/lib/admissions-id-card.ts",
+    "to": "src/features/admissions/lib/admissions-id-card.ts"
+   },
+   {
+    "from": "src/lib/admissions.ts",
+    "to": "src/features/admissions/lib/admissions.ts"
+   },
+   {
+    "from": "src/lib/supabase/admission-sibling-priority.ts",
+    "to": "src/features/admissions/server/admission-sibling-priority.ts"
+   }
+  ],
+  "alumni": [
+   {
+    "from": "src/components/alumni-mentoring.tsx",
+    "to": "src/features/alumni/components/alumni-mentoring.tsx"
+   },
+   {
+    "from": "src/components/alumni-outreach.css",
+    "to": "src/features/alumni/components/alumni-outreach.css"
+   },
+   {
+    "from": "src/components/alumni-outreach.tsx",
+    "to": "src/features/alumni/components/alumni-outreach.tsx"
+   },
+   {
+    "from": "src/lib/alumni-mentoring.ts",
+    "to": "src/features/alumni/lib/alumni-mentoring.ts"
+   },
+   {
+    "from": "src/lib/alumni-outreach.ts",
+    "to": "src/features/alumni/lib/alumni-outreach.ts"
+   }
+  ],
+  "arts": [
+   {
+    "from": "src/components/arts-participation.css",
+    "to": "src/features/arts/components/arts-participation.css"
+   },
+   {
+    "from": "src/components/arts-participation.tsx",
+    "to": "src/features/arts/components/arts-participation.tsx"
+   },
+   {
+    "from": "src/components/performing-arts-assets.tsx",
+    "to": "src/features/arts/components/performing-arts-assets.tsx"
+   },
+   {
+    "from": "src/components/performing-arts-ensembles.tsx",
+    "to": "src/features/arts/components/performing-arts-ensembles.tsx"
+   },
+   {
+    "from": "src/components/performing-arts-performances.tsx",
+    "to": "src/features/arts/components/performing-arts-performances.tsx"
+   },
+   {
+    "from": "src/components/performing-arts-rehearsals.tsx",
+    "to": "src/features/arts/components/performing-arts-rehearsals.tsx"
+   },
+   {
+    "from": "src/lib/arts-performances.ts",
+    "to": "src/features/arts/lib/arts-performances.ts"
+   },
+   {
+    "from": "src/lib/performing-arts.ts",
+    "to": "src/features/arts/lib/performing-arts.ts"
+   }
+  ],
+  "canteen": [
+   {
+    "from": "src/components/canteen-order-allergens.tsx",
+    "to": "src/features/canteen/components/canteen-order-allergens.tsx"
+   },
+   {
+    "from": "src/components/canteen-orders.tsx",
+    "to": "src/features/canteen/components/canteen-orders.tsx"
+   },
+   {
+    "from": "src/components/canteen.css",
+    "to": "src/features/canteen/components/canteen.css"
+   },
+   {
+    "from": "src/components/canteen.tsx",
+    "to": "src/features/canteen/components/canteen.tsx"
+   },
+   {
+    "from": "src/lib/canteen-orders.ts",
+    "to": "src/features/canteen/lib/canteen-orders.ts"
+   },
+   {
+    "from": "src/lib/canteen.ts",
+    "to": "src/features/canteen/lib/canteen.ts"
+   }
+  ],
+  "communications": [
+   {
+    "from": "src/components/approvals-inbox.tsx",
+    "to": "src/features/communications/components/approvals-inbox.tsx"
+   },
+   {
+    "from": "src/components/approvals.css",
+    "to": "src/features/communications/styles/approvals.css"
+   },
+   {
+    "from": "src/components/department-notice-inbox.tsx",
+    "to": "src/features/communications/components/department-notice-inbox.tsx"
+   },
+   {
+    "from": "src/components/family-notice-approval-panel.tsx",
+    "to": "src/features/communications/components/family-notice-approval-panel.tsx"
+   },
+   {
+    "from": "src/components/family-notice-item.tsx",
+    "to": "src/features/communications/components/family-notice-item.tsx"
+   },
+   {
+    "from": "src/components/notice-archive-pagination.tsx",
+    "to": "src/features/communications/components/notice-archive-pagination.tsx"
+   },
+   {
+    "from": "src/components/parent-teacher-meetings.css",
+    "to": "src/features/communications/components/parent-teacher-meetings.css"
+   },
+   {
+    "from": "src/components/parent-teacher-meetings.tsx",
+    "to": "src/features/communications/components/parent-teacher-meetings.tsx"
+   },
+   {
+    "from": "src/components/parent-teacher-message-text.tsx",
+    "to": "src/features/communications/components/parent-teacher-message-text.tsx"
+   },
+   {
+    "from": "src/components/parent-teacher-messaging.css",
+    "to": "src/features/communications/components/parent-teacher-messaging.css"
+   },
+   {
+    "from": "src/components/parent-teacher-messaging.tsx",
+    "to": "src/features/communications/components/parent-teacher-messaging.tsx"
+   },
+   {
+    "from": "src/components/parent-teacher-reply-hours-settings.css",
+    "to": "src/features/communications/components/parent-teacher-reply-hours-settings.css"
+   },
+   {
+    "from": "src/components/parent-teacher-reply-hours-settings.tsx",
+    "to": "src/features/communications/components/parent-teacher-reply-hours-settings.tsx"
+   },
+   {
+    "from": "src/components/workspace-approval-routing.tsx",
+    "to": "src/features/communications/components/workspace-approval-routing.tsx"
+   },
+   {
+    "from": "src/lib/approvals.ts",
+    "to": "src/features/communications/lib/approvals.ts"
+   },
+   {
+    "from": "src/lib/family-notice-approvals.ts",
+    "to": "src/features/communications/lib/family-notice-approvals.ts"
+   },
+   {
+    "from": "src/lib/parent-teacher-meetings.ts",
+    "to": "src/features/communications/lib/parent-teacher-meetings.ts"
+   },
+   {
+    "from": "src/lib/parent-teacher-messages.ts",
+    "to": "src/features/communications/lib/parent-teacher-messages.ts",
+    "pathRefs": [
+     "scripts/school-admin-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/private-message-translation-assets.json",
+    "to": "src/features/communications/lib/private-message-translation-assets.json",
+    "reason": "Read by scripts/prepare-message-translation.cjs (path string rewritten by the codemod)",
+    "pathRefs": [
+     "scripts/prepare-message-translation.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/private-message-translation.ts",
+    "to": "src/features/communications/lib/private-message-translation.ts"
+   },
+   {
+    "from": "src/lib/supabase/approvals.ts",
+    "to": "src/features/communications/server/approvals.ts"
+   },
+   {
+    "from": "src/lib/supabase/parent-teacher-meetings.ts",
+    "to": "src/features/communications/server/parent-teacher-meetings.ts"
+   },
+   {
+    "from": "src/lib/supabase/parent-teacher-messages.ts",
+    "to": "src/features/communications/server/parent-teacher-messages.ts"
+   }
+  ],
+  "counselling": [
+   {
+    "from": "src/components/counselling-career-guidance.tsx",
+    "to": "src/features/counselling/components/counselling-career-guidance.tsx"
+   },
+   {
+    "from": "src/components/counselling-case-themes.tsx",
+    "to": "src/features/counselling/components/counselling-case-themes.tsx"
+   },
+   {
+    "from": "src/components/counselling-controls.tsx",
+    "to": "src/features/counselling/components/counselling-controls.tsx"
+   },
+   {
+    "from": "src/components/counselling-dashboard.tsx",
+    "to": "src/features/counselling/components/counselling-dashboard.tsx"
+   },
+   {
+    "from": "src/components/counselling-leadership-trends.css",
+    "to": "src/features/counselling/components/counselling-leadership-trends.css"
+   },
+   {
+    "from": "src/components/counselling-leadership-trends.tsx",
+    "to": "src/features/counselling/components/counselling-leadership-trends.tsx"
+   },
+   {
+    "from": "src/components/counselling-parent-summaries.tsx",
+    "to": "src/features/counselling/components/counselling-parent-summaries.tsx"
+   },
+   {
+    "from": "src/components/counselling-safeguarding.tsx",
+    "to": "src/features/counselling/components/counselling-safeguarding.tsx"
+   },
+   {
+    "from": "src/components/counselling-wellbeing-trends.tsx",
+    "to": "src/features/counselling/components/counselling-wellbeing-trends.tsx"
+   },
+   {
+    "from": "src/components/counselling.css",
+    "to": "src/features/counselling/styles/counselling.css"
+   },
+   {
+    "from": "src/components/wellbeing-check-in.css",
+    "to": "src/features/counselling/styles/wellbeing-check-in.css",
+    "reason": "Used by staff wellbeing trends and the family check-in"
+   },
+   {
+    "from": "src/lib/counselling-leadership.ts",
+    "to": "src/features/counselling/lib/counselling-leadership.ts"
+   },
+   {
+    "from": "src/lib/counselling-parent-summaries.ts",
+    "to": "src/features/counselling/lib/counselling-parent-summaries.ts"
+   },
+   {
+    "from": "src/lib/counselling.ts",
+    "to": "src/features/counselling/lib/counselling.ts"
+   },
+   {
+    "from": "src/lib/safeguarding.ts",
+    "to": "src/features/counselling/lib/safeguarding.ts"
+   },
+   {
+    "from": "src/lib/supabase/counselling.ts",
+    "to": "src/features/counselling/server/counselling.ts"
+   },
+   {
+    "from": "src/lib/wellbeing.ts",
+    "to": "src/features/counselling/lib/wellbeing.ts"
+   }
+  ],
+  "custom-department": [
+   {
+    "from": "src/components/custom-department-bookings.tsx",
+    "to": "src/features/custom-department/components/custom-department-bookings.tsx"
+   },
+   {
+    "from": "src/components/custom-department-compliance.tsx",
+    "to": "src/features/custom-department/components/custom-department-compliance.tsx"
+   },
+   {
+    "from": "src/components/custom-department-request-approvals.css",
+    "to": "src/features/custom-department/components/custom-department-request-approvals.css"
+   },
+   {
+    "from": "src/components/custom-department-request-approvals.tsx",
+    "to": "src/features/custom-department/components/custom-department-request-approvals.tsx"
+   },
+   {
+    "from": "src/components/custom-department-roster.tsx",
+    "to": "src/features/custom-department/components/custom-department-roster.tsx"
+   },
+   {
+    "from": "src/components/custom-department-setup.tsx",
+    "to": "src/features/custom-department/components/custom-department-setup.tsx"
+   },
+   {
+    "from": "src/components/custom-department-workspace.css",
+    "to": "src/features/custom-department/components/custom-department-workspace.css"
+   },
+   {
+    "from": "src/components/custom-department-workspace.tsx",
+    "to": "src/features/custom-department/components/custom-department-workspace.tsx"
+   },
+   {
+    "from": "src/lib/custom-department.ts",
+    "to": "src/features/custom-department/lib/custom-department.ts"
+   }
+  ],
+  "director": [
+   {
+    "from": "src/components/director-family-notices.tsx",
+    "to": "src/features/director/components/director-family-notices.tsx"
+   },
+   {
+    "from": "src/components/director-marks.tsx",
+    "to": "src/features/director/components/director-marks.tsx"
+   },
+   {
+    "from": "src/components/director-notice-receipts.tsx",
+    "to": "src/features/director/components/director-notice-receipts.tsx"
+   },
+   {
+    "from": "src/components/director-today.tsx",
+    "to": "src/features/director/components/director-today.tsx"
+   },
+   {
+    "from": "src/components/director/frame.tsx",
+    "to": "src/features/director/components/frame.tsx",
+    "reason": "Director workspace"
+   },
+   {
+    "from": "src/components/director/navigation.ts",
+    "to": "src/features/director/components/navigation.ts",
+    "reason": "Director workspace"
+   },
+   {
+    "from": "src/components/director/syllabus-coverage.tsx",
+    "to": "src/features/director/components/syllabus-coverage.tsx",
+    "reason": "Director workspace"
+   },
+   {
+    "from": "src/lib/director-today.ts",
+    "to": "src/features/director/lib/director-today.ts"
+   }
+  ],
+  "exams": [
+   {
+    "from": "src/components/exam-datesheets.css",
+    "to": "src/features/exams/components/exam-datesheets.css"
+   },
+   {
+    "from": "src/components/exam-datesheets.tsx",
+    "to": "src/features/exams/components/exam-datesheets.tsx"
+   },
+   {
+    "from": "src/components/report-cards.css",
+    "to": "src/features/exams/components/report-cards.css"
+   },
+   {
+    "from": "src/components/report-cards.tsx",
+    "to": "src/features/exams/components/report-cards.tsx"
+   },
+   {
+    "from": "src/lib/exam-datesheets.ts",
+    "to": "src/features/exams/lib/exam-datesheets.ts"
+   },
+   {
+    "from": "src/lib/report-cards.ts",
+    "to": "src/features/exams/lib/report-cards.ts"
+   },
+   {
+    "from": "src/lib/supabase/report-cards.ts",
+    "to": "src/features/exams/server/report-cards.ts"
+   }
+  ],
+  "facilities": [
+   {
+    "from": "src/components/facilities-assets.tsx",
+    "to": "src/features/facilities/components/facilities-assets.tsx"
+   },
+   {
+    "from": "src/components/facilities-safety.css",
+    "to": "src/features/facilities/components/facilities-safety.css"
+   },
+   {
+    "from": "src/components/facilities-safety.tsx",
+    "to": "src/features/facilities/components/facilities-safety.tsx"
+   },
+   {
+    "from": "src/components/facilities-stores.tsx",
+    "to": "src/features/facilities/components/facilities-stores.tsx"
+   },
+   {
+    "from": "src/components/facilities.css",
+    "to": "src/features/facilities/components/facilities.css"
+   },
+   {
+    "from": "src/components/facilities.tsx",
+    "to": "src/features/facilities/components/facilities.tsx"
+   },
+   {
+    "from": "src/components/store-purchases.tsx",
+    "to": "src/features/facilities/components/store-purchases.tsx",
+    "reason": "Facilities purchase requests (/api/staff/facilities/purchases), not the uniform/book store"
+   },
+   {
+    "from": "src/lib/facilities-assets.ts",
+    "to": "src/features/facilities/lib/facilities-assets.ts"
+   },
+   {
+    "from": "src/lib/facilities-safety.ts",
+    "to": "src/features/facilities/lib/facilities-safety.ts"
+   },
+   {
+    "from": "src/lib/facilities-stores.ts",
+    "to": "src/features/facilities/lib/facilities-stores.ts"
+   },
+   {
+    "from": "src/lib/facilities.ts",
+    "to": "src/features/facilities/lib/facilities.ts"
+   }
+  ],
+  "family-portal": [
+   {
+    "from": "src/components/family-camp-consent.tsx",
+    "to": "src/features/family-portal/components/family-camp-consent.tsx"
+   },
+   {
+    "from": "src/components/family-camp-history.tsx",
+    "to": "src/features/family-portal/components/family-camp-history.tsx"
+   },
+   {
+    "from": "src/components/family-hostel-boarding.tsx",
+    "to": "src/features/family-portal/components/family-hostel-boarding.tsx"
+   },
+   {
+    "from": "src/components/family-library.tsx",
+    "to": "src/features/family-portal/components/family-library.tsx"
+   },
+   {
+    "from": "src/components/family-portal-frame.tsx",
+    "to": "src/features/family-portal/components/family-portal-frame.tsx"
+   },
+   {
+    "from": "src/components/family-portal.css",
+    "to": "src/features/family-portal/components/family-portal.css"
+   },
+   {
+    "from": "src/components/family-portal.tsx",
+    "to": "src/features/family-portal/components/family-portal.tsx"
+   },
+   {
+    "from": "src/components/family-school-notices.tsx",
+    "to": "src/features/family-portal/components/family-school-notices.tsx"
+   },
+   {
+    "from": "src/components/family-student-access-consent.tsx",
+    "to": "src/features/family-portal/components/family-student-access-consent.tsx"
+   },
+   {
+    "from": "src/components/family-transport-alerts.tsx",
+    "to": "src/features/family-portal/components/family-transport-alerts.tsx"
+   },
+   {
+    "from": "src/components/family-transport.tsx",
+    "to": "src/features/family-portal/components/family-transport.tsx"
+   },
+   {
+    "from": "src/components/family-vaccination-alert.tsx",
+    "to": "src/features/family-portal/components/family-vaccination-alert.tsx"
+   },
+   {
+    "from": "src/components/guardian-counselling-summaries.tsx",
+    "to": "src/features/family-portal/components/guardian-counselling-summaries.tsx"
+   },
+   {
+    "from": "src/components/student-wellbeing-check-in.tsx",
+    "to": "src/features/family-portal/components/student-wellbeing-check-in.tsx"
+   },
+   {
+    "from": "src/components/workspace-family-access.tsx",
+    "to": "src/features/family-portal/components/workspace-family-access.tsx",
+    "reason": "Workspace settings screen for the family portal; uses family-portals lib"
+   },
+   {
+    "from": "src/lib/family-portals.ts",
+    "to": "src/features/family-portal/lib/family-portals.ts"
+   }
+  ],
+  "finance": [
+   {
+    "from": "src/components/fee-ledger.css",
+    "to": "src/features/finance/components/fee-ledger.css"
+   },
+   {
+    "from": "src/components/fee-ledger.tsx",
+    "to": "src/features/finance/components/fee-ledger.tsx"
+   },
+   {
+    "from": "src/components/razorpay-test-button.tsx",
+    "to": "src/features/finance/components/razorpay-test-button.tsx"
+   },
+   {
+    "from": "src/lib/fees.ts",
+    "to": "src/features/finance/lib/fees.ts"
+   },
+   {
+    "from": "src/lib/supabase/fee-response.ts",
+    "to": "src/features/finance/server/fee-response.ts"
+   },
+   {
+    "from": "src/lib/supabase/razorpay-test.ts",
+    "to": "src/features/finance/server/razorpay-test.ts"
+   }
+  ],
+  "front-office": [
+   {
+    "from": "src/components/authorised-pickup.css",
+    "to": "src/features/front-office/components/authorised-pickup.css"
+   },
+   {
+    "from": "src/components/authorised-pickup.tsx",
+    "to": "src/features/front-office/components/authorised-pickup.tsx"
+   },
+   {
+    "from": "src/components/certificate-requests.css",
+    "to": "src/features/front-office/components/certificate-requests.css"
+   },
+   {
+    "from": "src/components/certificate-requests.tsx",
+    "to": "src/features/front-office/components/certificate-requests.tsx"
+   },
+   {
+    "from": "src/components/front-office-mail-register.css",
+    "to": "src/features/front-office/components/front-office-mail-register.css"
+   },
+   {
+    "from": "src/components/front-office-mail-register.tsx",
+    "to": "src/features/front-office/components/front-office-mail-register.tsx"
+   },
+   {
+    "from": "src/components/office-visitor-log.css",
+    "to": "src/features/front-office/components/office-visitor-log.css"
+   },
+   {
+    "from": "src/components/office-visitor-log.tsx",
+    "to": "src/features/front-office/components/office-visitor-log.tsx"
+   },
+   {
+    "from": "src/components/period-substitutions.tsx",
+    "to": "src/features/front-office/components/period-substitutions.tsx"
+   },
+   {
+    "from": "src/lib/authorised-pickup.ts",
+    "to": "src/features/front-office/lib/authorised-pickup.ts"
+   },
+   {
+    "from": "src/lib/certificates.ts",
+    "to": "src/features/front-office/lib/certificates.ts"
+   },
+   {
+    "from": "src/lib/front-office-mail.ts",
+    "to": "src/features/front-office/lib/front-office-mail.ts"
+   },
+   {
+    "from": "src/lib/office-visitors.ts",
+    "to": "src/features/front-office/lib/office-visitors.ts"
+   },
+   {
+    "from": "src/lib/period-cover.ts",
+    "to": "src/features/front-office/lib/period-cover.ts",
+    "pathRefs": [
+     "scripts/period-substitutions-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/supabase/authorised-pickup.ts",
+    "to": "src/features/front-office/server/authorised-pickup.ts"
+   },
+   {
+    "from": "src/lib/supabase/certificates.ts",
+    "to": "src/features/front-office/server/certificates.ts"
+   },
+   {
+    "from": "src/lib/supabase/front-office-mail.ts",
+    "to": "src/features/front-office/server/front-office-mail.ts"
+   },
+   {
+    "from": "src/lib/supabase/office-visitors.ts",
+    "to": "src/features/front-office/server/office-visitors.ts"
+   }
+  ],
+  "hostel": [
+   {
+    "from": "src/components/hostel-incidents.tsx",
+    "to": "src/features/hostel/components/hostel-incidents.tsx"
+   },
+   {
+    "from": "src/components/hostel-leave.tsx",
+    "to": "src/features/hostel/components/hostel-leave.tsx"
+   },
+   {
+    "from": "src/components/hostel-mess-attendance.tsx",
+    "to": "src/features/hostel/components/hostel-mess-attendance.tsx"
+   },
+   {
+    "from": "src/components/hostel-mess-planning.tsx",
+    "to": "src/features/hostel/components/hostel-mess-planning.tsx"
+   },
+   {
+    "from": "src/components/hostel-register.css",
+    "to": "src/features/hostel/components/hostel-register.css"
+   },
+   {
+    "from": "src/components/hostel-register.tsx",
+    "to": "src/features/hostel/components/hostel-register.tsx"
+   },
+   {
+    "from": "src/components/hostel-roll-call.tsx",
+    "to": "src/features/hostel/components/hostel-roll-call.tsx"
+   },
+   {
+    "from": "src/lib/family-hostel.ts",
+    "to": "src/features/hostel/lib/family-hostel.ts",
+    "reason": "Hostel data shaped for families; domain logic stays with hostel"
+   },
+   {
+    "from": "src/lib/hostel-incidents.ts",
+    "to": "src/features/hostel/lib/hostel-incidents.ts"
+   },
+   {
+    "from": "src/lib/hostel-leave.ts",
+    "to": "src/features/hostel/lib/hostel-leave.ts"
+   },
+   {
+    "from": "src/lib/hostel-mess-attendance.ts",
+    "to": "src/features/hostel/lib/hostel-mess-attendance.ts"
+   },
+   {
+    "from": "src/lib/hostel-mess-planning.ts",
+    "to": "src/features/hostel/lib/hostel-mess-planning.ts"
+   },
+   {
+    "from": "src/lib/hostel-roll-call.ts",
+    "to": "src/features/hostel/lib/hostel-roll-call.ts"
+   },
+   {
+    "from": "src/lib/hostel.ts",
+    "to": "src/features/hostel/lib/hostel.ts"
+   }
+  ],
+  "hr": [
+   {
+    "from": "src/components/hr-appraisals.tsx",
+    "to": "src/features/hr/components/hr-appraisals.tsx"
+   },
+   {
+    "from": "src/components/hr-documents.tsx",
+    "to": "src/features/hr/components/hr-documents.tsx"
+   },
+   {
+    "from": "src/components/hr-onboarding.tsx",
+    "to": "src/features/hr/components/hr-onboarding.tsx"
+   },
+   {
+    "from": "src/components/hr-payroll-approvals.tsx",
+    "to": "src/features/hr/components/hr-payroll-approvals.tsx"
+   },
+   {
+    "from": "src/components/hr-payroll-payout.tsx",
+    "to": "src/features/hr/components/hr-payroll-payout.tsx"
+   },
+   {
+    "from": "src/components/hr-payroll.css",
+    "to": "src/features/hr/components/hr-payroll.css"
+   },
+   {
+    "from": "src/components/hr-payroll.tsx",
+    "to": "src/features/hr/components/hr-payroll.tsx"
+   },
+   {
+    "from": "src/components/hr-probation.tsx",
+    "to": "src/features/hr/components/hr-probation.tsx"
+   },
+   {
+    "from": "src/components/hr-recruitment.tsx",
+    "to": "src/features/hr/components/hr-recruitment.tsx"
+   },
+   {
+    "from": "src/components/hr-staff-exits.css",
+    "to": "src/features/hr/components/hr-staff-exits.css"
+   },
+   {
+    "from": "src/components/hr-staff-exits.tsx",
+    "to": "src/features/hr/components/hr-staff-exits.tsx"
+   },
+   {
+    "from": "src/components/staff-attendance.tsx",
+    "to": "src/features/hr/components/staff-attendance.tsx"
+   },
+   {
+    "from": "src/components/staff-hr.tsx",
+    "to": "src/features/hr/components/staff-hr.tsx"
+   },
+   {
+    "from": "src/components/staff-payslips.css",
+    "to": "src/features/hr/components/staff-payslips.css"
+   },
+   {
+    "from": "src/components/staff-payslips.tsx",
+    "to": "src/features/hr/components/staff-payslips.tsx"
+   },
+   {
+    "from": "src/lib/hr-appraisals.ts",
+    "to": "src/features/hr/lib/hr-appraisals.ts"
+   },
+   {
+    "from": "src/lib/hr-onboarding.ts",
+    "to": "src/features/hr/lib/hr-onboarding.ts"
+   },
+   {
+    "from": "src/lib/hr-payroll-export.ts",
+    "to": "src/features/hr/server/hr-payroll-export.ts",
+    "pathRefs": [
+     "scripts/hr-payroll-export-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/hr-payroll.ts",
+    "to": "src/features/hr/lib/hr-payroll.ts",
+    "pathRefs": [
+     "scripts/hr-payout-corrections-review.cjs",
+     "scripts/hr-payroll-export-review.cjs",
+     "scripts/hr-payroll-payout-review.cjs",
+     "scripts/hr-payslips-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/hr-payslip-pdf.ts",
+    "to": "src/features/hr/server/hr-payslip-pdf.ts",
+    "pathRefs": [
+     "scripts/hr-payslips-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/hr-payslips.ts",
+    "to": "src/features/hr/lib/hr-payslips.ts",
+    "pathRefs": [
+     "scripts/hr-payslips-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/hr-probation.ts",
+    "to": "src/features/hr/lib/hr-probation.ts"
+   },
+   {
+    "from": "src/lib/hr-recruitment.ts",
+    "to": "src/features/hr/lib/hr-recruitment.ts"
+   },
+   {
+    "from": "src/lib/hr-staff-exits.ts",
+    "to": "src/features/hr/lib/hr-staff-exits.ts"
+   },
+   {
+    "from": "src/lib/hr.ts",
+    "to": "src/features/hr/lib/hr.ts"
+   }
+  ],
+  "it": [
+   {
+    "from": "src/components/it-password-reset-requests.css",
+    "to": "src/features/it/components/it-password-reset-requests.css"
+   },
+   {
+    "from": "src/components/it-password-reset-requests.tsx",
+    "to": "src/features/it/components/it-password-reset-requests.tsx"
+   },
+   {
+    "from": "src/components/school-it-licences.tsx",
+    "to": "src/features/it/components/school-it-licences.tsx"
+   },
+   {
+    "from": "src/components/school-it-network-backups.tsx",
+    "to": "src/features/it/components/school-it-network-backups.tsx"
+   },
+   {
+    "from": "src/components/school-it.css",
+    "to": "src/features/it/components/school-it.css"
+   },
+   {
+    "from": "src/components/school-it.tsx",
+    "to": "src/features/it/components/school-it.tsx"
+   },
+   {
+    "from": "src/lib/it-network-backups.ts",
+    "to": "src/features/it/lib/it-network-backups.ts"
+   },
+   {
+    "from": "src/lib/it-password-reset-requests.ts",
+    "to": "src/features/it/lib/it-password-reset-requests.ts"
+   },
+   {
+    "from": "src/lib/it-software-licences.ts",
+    "to": "src/features/it/lib/it-software-licences.ts"
+   },
+   {
+    "from": "src/lib/school-it.ts",
+    "to": "src/features/it/lib/school-it.ts"
+   }
+  ],
+  "labs": [
+   {
+    "from": "src/components/lab-practicals.tsx",
+    "to": "src/features/labs/components/lab-practicals.tsx"
+   },
+   {
+    "from": "src/components/science-labs.css",
+    "to": "src/features/labs/components/science-labs.css"
+   },
+   {
+    "from": "src/components/science-labs.tsx",
+    "to": "src/features/labs/components/science-labs.tsx"
+   },
+   {
+    "from": "src/lib/science-labs.ts",
+    "to": "src/features/labs/lib/science-labs.ts"
+   },
+   {
+    "from": "src/lib/supabase/science-labs.ts",
+    "to": "src/features/labs/server/science-labs.ts"
+   }
+  ],
+  "library": [
+   {
+    "from": "src/components/library-circulation.css",
+    "to": "src/features/library/components/library-circulation.css"
+   },
+   {
+    "from": "src/components/library-circulation.tsx",
+    "to": "src/features/library/components/library-circulation.tsx"
+   },
+   {
+    "from": "src/lib/library.ts",
+    "to": "src/features/library/lib/library.ts"
+   }
+  ],
+  "medical": [
+   {
+    "from": "src/components/medical-camp-attendance.tsx",
+    "to": "src/features/medical/components/medical-camp-attendance.tsx"
+   },
+   {
+    "from": "src/components/medical-camp-consent-register.tsx",
+    "to": "src/features/medical/components/medical-camp-consent-register.tsx"
+   },
+   {
+    "from": "src/components/medical-camps.css",
+    "to": "src/features/medical/components/medical-camps.css"
+   },
+   {
+    "from": "src/components/medical-camps.tsx",
+    "to": "src/features/medical/components/medical-camps.tsx"
+   },
+   {
+    "from": "src/components/medical-care-alerts.css",
+    "to": "src/features/medical/components/medical-care-alerts.css"
+   },
+   {
+    "from": "src/components/medical-care-alerts.tsx",
+    "to": "src/features/medical/components/medical-care-alerts.tsx"
+   },
+   {
+    "from": "src/components/medical-consent-download-log.tsx",
+    "to": "src/features/medical/components/medical-consent-download-log.tsx"
+   },
+   {
+    "from": "src/components/medical-consent-export-history.tsx",
+    "to": "src/features/medical/components/medical-consent-export-history.tsx"
+   },
+   {
+    "from": "src/components/medical-health-profile.css",
+    "to": "src/features/medical/components/medical-health-profile.css"
+   },
+   {
+    "from": "src/components/medical-health-profile.tsx",
+    "to": "src/features/medical/components/medical-health-profile.tsx"
+   },
+   {
+    "from": "src/components/medical-room.css",
+    "to": "src/features/medical/components/medical-room.css"
+   },
+   {
+    "from": "src/components/medical-room.tsx",
+    "to": "src/features/medical/components/medical-room.tsx"
+   },
+   {
+    "from": "src/components/medical-student-search.tsx",
+    "to": "src/features/medical/components/medical-student-search.tsx"
+   },
+   {
+    "from": "src/components/medicine-stock.css",
+    "to": "src/features/medical/components/medicine-stock.css"
+   },
+   {
+    "from": "src/components/medicine-stock.tsx",
+    "to": "src/features/medical/components/medicine-stock.tsx"
+   },
+   {
+    "from": "src/lib/medical-camps.ts",
+    "to": "src/features/medical/lib/medical-camps.ts",
+    "pathRefs": [
+     "scripts/medical-consent-export-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/medical-care-alerts.ts",
+    "to": "src/features/medical/lib/medical-care-alerts.ts"
+   },
+   {
+    "from": "src/lib/medical-health-profile.ts",
+    "to": "src/features/medical/lib/medical-health-profile.ts"
+   },
+   {
+    "from": "src/lib/medical-room.ts",
+    "to": "src/features/medical/lib/medical-room.ts",
+    "pathRefs": [
+     "scripts/medical-consent-export-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/medicine-stock.ts",
+    "to": "src/features/medical/lib/medicine-stock.ts"
+   },
+   {
+    "from": "src/lib/supabase/care-alerts.ts",
+    "to": "src/features/medical/server/care-alerts.ts",
+    "reason": "Medical care alerts (also read by the teacher API)"
+   }
+  ],
+  "people": [
+   {
+    "from": "src/components/invitation-reviews.tsx",
+    "to": "src/features/people/components/invitation-reviews.tsx"
+   },
+   {
+    "from": "src/components/invite-picker.tsx",
+    "to": "src/features/people/components/invite-picker.tsx"
+   },
+   {
+    "from": "src/components/people-directory.css",
+    "to": "src/features/people/styles/people-directory.css"
+   },
+   {
+    "from": "src/components/people-roster-table.css",
+    "to": "src/features/people/components/people-roster-table.css"
+   },
+   {
+    "from": "src/components/people-roster-table.tsx",
+    "to": "src/features/people/components/people-roster-table.tsx"
+   },
+   {
+    "from": "src/components/school-directory.css",
+    "to": "src/features/people/components/school-directory.css"
+   },
+   {
+    "from": "src/components/school-directory.tsx",
+    "to": "src/features/people/components/school-directory.tsx"
+   },
+   {
+    "from": "src/components/student-identifiers.tsx",
+    "to": "src/features/people/components/student-identifiers.tsx"
+   },
+   {
+    "from": "src/components/student-master-register.css",
+    "to": "src/features/people/components/student-master-register.css"
+   },
+   {
+    "from": "src/components/student-master-register.tsx",
+    "to": "src/features/people/components/student-master-register.tsx"
+   },
+   {
+    "from": "src/components/use-activity-unread.ts",
+    "to": "src/features/people/hooks/use-activity-unread.ts"
+   },
+   {
+    "from": "src/components/workspace-activity-popup.tsx",
+    "to": "src/features/people/components/workspace-activity-popup.tsx"
+   },
+   {
+    "from": "src/components/workspace-add-staff.tsx",
+    "to": "src/features/people/components/workspace-add-staff.tsx"
+   },
+   {
+    "from": "src/components/workspace-invite.css",
+    "to": "src/features/people/components/workspace-invite.css"
+   },
+   {
+    "from": "src/components/workspace-invite.tsx",
+    "to": "src/features/people/components/workspace-invite.tsx"
+   },
+   {
+    "from": "src/components/workspace-role-assignment.tsx",
+    "to": "src/features/people/components/workspace-role-assignment.tsx"
+   },
+   {
+    "from": "src/components/workspace-roles.css",
+    "to": "src/features/people/styles/workspace-roles.css"
+   },
+   {
+    "from": "src/components/workspace-staff-activity.css",
+    "to": "src/features/people/components/workspace-staff-activity.css"
+   },
+   {
+    "from": "src/components/workspace-staff-activity.tsx",
+    "to": "src/features/people/components/workspace-staff-activity.tsx"
+   },
+   {
+    "from": "src/lib/invitation-department.ts",
+    "to": "src/features/people/lib/invitation-department.ts",
+    "pathRefs": [
+     "scripts/invitation-department-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/invitations.ts",
+    "to": "src/features/people/lib/invitations.ts",
+    "pathRefs": [
+     "scripts/invitation-config-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/invite-code-format.ts",
+    "to": "src/features/people/lib/invite-code-format.ts"
+   },
+   {
+    "from": "src/lib/member-photos.ts",
+    "to": "src/features/people/lib/member-photos.ts",
+    "pathRefs": [
+     "scripts/member-photo-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/school-directory.ts",
+    "to": "src/features/people/lib/school-directory.ts"
+   },
+   {
+    "from": "src/lib/staff-members.ts",
+    "to": "src/features/people/lib/staff-members.ts",
+    "pathRefs": [
+     "scripts/staff-tasks-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/student-identifiers.ts",
+    "to": "src/features/people/lib/student-identifiers.ts"
+   },
+   {
+    "from": "src/lib/student-register.ts",
+    "to": "src/features/people/lib/student-register.ts"
+   },
+   {
+    "from": "src/lib/supabase/invite-codes.ts",
+    "to": "src/features/people/server/invite-codes.ts",
+    "pathRefs": [
+     "scripts/verified-account-routing-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/teaching-invitation.ts",
+    "to": "src/features/people/lib/teaching-invitation.ts",
+    "pathRefs": [
+     "scripts/teaching-invitations-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/workspace-roles.ts",
+    "to": "src/features/people/lib/workspace-roles.ts",
+    "reason": "Role model. NOTE: workspaceIdPattern (140 importers) moves to shared/lib/ids.ts in phase 3",
+    "pathRefs": [
+     "scripts/workspace-roles-review.cjs"
+    ]
+   }
+  ],
+  "root": [
+   {
+    "from": "src/proxy.ts",
+    "to": "src/proxy.ts",
+    "reason": "Next.js convention file: must stay at src/",
+    "pathRefs": [
+     "scripts/clerk-handoff-review.cjs",
+     "scripts/session-access-review.cjs"
+    ]
+   }
+  ],
+  "school-setup": [
+   {
+    "from": "src/components/academic-year-skeleton.tsx",
+    "to": "src/features/school-setup/components/academic-year-skeleton.tsx"
+   },
+   {
+    "from": "src/components/academic-year.css",
+    "to": "src/features/school-setup/components/academic-year.css"
+   },
+   {
+    "from": "src/components/academic-year.tsx",
+    "to": "src/features/school-setup/components/academic-year.tsx"
+   },
+   {
+    "from": "src/components/campus-card.css",
+    "to": "src/features/school-setup/styles/campus-card.css"
+   },
+   {
+    "from": "src/components/campus-editor.css",
+    "to": "src/features/school-setup/styles/campus-editor.css"
+   },
+   {
+    "from": "src/components/campus-people-panel.tsx",
+    "to": "src/features/school-setup/components/campus-people-panel.tsx"
+   },
+   {
+    "from": "src/components/department-workspace.css",
+    "to": "src/features/school-setup/components/department-workspace.css"
+   },
+   {
+    "from": "src/components/department-workspace.tsx",
+    "to": "src/features/school-setup/components/department-workspace.tsx"
+   },
+   {
+    "from": "src/components/house-points.tsx",
+    "to": "src/features/school-setup/components/house-points.tsx",
+    "reason": "Houses are configured in the workspace (/api/workspace/houses)"
+   },
+   {
+    "from": "src/components/live-setup-context.tsx",
+    "to": "src/features/school-setup/components/live-setup-context.tsx"
+   },
+   {
+    "from": "src/components/school-achievements.css",
+    "to": "src/features/school-setup/components/school-achievements.css"
+   },
+   {
+    "from": "src/components/school-achievements.tsx",
+    "to": "src/features/school-setup/components/school-achievements.tsx"
+   },
+   {
+    "from": "src/components/school-logo.css",
+    "to": "src/features/school-setup/components/school-logo.css"
+   },
+   {
+    "from": "src/components/school-logo.tsx",
+    "to": "src/features/school-setup/components/school-logo.tsx"
+   },
+   {
+    "from": "src/components/school-overview.css",
+    "to": "src/features/school-setup/components/school-overview.css"
+   },
+   {
+    "from": "src/components/school-overview.tsx",
+    "to": "src/features/school-setup/components/school-overview.tsx"
+   },
+   {
+    "from": "src/components/school-profile.css",
+    "to": "src/features/school-setup/styles/school-profile.css"
+   },
+   {
+    "from": "src/components/setup-context.tsx",
+    "to": "src/features/school-setup/components/setup-context.tsx"
+   },
+   {
+    "from": "src/components/setup-forms.tsx",
+    "to": "src/features/school-setup/components/setup-forms.tsx"
+   },
+   {
+    "from": "src/components/setup-launch.tsx",
+    "to": "src/features/school-setup/components/setup-launch.tsx"
+   },
+   {
+    "from": "src/components/setup-people.tsx",
+    "to": "src/features/school-setup/components/setup-people.tsx"
+   },
+   {
+    "from": "src/components/subject-autocomplete.css",
+    "to": "src/features/school-setup/components/subject-autocomplete.css"
+   },
+   {
+    "from": "src/components/subject-autocomplete.tsx",
+    "to": "src/features/school-setup/components/subject-autocomplete.tsx"
+   },
+   {
+    "from": "src/components/workspace-campuses.css",
+    "to": "src/features/school-setup/components/workspace-campuses.css"
+   },
+   {
+    "from": "src/components/workspace-campuses.tsx",
+    "to": "src/features/school-setup/components/workspace-campuses.tsx"
+   },
+   {
+    "from": "src/components/workspace-classes.css",
+    "to": "src/features/school-setup/components/workspace-classes.css"
+   },
+   {
+    "from": "src/components/workspace-classes.tsx",
+    "to": "src/features/school-setup/components/workspace-classes.tsx"
+   },
+   {
+    "from": "src/components/workspace-departments.css",
+    "to": "src/features/school-setup/components/workspace-departments.css"
+   },
+   {
+    "from": "src/components/workspace-departments.tsx",
+    "to": "src/features/school-setup/components/workspace-departments.tsx"
+   },
+   {
+    "from": "src/components/workspace-navigation.css",
+    "to": "src/features/school-setup/components/workspace-navigation.css"
+   },
+   {
+    "from": "src/components/workspace-navigation.tsx",
+    "to": "src/features/school-setup/components/workspace-navigation.tsx"
+   },
+   {
+    "from": "src/components/workspace-page.tsx",
+    "to": "src/features/school-setup/components/workspace-page.tsx"
+   },
+   {
+    "from": "src/components/workspace-profile.css",
+    "to": "src/features/school-setup/components/workspace-profile.css"
+   },
+   {
+    "from": "src/components/workspace-profile.tsx",
+    "to": "src/features/school-setup/components/workspace-profile.tsx"
+   },
+   {
+    "from": "src/components/workspace-shell.tsx",
+    "to": "src/features/school-setup/components/workspace-shell.tsx"
+   },
+   {
+    "from": "src/components/workspace-tab-indicator.tsx",
+    "to": "src/features/school-setup/components/workspace-tab-indicator.tsx",
+    "reason": "Only used by workspace-navigation.tsx"
+   },
+   {
+    "from": "src/lib/campuses.ts",
+    "to": "src/features/school-setup/lib/campuses.ts",
+    "pathRefs": [
+     "scripts/campus-creation-review.cjs",
+     "scripts/campus-management-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/classes.ts",
+    "to": "src/features/school-setup/lib/classes.ts",
+    "pathRefs": [
+     "scripts/admissions-seat-matrix-review.cjs",
+     "scripts/teaching-invitations-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/department-workspaces.ts",
+    "to": "src/features/school-setup/lib/department-workspaces.ts",
+    "pathRefs": [
+     "scripts/department-workspaces-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/departments.ts",
+    "to": "src/features/school-setup/lib/departments.ts",
+    "pathRefs": [
+     "scripts/department-workspaces-review.cjs",
+     "scripts/invitation-department-review.cjs",
+     "scripts/staff-tasks-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/house-points.ts",
+    "to": "src/features/school-setup/lib/house-points.ts"
+   },
+   {
+    "from": "src/lib/imports.ts",
+    "to": "src/features/school-setup/lib/imports.ts",
+    "reason": "CSV import of roster data during setup"
+   },
+   {
+    "from": "src/lib/model.ts",
+    "to": "src/features/school-setup/lib/model.ts",
+    "reason": "Setup state model (School/Member/Department); cross-feature types imported via @/features/school-setup/lib/model",
+    "pathRefs": [
+     "scripts/academic-timetable-review.cjs",
+     "scripts/campus-in-charge-review.mjs",
+     "scripts/campus-management-review.cjs",
+     "scripts/department-workspaces-review.cjs",
+     "scripts/department-workspaces-ui-review.cjs",
+     "scripts/member-photo-review.cjs",
+     "scripts/period-substitutions-review.cjs",
+     "scripts/registration-location-review.cjs",
+     "scripts/retired-preview-accounts-review.cjs",
+     "scripts/school-achievements-review.cjs",
+     "scripts/school-admin-review.cjs",
+     "scripts/site-ui-review.mjs",
+     "scripts/staff-tasks-review.cjs",
+     "scripts/teaching-invitations-review.cjs",
+     "scripts/workspace-roles-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/school-achievements.ts",
+    "to": "src/features/school-setup/lib/school-achievements.ts",
+    "pathRefs": [
+     "scripts/school-achievements-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/school-admin.ts",
+    "to": "src/features/school-setup/lib/school-admin.ts",
+    "pathRefs": [
+     "scripts/campus-creation-review.cjs",
+     "scripts/member-photo-review.cjs",
+     "scripts/school-admin-review.cjs",
+     "scripts/workspace-roles-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/staff-task-files.ts",
+    "to": "src/features/school-setup/lib/staff-task-files.ts",
+    "reason": "Client upload helper for the school files bucket; all importers are setup/workspace screens",
+    "pathRefs": [
+     "scripts/school-file-upload-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/subject-suggestions.ts",
+    "to": "src/features/school-setup/lib/subject-suggestions.ts",
+    "pathRefs": [
+     "scripts/subject-suggestions-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/supabase/owner-workspace.ts",
+    "to": "src/features/school-setup/server/owner-workspace.ts"
+   },
+   {
+    "from": "src/lib/supabase/workspace.ts",
+    "to": "src/features/school-setup/lib/cloud-workspace.ts",
+    "reason": "Client-side cloud sync for the setup store; renamed to avoid clashing with lib/workspace.ts"
+   },
+   {
+    "from": "src/lib/workspace.ts",
+    "to": "src/features/school-setup/lib/workspace.ts",
+    "pathRefs": [
+     "scripts/department-workspaces-review.cjs",
+     "scripts/site-ui-review.mjs"
+    ]
+   }
+  ],
+  "server/auth": [
+   {
+    "from": "src/lib/supabase/account-access.ts",
+    "to": "src/server/auth/account-access.ts",
+    "pathRefs": [
+     "scripts/session-access-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/supabase/clerk-session.ts",
+    "to": "src/server/auth/clerk-session.ts"
+   },
+   {
+    "from": "src/lib/supabase/session-activity.ts",
+    "to": "src/server/auth/session-activity.ts"
+   },
+   {
+    "from": "src/lib/supabase/verified-session.ts",
+    "to": "src/server/auth/verified-session.ts"
+   }
+  ],
+  "server/documents": [
+   {
+    "from": "src/lib/fonts/NotoSansDevanagari-OFL.txt",
+    "to": "src/server/documents/fonts/NotoSansDevanagari-OFL.txt",
+    "reason": "PDF fonts; next.config.ts outputFileTracingIncludes and fs paths are rewritten by the codemod",
+    "status": "dead"
+   },
+   {
+    "from": "src/lib/fonts/NotoSansDevanagari.ttf",
+    "to": "src/server/documents/fonts/NotoSansDevanagari.ttf",
+    "reason": "PDF fonts; next.config.ts outputFileTracingIncludes and fs paths are rewritten by the codemod",
+    "pathRefs": [
+     "next.config.ts"
+    ]
+   },
+   {
+    "from": "src/lib/print-document.ts",
+    "to": "src/server/documents/print-document.ts",
+    "reason": "HTML print/PDF shell used by admin, admissions, certificates, report cards"
+   }
+  ],
+  "server/http": [
+   {
+    "from": "src/lib/request-origin.ts",
+    "to": "src/server/http/request-origin.ts",
+    "reason": "Same-origin (CSRF) guard for 119 mutating routes",
+    "pathRefs": [
+     "scripts/medical-consent-export-review.cjs",
+     "scripts/school-admin-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/supabase/department-asset-route.ts",
+    "to": "src/server/http/department-asset-route.ts",
+    "reason": "Generic asset CRUD route factory shared by arts and sports"
+   }
+  ],
+  "server/supabase": [
+   {
+    "from": "src/lib/supabase/admin.ts",
+    "to": "src/server/supabase/admin.ts",
+    "reason": "Service-role client: must never reach a client bundle"
+   },
+   {
+    "from": "src/lib/supabase/server.ts",
+    "to": "src/server/supabase/server.ts"
+   },
+   {
+    "from": "src/lib/workspace-database-error.ts",
+    "to": "src/server/supabase/workspace-database-error.ts"
+   }
+  ],
+  "server/tenancy": [
+   {
+    "from": "src/lib/supabase/academic-timetable.ts",
+    "to": "src/server/tenancy/academic-scope.ts",
+    "reason": "academicScope/academicReply are the tenant scope + JSON reply for ~150 API routes; the period helpers inside move to academics/server in phase 3"
+   },
+   {
+    "from": "src/lib/supabase/family-access.ts",
+    "to": "src/server/tenancy/family-access.ts",
+    "reason": "Guardian-to-student access checks used by 97 files"
+   },
+   {
+    "from": "src/lib/supabase/staff.ts",
+    "to": "src/server/tenancy/staff.ts",
+    "reason": "Staff membership / campus scoping for every staff API",
+    "pathRefs": [
+     "scripts/teacher-access-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/supabase/workspace-config.ts",
+    "to": "src/server/tenancy/workspace-config.ts",
+    "reason": "Hash-keyed workspace configuration cache (server-only)"
+   }
+  ],
+  "shared/hooks": [
+   {
+    "from": "src/components/change-feed-provider.tsx",
+    "to": "src/shared/hooks/change-feed-provider.tsx",
+    "reason": "Context provider + hook pair for the change feed"
+   },
+   {
+    "from": "src/components/use-academic-resource.ts",
+    "to": "src/shared/hooks/use-academic-resource.ts",
+    "reason": "The data-fetching hook (129 importers); survivor for the fetch-hook consolidation"
+   },
+   {
+    "from": "src/components/use-debounced-value.ts",
+    "to": "src/shared/hooks/use-debounced-value.ts",
+    "reason": "Debounce hook used by search inputs"
+   }
+  ],
+  "shared/lib": [
+   {
+    "from": "src/lib/change-feed.ts",
+    "to": "src/shared/lib/change-feed.ts",
+    "reason": "Realtime change-feed client used by every workspace shell"
+   },
+   {
+    "from": "src/lib/csv.ts",
+    "to": "src/shared/lib/csv.ts",
+    "reason": "Survivor for the CSV helper merge (hr, medical, role-dashboard copies)",
+    "pathRefs": [
+     "scripts/hr-payroll-export-review.cjs",
+     "scripts/medical-consent-export-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/motion.ts",
+    "to": "src/shared/lib/motion.ts"
+   },
+   {
+    "from": "src/lib/phone-input.ts",
+    "to": "src/shared/lib/phone-input.ts"
+   },
+   {
+    "from": "src/lib/prepare-passport-photo.ts",
+    "to": "src/shared/lib/prepare-passport-photo.ts",
+    "reason": "Browser image helper (canvas), no domain knowledge",
+    "pathRefs": [
+     "scripts/member-photo-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/school-timezones.ts",
+    "to": "src/shared/lib/school-timezones.ts",
+    "reason": "Timezone list used by registration and academic scope",
+    "pathRefs": [
+     "scripts/registration-location-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/supabase/browser.ts",
+    "to": "src/shared/lib/supabase/browser.ts",
+    "reason": "Browser Supabase client (client components only)"
+   },
+   {
+    "from": "src/lib/supabase/config.ts",
+    "to": "src/shared/lib/supabase/config.ts",
+    "reason": "Public env config read by both browser and server clients"
+   },
+   {
+    "from": "src/lib/time-zone-name.ts",
+    "to": "src/shared/lib/time-zone-name.ts",
+    "reason": "Timezone display helper next to school-timezones"
+   },
+   {
+    "from": "src/lib/utils.ts",
+    "to": "src/shared/lib/utils.ts",
+    "reason": "shadcn cn(); components.json alias is updated by the codemod"
+   }
+  ],
+  "shared/styles": [
+   {
+    "from": "src/components/performing-arts-assets.css",
+    "to": "src/shared/styles/department-surface.css",
+    "reason": "Imported by 35 components in 14 domains: it is the shared department record/table stylesheet, not an arts sheet"
+   },
+   {
+    "from": "src/components/ui/entry-theme.css",
+    "to": "src/shared/styles/entry-theme.css",
+    "reason": "Theme sheet for public entry windows (home + book-a-demo)"
+   },
+   {
+    "from": "src/components/ui/macos-controls.css",
+    "to": "src/shared/styles/macos-controls.css",
+    "reason": "Global sheet imported by app/layout.tsx"
+   },
+   {
+    "from": "src/components/ui/workspace-design.css",
+    "to": "src/shared/styles/workspace-design.css",
+    "reason": "Global sheet imported by app/layout.tsx"
+   },
+   {
+    "from": "src/components/ui/workspace-motion.css",
+    "to": "src/shared/styles/workspace-motion.css",
+    "reason": "Global motion sheet used by every shell"
+   },
+   {
+    "from": "src/components/ui/workspace-patterns.css",
+    "to": "src/shared/styles/workspace-patterns.css",
+    "reason": "Global sheet imported by app/layout.tsx"
+   }
+  ],
+  "shared/ui": [
+   {
+    "from": "src/components/app-motion.tsx",
+    "to": "src/shared/ui/app-motion.tsx",
+    "reason": "Mounted once by the root layout"
+   },
+   {
+    "from": "src/components/app-update-notice.css",
+    "to": "src/shared/ui/app-update-notice.css"
+   },
+   {
+    "from": "src/components/app-update-notice.tsx",
+    "to": "src/shared/ui/app-update-notice.tsx",
+    "reason": "Mounted once by the root layout"
+   },
+   {
+    "from": "src/components/brand.tsx",
+    "to": "src/shared/ui/brand.tsx"
+   },
+   {
+    "from": "src/components/dashboard-icons.tsx",
+    "to": "src/shared/ui/dashboard-icons.tsx",
+    "reason": "Icon set used by 46 files across every shell"
+   },
+   {
+    "from": "src/components/icons.tsx",
+    "to": "src/shared/ui/icons.tsx"
+   },
+   {
+    "from": "src/components/landing/animated-group.tsx",
+    "to": "src/shared/ui/motion/animated-group.tsx",
+    "reason": "Motion primitive; only importer is school-overview (workspace), not the landing page"
+   },
+   {
+    "from": "src/components/motion-primitives/animated-background.tsx",
+    "to": "src/shared/ui/motion/animated-background.tsx",
+    "reason": "motion-primitives.com registry components"
+   },
+   {
+    "from": "src/components/motion-primitives/animated-number.tsx",
+    "to": "src/shared/ui/motion/animated-number.tsx",
+    "reason": "motion-primitives.com registry components"
+   },
+   {
+    "from": "src/components/motion-primitives/in-view.tsx",
+    "to": "src/shared/ui/motion/in-view.tsx",
+    "reason": "motion-primitives.com registry components"
+   },
+   {
+    "from": "src/components/phone-number-field.css",
+    "to": "src/shared/ui/phone-number-field.css"
+   },
+   {
+    "from": "src/components/phone-number-field.tsx",
+    "to": "src/shared/ui/phone-number-field.tsx",
+    "reason": "Form control used by account entry and workspace setup"
+   },
+   {
+    "from": "src/components/search-shortcut.tsx",
+    "to": "src/shared/ui/search-shortcut.tsx",
+    "reason": "Mounted once by the root layout"
+   },
+   {
+    "from": "src/components/site/system-page.css",
+    "to": "src/shared/ui/system-page.css"
+   },
+   {
+    "from": "src/components/site/system-page.tsx",
+    "to": "src/shared/ui/system-page.tsx",
+    "reason": "Used by app/error, app/global-error and app/not-found"
+   },
+   {
+    "from": "src/components/theme-toggle.css",
+    "to": "src/shared/ui/theme-toggle.css"
+   },
+   {
+    "from": "src/components/theme-toggle.tsx",
+    "to": "src/shared/ui/theme-toggle.tsx"
+   },
+   {
+    "from": "src/components/transport-pagination.tsx",
+    "to": "src/shared/ui/pagination.tsx",
+    "reason": "TransportPagination is the de-facto shared pager (11 importers in 6 domains); survivor for the pagination merge"
+   },
+   {
+    "from": "src/components/ui.tsx",
+    "to": "src/shared/ui/primitives.tsx",
+    "reason": "Generic Modal/Field/Badge/SectionTitle/Empty used by 142 files; renamed because shared/ui/ui.tsx says nothing"
+   },
+   {
+    "from": "src/components/ui/animated-count.tsx",
+    "to": "src/shared/ui/animated-count.tsx",
+    "reason": "Design-system primitives and shells"
+   },
+   {
+    "from": "src/components/ui/animated-email-input.css",
+    "to": "src/shared/ui/animated-email-input.css",
+    "reason": "Design-system primitives and shells"
+   },
+   {
+    "from": "src/components/ui/animated-email-input.tsx",
+    "to": "src/shared/ui/animated-email-input.tsx",
+    "reason": "Design-system primitives and shells"
+   },
+   {
+    "from": "src/components/ui/application-shell.css",
+    "to": "src/shared/ui/application-shell.css",
+    "reason": "Design-system primitives and shells"
+   },
+   {
+    "from": "src/components/ui/application-shell.tsx",
+    "to": "src/shared/ui/application-shell.tsx",
+    "reason": "Design-system primitives and shells"
+   },
+   {
+    "from": "src/components/ui/bouncing-square-loader.css",
+    "to": "src/shared/ui/bouncing-square-loader.css",
+    "reason": "Design-system primitives and shells"
+   },
+   {
+    "from": "src/components/ui/bouncing-square-loader.tsx",
+    "to": "src/shared/ui/bouncing-square-loader.tsx",
+    "reason": "Design-system primitives and shells"
+   },
+   {
+    "from": "src/components/ui/gooey-search.css",
+    "to": "src/shared/ui/gooey-search.css",
+    "reason": "Design-system primitives and shells"
+   },
+   {
+    "from": "src/components/ui/gooey-search.tsx",
+    "to": "src/shared/ui/gooey-search.tsx",
+    "reason": "Design-system primitives and shells"
+   },
+   {
+    "from": "src/components/ui/mac-chrome.css",
+    "to": "src/shared/ui/mac-chrome.css",
+    "reason": "Design-system primitives and shells"
+   },
+   {
+    "from": "src/components/ui/mac-chrome.tsx",
+    "to": "src/shared/ui/mac-chrome.tsx",
+    "reason": "Design-system primitives and shells",
+    "pathRefs": [
+     "scripts/qa/owner-check.mjs"
+    ]
+   },
+   {
+    "from": "src/components/ui/mac-entry.css",
+    "to": "src/shared/ui/mac-entry.css",
+    "reason": "Design-system primitives and shells"
+   },
+   {
+    "from": "src/components/ui/mac-entry.tsx",
+    "to": "src/shared/ui/mac-entry.tsx",
+    "reason": "Design-system primitives and shells"
+   },
+   {
+    "from": "src/components/ui/mac-select.tsx",
+    "to": "src/shared/ui/mac-select.tsx",
+    "reason": "Design-system primitives and shells"
+   },
+   {
+    "from": "src/components/ui/mac-stepper.css",
+    "to": "src/shared/ui/mac-stepper.css",
+    "reason": "Design-system primitives and shells"
+   },
+   {
+    "from": "src/components/ui/mac-stepper.tsx",
+    "to": "src/shared/ui/mac-stepper.tsx",
+    "reason": "Design-system primitives and shells"
+   },
+   {
+    "from": "src/components/ui/rainbow-loader.css",
+    "to": "src/shared/ui/rainbow-loader.css",
+    "reason": "Design-system primitives and shells"
+   },
+   {
+    "from": "src/components/ui/rainbow-loader.tsx",
+    "to": "src/shared/ui/rainbow-loader.tsx",
+    "reason": "Design-system primitives and shells"
+   },
+   {
+    "from": "src/components/ui/workspace-data.tsx",
+    "to": "src/shared/ui/workspace-data.tsx",
+    "reason": "Design-system primitives and shells"
+   },
+   {
+    "from": "src/components/ui/workspace-navigation-shell.css",
+    "to": "src/shared/ui/workspace-navigation-shell.css",
+    "reason": "Design-system primitives and shells"
+   },
+   {
+    "from": "src/components/ui/workspace-navigation-shell.tsx",
+    "to": "src/shared/ui/workspace-navigation-shell.tsx",
+    "reason": "Design-system primitives and shells"
+   },
+   {
+    "from": "src/components/ui/workspace-surface.css",
+    "to": "src/shared/ui/workspace-surface.css",
+    "reason": "Design-system primitives and shells"
+   },
+   {
+    "from": "src/components/ui/workspace-surface.tsx",
+    "to": "src/shared/ui/workspace-surface.tsx",
+    "reason": "Design-system primitives and shells"
+   },
+   {
+    "from": "src/components/workspace-loading.css",
+    "to": "src/shared/ui/workspace-loading.css"
+   },
+   {
+    "from": "src/components/workspace-loading.tsx",
+    "to": "src/shared/ui/workspace-loading.tsx",
+    "reason": "Loading state used by 14 route groups (not school-setup specific despite the name)"
+   }
+  ],
+  "site": [
+   {
+    "from": "src/components/landing/campus-3d/character.tsx",
+    "to": "src/features/site/components/landing/campus-3d/character.tsx",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/campus-3d/compatibility-renderer.ts",
+    "to": "src/features/site/components/landing/campus-3d/compatibility-renderer.ts",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/campus-3d/demo.ts",
+    "to": "src/features/site/components/landing/campus-3d/demo.ts",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/campus-3d/environment.tsx",
+    "to": "src/features/site/components/landing/campus-3d/environment.tsx",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/campus-3d/explorer.css",
+    "to": "src/features/site/components/landing/campus-3d/explorer.css",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/campus-3d/explorer.tsx",
+    "to": "src/features/site/components/landing/campus-3d/explorer.tsx",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/campus-3d/input.ts",
+    "to": "src/features/site/components/landing/campus-3d/input.ts",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/campus-3d/scene.tsx",
+    "to": "src/features/site/components/landing/campus-3d/scene.tsx",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/campus-map.css",
+    "to": "src/features/site/components/landing/campus-map.css",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/campus-map.tsx",
+    "to": "src/features/site/components/landing/campus-map.tsx",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/demo-request-form.tsx",
+    "to": "src/features/site/components/landing/demo-request-form.tsx",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/feature-catalog.ts",
+    "to": "src/features/site/components/landing/feature-catalog.ts",
+    "reason": "Public marketing site",
+    "pathRefs": [
+     "scripts/site-ui-review.mjs"
+    ]
+   },
+   {
+    "from": "src/components/landing/home/bento.tsx",
+    "to": "src/features/site/components/landing/home/bento.tsx",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/home/closing.tsx",
+    "to": "src/features/site/components/landing/home/closing.tsx",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/home/content.ts",
+    "to": "src/features/site/components/landing/home/content.ts",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/home/dock.tsx",
+    "to": "src/features/site/components/landing/home/dock.tsx",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/home/hero.tsx",
+    "to": "src/features/site/components/landing/home/hero.tsx",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/home/home.css",
+    "to": "src/features/site/components/landing/home/home.css",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/home/steps.tsx",
+    "to": "src/features/site/components/landing/home/steps.tsx",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/home/trust.tsx",
+    "to": "src/features/site/components/landing/home/trust.tsx",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/landing-page.tsx",
+    "to": "src/features/site/components/landing/landing-page.tsx",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/marketing-catalog.ts",
+    "to": "src/features/site/components/landing/marketing-catalog.ts",
+    "reason": "Public marketing site",
+    "pathRefs": [
+     "scripts/public-platform-review.mjs"
+    ]
+   },
+   {
+    "from": "src/components/landing/marketing-detail.tsx",
+    "to": "src/features/site/components/landing/marketing-detail.tsx",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/marketing-shell.tsx",
+    "to": "src/features/site/components/landing/marketing-shell.tsx",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/product-preview-theme.css",
+    "to": "src/features/site/components/landing/product-preview-theme.css",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/product-preview.css",
+    "to": "src/features/site/components/landing/product-preview.css",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/product-preview.tsx",
+    "to": "src/features/site/components/landing/product-preview.tsx",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/public-navbar.css",
+    "to": "src/features/site/components/landing/public-navbar.css",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/public-navbar.tsx",
+    "to": "src/features/site/components/landing/public-navbar.tsx",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/school-pricing.tsx",
+    "to": "src/features/site/components/landing/school-pricing.tsx",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/use-landing-account.ts",
+    "to": "src/features/site/components/landing/use-landing-account.ts",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/landing/workspace-demo-page.tsx",
+    "to": "src/features/site/components/landing/workspace-demo-page.tsx",
+    "reason": "Public marketing site"
+   },
+   {
+    "from": "src/components/site/catalog-pages.tsx",
+    "to": "src/features/site/components/catalog-pages.tsx",
+    "reason": "Public marketing site pages"
+   },
+   {
+    "from": "src/components/site/footer.tsx",
+    "to": "src/features/site/components/footer.tsx",
+    "reason": "Public marketing site pages"
+   },
+   {
+    "from": "src/components/site/pages.css",
+    "to": "src/features/site/components/pages.css",
+    "reason": "Public marketing site pages"
+   },
+   {
+    "from": "src/components/site/primitives.tsx",
+    "to": "src/features/site/components/primitives.tsx",
+    "reason": "Public marketing site pages"
+   },
+   {
+    "from": "src/components/site/resource-pages.tsx",
+    "to": "src/features/site/components/resource-pages.tsx",
+    "reason": "Public marketing site pages"
+   },
+   {
+    "from": "src/components/site/site.css",
+    "to": "src/features/site/components/site.css",
+    "reason": "Public marketing site pages"
+   },
+   {
+    "from": "src/components/site/states.tsx",
+    "to": "src/features/site/components/states.tsx",
+    "reason": "Public marketing site pages"
+   },
+   {
+    "from": "src/components/site/visuals.ts",
+    "to": "src/features/site/components/visuals.ts",
+    "reason": "Public marketing site pages"
+   },
+   {
+    "from": "src/components/ui/pricing-section.css",
+    "to": "src/features/site/components/pricing-section.css"
+   },
+   {
+    "from": "src/components/ui/pricing-section.tsx",
+    "to": "src/features/site/components/pricing-section.tsx",
+    "reason": "Only used by marketing pages"
+   },
+   {
+    "from": "src/lib/preregistration-email.ts",
+    "to": "src/features/site/lib/preregistration-email.ts"
+   },
+   {
+    "from": "src/lib/public-analytics.ts",
+    "to": "src/features/site/lib/public-analytics.ts"
+   },
+   {
+    "from": "src/lib/school-inquiry-contact.ts",
+    "to": "src/features/site/lib/school-inquiry-contact.ts"
+   },
+   {
+    "from": "src/lib/school-inquiry.ts",
+    "to": "src/features/site/lib/school-inquiry.ts"
+   }
+  ],
+  "sports": [
+   {
+    "from": "src/components/sports-awards.tsx",
+    "to": "src/features/sports/components/sports-awards.tsx"
+   },
+   {
+    "from": "src/components/sports-bookings.tsx",
+    "to": "src/features/sports/components/sports-bookings.tsx"
+   },
+   {
+    "from": "src/components/sports-fitness.tsx",
+    "to": "src/features/sports/components/sports-fitness.tsx"
+   },
+   {
+    "from": "src/components/sports-pe.css",
+    "to": "src/features/sports/components/sports-pe.css"
+   },
+   {
+    "from": "src/components/sports-pe.tsx",
+    "to": "src/features/sports/components/sports-pe.tsx"
+   },
+   {
+    "from": "src/lib/sports-awards.ts",
+    "to": "src/features/sports/lib/sports-awards.ts"
+   },
+   {
+    "from": "src/lib/sports-fitness.ts",
+    "to": "src/features/sports/lib/sports-fitness.ts"
+   },
+   {
+    "from": "src/lib/sports-pe.ts",
+    "to": "src/features/sports/lib/sports-pe.ts"
+   }
+  ],
+  "staff-shell": [
+   {
+    "from": "src/components/role-dashboard/model.ts",
+    "to": "src/features/staff-shell/components/role-dashboard/model.ts",
+    "reason": "Role dashboards rendered by the staff shell and /platform/preview"
+   },
+   {
+    "from": "src/components/role-dashboard/role-dashboard.css",
+    "to": "src/features/staff-shell/components/role-dashboard/role-dashboard.css",
+    "reason": "Role dashboards rendered by the staff shell and /platform/preview"
+   },
+   {
+    "from": "src/components/role-dashboard/role-dashboard.tsx",
+    "to": "src/features/staff-shell/components/role-dashboard/role-dashboard.tsx",
+    "reason": "Role dashboards rendered by the staff shell and /platform/preview"
+   },
+   {
+    "from": "src/components/role-dashboard/screens.json",
+    "to": "src/features/staff-shell/components/role-dashboard/screens.json",
+    "reason": "Role dashboards rendered by the staff shell and /platform/preview"
+   },
+   {
+    "from": "src/components/role-dashboard/work-panel.tsx",
+    "to": "src/features/staff-shell/components/role-dashboard/work-panel.tsx",
+    "reason": "Role dashboards rendered by the staff shell and /platform/preview"
+   },
+   {
+    "from": "src/components/role-dashboard/workspace-summary.tsx",
+    "to": "src/features/staff-shell/components/role-dashboard/workspace-summary.tsx",
+    "reason": "Role dashboards rendered by the staff shell and /platform/preview"
+   },
+   {
+    "from": "src/components/staff-workspace-frame.tsx",
+    "to": "src/features/staff-shell/components/staff-workspace-frame.tsx"
+   },
+   {
+    "from": "src/components/workspace-role-switcher.tsx",
+    "to": "src/features/staff-shell/components/workspace-role-switcher.tsx",
+    "reason": "Role switcher in the director/staff/teacher/workspace shells"
+   },
+   {
+    "from": "src/lib/staff-tasks.ts",
+    "to": "src/features/staff-shell/lib/staff-tasks.ts",
+    "reason": "Staff task inbox model. NOTE: validTaskDate/schoolDate (67 importers) move to shared/lib/dates.ts in phase 3",
+    "pathRefs": [
+     "scripts/hr-payout-corrections-review.cjs",
+     "scripts/hr-payroll-payout-review.cjs",
+     "scripts/medical-consent-export-review.cjs",
+     "scripts/staff-tasks-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/supabase/department-summary.ts",
+    "to": "src/features/staff-shell/server/department-summary.ts",
+    "reason": "Summary numbers for the staff dashboard (app/staff/page.tsx only)"
+   }
+  ],
+  "store": [
+   {
+    "from": "src/components/uniform-book-stock-alerts.tsx",
+    "to": "src/features/store/components/uniform-book-stock-alerts.tsx"
+   },
+   {
+    "from": "src/components/uniform-book-store-orders.css",
+    "to": "src/features/store/components/uniform-book-store-orders.css"
+   },
+   {
+    "from": "src/components/uniform-book-store-orders.tsx",
+    "to": "src/features/store/components/uniform-book-store-orders.tsx"
+   },
+   {
+    "from": "src/components/uniform-book-store.css",
+    "to": "src/features/store/components/uniform-book-store.css"
+   },
+   {
+    "from": "src/components/uniform-book-store.tsx",
+    "to": "src/features/store/components/uniform-book-store.tsx"
+   },
+   {
+    "from": "src/lib/supabase/uniform-book-store-orders.ts",
+    "to": "src/features/store/server/uniform-book-store-orders.ts"
+   },
+   {
+    "from": "src/lib/uniform-book-store-order-input.ts",
+    "to": "src/features/store/lib/uniform-book-store-order-input.ts"
+   },
+   {
+    "from": "src/lib/uniform-book-store-orders.ts",
+    "to": "src/features/store/lib/uniform-book-store-orders.ts"
+   },
+   {
+    "from": "src/lib/uniform-book-store.ts",
+    "to": "src/features/store/lib/uniform-book-store.ts"
+   }
+  ],
+  "teacher": [
+   {
+    "from": "src/components/teacher-counselling-referrals.tsx",
+    "to": "src/features/teacher/components/teacher-counselling-referrals.tsx",
+    "reason": "Teacher-only screen (audience rule); domain logic stays in counselling"
+   },
+   {
+    "from": "src/components/teacher/class-certificate-requests.tsx",
+    "to": "src/features/teacher/components/class-certificate-requests.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/connected-academic-timetable.tsx",
+    "to": "src/features/teacher/components/connected-academic-timetable.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/connected-attendance.tsx",
+    "to": "src/features/teacher/components/connected-attendance.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/connected-gradebook.tsx",
+    "to": "src/features/teacher/components/connected-gradebook.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/connected-homework.css",
+    "to": "src/features/teacher/components/connected-homework.css",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/connected-homework.tsx",
+    "to": "src/features/teacher/components/connected-homework.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/connected-lesson-planner.css",
+    "to": "src/features/teacher/components/connected-lesson-planner.css",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/connected-lesson-planner.tsx",
+    "to": "src/features/teacher/components/connected-lesson-planner.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/connected-my-class.css",
+    "to": "src/features/teacher/components/connected-my-class.css",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/connected-my-class.tsx",
+    "to": "src/features/teacher/components/connected-my-class.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/connected-teacher-screen.tsx",
+    "to": "src/features/teacher/components/connected-teacher-screen.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/teacher-assessments.tsx",
+    "to": "src/features/teacher/components/teacher-assessments.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/teacher-assignments.tsx",
+    "to": "src/features/teacher/components/teacher-assignments.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/teacher-attendance.tsx",
+    "to": "src/features/teacher/components/teacher-attendance.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/teacher-context.tsx",
+    "to": "src/features/teacher/components/teacher-context.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/teacher-inbox.tsx",
+    "to": "src/features/teacher/components/teacher-inbox.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/teacher-learning.tsx",
+    "to": "src/features/teacher/components/teacher-learning.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/teacher-overview.tsx",
+    "to": "src/features/teacher/components/teacher-overview.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/teacher-profile.tsx",
+    "to": "src/features/teacher/components/teacher-profile.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/teacher-screen.tsx",
+    "to": "src/features/teacher/components/teacher-screen.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/teacher-shell.tsx",
+    "to": "src/features/teacher/components/teacher-shell.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/teacher-tab-link.tsx",
+    "to": "src/features/teacher/components/teacher-tab-link.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/teacher-timetable.tsx",
+    "to": "src/features/teacher/components/teacher-timetable.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/teacher-today.tsx",
+    "to": "src/features/teacher/components/teacher-today.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/teacher-ui.tsx",
+    "to": "src/features/teacher/components/teacher-ui.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/components/teacher/teacher-work.tsx",
+    "to": "src/features/teacher/components/teacher-work.tsx",
+    "reason": "Teacher workspace"
+   },
+   {
+    "from": "src/lib/class-teacher.ts",
+    "to": "src/features/teacher/lib/class-teacher.ts",
+    "reason": "Only used by /api/teacher/my-class and the teacher screens"
+   },
+   {
+    "from": "src/lib/teacher/model.ts",
+    "to": "src/features/teacher/lib/model.ts",
+    "reason": "Teacher model",
+    "pathRefs": [
+     "scripts/teacher-access-review.cjs",
+     "scripts/teacher-model-review.cjs"
+    ]
+   },
+   {
+    "from": "src/lib/teacher/profile-photo.ts",
+    "to": "src/features/teacher/lib/profile-photo.ts",
+    "reason": "Teacher model"
+   }
+  ],
+  "transport": [
+   {
+    "from": "src/components/transport-allocations.tsx",
+    "to": "src/features/transport/components/transport-allocations.tsx"
+   },
+   {
+    "from": "src/components/transport-compliance.tsx",
+    "to": "src/features/transport/components/transport-compliance.tsx"
+   },
+   {
+    "from": "src/components/transport-incidents.css",
+    "to": "src/features/transport/components/transport-incidents.css"
+   },
+   {
+    "from": "src/components/transport-incidents.tsx",
+    "to": "src/features/transport/components/transport-incidents.tsx"
+   },
+   {
+    "from": "src/components/transport-register.css",
+    "to": "src/features/transport/components/transport-register.css"
+   },
+   {
+    "from": "src/components/transport-register.tsx",
+    "to": "src/features/transport/components/transport-register.tsx"
+   },
+   {
+    "from": "src/components/transport-trips.tsx",
+    "to": "src/features/transport/components/transport-trips.tsx"
+   },
+   {
+    "from": "src/lib/transport-incidents.ts",
+    "to": "src/features/transport/lib/transport-incidents.ts"
+   },
+   {
+    "from": "src/lib/transport.ts",
+    "to": "src/features/transport/lib/transport.ts"
+   }
+  ]
+ }
+}

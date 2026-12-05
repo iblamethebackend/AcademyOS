@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
 require.extensions['.ts']=(module,file)=>module._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText,file);
-const {createTeacherState,validTeacherState,roster,emptyRegister,attendanceCounts,finalizeRegister,submitMarks,validateMarks,registerKey,addDays,monday}=require('../src/lib/teacher/model.ts');
+{const Module=require('node:module'),path=require('node:path'),resolve=Module._resolveFilename;Module._resolveFilename=function(request,...rest){if(request.startsWith('@/')){const base=path.join(__dirname,'..','src',request.slice(2));for(const ext of ['.ts','.tsx'])if(fs.existsSync(base+ext))return base+ext}return resolve.call(this,request,...rest)}}
+const {createTeacherState,validTeacherState,roster,emptyRegister,attendanceCounts,finalizeRegister,submitMarks,validateMarks,registerKey,addDays,monday}=require('../src/features/teacher/lib/model.ts');
 const state=createTeacherState('2026-11-16');
 assert(validTeacherState(state));assert.equal(state.registers[registerKey('6a',state.referenceDate,'Morning')].entries['6a-3'].status,'Excused');
 const register=emptyRegister('6a',state.referenceDate,'Morning');

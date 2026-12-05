@@ -1,28 +1,27 @@
 import type {NextRequest} from 'next/server';
-import {academicToday,academicTimezone} from '@/lib/academic-timetable';
-import {parseExam,validExamTarget} from '@/lib/exam-datesheets';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday,academicTimezone} from '@/features/academics/lib/academic-timetable';
+import {parseExam,validExamTarget} from '@/features/exams/lib/exam-datesheets';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
-const isId=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 
 function failure(error:unknown) {
-  const {code,message}=(error??{}) as {code?:string;message?:string};
-  if (code==='23P01') return academicReply({error:'This exam overlaps a published exam for the same class. Choose another time.'},409);
-  if (code==='40001') return academicReply({error:message||'The datesheet changed. Refresh and try again.'},409);
-  if (code==='42501') return academicReply({error:message||'This datesheet is outside your assigned campuses.'},403);
-  if (code==='22023') return academicReply({error:message||'Check the exam details.'},400);
-  if (familyStorageMissing(error)) return academicReply({error:'Exam datesheets are waiting for the school database update.'},503);
-  return academicReply({error:'The datesheet could not be reached. Try again.'},503);
+  return routeFailure(error,[
+    {code:'23P01',status:409,error:'This exam overlaps a published exam for the same class. Choose another time.'},
+    {code:'40001',status:409,error:'The datesheet changed. Refresh and try again.',db:'prefer'},
+    {code:'42501',status:403,error:'This datesheet is outside your assigned campuses.',db:'prefer'},
+    {code:'22023',status:400,error:'Check the exam details.',db:'prefer'},
+  ],{missing:'Exam datesheets are waiting for the school database update.',unreachable:'The datesheet could not be reached. Try again.'});
 }
 
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),period=params.get('period')??'upcoming';
   const campus=params.get('campus'),page=params.get('page')??'0';
-  if (!isId(workspaceId)||(period!=='upcoming'&&period!=='all')||(campus!==null&&!validExamTarget(campus))||
+  if (!isUuid(workspaceId)||(period!=='upcoming'&&period!=='all')||(campus!==null&&!validExamTarget(campus))||
       !/^\d{1,5}$/.test(page)||Number(page)>10000)
     return academicReply({error:'Choose a valid datesheet view.'},400);
   try {
@@ -42,7 +41,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const payload=await request.json().catch(()=>null);
   const {workspaceId,id,action,expectedRevision}=payload??{};
-  if (!isId(workspaceId)||!isId(id)||(action!=='save'&&action!=='publish'&&action!=='cancel')||
+  if (!isUuid(workspaceId)||!isUuid(id)||(action!=='save'&&action!=='publish'&&action!=='cancel')||
       !Number.isInteger(expectedRevision)||expectedRevision<0||expectedRevision>2147483646||
       (action!=='save'&&expectedRevision===0))
     return academicReply({error:'Choose a valid exam action.'},400);

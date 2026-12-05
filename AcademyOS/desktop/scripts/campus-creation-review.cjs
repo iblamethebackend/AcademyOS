@@ -6,13 +6,13 @@ const {NextRequest}=require('next/server');
 require.extensions['.ts']=(module,filename)=>module._compile(ts.transpileModule(fs.readFileSync(filename,'utf8'),{
  compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022},
 }).outputText,filename);
-const {makeRegisteredState}=require('../src/lib/school-registration.ts');
-const {saveCampus,createCampusDraft}=require('../src/lib/campuses.ts');
+const {makeRegisteredState}=require('../src/features/account/lib/school-registration.ts');
+const {saveCampus,createCampusDraft}=require('../src/features/school-setup/lib/campuses.ts');
 const workspaceId='01234567-1000-4000-8000-000000000001';
 const stored=makeRegisteredState({ownerName:'Campus Reviewer',email:'owner@example.invalid',name:'Review School',slug:'review-school',board:'CBSE',city:'Delhi',phone:'+91 9876543210',address:'10 School Road, Delhi, India 110001'});
 stored.departmentRecords=[{departmentId:'finance',title:'Preserved operational record'}];
 stored.staffTasks=[{id:'existing-task',title:'Preserved task'}];
-const {schoolAdminWorkspace}=require('../src/lib/school-admin.ts');
+const {schoolAdminWorkspace}=require('../src/features/school-setup/lib/school-admin.ts');
 const visible=schoolAdminWorkspace({configuration:stored},'owner@example.invalid').configuration;
 let user={id:'owner',email:'owner@example.invalid',email_confirmed_at:'2026-11-01T00:00:00Z'};
 let saved=null;

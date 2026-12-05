@@ -1,22 +1,21 @@
 import type {NextRequest} from 'next/server';
-import {academicTimezone} from '@/lib/academic-timetable';
-import {admissionOfferActions,admissionOfferNumber,type AdmissionOfferAction,type IssuedAdmissionOffer} from '@/lib/admission-offers';
-import {buildAdmissionOfferPdf} from '@/lib/admission-offer-pdf';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicTimezone} from '@/features/academics/lib/academic-timetable';
+import {admissionOfferActions,admissionOfferNumber,type AdmissionOfferAction,type IssuedAdmissionOffer} from '@/features/admissions/lib/admission-offers';
+import {buildAdmissionOfferPdf} from '@/features/admissions/server/admission-offer-pdf';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
 export const runtime = 'nodejs';
 const pageSize = 20;
 
 function failure(error:unknown) {
-  const {code,message} = (error ?? {}) as {code?:string;message?:string};
-  if (code==='40001' && message) return academicReply({error:message},409);
-  if (code==='22023' && message) return academicReply({error:message},400);
-  if (familyStorageMissing(error))
-    return academicReply({error:'Offer letters are waiting for the school database update.'},503);
-  return academicReply({error:'Offer letters could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'40001',status:409,db:'only'},
+    {code:'22023',status:400,db:'only'},
+  ],{missing:'Offer letters are waiting for the school database update.',unreachable:'Offer letters could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {
@@ -62,8 +61,8 @@ export async function GET(request:NextRequest) {
 export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,id,revision,action,values} = (await request.json().catch(()=>null)) ?? {};
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) ||
-      typeof id!=='string' || !workspaceIdPattern.test(id) || !Number.isInteger(revision) ||
+  if (!isUuid(workspaceId) ||
+      !isUuid(id) || !Number.isInteger(revision) ||
       revision<1 || revision>2147483646 || !admissionOfferActions.includes(action as AdmissionOfferAction))
     return academicReply({error:'Choose a valid offer action.'},400);
   const campusId = typeof values?.campusId==='string' ? values.campusId.trim() : '';

@@ -1,30 +1,29 @@
 import type {NextRequest} from 'next/server';
-import {academicToday} from '@/lib/academic-timetable';
-import {isHostelMeal} from '@/lib/hostel';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday} from '@/features/academics/lib/academic-timetable';
+import {isHostelMeal} from '@/features/hostel/lib/hostel';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate} from '@/shared/lib/dates';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
-const uuid=(value:unknown):value is string=>typeof value==='string' && workspaceIdPattern.test(value);
 const validCampus=(value:unknown):value is string=>typeof value==='string' && !!value.trim()
   && value.length<=64 && !/[\u0000-\u001f\u007f]/.test(value);
 const validMenuDate=(value:unknown):value is string=>validTaskDate(value) && !value.startsWith('0000-');
 
 function failure(error:unknown) {
-  const {code,message}=(error??{}) as {code?:string;message?:string};
-  if (code==='42501') return academicReply({error:message||'Choose a campus assigned to you.'},403);
-  if (code==='40001' || code==='23505') return academicReply({error:message||'This menu changed. Refresh the meal planner.'},409);
-  if (code==='22023' || code==='23514' || code==='23502') return academicReply({error:'Check the menu details and date.'},400);
-  if (familyStorageMissing(error)) return academicReply({error:'Mess planning will be available after the database update.'},503);
-  return academicReply({error:'Mess menus could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'42501',status:403,error:'Choose a campus assigned to you.',db:'prefer'},
+    {code:['40001','23505'],status:409,error:'This menu changed. Refresh the meal planner.',db:'prefer'},
+    {code:['22023','23514','23502'],status:400,error:'Check the menu details and date.'},
+  ],{missing:'Mess planning will be available after the database update.',unreachable:'Mess menus could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),campus=params.get('campus'),date=params.get('date');
-  if (!uuid(workspaceId) || (campus!==null && !validCampus(campus)) || (date!==null && !validMenuDate(date)))
+  if (!isUuid(workspaceId) || (campus!==null && !validCampus(campus)) || (date!==null && !validMenuDate(date)))
     return academicReply({error:'Choose a valid campus and menu date.'},400);
 
   try {
@@ -43,7 +42,7 @@ export async function POST(request:NextRequest) {
   const body=await request.json().catch(()=>null);
   const {workspaceId,campusId,date,meal,revision}=body??{};
   const menu=typeof body?.menu==='string'?body.menu.replace(/\r\n?/g,'\n').trim():'';
-  if (!uuid(workspaceId) || !validCampus(campusId) || !isHostelMeal(meal) || !validMenuDate(date) ||
+  if (!isUuid(workspaceId) || !validCampus(campusId) || !isHostelMeal(meal) || !validMenuDate(date) ||
     !menu || menu.length>1000 || /[\u0000-\u0008\u000b-\u001f\u007f]/.test(menu) ||
     !Number.isInteger(revision) || revision<0 || revision>=2147483647)
     return academicReply({error:'Choose a date and meal, then enter a menu of up to 1,000 characters.'},400);

@@ -1,11 +1,12 @@
 import type {NextRequest} from 'next/server';
-import {counsellorRole} from '@/lib/counselling';
-import {medicalPage,medicalRecordKey} from '@/lib/medical-room';
-import {isSameOrigin} from '@/lib/request-origin';
-import {breakGlassLimits,safeguardingDetailsLimit,safeguardingLeadRole,safeguardingUrgencies} from '@/lib/safeguarding';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {counsellingBody,counsellingError} from '@/lib/supabase/counselling';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {counsellorRole} from '@/features/counselling/lib/counselling';
+import {medicalPage,medicalRecordKey} from '@/features/medical/lib/medical-room';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {breakGlassLimits,safeguardingDetailsLimit,safeguardingLeadRole,safeguardingUrgencies} from '@/features/counselling/lib/safeguarding';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {counsellingBody,counsellingError} from '@/features/counselling/server/counselling';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -43,8 +44,8 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,id,action,reason,studentId,leadId,urgency,details} = await counsellingBody(request);
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) ||
-    typeof id!=='string' || !workspaceIdPattern.test(id) ||
+  if (!isUuid(workspaceId) ||
+    !isUuid(id) ||
     (action!=='escalate' && action!=='break_glass' && action!=='acknowledge' && action!=='resolve')) {
     return academicReply({error:'Choose a valid safeguarding action.'},400);
   }

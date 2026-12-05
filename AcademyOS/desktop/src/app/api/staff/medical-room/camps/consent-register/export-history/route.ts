@@ -1,10 +1,11 @@
 import type {NextRequest} from 'next/server';
-import {consentHistoryCsv,consentHistoryCsvFilename} from '@/lib/medical-camps';
-import {isSameOrigin} from '@/lib/request-origin';
-import {medicalPage,medicalRecordKey} from '@/lib/medical-room';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {consentHistoryCsv,consentHistoryCsvFilename} from '@/features/medical/lib/medical-camps';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {medicalPage,medicalRecordKey} from '@/features/medical/lib/medical-room';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {validTaskDate} from '@/shared/lib/dates';
+import {workspaceIdPattern} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 async function historyResponse(request:NextRequest) {
   const csv=request.method==='POST';

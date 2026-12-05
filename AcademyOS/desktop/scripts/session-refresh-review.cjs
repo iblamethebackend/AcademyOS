@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const ts=require('typescript');
 
-const source=ts.transpileModule(fs.readFileSync('src/components/connected-session-activity.tsx','utf8'),{
+const source=ts.transpileModule(fs.readFileSync('src/features/account/components/connected-session-activity.tsx','utf8'),{
  compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX},
 }).outputText;
 

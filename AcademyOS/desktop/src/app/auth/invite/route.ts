@@ -1,9 +1,9 @@
 import {NextResponse,type NextRequest} from 'next/server';
-import {invitationTokenValid} from '@/lib/invite-code-format';
-import {allowInviteLookup,permitsInvitedSignup,rememberInviteCode} from '@/lib/supabase/invite-codes';
-import {clerkAccountMode} from '@/lib/clerk-account';
+import {invitationTokenValid} from '@/features/people/lib/invite-code-format';
+import {allowInviteLookup,permitsInvitedSignup,rememberInviteCode} from '@/features/people/server/invite-codes';
+import {clerkAccountMode} from '@/features/account/server/clerk-account';
 import {auth} from '@clerk/nextjs/server';
-import {serverSupabase} from '@/lib/supabase/server';
+import {serverSupabase} from '@/server/supabase/server';
 
 export async function GET(request:NextRequest) {
  const reply=(path:string)=>new NextResponse(null,{status:303,headers:{

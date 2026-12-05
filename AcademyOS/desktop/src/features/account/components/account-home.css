@@ -1,0 +1,78 @@
+/* Account home (/dashboard): choose a workspace or join a school, inside a macOS window. */
+.account-join h1 { margin-bottom: 4px; }
+.account-join form { display: grid; gap: 14px; margin-top: 16px; }
+.account-join > p[role="status"] { margin: 10px 0 0; color: var(--label-2); line-height: 1.5; }
+.account-home-retry { margin-top: 20px; }
+
+.account-choice-list {
+  display: grid;
+  gap: 0;
+  margin: 18px 0 0;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--mac-control-track);
+  list-style: none;
+}
+.account-choice-list :is(button, a) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--label);
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.account-choice-list :is(button, a) > svg:first-child { flex: none; color: var(--app-accent); }
+.account-choice-list :is(button, a) > svg:last-child { flex: none; color: var(--label-3); }
+.account-choice-list :is(button, a):hover { background: var(--mac-hover); }
+.account-choice-list :is(button, a):active { background: var(--mac-pressed); }
+.account-choice-list :is(button, a):focus-visible { outline: 0; box-shadow: var(--focus-glow); }
+.account-choice-list :is(button, a):disabled { opacity: .6; cursor: wait; }
+.account-choice-list span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.account-choice-list strong { display: block; font-weight: 600; }
+.account-choice-list small { display: block; margin-top: 1px; color: var(--label-2); font-size: 12px; }
+.account-join-help { margin-block: 14px 0; color: var(--label-2); }
+.account-join-help summary { min-height: 28px; color: var(--app-accent); font-weight: 550; cursor: pointer; }
+.account-join-help p { margin: 6px 0 0; line-height: 1.5; }
+.account-join .text-button { margin-top: 12px; }
+.account-join > .button { margin-top: 12px; }
+.account-join .family-check { display: flex; align-items: flex-start; gap: 9px; margin: 14px 0 4px; color: var(--label); line-height: 1.45; }
+.account-join .family-check input { flex: none; width: 16px; height: 16px; margin-top: 2px; accent-color: var(--app-accent); }
+.account-join .account-signup-error { margin-top: 12px; }
+
+/* Workspace chooser: a clean picker, one large row per workspace. */
+.account-workspace-list { padding: 0; background: color-mix(in srgb, var(--app-surface) 70%, transparent); box-shadow: 0 0 0 .5px var(--mac-separator); }
+.account-workspace-list li { position: relative; }
+.account-workspace-list li + li::before { position: absolute; inset: 0 0 auto 64px; height: .5px; background: var(--mac-separator); content: ''; }
+.account-workspace-list :is(button, a) { gap: 12px; min-height: 64px; padding: 12px 14px; border-radius: 0; }
+.account-workspace-list li:first-child :is(button, a) { border-radius: 10px 10px 0 0; }
+.account-workspace-list li:last-child :is(button, a) { border-radius: 0 0 10px 10px; }
+.account-workspace-list li:only-child :is(button, a) { border-radius: 10px; }
+.account-choice-list .account-workspace-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--app-accent) 14%, var(--app-surface));
+  color: var(--app-accent);
+  font-family: var(--mac-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+.account-workspace-list strong { font-size: 14.5px; letter-spacing: -.01em; }
+.account-workspace-list small { font-size: 13px; }
+.account-workspace-list :is(button, a) > svg:last-child { transition: transform 200ms var(--mac-spring); }
+.account-workspace-list :is(button, a):hover > svg:last-child { transform: translateX(2px); color: var(--app-accent); }
+.account-join .account-join-intro { font-size: 14px; }

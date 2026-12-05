@@ -1,22 +1,22 @@
 import type {NextRequest} from 'next/server';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {alumniCampus,alumniPayload,alumniText} from '@/lib/alumni-outreach';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
-function failure(error:unknown){
- const {code}=(error??{}) as {code?:string};
- if(code==='42501')return academicReply({error:'An active Alumni & Outreach assignment for this campus is required.'},403);
- if(code==='40001')return academicReply({error:'The record or your assignments changed. Refresh before saving again.'},409);
- if(code==='23505')return academicReply({error:'This alumni email is already registered at this campus.'},409);
- if(['22023','23514','23502','22007','22008'].includes(code??''))return academicReply({error:'Check the record details and event dates.'},400);
- return academicReply({error:familyStorageMissing(error)?'Alumni & Outreach will be available after the database update.':'Alumni records could not be reached. Try again shortly.'},503);
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {alumniCampus,alumniPayload,alumniText} from '@/features/alumni/lib/alumni-outreach';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
+function failure(error:unknown) {
+  return routeFailure(error,[
+    {code:'42501',status:403,error:'An active Alumni & Outreach assignment for this campus is required.'},
+    {code:'40001',status:409,error:'The record or your assignments changed. Refresh before saving again.'},
+    {code:'23505',status:409,error:'This alumni email is already registered at this campus.'},
+    {code:['22023','23514','23502','22007','22008'],status:400,error:'Check the record details and event dates.'},
+  ],{missing:'Alumni & Outreach will be available after the database update.',unreachable:'Alumni records could not be reached. Try again shortly.'});
 }
 export async function GET(request:NextRequest){
  const p=request.nextUrl.searchParams,workspaceId=p.get('workspaceId'),campus=p.get('campus'),view=p.get('view')??'directory',page=p.get('page')??'0';
  const query=alumniText(p.get('query')??'',100);
- if(!uuid(workspaceId)||(campus!==null&&!alumniCampus(campus))||!['directory','events'].includes(view)||query===null||!/^\d{1,6}$/.test(page)||Number(page)>100000)
+ if(!isUuid(workspaceId)||(campus!==null&&!alumniCampus(campus))||!['directory','events'].includes(view)||query===null||!/^\d{1,6}$/.test(page)||Number(page)>100000)
   return academicReply({error:'Choose a valid campus, register and search.'},400);
  try{
   const scope=await academicScope(workspaceId,'alumni');if(scope.failure)return scope.failure;
@@ -28,7 +28,7 @@ export async function POST(request:NextRequest){
  if(!isSameOrigin(request))return academicReply({error:'Invalid request origin.'},403);
  const body=await request.json().catch(()=>null);
  const {workspaceId,campusId,id,revision,view,archive=false}=body??{};
- if(!uuid(workspaceId)||!alumniCampus(campusId)||!uuid(id)||!Number.isInteger(revision)||revision<0||revision>=2147483647||
+ if(!isUuid(workspaceId)||!alumniCampus(campusId)||!isUuid(id)||!Number.isInteger(revision)||revision<0||revision>=2147483647||
   !['directory','events'].includes(view)||typeof archive!=='boolean'||(archive&&(revision===0||view!=='directory')))
   return academicReply({error:'Choose a valid record and campus.'},400);
  const data=archive?{}:alumniPayload(view,body.data);

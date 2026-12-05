@@ -1,12 +1,12 @@
 import type {NextRequest} from 'next/server';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {cleanUniformBookStoreLabel,isUniformBookStoreCampusId,maxStoreItemName,maxStoreSizeLabel,maxStoreSizes,maxStoreStock,
-  type UniformBookStoreCategory,type UniformBookStoreSize} from '@/lib/uniform-book-store';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+  type UniformBookStoreCategory,type UniformBookStoreSize} from '@/features/store/lib/uniform-book-store';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
-const isUuid=(value:unknown):value is string=>typeof value==='string' && workspaceIdPattern.test(value);
 
 const isStockCount=(value:unknown):value is number=>
   typeof value==='number' && Number.isInteger(value) && value>=0 && value<=maxStoreStock;

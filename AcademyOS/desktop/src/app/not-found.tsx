@@ -1,5 +1,5 @@
 import type {Metadata} from 'next';
-import {SystemPage} from '@/components/site/system-page';
+import {SystemPage} from '@/shared/ui/system-page';
 
 export const metadata: Metadata = {title: 'Page not found · AcademyOS'};
 

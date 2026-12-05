@@ -1,12 +1,12 @@
 import type {NextRequest} from 'next/server';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {uniformBookStoreOrderError} from '@/lib/supabase/uniform-book-store-orders';
-import {isUniformBookStoreCampusId} from '@/lib/uniform-book-store';
-import {parseUniformBookStoreOrderLines} from '@/lib/uniform-book-store-order-input';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {uniformBookStoreOrderError} from '@/features/store/server/uniform-book-store-orders';
+import {isUniformBookStoreCampusId} from '@/features/store/lib/uniform-book-store';
+import {parseUniformBookStoreOrderLines} from '@/features/store/lib/uniform-book-store-order-input';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
-const isUuid=(value:unknown):value is string=>typeof value==='string' && workspaceIdPattern.test(value);
 
 export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);

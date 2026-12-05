@@ -1,8 +1,8 @@
-import {LoginScreen} from '@/components/login-screen';
-import {liveSupabase} from '@/lib/supabase/config';
-import {serverSupabase} from '@/lib/supabase/server';
+import {LoginScreen} from '@/features/account/components/login-screen';
+import {liveSupabase} from '@/shared/lib/supabase/config';
+import {serverSupabase} from '@/server/supabase/server';
 import {redirect} from 'next/navigation';
-import {clerkAccountMode} from '@/lib/clerk-account';
+import {clerkAccountMode} from '@/features/account/server/clerk-account';
 
 export const metadata={title:'Email verification · AcademyOS'};
 

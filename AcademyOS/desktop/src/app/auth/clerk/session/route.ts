@@ -1,9 +1,9 @@
 import {auth,clerkClient} from '@clerk/nextjs/server';
 import {NextRequest,NextResponse} from 'next/server';
-import {clerkAccount,clerkAccountConfigured,clerkAccountMode} from '@/lib/clerk-account';
-import {liveSupabase} from '@/lib/supabase/config';
-import {ClerkWorkspaceAccessError,ClerkWorkspaceSessionError,clearClerkWorkspaceCookies,openClerkWorkspaceSession} from '@/lib/supabase/clerk-session';
-import {serverSupabase} from '@/lib/supabase/server';
+import {clerkAccount,clerkAccountConfigured,clerkAccountMode} from '@/features/account/server/clerk-account';
+import {liveSupabase} from '@/shared/lib/supabase/config';
+import {ClerkWorkspaceAccessError,ClerkWorkspaceSessionError,clearClerkWorkspaceCookies,openClerkWorkspaceSession} from '@/server/auth/clerk-session';
+import {serverSupabase} from '@/server/supabase/server';
 
 function go(request:NextRequest,path:string) {
  const headers={'Cache-Control':'private, no-store'};

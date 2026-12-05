@@ -1,14 +1,14 @@
 import type {NextRequest} from 'next/server';
-import {academicToday,academicTimezone} from '@/lib/academic-timetable';
-import {cleanCanteenLabel,isCanteenCampusId} from '@/lib/canteen';
+import {academicToday,academicTimezone} from '@/features/academics/lib/academic-timetable';
+import {cleanCanteenLabel,isCanteenCampusId} from '@/features/canteen/lib/canteen';
 import {canteenOrderStatuses,maxCanteenOrderLines,maxCanteenOrderQuantity,
-  type CanteenOrderItem} from '@/lib/canteen-orders';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+  type CanteenOrderItem} from '@/features/canteen/lib/canteen-orders';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
-const isUuid = (value: unknown): value is string => typeof value==='string' && workspaceIdPattern.test(value);
 
 function parseItems(value: unknown): CanteenOrderItem[] | null {
   if (!Array.isArray(value) || value.length<1 || value.length>maxCanteenOrderLines) return null;

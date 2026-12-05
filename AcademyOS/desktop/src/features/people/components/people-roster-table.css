@@ -1,0 +1,68 @@
+.people-roster {
+  container: roster / inline-size;
+  min-width: 0;
+  --roster-rule: var(--app-line);
+  --roster-ink: var(--app-text);
+  --roster-muted: var(--app-muted);
+}
+.people-roster .roster-grid { width: 100%; min-width: 0; margin: 0; border-collapse: collapse; table-layout: fixed; text-align: start; }
+.people-roster .roster-grid :is(th, td) { text-align: start; vertical-align: middle; white-space: normal; overflow-wrap: anywhere; }
+.workspace-ui .app-content .people-roster .roster-grid thead th {
+  padding: 8px 12px;
+  border-block: 1px solid var(--roster-rule);
+  background: var(--app-subtle);
+  color: var(--roster-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.roster-grid th:first-child { width: 34%; }
+.roster-grid th:nth-child(2) { width: 19%; }
+.roster-grid th:nth-child(3) { width: 26%; }
+.roster-grid th:nth-child(4) { width: 21%; }
+.workspace-ui .app-content .people-roster .roster-grid tbody td { padding: 10px 12px; border-bottom: 1px solid var(--roster-rule); color: var(--roster-ink); font-size: 13px; line-height: 1.45; }
+.workspace-ui .app-content .people-roster .roster-grid :is(th, td):first-child { padding-left: 16px; }
+.people-roster .roster-grid tbody tr:last-child td { border-bottom: 0; }
+.workspace-ui .app-content .people-roster .roster-grid tbody tr:hover { background: var(--mac-hover); }
+
+.roster-person { display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: start; }
+.people-roster .roster-person .school-directory-avatar { width: 32px; height: 32px; flex: none; background: var(--app-active); color: var(--app-accent); font-size: 12px; }
+.roster-name { min-width: 0; }
+.roster-name strong, .roster-name small { display: block; color: inherit; }
+.roster-name strong { font-size: 13px; font-weight: 600; line-height: 1.35; }
+.roster-name small { margin-top: 2px; color: var(--roster-muted); font-size: 12px; }
+button.roster-person:hover strong { color: var(--app-accent); }
+.people-roster :is(button, select):focus-visible { outline: 3px solid var(--mac-focus-ring); outline-offset: 1px; }
+
+.roster-select { position: relative; width: 100%; max-width: 210px; }
+.workspace-ui .app-content .people-roster .roster-select select { width: 100%; min-width: 0; text-overflow: ellipsis; cursor: pointer; }
+.roster-select > svg { display: none; }
+.people-roster :is(select, button):disabled { opacity: .5; cursor: default; }
+
+.roster-access { display: grid; justify-items: start; align-content: center; gap: 4px; }
+.roster-status {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 6px;
+  background: var(--mac-control-track); color: var(--app-muted); font-size: 11.5px; font-weight: 600; line-height: 1.5;
+}
+.roster-status[data-status]::before { content: ''; width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; }
+.roster-status[data-status="Active"] { background: color-mix(in srgb, var(--app-success) 12%, var(--app-surface)); color: var(--app-success-ink); }
+.roster-status[data-status="Invited"] { background: color-mix(in srgb, var(--app-warning) 14%, var(--app-surface)); color: var(--app-warning-ink); }
+.roster-status[data-status="Revoked"] { background: color-mix(in srgb, var(--app-danger) 10%, var(--app-surface)); color: var(--app-danger); }
+.roster-invitation-actions { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.roster-invitation-actions button { min-height: 24px; padding: 2px 0; border: 0; background: transparent; color: var(--app-accent); font-size: 12px; font-weight: 600; }
+.roster-invitation-actions .roster-revoke { color: var(--app-danger); }
+.roster-invitation-actions button:enabled:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+@container roster (max-width: 660px) {
+  .people-roster .roster-grid, .people-roster .roster-grid tbody { display: block; }
+  .people-roster .roster-grid thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .people-roster .roster-grid tbody tr { display: grid; gap: 8px; padding: 16px; border-top: 1px solid var(--roster-rule); }
+  .workspace-ui .app-content .people-roster .roster-grid tbody td,
+  .workspace-ui .app-content .people-roster .roster-grid tbody td:first-child { padding: 0; border: 0; }
+  .people-roster .roster-grid td[data-label] { display: grid; grid-template-columns: minmax(72px, 28%) minmax(0, 1fr); align-items: baseline; gap: 8px; }
+  .roster-grid td[data-label]::before { content: attr(data-label); color: var(--roster-muted); font-size: 12px; }
+  .roster-select { max-width: none; }
+  .roster-status { justify-self: start; }
+  .roster-invitation-actions button { min-height: 40px; padding-inline: 2px; }
+}

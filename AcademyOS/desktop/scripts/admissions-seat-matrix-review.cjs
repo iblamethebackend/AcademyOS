@@ -9,7 +9,7 @@ require.extensions['.ts'] = (module, filename) => {
   const {outputText} = ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}});
   module._compile(outputText,filename);
 };
-const {classSeats,saveClass,validClassConfiguration} = require('../src/lib/classes.ts');
+const {classSeats,saveClass,validClassConfiguration} = require('../src/features/school-setup/lib/classes.ts');
 
 const uuid = n => '00000000-0000-4000-8000-' + String(n).padStart(12,'0');
 const [school,staff,general,rte,other,legacy] = Array.from({length:6},(_,i)=>uuid(i+1));

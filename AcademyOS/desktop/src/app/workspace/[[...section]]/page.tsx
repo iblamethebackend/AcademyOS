@@ -1,8 +1,8 @@
-import {DepartmentWorkspace} from '@/components/department-workspace';
+import {DepartmentWorkspace} from '@/features/school-setup/components/department-workspace';
 import {notFound,redirect} from 'next/navigation';
-import {workspacePages} from '@/lib/workspace';
-import {WorkspacePage} from '@/components/workspace-page';
-import {liveSupabase} from '@/lib/supabase/config';
+import {workspacePages} from '@/features/school-setup/lib/workspace';
+import {WorkspacePage} from '@/features/school-setup/components/workspace-page';
+import {liveSupabase} from '@/shared/lib/supabase/config';
 export default async function Page({params,searchParams}:{params:Promise<{section?:string[]}>;searchParams:Promise<{view?:string;record?:string;class?:string}>}){
  const {section=[]}=await params;
  const key=section[0]||'overview';

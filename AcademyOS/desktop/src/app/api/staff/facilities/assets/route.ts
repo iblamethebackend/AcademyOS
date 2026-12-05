@@ -1,16 +1,14 @@
 import type {NextRequest} from 'next/server';
-import {academicToday} from '@/lib/academic-timetable';
+import {academicToday} from '@/features/academics/lib/academic-timetable';
 import {facilitiesAssetActions,facilitiesAssetCategories,facilitiesAssetConditions,facilitiesServiceKinds,
-  type FacilitiesAssetAction} from '@/lib/facilities-assets';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+  type FacilitiesAssetAction} from '@/features/facilities/lib/facilities-assets';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate} from '@/shared/lib/dates';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
-function uuid(value:unknown):value is string {
-  return typeof value==='string' && workspaceIdPattern.test(value);
-}
 
 function text(value:unknown,max:number,min=1,multiline=false) {
   if (typeof value!=='string') return undefined;
@@ -39,8 +37,8 @@ export async function GET(request:NextRequest) {
   const asset=params.get('asset');
   const query=text(params.get('q')??'',100,0);
   const page=Number(params.get('page')??0);
-  if (!uuid(workspaceId) || !['assets','schedule','history','summary'].includes(view) ||
-    (campus!==null && !text(campus,64)) || (asset!==null && (!uuid(asset)||view==='summary')) || query===undefined ||
+  if (!isUuid(workspaceId) || !['assets','schedule','history','summary'].includes(view) ||
+    (campus!==null && !text(campus,64)) || (asset!==null && (!isUuid(asset)||view==='summary')) || query===undefined ||
     !Number.isInteger(page) || page<0 || page>10000)
     return academicReply({error:'Choose a valid facilities asset view.'},400);
   try {
@@ -76,7 +74,7 @@ function assetValues(action:FacilitiesAssetAction,body:Record<string,unknown>) {
   if (action==='schedule' || action==='edit_service') {
     const purpose=text(body.purpose,160);
     if (!purpose || typeof kind!=='string' || !Object.hasOwn(facilitiesServiceKinds,kind) || !validTaskDate(dueOn) ||
-      (action==='schedule'&&!uuid(assetId)))
+      (action==='schedule'&&!isUuid(assetId)))
       throw new Error('Choose an asset and enter a service type, date, and description.');
     return {revision,kind,dueOn,purpose,assetId:action==='schedule'?assetId:undefined};
   }
@@ -91,7 +89,7 @@ export async function POST(request:NextRequest) {
   const body=await request.json().catch(()=>null);
   const {workspaceId,id,action}=body??{};
   const selected=facilitiesAssetActions.find(option=>option===action);
-  if (!uuid(workspaceId) || !uuid(id) || !selected) return academicReply({error:'Choose a valid facilities action.'},400);
+  if (!isUuid(workspaceId) || !isUuid(id) || !selected) return academicReply({error:'Choose a valid facilities action.'},400);
   try {
     const scope=await academicScope(workspaceId,'facilities');
     if (scope.failure) return scope.failure;

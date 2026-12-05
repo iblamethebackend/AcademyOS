@@ -1,14 +1,15 @@
 import type {NextRequest} from 'next/server';
-import {cleanCanteenLabel,isCanteenCampusId} from '@/lib/canteen';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {cleanCanteenLabel,isCanteenCampusId} from '@/features/canteen/lib/canteen';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,campusId,query}=await request.json().catch(()=>null)??{};
   const term=cleanCanteenLabel(query,100);
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId)
+  if (!isUuid(workspaceId)
     || !isCanteenCampusId(campusId) || !term || term.length<2)
     return academicReply({error:'Enter at least two characters to find a student.'},400);
   try {

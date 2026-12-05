@@ -1,30 +1,32 @@
+import { tenantWriteCheck } from '@/features/admin/server/tenant-access';
 import type {NextRequest} from 'next/server';
-import {academicToday,academicTimezone} from '@/lib/academic-timetable';
+import {academicToday,academicTimezone} from '@/features/academics/lib/academic-timetable';
 import {
   admissionActivityFilters,admissionAppointmentKinds,admissionAppointmentOutcomes,admissionDocumentKeys,admissionDocumentStatusLabels,admissionResponseChannels,admissionResponseDeadlineMs,admissionStages,
   type AdmissionBoard,type AdmissionDocumentChecklist,type AdmissionResponseMetrics,
   type AdmissionSection,type AdmissionStage,type AdmissionSummary,
-} from '@/lib/admissions';
-import {classSeats,schoolClassName} from '@/lib/classes';
-import {familyEmail} from '@/lib/family-portals';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {admissionSiblingFlags} from '@/lib/supabase/admission-sibling-priority';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+} from '@/features/admissions/lib/admissions';
+import {classSeats,schoolClassName} from '@/features/school-setup/lib/classes';
+import {familyEmail} from '@/features/family-portal/lib/family-portals';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate,dateFormat} from '@/shared/lib/dates';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {admissionSiblingFlags} from '@/features/admissions/server/admission-sibling-priority';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import { academicReply } from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
 const pageSize = 20;
 const appointmentFields = 'id,kind,starts_at,location';
 
 function failure(error:unknown) {
-  const {code,message} = (error ?? {}) as {code?:string;message?:string};
-  if (code==='40001' && message) return academicReply({error:message},409);
-  if (code==='23505') return academicReply({error:'This admission number is already in use.'},409);
-  if (code==='22023' && message) return academicReply({error:message},400);
-  if (code==='23514') return academicReply({error:'Check the admissions details.'},400);
-  if (code==='PGRST202' || code==='PGRST205' || code==='42P01' || code==='42703')
-    return academicReply({error:'Admissions is waiting for the school database update.'},503);
-  return academicReply({error:'Admissions could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'40001',status:409,db:'only'},
+    {code:'23505',status:409,error:'This admission number is already in use.'},
+    {code:'22023',status:400,db:'only'},
+    {code:'23514',status:400,error:'Check the admissions details.'},
+    {code:['PGRST202','PGRST205','42P01','42703'],status:503,error:'Admissions is waiting for the school database update.'},
+  ],{unreachable:'Admissions could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {
@@ -46,7 +48,7 @@ export async function GET(request:NextRequest) {
     const today = academicToday(scope.state,asOf);
     const timezone = academicTimezone(scope.state);
     if (appointments) {
-      const time = new Intl.DateTimeFormat('en-GB',{
+      const time = dateFormat('en-GB',{
         timeZone:timezone,hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit',
       }).format(asOf);
       const schoolNow = today+'T'+time;
@@ -131,7 +133,7 @@ export async function POST(request:NextRequest) {
   const body = await request.json().catch(()=>null);
   const {workspaceId,id,revision,action} = body ?? {};
   const appointment = action==='schedule_appointment' || action==='record_appointment_outcome';
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) || typeof id!=='string' || !workspaceIdPattern.test(id) ||
+  if (!isUuid(workspaceId) || !isUuid(id) ||
       (!appointment && !['create','advance','documents','first_response','follow_up','withdraw'].includes(action)) ||
       !Number.isInteger(revision) || revision>2147483646 ||
       (action==='create' ? revision!==0 : revision<1)) return academicReply({error:'Choose a valid admissions action.'},400);
@@ -146,7 +148,7 @@ export async function POST(request:NextRequest) {
     if (appointment) {
       const {appointmentId,kind,startsAt} = form;
       const scheduling = action==='schedule_appointment';
-      if (appointmentId!==undefined && (typeof appointmentId!=='string' || !workspaceIdPattern.test(appointmentId)))
+      if (appointmentId!==undefined && (!isUuid(appointmentId)))
         return academicReply({error:'Choose a valid appointment.'},400);
       if (!appointmentId && (typeof kind!=='string' || !Object.hasOwn(admissionAppointmentKinds,kind)))
         return academicReply({error:'Choose an interview or entrance test.'},400);
@@ -203,6 +205,10 @@ export async function POST(request:NextRequest) {
         return academicReply({error:'Choose a valid admission seat type.'},400);
       values = {receiptReference,classId,admissionNumber,seatCategory};
     }
+    // Admitting a student adds them to the register, which counts against the plan's student limit.
+    const students = scope.state.students?.length ?? 0;
+    const blocked = await tenantWriteCheck(workspaceId,{students},{students:students+(action==='advance'&&values.classId?1:0)});
+    if (blocked) return academicReply({error:blocked.error,code:blocked.code},blocked.status);
     const {error} = await scope.admin.rpc('academyos_update_admission',{
       p_workspace:workspaceId,p_setup_revision:scope.revision,p_id:id,p_revision:revision,p_actor:scope.userId,p_action:action,p_values:values,
     });

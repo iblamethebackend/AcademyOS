@@ -1,42 +1,64 @@
-import {StorePurchases} from '@/components/store-purchases';
-import {StaffLeave} from '@/components/staff-hr';
-import {StaffPayslips} from '@/components/staff-payslips';
-import {Recruitment} from '@/components/hr-recruitment';
-import {DirectorPayrollApprovals} from '@/components/hr-payroll-approvals';
-import {DirectorStores} from '@/components/facilities-stores';
+import {StorePurchases} from '@/features/facilities/components/store-purchases';
+import {StaffLeave} from '@/features/hr/components/staff-hr';
+import {StaffPayslips} from '@/features/hr/components/staff-payslips';
+import {Recruitment} from '@/features/hr/components/hr-recruitment';
+import {DirectorPayrollApprovals} from '@/features/hr/components/hr-payroll-approvals';
+import {DirectorStores} from '@/features/facilities/components/facilities-stores';
 import {notFound,permanentRedirect} from 'next/navigation';
-import {DirectorToday} from '@/components/director-today';
-import {DirectorApprovals} from '@/components/director/frame';
-import {directorPages,legacyDirectorPage} from '@/components/director/navigation';
-import {PeriodSubstitutions} from '@/components/period-substitutions';
-import {DirectorSafetyAudits} from '@/components/facilities-safety';
-import {DirectorFacilitiesAssets} from '@/components/facilities-assets';
-import {DirectorFacilities} from '@/components/facilities';
-import {HousePointsPanel} from '@/components/house-points';
-import {DirectorAwardsTally} from '@/components/sports-awards';
-import {SportsFitness} from '@/components/sports-fitness';
-import {SportsBookings} from '@/components/sports-bookings';
-import {TransportIncidentInbox} from '@/components/transport-incidents';
-import {MedicalRoomSummary} from '@/components/medical-room';
-import {CounsellingLeadershipTrends} from '@/components/counselling-leadership-trends';
-import {DirectorSportsSummary} from '@/components/sports-pe';
-import {DirectorMarks} from '@/components/director-marks';
-import {DirectorFamilyNotices} from '@/components/director-family-notices';
-import {DepartmentNoticeInbox} from '@/components/department-notice-inbox';
-import {SchoolCalendar} from '@/components/school-calendar';
-import {FamilyNoticeApprovalPanel} from '@/components/family-notice-approval-panel';
-import {AdmissionsOverview} from '@/components/admissions-board';
-import {AdmissionsConversion} from '@/components/admissions-conversion';
-import {DirectorFeeOverview} from '@/components/fee-ledger';
-import {CertificateOverview} from '@/components/certificate-requests';
-import {ReportOverview} from '@/components/report-cards';
-import {Card,EmptyState,PageHeader} from '@/components/ui/workspace-surface';
+import {DirectorToday} from '@/features/director/components/director-today';
+import {DirectorApprovals} from '@/features/director/components/frame';
+import {directorPages,legacyDirectorPage} from '@/features/director/components/navigation';
+import {PeriodSubstitutions} from '@/features/front-office/components/period-substitutions';
+import {DirectorSafetyAudits} from '@/features/facilities/components/facilities-safety';
+import {DirectorFacilitiesAssets} from '@/features/facilities/components/facilities-assets';
+import {DirectorFacilities} from '@/features/facilities/components/facilities';
+import {HousePointsPanel} from '@/features/school-setup/components/house-points';
+import {DirectorAwardsTally} from '@/features/sports/components/sports-awards';
+import {SportsFitness} from '@/features/sports/components/sports-fitness';
+import {SportsBookings} from '@/features/sports/components/sports-bookings';
+import {TransportIncidentInbox} from '@/features/transport/components/transport-incidents';
+import {MedicalRoomSummary} from '@/features/medical/components/medical-room';
+import {CounsellingLeadershipTrends} from '@/features/counselling/components/counselling-leadership-trends';
+import {DirectorSportsSummary} from '@/features/sports/components/sports-pe';
+import {DirectorMarks} from '@/features/director/components/director-marks';
+import {DirectorFamilyNotices} from '@/features/director/components/director-family-notices';
+import {DepartmentNoticeInbox} from '@/features/communications/components/department-notice-inbox';
+import {SchoolCalendar} from '@/features/academics/components/school-calendar';
+import {FamilyNoticeApprovalPanel} from '@/features/communications/components/family-notice-approval-panel';
+import {AdmissionsOverview} from '@/features/admissions/components/admissions-board';
+import {AdmissionsConversion} from '@/features/admissions/components/admissions-conversion';
+import {DirectorFeeOverview} from '@/features/finance/components/fee-ledger';
+import {CertificateOverview} from '@/features/front-office/components/certificate-requests';
+import {ReportOverview} from '@/features/exams/components/report-cards';
+import {Card,EmptyState,PageHeader} from '@/shared/ui/workspace-surface';
 import {ChevronRight,UsersRound} from 'lucide-react';
 import {directorWorkspace} from '../workspace';
 
 type Props = {
   params:Promise<{section:string}>;
   searchParams:Promise<{campus?:string;teacher?:string;view?:string}>;
+};
+
+// One sentence under each title saying what the page is for.
+const descriptions:Record<string,string> = {
+  'school-calendar':'Term dates, holidays, exams and events for every campus.',
+  'marks-windows':'When teachers can enter marks for each assessment, by class.',
+  'report-cards':'Class reports waiting for your approval, and the ones already published.',
+  'assigned-work':'Work assigned to each teacher and where it stands.',
+  substitutions:'Cover arranged for absent teachers, period by period.',
+  'family-notices':'Announcements to families, including the ones waiting for your approval.',
+  certificates:'Certificate requests from families and how far each has got.',
+  'admissions-pipeline':'Enquiries and applications, from first contact to admission.',
+  'fee-collection':'Fees billed, collected and still due across the school.',
+  sports:'Teams, bookings, fitness records, awards and house points.',
+  facilities:'Maintenance, safety audits, assets and stores across campuses.',
+  'transport-incidents':'Incidents reported on school transport and how they were handled.',
+  'medical-room':'Medical room visits and follow-ups, without private health details.',
+  'counselling-trends':'Anonymous counselling themes across the school, with no student names.',
+  'approvals-inbox':'Everything waiting for your decision in one place.',
+  'department-notices':'Notices sent to you by school departments.',
+  'my-leave':'Your leave balance and the requests you have made.',
+  'my-payslips':'Your payslips, available once payroll is approved.',
 };
 
 export async function generateMetadata({params}:Props) {
@@ -83,7 +105,7 @@ export default async function Page({params,searchParams}:Props) {
     'school-calendar': <SchoolCalendar key={workspaceId} workspaceId={workspaceId} manage/>,
   };
   return <div className="director-page">
-    <PageHeader title={page.label}/>
+    <PageHeader title={page.label} description={descriptions[section]}/>
     {section==='assigned-work' ? <Card title="Assigned work by teacher">
       {!teachers.length && <EmptyState icon={UsersRound} title="No teachers have joined yet">
         Teachers appear here after they accept their school invitations.

@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect} from 'react';
-import {SystemPage} from '@/components/site/system-page';
+import {SystemPage} from '@/shared/ui/system-page';
 
 // Renders its own document: global styles from the root layout are not included, so SystemPage imports site.css itself.
 export default function GlobalError({error, retry}: {error: unknown; retry: () => void}) {

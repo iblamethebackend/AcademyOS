@@ -1,8 +1,8 @@
 import type {NextRequest} from 'next/server';
-import {reportRoles,type ReportView} from '@/lib/report-cards';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply} from '@/lib/supabase/academic-timetable';
-import {readStaffReports,reportError,staffReports,writeStaffReport} from '@/lib/supabase/report-cards';
+import {reportRoles,type ReportView} from '@/features/exams/lib/report-cards';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply} from '@/server/http/reply';
+import {readStaffReports,reportError,staffReports,writeStaffReport} from '@/features/exams/server/report-cards';
 
 function reportView(view:unknown): view is ReportView {
   return typeof view==='string' && Object.hasOwn(reportRoles,view);

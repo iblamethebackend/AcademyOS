@@ -1,13 +1,13 @@
 import {redirect} from 'next/navigation';
-import {EntryScene,EntryWindow} from '@/components/ui/mac-entry';
-import {liveSupabase} from '@/lib/supabase/config';
-import {serverSupabase} from '@/lib/supabase/server';
-import {readPendingSignup} from '@/lib/supabase/pending-signup';
-import {getVerifiedAccountRoute} from '@/lib/supabase/account-onboarding';
-import {pendingInviteCode} from '@/lib/supabase/invite-codes';
-import {AccountHome} from '@/components/account-home';
-import '@/components/account-signup.css';
-import '@/components/account-home.css';
+import {EntryScene,EntryWindow} from '@/shared/ui/mac-entry';
+import {liveSupabase} from '@/shared/lib/supabase/config';
+import {serverSupabase} from '@/server/supabase/server';
+import {readPendingSignup} from '@/features/account/server/pending-signup';
+import {getVerifiedAccountRoute} from '@/features/account/server/account-onboarding';
+import {pendingInviteCode} from '@/features/people/server/invite-codes';
+import {AccountHome} from '@/features/account/components/account-home';
+import '@/features/account/styles/account-signup.css';
+import '@/features/account/components/account-home.css';
 
 export const metadata={title:'Your workspace · AcademyOS',robots:{index:false,follow:false},referrer:'no-referrer' as const};
 

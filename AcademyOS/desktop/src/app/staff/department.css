@@ -158,11 +158,6 @@
 .staff-workspace #staff-overview :is(.admissions-counts, .fee-totals) > div::after { position: absolute; inset: -1px 0 auto 0; height: 1px; background: var(--app-line); content: ""; }
 .staff-workspace #staff-overview :is(.admissions-counts, .fee-totals) dt { color: var(--app-muted); font-size: 12px; line-height: 1.35; }
 .staff-workspace #staff-overview :is(.admissions-counts, .fee-totals) dd { margin: 4px 0 0; color: var(--app-text); font-family: var(--mac-font-display); font-size: 22px; font-weight: 650; letter-spacing: -.022em; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.staff-workspace #staff-overview .admissions-counts .admissions-response-flag { color: var(--app-danger); }
-/* Pipeline stages: a quieter second strip directly under the activity strip. */
-.staff-workspace #staff-overview .admissions-counts + .admissions-stage-counts { margin-top: 8px; background: var(--app-subtle); border-color: transparent; }
-.staff-workspace #staff-overview .admissions-stage-counts > div { padding-block: 9px 10px; }
-.staff-workspace #staff-overview .admissions-stage-counts dd { font-size: 16px; }
 
 /* Panel titles nested one level deeper (title + lede wrappers) keep the 17px heading. */
 .staff-workspace #staff-overview .staff-card > :first-child > div > h2 { margin: 0; font-family: var(--mac-font-display); font-size: 17px; font-weight: 650; letter-spacing: -.016em; line-height: 1.3; }
@@ -170,3 +165,113 @@
 /* A segmented control with a trailing text action (Refresh) on the same row. */
 .staff-workspace #staff-overview .dept-tab-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 16px; }
 .staff-workspace #staff-overview .dept-tab-row > :is(.arts-assets-tabs, .dept-segmented) { margin: 0; }
+
+/* ---- UI audit (departments), Dec 2026 ---- */
+
+/* Native disclosure triangles read as browser chrome; keep them small and muted. */
+.staff-workspace #staff-overview summary { cursor: pointer; }
+.staff-workspace #staff-overview summary::marker { color: var(--app-muted); font-size: .8em; }
+
+/* A state line straight after a segmented control needs the same breathing room as after a toolbar. */
+.staff-workspace #staff-overview :is(.arts-assets-tabs, .library-tabs, .science-lab-tabs, .approvals-tabs, .dept-segmented) + p:not([role="alert"]) {
+  margin: 14px 0 0;
+  color: var(--app-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.staff-workspace #staff-overview :is(.approvals-tabs, .dept-segmented) + :is(ul, ol) { margin-top: 12px; }
+
+/* Staff register search: room for the full placeholder. */
+.staff-workspace #hr-register .app-toolbar input[type="search"] { width: min(24rem, 100%); min-height: var(--app-control); }
+
+/* School calendar inside a department page: same surface and heading scale as every other panel,
+   and no table zebra (the app-wide table striping shaded alternate weeks). */
+.staff-workspace #staff-overview .school-calendar { padding: var(--app-card-padding); }
+.staff-workspace #staff-overview .school-calendar h2 { font-family: var(--mac-font-display); font-size: 17px; font-weight: 650; letter-spacing: -.016em; line-height: 1.3; }
+.staff-workspace #staff-overview .school-calendar .school-calendar-year { margin-top: 3px; font-size: 13px; }
+.staff-workspace #staff-overview .school-calendar-grid tbody tr { background: transparent; }
+.staff-workspace #staff-overview .school-calendar-grid :is(th, td) { padding: 0; border: 0; }
+.staff-workspace #staff-overview .school-calendar-grid th { padding-block: 4px; }
+.staff-workspace #staff-overview .school-calendar-grid td > button { width: 100%; min-width: 0; margin: 0; padding: 0; box-sizing: border-box; }
+
+/* Assigned-work status: tinted text, not a hard-coded light pill (it glowed white in dark mode). */
+.staff-workspace #assigned-work article > span[data-task-status] {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--app-subtle);
+  color: var(--app-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Phones: every control in a department panel is a comfortable 40px touch target with 16px text. */
+@media (max-width: 767.98px) {
+  .staff-workspace #staff-overview :is(.button, .text-button.button, button.button, a.button) { min-height: 40px; }
+  .staff-workspace #staff-overview :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea) { min-height: 40px; font-size: 16px; }
+  .staff-workspace #staff-overview :is(.arts-assets-tabs, .library-tabs, .science-lab-tabs, .approvals-tabs, .dept-segmented) > .button { min-height: 40px; }
+  .staff-workspace #staff-overview .app-page-header .app-page-actions .button { min-height: 40px; }
+  .staff-workspace #staff-overview :is([role="tab"], .text-button) { min-height: 40px; }
+  .staff-workspace #staff-overview .text-button { display: inline-flex; align-items: center; }
+  .staff-workspace #staff-overview summary { min-height: 40px; padding-block: 9px; box-sizing: border-box; }
+}
+
+/* Substitutions toolbar: filters on the left, Refresh pinned right, aligned to the control baseline. */
+.staff-workspace #period-substitutions .academic-loop-toolbar { justify-content: flex-start; margin-top: 14px; }
+.staff-workspace #period-substitutions .academic-loop-toolbar > .button { margin-inline-start: auto; min-height: var(--app-control); }
+.staff-workspace #period-substitutions .academic-loop-toolbar :is(input, select) { min-height: var(--app-control); }
+@media (max-width: 767.98px) {
+  .staff-workspace #period-substitutions .academic-loop-toolbar > label { flex: 1 1 100%; }
+  .staff-workspace #period-substitutions .academic-loop-toolbar :is(input, select) { width: 100%; min-height: 40px; }
+  .staff-workspace #period-substitutions .academic-loop-toolbar > .button { margin-inline-start: 0; }
+}
+
+/* School directory beside assigned work: same card surface, a full-width disclosure row with a chevron. */
+.staff-workspace #school-directory .school-directory { margin: 0; border: 1px solid var(--app-line); border-radius: var(--app-radius); background: var(--app-surface); }
+.staff-workspace #school-directory .school-directory > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 14px var(--app-card-padding);
+  font-family: var(--mac-font-display);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -.012em;
+  list-style: none;
+}
+.staff-workspace #school-directory .school-directory > summary::-webkit-details-marker { display: none; }
+.staff-workspace #school-directory .school-directory > summary::after {
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--app-muted);
+  border-bottom: 1.5px solid var(--app-muted);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 200ms var(--mac-ease);
+  content: "";
+}
+.staff-workspace #school-directory .school-directory[open] > summary::after { transform: rotate(225deg) translateY(-1px); }
+.staff-workspace #school-directory .school-directory > summary:hover { background: var(--mac-hover); border-radius: var(--app-radius); }
+.staff-workspace #school-directory .school-directory > summary:focus-visible { outline: 2px solid var(--app-accent); outline-offset: -2px; border-radius: var(--app-radius); }
+@media (prefers-reduced-motion: reduce) { .staff-workspace #school-directory .school-directory > summary::after { transition: none; } }
+
+/* Dark mode: accent-coloured text on a raised panel surface measured 4.2:1; lift it to AA (4.5:1+).
+   Proposed shared fix: a lighter dark-mode accent text token in application-shell.css. */
+.staff-workspace[data-theme="dark"] #staff-overview :is(.text-button, .badge.lilac) { color: #9a98ff; }
+
+/* Dialog close control: keeps the 28px macOS circle but gets a 40px hit area on phones. */
+@media (max-width: 767.98px) {
+  html .staff-workspace dialog.modal .modal-head > .icon-button { position: relative; }
+  html .staff-workspace dialog.modal .modal-head > .icon-button::after { position: absolute; inset: -6px; content: ""; }
+}
+
+/* Dialog forms: fields inside the outer fieldset stack with one 14px rhythm (several forms let a label
+   touch the input above it). */
+.staff-workspace dialog.modal form.modal-body > fieldset:not(.report-window-options) { display: grid; gap: 14px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.staff-workspace dialog.modal form.modal-body > fieldset > .field { margin: 0; min-width: 0; }
+.staff-workspace dialog.modal form.modal-body > fieldset > .field :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { width: 100%; }
+.staff-workspace #staff-authorised-pickup > h2 + p { margin: -10px 0 0; color: var(--app-muted); font-size: 13px; line-height: 1.45; }
+@media (max-width: 767.98px) {
+  .staff-workspace #period-substitutions .academic-loop-toolbar > .button,
+  .staff-workspace #hr-register .app-toolbar input[type="search"] { min-height: 40px; }
+}

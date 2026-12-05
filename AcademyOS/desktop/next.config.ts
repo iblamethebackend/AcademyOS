@@ -11,8 +11,8 @@ const config:NextConfig={
  devIndicators:false,
  serverExternalPackages:['pdfkit'],
  outputFileTracingIncludes:{
-  '/api/staff/hr/payslips':['./src/lib/fonts/NotoSansDevanagari.ttf'],
-  '/api/staff/admissions/offers':['./src/lib/fonts/NotoSansDevanagari.ttf'],
+  '/api/staff/hr/payslips':['./src/server/documents/fonts/NotoSansDevanagari.ttf'],
+  '/api/staff/admissions/offers':['./src/server/documents/fonts/NotoSansDevanagari.ttf'],
  },
  env:{NEXT_PUBLIC_APP_VERSION:appVersion},
  async headers() {
@@ -21,7 +21,9 @@ const config:NextConfig={
   }));
  },
  // Let browser checks run without sharing the active developer server's cache.
- distDir:process.env.ACADEMYOS_SIGNUP_REVIEW==='1'?'.next/signup-review':
+ // ACADEMYOS_DIST_DIR gives each parallel QA build its own output folder (relative, e.g. .next/qa-admin).
+ distDir:process.env.ACADEMYOS_DIST_DIR&&/^\.next\/[\w-]+$/.test(process.env.ACADEMYOS_DIST_DIR)?process.env.ACADEMYOS_DIST_DIR:
+  process.env.ACADEMYOS_SIGNUP_REVIEW==='1'?'.next/signup-review':
   process.env.ACADEMYOS_ISOLATED_PREVIEW==='1'?'.next-preview':'.next',
 };
 export default config;

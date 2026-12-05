@@ -1,10 +1,11 @@
 import type {NextRequest} from 'next/server';
-import {academicToday} from '@/lib/academic-timetable';
-import {payrollCsvFilename,payrollIdentifier,payrollMonthValid} from '@/lib/hr-payroll';
-import {formatPayrollCsv,type PayrollExport} from '@/lib/hr-payroll-export';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday} from '@/features/academics/lib/academic-timetable';
+import {payrollCsvFilename,payrollIdentifier,payrollMonthValid} from '@/features/hr/lib/hr-payroll';
+import {formatPayrollCsv,type PayrollExport} from '@/features/hr/server/hr-payroll-export';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {workspaceIdPattern} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 function exportError(error:unknown) {
   const {code,message}=(error??{}) as {code?:string;message?:string};

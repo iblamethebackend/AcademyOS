@@ -1,12 +1,12 @@
 import type {NextRequest} from 'next/server';
-import {medicalAttendanceStatuses} from '@/lib/medical-camps';
-import {medicalPage,medicalRecordKey} from '@/lib/medical-room';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {medicalAttendanceStatuses} from '@/features/medical/lib/medical-camps';
+import {medicalPage,medicalRecordKey} from '@/features/medical/lib/medical-room';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 
 function field(value:unknown,limit:number) {
   return typeof value==='string'&&value.length<=limit&&!/[\u0000-\u001f\u007f]/.test(value)?value.trim():undefined;
@@ -27,7 +27,7 @@ export async function GET(request:NextRequest) {
   const workspaceId=params.get('workspaceId'),campus=params.get('campus'),camp=params.get('camp');
   const view=params.get('view')??'register',query=field(params.get('q')??'',100),page=medicalPage(params.get('page'));
   const student=params.get('student');
-  if(!uuid(workspaceId)||!medicalRecordKey(campus)||!uuid(camp)||(view!=='register'&&view!=='students'&&view!=='consent')||(view==='consent'&&!medicalRecordKey(student))||
+  if(!isUuid(workspaceId)||!medicalRecordKey(campus)||!isUuid(camp)||(view!=='register'&&view!=='students'&&view!=='consent')||(view==='consent'&&!medicalRecordKey(student))||
     page===null||query===undefined||(view==='students'&&(query.length<2||page!==0)))
     return academicReply({error:'Choose a valid camp register view.'},400);
 
@@ -54,7 +54,7 @@ export async function POST(request:NextRequest) {
   const body=await request.json().catch(()=>null);
   const {workspaceId,campus,camp,student,revision,status}=body??{};
   const vaccine=field(body?.vaccine??'',100),batch=field(body?.batch??'',64);
-  if(!uuid(workspaceId)||!medicalRecordKey(campus)||!uuid(camp)||!medicalRecordKey(student)||
+  if(!isUuid(workspaceId)||!medicalRecordKey(campus)||!isUuid(camp)||!medicalRecordKey(student)||
     !Number.isInteger(revision)||revision<0||revision>=2147483647||
     typeof status!=='string'||!Object.hasOwn(medicalAttendanceStatuses,status)||(status==='voided'&&revision===0)||
     vaccine===undefined||batch===undefined||(status!=='vaccinated'&&(vaccine||batch)))

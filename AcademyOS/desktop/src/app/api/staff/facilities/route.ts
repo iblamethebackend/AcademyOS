@@ -1,16 +1,14 @@
 import {NextResponse,type NextRequest} from 'next/server';
-import {academicToday} from '@/lib/academic-timetable';
+import {academicToday} from '@/features/academics/lib/academic-timetable';
 import {facilitiesActions,facilitiesFilters,facilitiesPhotoLimit,facilitiesPriorities,
-  type FacilitiesAction,type FacilitiesOrder,type FacilitiesView} from '@/lib/facilities';
-import {isSameOrigin} from '@/lib/request-origin';
-import {schoolFilesBucket} from '@/lib/staff-tasks';
-import {academicReply,academicScope,type AcademicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+  type FacilitiesAction,type FacilitiesOrder,type FacilitiesView} from '@/features/facilities/lib/facilities';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {schoolFilesBucket} from '@/features/staff-shell/lib/staff-tasks';
+import {academicScope,type AcademicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
-function uuid(value:unknown):value is string {
-  return typeof value==='string' && workspaceIdPattern.test(value);
-}
 
 function required(value:unknown,max:number,label:string,multiline=false) {
   const clean=typeof value==='string'?value.trim():'';
@@ -44,9 +42,9 @@ export async function GET(request:NextRequest) {
   const filter=params.get('filter')??'all';
   const page=Number(params.get('page')??0);
   const photo=params.get('photo');
-  if (!uuid(workspaceId) || (view!=='mine' && view!=='facilities' && view!=='summary') || !Object.hasOwn(facilitiesFilters,filter) ||
+  if (!isUuid(workspaceId) || (view!=='mine' && view!=='facilities' && view!=='summary') || !Object.hasOwn(facilitiesFilters,filter) ||
       (campus!==null && (!campus.trim() || campus.length>64 || campus.includes('\0'))) ||
-      (photo!==null && (!uuid(photo) || view==='summary' || page!==0)) || !Number.isInteger(page) || page<0 || page>10000)
+      (photo!==null && (!isUuid(photo) || view==='summary' || page!==0)) || !Number.isInteger(page) || page<0 || page>10000)
     return academicReply({error:'Choose a valid maintenance view.'},400);
   try {
     const scope=await academicScope(workspaceId,view==='mine'?'teacher':view==='summary'?'director':'facilities');
@@ -101,7 +99,7 @@ export async function POST(request:NextRequest) {
     :await request.json().catch(()=>null);
   const {workspaceId,id,requestId,action}=body??{};
   const selected=facilitiesActions.find(option=>option===action);
-  if (!uuid(workspaceId) || !uuid(id) || !uuid(requestId) || !selected || multipart!==(selected==='resolve'))
+  if (!isUuid(workspaceId) || !isUuid(id) || !isUuid(requestId) || !selected || multipart!==(selected==='resolve'))
     return academicReply({error:'Choose a valid maintenance action.'},400);
   try {
     const scope=await academicScope(workspaceId,selected==='assign'||selected==='resolve'?'facilities':'teacher');

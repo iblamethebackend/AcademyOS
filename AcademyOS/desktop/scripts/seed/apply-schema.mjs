@@ -38,7 +38,7 @@ async function query(sql) {
 }
 
 // Track applied files so a re-run resumes instead of failing on existing objects.
-await query('create table if not exists public._academyos_seed_applied (name text primary key, applied_at timestamptz not null default now()); revoke all on public._academyos_seed_applied from anon, authenticated;');
+await query('create table if not exists public._academyos_seed_applied (name text primary key, applied_at timestamptz not null default now()); alter table public._academyos_seed_applied enable row level security; revoke all on public._academyos_seed_applied from anon, authenticated;');
 const applied = new Set((await query('select name from public._academyos_seed_applied')).map(r => r.name));
 let count = 0;
 for (const {name, sql} of files) {

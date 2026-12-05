@@ -1,8 +1,8 @@
 import type {NextRequest} from 'next/server';
-import {certificateRoles,type CertificateStaffView} from '@/lib/certificates';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply} from '@/lib/supabase/academic-timetable';
-import {certificateError,certificateScope,readCertificateQueue,writeCertificate} from '@/lib/supabase/certificates';
+import {certificateRoles,type CertificateStaffView} from '@/features/front-office/lib/certificates';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply} from '@/server/http/reply';
+import {certificateError,certificateScope,readCertificateQueue,writeCertificate} from '@/features/front-office/server/certificates';
 
 function staffView(view:unknown): view is CertificateStaffView {
   return typeof view==='string' && Object.hasOwn(certificateRoles,view);

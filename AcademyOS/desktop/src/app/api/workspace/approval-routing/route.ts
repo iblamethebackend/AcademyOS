@@ -1,9 +1,10 @@
 import type {NextRequest} from 'next/server';
-import {approvalWorkflows} from '@/lib/approvals';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {approvalError} from '@/lib/supabase/approvals';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {approvalWorkflows} from '@/features/communications/lib/approvals';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {approvalError} from '@/features/communications/server/approvals';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 export async function GET(request:NextRequest) {
   const workspaceId = request.nextUrl.searchParams.get('workspaceId') ?? '';
@@ -22,7 +23,7 @@ export async function GET(request:NextRequest) {
 export async function PATCH(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,campus,workflow,reviewer,revision} = await request.json().catch(()=>null) ?? {};
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) || typeof campus!=='string' ||
+  if (!isUuid(workspaceId) || typeof campus!=='string' ||
       !campus || campus.length>64 || campus.includes('\0') || typeof workflow!=='string' ||
       !Object.hasOwn(approvalWorkflows,workflow) || (reviewer!=='Principal'&&reviewer!=='Director') ||
       !Number.isInteger(revision) || revision<0 || revision>2147483646)

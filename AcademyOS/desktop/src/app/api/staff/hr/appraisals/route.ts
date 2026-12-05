@@ -1,12 +1,12 @@
 import type {NextRequest} from 'next/server';
-import {appraisalFilters} from '@/lib/hr-appraisals';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {appraisalFilters} from '@/features/hr/lib/hr-appraisals';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate} from '@/shared/lib/dates';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const identifier=(value:unknown):value is string=>typeof value==='string'&&value.length<=64&&value.trim()===value
   &&value.length>0&&!/[\u0000-\u001f\u007f]/.test(value);
 const date=(value:unknown):value is string=>validTaskDate(value)&&!value.startsWith('0000');
@@ -28,7 +28,7 @@ export async function GET(request:NextRequest) {
   const staff=params.get('staff');
   const filter=params.get('filter')??'all';
   const page=Number(params.get('page')??0);
-  if(!uuid(workspaceId)||(staff!==null&&!identifier(staff))||!Object.hasOwn(appraisalFilters,filter)
+  if(!isUuid(workspaceId)||(staff!==null&&!identifier(staff))||!Object.hasOwn(appraisalFilters,filter)
      ||!Number.isInteger(page)||page<0||page>10000)
     return academicReply({error:'Choose a valid appraisal view.'},400);
 
@@ -46,7 +46,7 @@ export async function GET(request:NextRequest) {
 export async function POST(request:NextRequest) {
   if(!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,id,revision,action,staff,campus,startsOn,endsOn,feedback,goals}=await request.json().catch(()=>null)??{};
-  if(!uuid(workspaceId)||!uuid(id)||!Number.isInteger(revision)||revision<0||revision>=2147483647
+  if(!isUuid(workspaceId)||!isUuid(id)||!Number.isInteger(revision)||revision<0||revision>=2147483647
      ||(action!=='save'&&action!=='finalize')
      ||(revision===0&&(action!=='save'||!identifier(staff)||!identifier(campus)))
      ||(revision>0&&(staff!==undefined||campus!==undefined))

@@ -1,0 +1,39 @@
+.visitor-log { display: grid; gap: 14px; min-width: 0; scroll-margin-block-start: 16px; }
+.visitor-log :is(h2,h3,p) { margin: 0; overflow-wrap: anywhere; }
+.visitor-row,.visitor-controls,.visitor-actions,.visitor-result,.visitor-dialog .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.visitor-row { justify-content: space-between; }
+.visitor-controls { justify-content: space-between; align-items: end; }
+.visitor-controls .field { min-width: 0; margin: 0; }
+.visitor-controls select { max-width: 100%; }
+.visitor-view-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.staff-workspace #staff-overview .visitor-view-bar .dept-segmented { margin: 0; }
+.visitor-row > div { min-width: 0; }
+.visitor-result { padding: 10px 12px; border-radius: var(--app-control-radius); background: var(--app-active); }
+.visitor-list { list-style: none; margin: 0; padding: 0; }
+/* Each visit: who and why on the left, times and pass actions on the right. */
+.visitor-list > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who times" "why actions"; align-items: start; gap: 4px 24px; padding-block: 12px; border-block-start: 1px solid var(--app-line); }
+.visitor-list .visitor-row { grid-area: who; justify-content: flex-start; }
+.visitor-list h3 { font-size: 14px; font-weight: 600; }
+.visitor-list .visitor-row p { color: var(--app-muted); font-size: 12.5px; }
+.visitor-reason { grid-area: why; color: var(--app-text); font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.visitor-times { grid-area: times; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 20px; margin: 0; text-align: end; }
+.visitor-times dt { color: var(--app-muted); font-size: 12px; }
+.visitor-times dd { margin: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.visitor-list .visitor-actions { grid-area: actions; justify-content: flex-end; }
+.visitor-list .visitor-actions .button, .visitor-paging .button { min-height: 28px; padding: 3px 11px; font-size: 12.5px; }
+.visitor-paging { padding-top: 10px; border-top: 1px solid var(--app-line); color: var(--app-muted); font-size: 12px; }
+@media (max-width: 767.98px) {
+  .visitor-list > li { grid-template-columns: minmax(0, 1fr); grid-template-areas: "who" "why" "times" "actions"; }
+  .visitor-times, .visitor-list .visitor-actions { justify-content: flex-start; text-align: start; }
+  .visitor-list .visitor-actions .button, .visitor-paging .button { min-height: 40px; }
+}
+.visitor-form { display: grid; gap: 14px; }
+.visitor-form .field { margin: 0; min-width: 0; }
+.visitor-form :is(input,textarea) { width: 100%; min-width: 0; }
+dialog.modal.visitor-dialog .modal-head h2 { color: var(--app-text); }
+.visitor-log-intro { margin: 3px 0 0; color: var(--app-muted); font-size: 13px; line-height: 1.45; }

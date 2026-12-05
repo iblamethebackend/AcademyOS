@@ -2,8 +2,8 @@ import {ClerkProvider} from '@clerk/nextjs';
 import {shadcn} from '@clerk/ui/themes';
 import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
-import {Brand} from '@/components/brand';
-import {clerkPreview,clerkPreviewEnabled} from '@/lib/clerk-preview';
+import {Brand} from '@/shared/ui/brand';
+import {clerkPreview,clerkPreviewEnabled} from '@/features/account/lib/clerk-preview';
 import './preview.css';
 
 export const metadata: Metadata = {
