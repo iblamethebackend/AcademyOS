@@ -92,8 +92,8 @@ html :is(.workspace-ui, .app-entry, .teacher-dialog) .search-input:focus-within 
 html :is(.workspace-ui, .app-entry, .teacher-dialog) .search-input input { border: 0 !important; background: transparent !important; box-shadow: none !important; min-height: 0 !important; padding: 0 !important; font-size: 13.5px; }
 
 /* Lists and tables. */
-html .workspace-ui .app-content table { border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
-html .workspace-ui .app-content table thead th {
+html .workspace-ui .app-content table:where(:not(.school-calendar-grid)) { border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+html .workspace-ui .app-content table:where(:not(.school-calendar-grid)) thead th {
   padding: 8px 12px;
   border-bottom: 1px solid var(--app-line);
   background: transparent;
@@ -103,10 +103,10 @@ html .workspace-ui .app-content table thead th {
   letter-spacing: 0;
   text-transform: none;
 }
-html .workspace-ui .app-content table td, html .workspace-ui .app-content table tbody th { padding: 9px 12px; border-bottom: 1px solid var(--app-line); color: var(--app-text); font-size: 13px; }
-html .workspace-ui .app-content table tbody tr:last-child > :is(td, th) { border-bottom: 0; }
-html .workspace-ui .app-content table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--app-subtle) 55%, transparent); }
-html .workspace-ui .app-content table tbody tr:hover { background: var(--mac-hover); }
+html .workspace-ui .app-content table:where(:not(.school-calendar-grid)) td, html .workspace-ui .app-content table:where(:not(.school-calendar-grid)) tbody th { padding: 9px 12px; border-bottom: 1px solid var(--app-line); color: var(--app-text); font-size: 13px; }
+html .workspace-ui .app-content table:where(:not(.school-calendar-grid)) tbody tr:last-child > :is(td, th) { border-bottom: 0; }
+html .workspace-ui .app-content table:where(:not(.school-calendar-grid)) tbody tr:nth-child(even) { background: color-mix(in srgb, var(--app-subtle) 55%, transparent); }
+html .workspace-ui .app-content table:where(:not(.school-calendar-grid)) tbody tr:hover { background: var(--mac-hover); }
 
 /* Status badges. */
 html :is(.workspace-ui, .app-entry, .teacher-dialog) :is(.badge, .tr-badge) { border-radius: 6px; padding: 2px 8px; font-size: 11.5px; font-weight: 600; letter-spacing: 0; line-height: 1.5; }
