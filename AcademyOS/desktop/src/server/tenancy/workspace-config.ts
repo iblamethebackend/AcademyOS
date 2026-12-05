@@ -45,7 +45,7 @@ export async function withConfigurations<T extends ConfigurationRow>(rows:readon
     if (error) throw error;
     for (const row of data ?? []) remember(row.id as string,{hash:row.configuration_hash as string,configuration:row.configuration,revision:row.revision as number});
   }
-  return rows.flatMap(row=>{
+  return rows.flatMap<T & {configuration:unknown}>(row=>{
     if (row.configuration !== undefined) return [{...row,configuration:row.configuration}];
     const entry = entries.get(row.id);
     if (!entry) return [];

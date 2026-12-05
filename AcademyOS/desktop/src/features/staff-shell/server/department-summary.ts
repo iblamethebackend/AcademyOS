@@ -208,7 +208,7 @@ export async function departmentSummary(role:string,scope:DepartmentScope):Promi
   if (!reader || !scope.verified) return null;
   try {
     const admin = adminSupabase();
-    const {data:row,error} = await readConfigurationFields(field=>admin.from('academyos_workspaces').select('id,revision,' + field).eq('id',scope.workspaceId).maybeSingle());
+    const {data:row,error} = await readConfigurationFields(field=>admin.from('academyos_workspaces').select(`id,revision,${field}`).eq('id',scope.workspaceId).maybeSingle());
     if (error || !row) return null;
     const data = await withConfiguration(row as {id:string;revision:number;configuration_hash?:string|null;configuration?:unknown});
     if (!data) return null;

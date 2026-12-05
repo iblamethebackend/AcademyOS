@@ -20,7 +20,7 @@ export async function GET(request:NextRequest){
 
   const admin=adminSupabase();
   const {data:row,error:workspaceError}=await readConfigurationFields(field=>admin.from('academyos_workspaces')
-   .select('id,owner_id,revision,' + field).eq('slug',school).maybeSingle());
+   .select(`id,owner_id,revision,${field}`).eq('slug',school).maybeSingle());
   if(workspaceError)throw workspaceError;
   const workspace=row&&await withConfiguration(row as {id:string;owner_id:string;revision:number;configuration_hash?:string|null;configuration?:unknown});
   if(!workspace)return academicReply({error:'School directory access is required.'},403);

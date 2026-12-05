@@ -66,7 +66,7 @@ export async function staffMembership(userId: string, slug?: string, workspaceId
   // Ownership only adds setup access. A signed-in owner needs an explicit operational assignment.
   if (!selection.email || !workspaceId) return null;
   const { data: ownedRow, error: ownerError } = await readConfigurationFields(field => {
-    let query = admin.from('academyos_workspaces').select(workspaceFields+','+field).eq('owner_id', userId).eq('id', workspaceId);
+    let query = admin.from('academyos_workspaces').select(`${workspaceFields},${field}`).eq('owner_id', userId).eq('id', workspaceId);
     if (slug) query = query.eq('slug', slug);
     return query.maybeSingle();
   });

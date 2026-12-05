@@ -41,7 +41,7 @@ export async function academicScope(workspaceId: string, role: 'owner' | 'teache
     return {failure:academicReply({error:'Sign in with a verified school account.'},401)};
   const admin = adminSupabase();
   if (role === 'owner') {
-    const {data:row,error} = await readConfigurationFields(field=>admin.from('academyos_workspaces').select('id,revision,' + field)
+    const {data:row,error} = await readConfigurationFields(field=>admin.from('academyos_workspaces').select(`id,revision,${field}`)
       .eq('id',workspaceId).eq('owner_id',user.id).maybeSingle());
     if (error) throw error;
     const data = row && await withConfiguration(row as {id:string;revision:number;configuration_hash?:string|null;configuration?:unknown});
