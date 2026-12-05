@@ -10,8 +10,9 @@ import {CounsellingError,CounsellingPages,counsellingUrl,saveCounselling} from '
 import {Modal} from '@/shared/ui/primitives';
 import {useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import {AppLoading} from '@/shared/ui/workspace-data';
+import {dateFormat} from '@/shared/lib/dates';
 
-const sentOn = (value:string) => new Intl.DateTimeFormat('en-IN',{dateStyle:'medium'}).format(new Date(value));
+const sentOn = (value:string) => dateFormat('en-IN',{dateStyle:'medium'}).format(new Date(value));
 
 export function CounsellingParentSummaries({workspaceId}:{workspaceId:string}) {
   const [page,setPage] = useState(0);

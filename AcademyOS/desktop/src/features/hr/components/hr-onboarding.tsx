@@ -5,7 +5,7 @@ import {useEffect,useState,type FormEvent} from 'react';
 import {
   onboardingAccessLabels,onboardingChecks,onboardingFilters,type OnboardingFilter,type OnboardingPage,type OnboardingRecord,
 } from '@/features/hr/lib/hr-onboarding';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {HrProbation} from './hr-probation';
 import {Recruitment} from './hr-recruitment';
 import {Pagination} from '@/shared/ui/pagination';

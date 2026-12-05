@@ -1,10 +1,11 @@
 'use client';
 import {Fragment,useState} from 'react';
 import Link from 'next/link';
-import {addDays,classById,dateLabel,monday,schedule} from '@/features/teacher/lib/model';
+import {addDays,classById,monday,schedule} from '@/features/teacher/lib/model';
 import {DashIcon as Icon} from '@/shared/ui/dashboard-icons';
 import {useTeacher} from './teacher-context';
 import {TeacherBadge,TeacherDialog,TeacherHeading,TeacherNotice,TeacherPanel} from './teacher-ui';
+import {dateLabel} from '@/shared/lib/dates';
 
 const days=['Monday','Tuesday','Wednesday','Thursday','Friday'];
 export function TeacherTimetable(){

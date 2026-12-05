@@ -9,6 +9,7 @@ import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {AppError,AppLoading,AppToast} from '@/shared/ui/workspace-data';
 import {CanteenAllergenReview,CanteenOrderStudentPicker} from './canteen-order-allergens';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
+import {dateFormat} from '@/shared/lib/dates';
 
 const endpoint='/api/staff/canteen/orders';
 const statuses=Object.entries(canteenOrderStatuses) as [CanteenOrderStatus,string][];
@@ -28,7 +29,7 @@ export function CanteenOrders({workspaceId,campus,suggestions}:{
   const returnFocus=useRef<HTMLButtonElement|null>(null);
   const params=new URLSearchParams({workspaceId,campus:campus.id,view,page:String(page)});
   const {data,error,loading,reload}=useAcademicResource<CanteenOrderQueue>(endpoint+'?'+params,true);
-  const formatter=data && new Intl.DateTimeFormat('en-IN',{
+  const formatter=data && dateFormat('en-IN',{
     dateStyle:'medium',timeStyle:'short',timeZone:data.timezone,
   });
 

@@ -3,8 +3,7 @@
 import {useState,type FormEvent} from 'react';
 import {shiftSchoolDate} from '@/features/academics/lib/academic-timetable';
 import type {Rehearsal,RehearsalAction,RehearsalWeek} from '@/features/arts/lib/performing-arts';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {validTaskDate,dateLabel} from '@/shared/lib/dates';
 import {DashIcon as Icon} from '@/shared/ui/dashboard-icons';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {AppError,AppLoading,AppToast} from '@/shared/ui/workspace-data';

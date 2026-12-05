@@ -11,7 +11,7 @@ import {
   type HostelIncidentPage,type HostelIncidentView,
 } from '@/features/hostel/lib/hostel-incidents';
 import type {HostelLeaveStudent} from '@/features/hostel/lib/hostel-leave';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel,dateFormat} from '@/shared/lib/dates';
 import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
@@ -22,14 +22,14 @@ type IncidentLink=Pick<HostelIncidentHeader,'id'|'campusId'|'title'>;
 type Editor={action:'report';id:string}|{action:'detail';incident:IncidentLink;justReported?:boolean};
 type FollowupEditor={action:'add_followup';id:string}|{action:'complete_followup';id:string;task:string};
 const dueLabel=(value:string)=>dateLabel(value,{day:'numeric',month:'short',year:'numeric'});
-const clock=(timezone:string)=>new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:timezone});
+const clock=(timezone:string)=>dateFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:timezone});
 
 function incidentUrl(workspaceId:string,campus:string,params:Record<string,string>) {
   return endpoint+'?'+new URLSearchParams({workspaceId,...(campus?{campus}:{}),...params});
 }
 
 function schoolNow(timezone:string) {
-  const format=new Intl.DateTimeFormat('sv-SE',{
+  const format=dateFormat('sv-SE',{
     year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:timezone,
   });
   return format.format(new Date()).replace(' ','T');

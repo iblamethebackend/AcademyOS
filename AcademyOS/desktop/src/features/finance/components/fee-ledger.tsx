@@ -2,7 +2,7 @@
 
 import {useState,type FormEvent} from 'react';
 import {feeAmount,feeMethods,type FeeCharge,type FeeMethod,type FeeOverview,type FeeReceipt,type FeeStatement,type FeeTotals} from '@/features/finance/lib/fees';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import type {Student} from '@/features/school-setup/lib/model';
 import {RazorpayTestButton} from './razorpay-test-button';
 import {Field,Modal} from '@/shared/ui/primitives';

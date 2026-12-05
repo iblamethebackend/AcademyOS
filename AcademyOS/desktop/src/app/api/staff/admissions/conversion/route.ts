@@ -1,7 +1,7 @@
 import type {NextRequest} from 'next/server';
 import {academicToday,academicTimezone,shiftSchoolDate} from '@/features/academics/lib/academic-timetable';
 import {approvalRoles} from '@/features/communications/lib/approvals';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate} from '@/shared/lib/dates';
 import {academicScope} from '@/server/tenancy/academic-scope';
 import {workspaceIdPattern} from '@/shared/lib/ids';
 import {academicReply} from '@/server/http/reply';

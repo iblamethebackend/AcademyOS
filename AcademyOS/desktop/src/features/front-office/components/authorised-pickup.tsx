@@ -6,7 +6,7 @@ import {
   pickupNameLimit,pickupRelationshipLimit,type FamilyPickup,
   type PickupCheck,type PickupPerson,type PickupStudent,type PickupStudentSearch,
 } from '@/features/front-office/lib/authorised-pickup';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel,dateFormat} from '@/shared/lib/dates';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import './authorised-pickup.css';
@@ -191,7 +191,7 @@ function PickupCheckDialog({workspaceId,studentId,returnFocus,onClose}:{
           {data.people.map(person=><li key={person.id}><PickupPersonDetails person={person}/></li>)}
         </ul>:<p>There are no current pickup permissions for this student.</p>}
         <div className="pickup-row">
-          <p>Checked <time dateTime={data.checkedAt}>{new Intl.DateTimeFormat('en-IN',{
+          <p>Checked <time dateTime={data.checkedAt}>{dateFormat('en-IN',{
             hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:data.timezone,
           }).format(new Date(data.checkedAt))}</time></p>
           <button type="button" className="button" onClick={reload}>Refresh permissions</button>

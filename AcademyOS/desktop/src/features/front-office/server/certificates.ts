@@ -8,7 +8,7 @@ import {
 } from '@/features/front-office/lib/certificates';
 import {familyEmail} from '@/features/family-portal/lib/family-portals';
 import {escapeDocumentText as escapeHtml,privatePrintDocument} from '@/server/documents/print-document';
-import {schoolDate,validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {schoolDate,validTaskDate} from '@/shared/lib/dates';
 import type {WorkspaceRoleConfiguration} from '@/features/people/lib/workspace-roles';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 import {academicScope} from '@/server/tenancy/academic-scope';

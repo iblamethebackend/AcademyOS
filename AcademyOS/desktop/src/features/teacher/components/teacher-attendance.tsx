@@ -1,9 +1,10 @@
 'use client';
 import {useState,type FormEvent} from 'react';
-import {attendanceCounts,classById,emptyRegister,finalizeRegister,registerKey,roster,dateLabel,type AttendanceStatus,type ClassId,type Register} from '@/features/teacher/lib/model';
+import {attendanceCounts,classById,emptyRegister,finalizeRegister,registerKey,roster,type AttendanceStatus,type ClassId,type Register} from '@/features/teacher/lib/model';
 import {DashIcon as Icon} from '@/shared/ui/dashboard-icons';
 import {useTeacher} from './teacher-context';
 import {TeacherBadge,TeacherClassSelect,TeacherDialog,TeacherEmpty,TeacherHeading,TeacherNotice,TeacherSearch} from './teacher-ui';
+import {dateLabel} from '@/shared/lib/dates';
 
 export function TeacherAttendance({initialClass}:{initialClass?:ClassId}){
  const {state,update,notify,online,storageError}=useTeacher();

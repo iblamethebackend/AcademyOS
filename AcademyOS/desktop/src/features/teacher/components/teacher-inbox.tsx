@@ -1,9 +1,10 @@
 'use client';
 import {useEffect,useState,type FormEvent} from 'react';
-import {classes,classById,roster,dateLabel,addDays,type ClassId,type MessageDraft} from '@/features/teacher/lib/model';
+import {classes,classById,roster,addDays,type ClassId,type MessageDraft} from '@/features/teacher/lib/model';
 import {DashIcon as Icon} from '@/shared/ui/dashboard-icons';
 import {useTeacher} from './teacher-context';
 import {TeacherAvatar,TeacherBadge,TeacherDialog,TeacherEmpty,TeacherHeading,TeacherNotice,TeacherPanel} from './teacher-ui';
+import {dateLabel} from '@/shared/lib/dates';
 
 export function TeacherInbox(){
  const {state,update}=useTeacher(),[tab,setTab]=useState('conversations'),[selected,setSelected]=useState(state.messages[0]?.id||''),[reply,setReply]=useState(''),[draft,setDraft]=useState<MessageDraft|null>(null),[audience,setAudience]=useState(false),[error,setError]=useState('');

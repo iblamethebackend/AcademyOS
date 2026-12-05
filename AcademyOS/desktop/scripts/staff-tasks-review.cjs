@@ -2,7 +2,9 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const ts=require('typescript');
 require.extensions['.ts']=(module,filename)=>module._compile(ts.transpileModule(fs.readFileSync(filename,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText,filename);
-const {validStaffTaskConfiguration,validSubmissionFile,validTaskDate,schoolDate,staffActivity,taskOverdue,maxSubmissionBytes,assignStaffTask,matchesTaskDepartment}=require('../src/features/staff-shell/lib/staff-tasks.ts');
+{const Module=require('node:module'),path=require('node:path'),resolve=Module._resolveFilename;Module._resolveFilename=function(request,...rest){if(request.startsWith('@/')){const base=path.join(__dirname,'..','src',request.slice(2));for(const ext of ['.ts','.tsx'])if(fs.existsSync(base+ext))return base+ext}return resolve.call(this,request,...rest)}}
+const {validStaffTaskConfiguration,validSubmissionFile,staffActivity,taskOverdue,maxSubmissionBytes,assignStaffTask,matchesTaskDepartment}=require('../src/features/staff-shell/lib/staff-tasks.ts');
+const {validTaskDate,schoolDate}=require('../src/shared/lib/dates.ts');
 const task={id:'task-1',memberId:'member-1',memberName:'Test Teacher',title:'Weekly record',description:'Upload your completed record.',dueDate:'2026-11-12',createdAt:'2026-11-10T10:00:00.000Z',status:'Assigned',submissions:[]};
 const submission={id:'submission-1',submittedAt:'2026-11-13T10:00:00.000Z',note:'Weekly record received.',recordedBy:'School owner'};
 assert.equal(validStaffTaskConfiguration({}),true,'Old workspaces remain compatible');

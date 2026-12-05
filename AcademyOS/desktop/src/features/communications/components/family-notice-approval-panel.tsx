@@ -7,6 +7,7 @@ import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/features/family-portal/components/family-portal.css';
 import '@/features/communications/styles/approvals.css';
+import { dateFormat } from '@/shared/lib/dates';
 
 const endpoint='/api/staff/family-notices/approvals';
 const statusLabels={pending:'Pending review',published:'Published',declined:'Declined'} as const;
@@ -28,7 +29,7 @@ export function FamilyNoticeApprovalPanel({workspaceId,view}:{workspaceId:string
     endpoint+'?'+new URLSearchParams({workspaceId,view,tab,page:String(page)}),true,
   );
   const data=resource.data;
-  const date=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:data?.timezone});
+  const date=dateFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:data?.timezone});
   const office=view==='office';
   const decisionLabel=decision?.action==='decline'?'Decline notice':'Approve and publish';
 

@@ -1,6 +1,6 @@
 import { schoolClassName } from '@/features/school-setup/lib/classes';
 import { validSchoolTimezone } from '@/shared/lib/school-timezones';
-import { schoolDate, validTaskDate } from '@/features/staff-shell/lib/staff-tasks';
+import { schoolDate, validTaskDate } from '@/shared/lib/dates';
 import { assignedWorkspaceRoles, type WorkspaceRoleConfiguration } from '@/features/people/lib/workspace-roles';
 
 export const attendanceMarks = ['Unmarked', 'Present', 'Absent', 'Late', 'Excused', 'Not scheduled'] as const;

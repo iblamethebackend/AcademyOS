@@ -3,7 +3,7 @@ import {academicTimezone} from '@/features/academics/lib/academic-timetable';
 import {familyNoticeArchiveFilters,familyNoticeAudienceLabels,type FamilyNoticeAdminView,type FamilyNoticeArchiveEntry,
   type FamilyNoticeArchiveRows,type FamilyNoticeAudience} from '@/features/family-portal/lib/family-portals';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {schoolDate} from '@/features/staff-shell/lib/staff-tasks';
+import {schoolDate} from '@/shared/lib/dates';
 import {academicScope} from '@/server/tenancy/academic-scope';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 import {academicReply} from '@/server/http/reply';

@@ -6,7 +6,7 @@ import {
   type ConversionCounts,type ConversionRow,
 } from '@/features/admissions/lib/admissions-conversion';
 import type {ApprovalView} from '@/features/communications/lib/approvals';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Field} from '@/shared/ui/primitives';
 import {useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import './admissions-conversion.css';

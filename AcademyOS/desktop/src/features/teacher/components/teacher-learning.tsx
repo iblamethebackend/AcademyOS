@@ -1,10 +1,11 @@
 'use client';
 import {useState,type FormEvent} from 'react';
-import {classById,classes,dateLabel,type ClassId,type Lesson} from '@/features/teacher/lib/model';
+import {classById,classes,type ClassId,type Lesson} from '@/features/teacher/lib/model';
 import {download} from '@/features/school-setup/lib/model';
 import {DashIcon as Icon} from '@/shared/ui/dashboard-icons';
 import {useTeacher} from './teacher-context';
 import {TeacherBadge,TeacherClassSelect,TeacherDialog,TeacherEmpty,TeacherHeading,TeacherPanel,TeacherSearch} from './teacher-ui';
+import {dateLabel} from '@/shared/lib/dates';
 
 const resources=[{title:'Equivalent fractions · teaching notes',classId:'6a',type:'TXT',content:'Equivalent fractions\nLearning objective: explain equivalence with visual models.\nMaterials: fraction strips and grid paper.\nExplore 1/2, 2/4 and 4/8. Ask learners to explain why the size stays the same.'},{title:'Pattern cards · discussion prompts',classId:'7b',type:'TXT',content:'Patterns and expressions\nBuild a row of adjacent squares with matchsticks.\nHow many sticks make 1, 2, 3 and 10 squares?\nWrite a general expression and explain your reasoning.'},{title:'Balance model · classroom activity',classId:'8a',type:'TXT',content:'Linear equations\nRepresent both sides of an equation using counters.\nRemove the same amount from each side.\nDiscuss why equality is preserved.\nSolve 2x + 4 = 12 using a balance model.'}];
 export function TeacherLessons({initialClass}:{initialClass?:ClassId}){

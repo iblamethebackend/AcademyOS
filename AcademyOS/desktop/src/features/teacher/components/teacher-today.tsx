@@ -1,11 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import {classes,classById,roster,schedule,personalTasks,attendanceCounts,registerKey,dateLabel,addDays,teacher} from '@/features/teacher/lib/model';
+import {classes,classById,roster,schedule,personalTasks,attendanceCounts,registerKey,addDays,teacher} from '@/features/teacher/lib/model';
 import {DashIcon as Icon} from '@/shared/ui/dashboard-icons';
 import {useTeacher} from './teacher-context';
 import {WorkspaceSummary} from '@/features/staff-shell/components/role-dashboard/workspace-summary';
 import {TeacherBadge,TeacherPanel} from './teacher-ui';
+import {dateLabel} from '@/shared/lib/dates';
 
 export function TeacherToday() {
   const {state,update}=useTeacher();

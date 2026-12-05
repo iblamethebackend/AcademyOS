@@ -4,7 +4,7 @@ import { AppEmpty, AppError, AppLoading, AppSection, AppToast } from '@/shared/u
 import {useState,type FormEvent} from 'react';
 import {useDebouncedValue} from '@/shared/hooks/use-debounced-value';
 import {leaveKinds,leaveStatuses,type HrPage,type HrStaffRecord,type LeaveBalance,type LeaveRequest} from '@/features/hr/lib/hr';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {HrAppraisals} from './hr-appraisals';
 import {HrDocuments} from './hr-documents';
 import {HrStaffExits} from './hr-staff-exits';

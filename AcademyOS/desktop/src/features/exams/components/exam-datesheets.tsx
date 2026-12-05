@@ -5,7 +5,7 @@ import {useRef,useState,type FormEvent} from 'react';
 import {Plus} from 'lucide-react';
 import {examStatuses,parseExam,type ExamDatesheet as Datesheet,type ExamInput,type ExamPeriod,type ExamSession} from '@/features/exams/lib/exam-datesheets';
 import {firstCalendarMonth,lastCalendarMonth} from '@/features/academics/lib/school-calendar';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import './exam-datesheets.css';

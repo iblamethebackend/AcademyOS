@@ -4,6 +4,7 @@ import {useEffect,useState} from 'react';
 import type {TransportAlert,TransportAlertPage} from '@/features/transport/lib/transport';
 import {Badge} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
+import {dateFormat} from '@/shared/lib/dates';
 
 const endpoint='/api/family/transport/alerts';
 const refreshInterval=15_000;
@@ -50,7 +51,7 @@ export function FamilyTransportAlerts({link}:{link:string}) {
     }
   }
 
-  const dateTime=data&&new Intl.DateTimeFormat('en-IN',{timeZone:data.timezone,dateStyle:'medium',timeStyle:'short'});
+  const dateTime=data&&dateFormat('en-IN',{timeZone:data.timezone,dateStyle:'medium',timeStyle:'short'});
   return <section className="family-panel" id="family-ride-alerts" aria-labelledby="family-ride-alerts-title">
     <header className="family-transport-heading">
       <h2 id="family-ride-alerts-title">Ride alerts</h2>

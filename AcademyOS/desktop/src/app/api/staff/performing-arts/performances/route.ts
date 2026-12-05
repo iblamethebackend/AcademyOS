@@ -3,7 +3,7 @@ import {academicToday} from '@/features/academics/lib/academic-timetable';
 import {performanceActions,performanceKinds,performanceStatuses,type PerformanceAction} from '@/features/arts/lib/arts-performances';
 import {cleanArtsText} from '@/features/arts/lib/performing-arts';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate} from '@/shared/lib/dates';
 import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';

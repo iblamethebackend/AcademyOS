@@ -2,7 +2,7 @@ import type {NextRequest} from 'next/server';
 import {academicToday,schoolWeek} from '@/features/academics/lib/academic-timetable';
 import {cleanArtsText,rehearsalActions,type RehearsalAction} from '@/features/arts/lib/performing-arts';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate} from '@/shared/lib/dates';
 import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';

@@ -3,7 +3,7 @@ import 'server-only';
 import type { NextRequest } from 'next/server';
 import { familyEmail } from '@/features/family-portal/lib/family-portals';
 import { earliestLeaveDate, latestLeaveDate, leaveTextLimit } from '@/features/academics/lib/student-leave';
-import { validTaskDate } from '@/features/staff-shell/lib/staff-tasks';
+import { validTaskDate } from '@/shared/lib/dates';
 import { isSameOrigin } from '@/server/http/request-origin';
 import { isUuid } from '@/shared/lib/ids';
 import { academicScope } from '@/server/tenancy/academic-scope';

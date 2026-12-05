@@ -3,7 +3,7 @@
 import {useEffect,useState} from 'react';
 import {hostelMeals,type HostelMeal} from '@/features/hostel/lib/hostel';
 import type {MessAttendancePage,MessStatus,MessStudent} from '@/features/hostel/lib/hostel-mess-attendance';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Pagination} from '@/shared/ui/pagination';
 import {Badge} from '@/shared/ui/primitives';
 import {Metrics} from '@/shared/ui/workspace-data';

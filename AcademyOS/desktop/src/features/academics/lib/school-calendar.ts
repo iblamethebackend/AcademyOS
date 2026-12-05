@@ -1,6 +1,6 @@
 import type {CalendarExam} from '@/features/exams/lib/exam-datesheets';
 import type {CalendarMeeting} from '@/features/communications/lib/parent-teacher-meetings';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate} from '@/shared/lib/dates';
 
 export const firstCalendarMonth='1900-01';
 export const lastCalendarMonth='2100-12';

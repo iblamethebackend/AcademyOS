@@ -1,7 +1,7 @@
 'use client';
 
 import type {FamilyTransportDay,FamilyTransportRun,FamilyTransportStop,TripDirection} from '@/features/transport/lib/transport';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel,dateFormat} from '@/shared/lib/dates';
 import {useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import {AppLoading} from '@/shared/ui/workspace-data';
 
@@ -56,7 +56,7 @@ function RideStatus({direction,run,timezone}:{direction:TripDirection;run?:Famil
     <dt>{labels[direction]} status</dt>
     <dd>
       <strong>{status}</strong>
-      {run?.markedAt&&<p><time dateTime={run.markedAt}>{new Intl.DateTimeFormat('en-GB',{
+      {run?.markedAt&&<p><time dateTime={run.markedAt}>{dateFormat('en-GB',{
         timeZone:timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23',
       }).format(new Date(run.markedAt))}</time> · {run.stopName}</p>}
     </dd>

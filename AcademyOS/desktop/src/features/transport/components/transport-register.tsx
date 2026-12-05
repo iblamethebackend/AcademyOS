@@ -7,7 +7,7 @@ import {
   type TransportExpiry,type TransportPage,type TransportRecord,type TransportRoute,type TransportStop,type TransportVehicle,type TransportView,
 } from '@/features/transport/lib/transport';
 import type {TransportCampus} from '@/features/transport/lib/transport';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {TransportAllocations} from './transport-allocations';
 import {TransportCompliance} from './transport-compliance';
 import {TransportTrips} from './transport-trips';

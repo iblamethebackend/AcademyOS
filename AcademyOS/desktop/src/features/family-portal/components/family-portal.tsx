@@ -2,7 +2,7 @@
 
 import {useState,type FormEvent} from 'react';
 import {familyRoleLabels,type FamilyChoice,type FamilyDay} from '@/features/family-portal/lib/family-portals';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {DashIcon as Icon} from '@/shared/ui/dashboard-icons';
 import {Badge} from '@/shared/ui/primitives';
 import {FamilyStudentAccessConsent} from './family-student-access-consent';

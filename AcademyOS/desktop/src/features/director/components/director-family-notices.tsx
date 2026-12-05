@@ -3,7 +3,7 @@
 import {useId,useRef,useState,type FormEvent} from 'react';
 import {familyNoticeAudienceLabels,familyNoticeSearchLimit,type FamilyNotice,type FamilyNoticeArchiveStatus,
   type FamilyNoticeDirectorArchive,type FamilyNoticeAudienceKind} from '@/features/family-portal/lib/family-portals';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Badge,Field} from '@/shared/ui/primitives';
 import {Pagination} from '@/shared/ui/pagination';
 import {DirectorNoticeReceipts} from './director-notice-receipts';

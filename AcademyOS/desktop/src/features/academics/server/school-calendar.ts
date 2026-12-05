@@ -2,7 +2,7 @@ import 'server-only';
 
 import {academicToday,academicTimezone} from '@/features/academics/lib/academic-timetable';
 import {type SchoolCalendarData,validCalendarMonth} from '@/features/academics/lib/school-calendar';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate} from '@/shared/lib/dates';
 import type {WorkspaceRoleConfiguration} from '@/features/people/lib/workspace-roles';
 import {academicReply} from '@/server/http/reply';
 import {familyStorageMissing} from '@/server/tenancy/family-access';

@@ -1,7 +1,7 @@
 'use client';
 
 import type {FamilyHostelBoarding,FamilyHostelLeave,FamilyHostelRollCall} from '@/features/hostel/lib/family-hostel';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel,dateFormat} from '@/shared/lib/dates';
 import {useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import {AppLoading} from '@/shared/ui/workspace-data';
 
@@ -53,7 +53,7 @@ export function FamilyHostelBoarding({link}:{link:string}) {
 
 function LeaveStatus({leave,timezone}:{leave:FamilyHostelLeave|null;timezone:string}) {
   if (!leave) return <strong>No leave recorded</strong>;
-  const clock=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:timezone});
+  const clock=dateFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:timezone});
   const time=(value:string)=><time dateTime={value}>{clock.format(new Date(value))}</time>;
   const scheduled=leave.status==='approved' || leave.status==='pending';
 

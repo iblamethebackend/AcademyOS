@@ -3,7 +3,7 @@
 import {useState,type FormEvent} from 'react';
 import {shiftSchoolDate} from '@/features/academics/lib/academic-timetable';
 import {staffLabViews,type LabAction,type LabBooking,type LabEquipment,type LabIssue,type LabPage,type LabPractical,type LabView} from '@/features/labs/lib/science-labs';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {DashIcon as Icon} from '@/shared/ui/dashboard-icons';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {LabEquipmentPlan,LabPracticalChoice,LabPracticalFields,SessionTitle} from './lab-practicals';

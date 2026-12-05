@@ -15,6 +15,7 @@ import '@/shared/styles/department-surface.css';
 import './medical-room.css';
 import './medical-health-profile.css';
 import {AppLoading} from '@/shared/ui/workspace-data';
+import {dateFormat} from '@/shared/lib/dates';
 
 const familyEndpoint='/api/family/medical-room/profile';
 const staffEndpoint='/api/staff/medical-room/profile';
@@ -27,7 +28,7 @@ function ProfileError({error,onRetry}:{error?:string;onRetry:()=>void}) {
 }
 
 function ProfileDetails({profile,onVerify,saving}:{profile:HealthProfile;onVerify?:(contact:number,verified:boolean)=>void;saving?:boolean}) {
-  const timestamp=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(profile.updatedAt));
+  const timestamp=dateFormat('en-IN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(profile.updatedAt));
   return <div className="health-profile-details">
     <dl className="medical-visit-notes health-profile-notes">
       <div><dt>Blood group</dt><dd>{profile.bloodGroup||'Not provided'}</dd></div>

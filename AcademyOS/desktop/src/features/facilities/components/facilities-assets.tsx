@@ -6,7 +6,7 @@ import type {FacilitiesCampus} from '@/features/facilities/lib/facilities';
 import {facilitiesAssetCategories,facilitiesAssetConditions,facilitiesServiceKinds,type FacilitiesAsset,
   type FacilitiesAssetAction,type FacilitiesAssetPage,type FacilitiesAssetSummary,type FacilitiesService,
 } from '@/features/facilities/lib/facilities-assets';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {FacilitiesError} from './facilities';
 import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';

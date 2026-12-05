@@ -9,7 +9,7 @@ import {CalendarPermissionSlipDialog} from './calendar-permission-slips';
 import type {CalendarMeeting} from '@/features/communications/lib/parent-teacher-meetings';
 import {firstCalendarMonth,lastCalendarMonth,parseCalendarEvent,schoolCalendarKinds,
   type CalendarEventInput,type SchoolCalendarData,type SchoolCalendarEvent} from '@/features/academics/lib/school-calendar';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import './school-calendar.css';

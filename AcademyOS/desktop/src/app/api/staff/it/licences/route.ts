@@ -2,7 +2,7 @@ import type {NextRequest} from 'next/server';
 import {academicToday} from '@/features/academics/lib/academic-timetable';
 import {licenceFilters} from '@/features/it/lib/it-software-licences';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate} from '@/shared/lib/dates';
 import {academicScope} from '@/server/tenancy/academic-scope';
 import {isUuid} from '@/shared/lib/ids';
 import {academicReply} from '@/server/http/reply';

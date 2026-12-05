@@ -1,9 +1,10 @@
 'use client';
 import {useState,type FormEvent} from 'react';
-import {classes,classById,roster,dateLabel,addDays,type Assignment,type ClassId,type Submission} from '@/features/teacher/lib/model';
+import {classes,classById,roster,addDays,type Assignment,type ClassId,type Submission} from '@/features/teacher/lib/model';
 import {DashIcon as Icon} from '@/shared/ui/dashboard-icons';
 import {useTeacher} from './teacher-context';
 import {TeacherBadge,TeacherClassSelect,TeacherDialog,TeacherEmpty,TeacherHeading,TeacherNotice,TeacherSearch} from './teacher-ui';
+import {dateLabel} from '@/shared/lib/dates';
 
 export function TeacherAssignments({initialClass}:{initialClass?:ClassId}){
  const {state,update}=useTeacher(),[classId,setClassId]=useState<ClassId|'all'>(initialClass||'all'),[filter,setFilter]=useState('All'),[query,setQuery]=useState(''),[draft,setDraft]=useState<Assignment|null>(null),[reviewId,setReviewId]=useState<string|null>(null),[publish,setPublish]=useState<Assignment|null>(null),[release,setRelease]=useState(false),[selected,setSelected]=useState(''),[score,setScore]=useState(''),[feedback,setFeedback]=useState(''),[extension,setExtension]=useState(''),[error,setError]=useState('');

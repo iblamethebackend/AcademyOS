@@ -5,7 +5,7 @@ import {useState,type FormEvent} from 'react';
 import {
   payrollReviewEndpoint,payrollStatusLabels,type PayrollReviewDetail,type PayrollReviewItem,type PayrollReviewQueue,
 } from '@/features/hr/lib/hr-payroll';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';

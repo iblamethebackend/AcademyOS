@@ -2,7 +2,7 @@
 
 import {useState,type FormEvent} from 'react';
 import type {FamilyLibraryBook,FamilyLibraryLoan,LibraryPage} from '@/features/library/lib/library';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Badge} from '@/shared/ui/primitives';
 import {useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import {AppLoading} from '@/shared/ui/workspace-data';

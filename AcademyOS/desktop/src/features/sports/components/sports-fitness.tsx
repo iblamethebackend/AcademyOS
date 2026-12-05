@@ -4,7 +4,7 @@ import {useState,type FormEvent} from 'react';
 import {fitnessStatuses,fitnessUnits,validFitnessValue,type FitnessList,type FitnessProgress,
   type FitnessResult,type FitnessSheet,type FitnessStatus,type FitnessStudent,
 } from '@/features/sports/lib/sports-fitness';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {SportsError} from './sports-pe';
 import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';

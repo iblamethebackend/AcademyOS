@@ -74,6 +74,7 @@ import {WorkspaceHeader} from '@/shared/ui/application-shell';
 import {departmentSummary} from '@/features/staff-shell/server/department-summary';
 import './staff.css';
 import './department.css';
+import {dateFormat} from '@/shared/lib/dates';
 export const metadata={title:'Your school dashboard · AcademyOS'};
 // Each department opens on its own name and purpose rather than a generic "Staff overview".
 const departmentHeadings:Record<string,{title:string;description:string}>={
@@ -93,7 +94,7 @@ const departmentHeadings:Record<string,{title:string;description:string}>={
 };
 // Summary notes arrive with ISO dates ("Due back 2026-12-05"); show them the way people read dates.
 const isoDate=/\b(\d{4})-(\d{2})-(\d{2})\b/g;
-const readableNote=(note:string)=>note.replace(isoDate,(_,y,m,d)=>new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
+const readableNote=(note:string)=>note.replace(isoDate,(_,y,m,d)=>dateFormat('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
  .format(new Date(Date.UTC(+y,+m-1,+d))));
 export default async function Page(){
  const client=await serverSupabase(),{data:{user}}=await client.auth.getUser();if(!user)redirect('/login?next=/staff');

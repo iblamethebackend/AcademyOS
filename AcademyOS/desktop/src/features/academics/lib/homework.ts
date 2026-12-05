@@ -1,6 +1,6 @@
 import {periodTeacherSubjects} from './academic-timetable';
 import {schoolClassName} from '@/features/school-setup/lib/classes';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate} from '@/shared/lib/dates';
 import type {WorkspaceRoleConfiguration} from '@/features/people/lib/workspace-roles';
 
 export const homeworkPageSize = 20;

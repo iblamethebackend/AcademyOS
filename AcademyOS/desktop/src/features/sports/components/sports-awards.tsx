@@ -5,7 +5,7 @@ import {useDebouncedValue} from '@/shared/hooks/use-debounced-value';
 import {awardKinds,type AwardFixture,type AwardKind,type AwardPage,type AwardRecipient,
   type AwardRecipientKind,type AwardTally,type SportsAward,
 } from '@/features/sports/lib/sports-awards';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {SportsError} from './sports-pe';
 import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';

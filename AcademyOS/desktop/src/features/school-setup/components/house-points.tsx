@@ -4,7 +4,7 @@ import {useState,type FormEvent} from 'react';
 import {housePointLimit,type House,type HouseCampus,type HousePeriod,type HousePointAction,
   type HousePointEntry,type HousePointsData,type HousePointView,
 } from '@/features/school-setup/lib/house-points';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {SportsError} from '@/features/sports/components/sports-pe';
 import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';

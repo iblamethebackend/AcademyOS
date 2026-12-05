@@ -2,7 +2,7 @@
 
 import {useEffect,useRef,useState} from 'react';
 import {consentLabels,type ConsentDecision,type GuardianConsentCamp} from '@/features/medical/lib/medical-camps';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Badge} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import {AppLoading} from '@/shared/ui/workspace-data';

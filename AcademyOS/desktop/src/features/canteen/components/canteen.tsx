@@ -3,7 +3,7 @@
 import {useEffect,useState,type FormEvent} from 'react';
 import {canteenAllergens,canteenMeals,type CanteenAllergen,type CanteenDish,type CanteenMeal,
   type CanteenSnapshot,type CanteenStockItem} from '@/features/canteen/lib/canteen';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {WorkspaceSummary} from '@/features/staff-shell/components/role-dashboard/workspace-summary';
 import {CanteenOrders} from './canteen-orders';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';

@@ -5,7 +5,7 @@ import {useDebouncedValue} from '@/shared/hooks/use-debounced-value';
 import {
   deviceStatuses,ticketPriorities,ticketStatuses,type ItCampus,type ItDashboard,type ItDevice,type ItTicket,type ItView,
 } from '@/features/it/lib/school-it';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {SchoolItLicences} from './school-it-licences';
 import {SchoolItNetworkBackups} from './school-it-network-backups';
 import {ScienceLabs} from '@/features/labs/components/science-labs';

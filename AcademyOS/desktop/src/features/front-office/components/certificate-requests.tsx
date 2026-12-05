@@ -6,7 +6,7 @@ import {
   certificateKinds,certificateStages,staffCertificatesPath,type CertificateAction,type CertificateQueue,
   type CertificateRecord,type CertificateStaffView,type StudentIdCard,
 } from '@/features/front-office/lib/certificates';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import './certificate-requests.css';

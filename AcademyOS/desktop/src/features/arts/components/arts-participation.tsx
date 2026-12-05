@@ -2,7 +2,7 @@
 
 import {useState} from 'react';
 import {performanceStatuses,type ParticipationClass,type ParticipationPreview,type TeacherPerformancePage} from '@/features/arts/lib/arts-performances';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Badge} from '@/shared/ui/primitives';
 import {AppLoading,AppToast} from '@/shared/ui/workspace-data';
 import {TeacherPanel} from '@/features/teacher/components/teacher-ui';

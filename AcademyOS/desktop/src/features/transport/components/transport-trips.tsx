@@ -2,7 +2,7 @@
 
 import {useRef,useState,type FormEvent} from 'react';
 import {tripDirections,type TransportRoute,type TransportTripDetail,type TransportTripList,type TripDirection} from '@/features/transport/lib/transport';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel,dateFormat} from '@/shared/lib/dates';
 import {Pagination} from '@/shared/ui/pagination';
 import {TripIncidents} from './transport-incidents';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
@@ -11,7 +11,7 @@ import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-r
 const endpoint='/api/staff/transport/trips';
 const displayDate=(date:string)=>dateLabel(date)+' '+date.slice(0,4);
 function time(timestamp:string,timezone:string) {
-  return new Intl.DateTimeFormat('en-GB',{timeZone:timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+  return dateFormat('en-GB',{timeZone:timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
     .format(new Date(timestamp));
 }
 

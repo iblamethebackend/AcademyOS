@@ -13,6 +13,7 @@ import {Badge,Field} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/shared/styles/department-surface.css';
 import './transport-incidents.css';
+import {dateFormat} from '@/shared/lib/dates';
 
 const endpoint='/api/staff/transport/incidents';
 const fallbackRefresh=10_000;
@@ -206,7 +207,7 @@ function IncidentList({resource,empty,onAcknowledge,pending}:{
   resource:ReturnType<typeof useAcademicResource<IncidentPage>>;empty:string;onAcknowledge?:(id:string)=>void;pending?:string;
 }) {
   const {data,loading,error,reload}=resource;
-  const dateTime=data&&new Intl.DateTimeFormat('en-IN',{timeZone:data.timezone,dateStyle:'medium',timeStyle:'short'});
+  const dateTime=data&&dateFormat('en-IN',{timeZone:data.timezone,dateStyle:'medium',timeStyle:'short'});
   return <>
     {loading&&!data&&<p className="arts-assets-message" role="status">Loading incidents…</p>}
     {error&&<p role="alert" className="error">{error}{' '}<button type="button" className="text-button" onClick={reload}>Retry</button></p>}

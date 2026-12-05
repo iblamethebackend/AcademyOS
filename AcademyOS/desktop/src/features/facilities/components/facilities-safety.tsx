@@ -5,7 +5,7 @@ import {
   safetyChecks,safetyKinds,safetyOutcomes,safetyViews,
   type SafetyAction,type SafetyAudit,type SafetyFinding,type SafetyPage,type SafetySummary,
 } from '@/features/facilities/lib/facilities-safety';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {FacilitiesError} from './facilities';
 import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';

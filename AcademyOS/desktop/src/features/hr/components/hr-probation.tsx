@@ -6,7 +6,7 @@ import {
   probationActions,probationFilters,probationStatus,
   type ProbationAction,type ProbationFilter,type ProbationPage,type ProbationRecord,
 } from '@/features/hr/lib/hr-probation';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';

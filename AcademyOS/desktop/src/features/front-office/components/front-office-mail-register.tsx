@@ -4,7 +4,7 @@ import { AppLoading } from '@/shared/ui/workspace-data';
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {mailDirections,mailFollowUpFilters,mailLimits,
   type MailDirection,type MailFollowUpFilter,type MailRecord,type MailRegister} from '@/features/front-office/lib/front-office-mail';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest} from '@/shared/hooks/use-academic-resource';
 import './front-office-mail-register.css';

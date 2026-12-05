@@ -2,7 +2,7 @@ import 'server-only';
 import {join} from 'node:path';
 import type PdfKitDocument from 'pdfkit';
 import {admissionOfferNumber,type IssuedAdmissionOffer} from '@/features/admissions/lib/admission-offers';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 
 const PDFDocument:typeof PdfKitDocument = require('pdfkit');
 

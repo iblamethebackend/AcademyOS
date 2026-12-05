@@ -3,7 +3,7 @@ import type {NextRequest} from 'next/server';
 import {academicToday,shiftSchoolDate} from '@/features/academics/lib/academic-timetable';
 import {schoolClassName} from '@/features/school-setup/lib/classes';
 import {computerLabActions,staffLabActions,staffLabViews,teacherLabActions,type LabAction} from '@/features/labs/lib/science-labs';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate} from '@/shared/lib/dates';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 import {academicScope,type AcademicScope} from '@/server/tenancy/academic-scope';

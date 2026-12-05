@@ -2,7 +2,7 @@ import type {NextRequest} from 'next/server';
 import {academicToday,academicTimezone,shiftSchoolDate} from '@/features/academics/lib/academic-timetable';
 import {familyEmail,familyNoticeArchiveFilters,type FamilyDay,type FamilyNoticeArchiveRows,type FamilyPeriod,type FamilyPortalNotice} from '@/features/family-portal/lib/family-portals';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {schoolDate,validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {schoolDate,validTaskDate} from '@/shared/lib/dates';
 import {academicReply} from '@/server/http/reply';
 import {adminSupabase} from '@/server/supabase/admin';
 import {familyStorageMissing,readFamilyLinks} from '@/server/tenancy/family-access';

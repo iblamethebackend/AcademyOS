@@ -4,7 +4,7 @@ import type {NextRequest} from 'next/server';
 import {familyEmail} from '@/features/family-portal/lib/family-portals';
 import {permissionSlipLimit} from '@/features/academics/lib/permission-slips';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate} from '@/shared/lib/dates';
 import {isUuid} from '@/shared/lib/ids';
 import {academicScope} from '@/server/tenancy/academic-scope';
 import {adminSupabase} from '@/server/supabase/admin';

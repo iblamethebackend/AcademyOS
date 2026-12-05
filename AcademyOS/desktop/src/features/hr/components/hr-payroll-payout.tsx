@@ -6,8 +6,7 @@ import {
   payrollPayoutEndpoint,payoutReason,payoutReasonMaxLength,payoutReference,payoutReferenceMaxLength,
   type PayrollPayout,type PayrollStaff,type PayoutAction,type PayoutDetail,type PayoutReceipt,
 } from '@/features/hr/lib/hr-payroll';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {validTaskDate,dateFormat,dateLabel} from '@/shared/lib/dates';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 
@@ -28,7 +27,7 @@ const historyLabels={record:'Payment recorded',correct:'Payment corrected',undo:
 
 function PayoutHistory({detail}:{detail:PayoutDetail}) {
   if(!detail.history.length)return null;
-  const timestamp=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:detail.timeZone});
+  const timestamp=dateFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:detail.timeZone});
   return <details className="hr-payroll-history">
     <summary>Payment history</summary>
     <ol>

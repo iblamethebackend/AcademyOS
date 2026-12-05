@@ -1,4 +1,4 @@
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate} from '@/shared/lib/dates';
 
 export const gradebookPageSize = 20;
 export const markKinds = ['Missing','Score','Absent','Exempt'] as const;

@@ -7,7 +7,7 @@ import {
   type ConsentDownloadLogExport, type ConsentDownloadRecord, type MedicalCamp,
 } from '@/features/medical/lib/medical-camps';
 import {download} from '@/features/school-setup/lib/model';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel,dateFormat} from '@/shared/lib/dates';
 import {Field} from '@/shared/ui/primitives';
 import {useAcademicResource} from '@/shared/hooks/use-academic-resource';
 
@@ -74,7 +74,7 @@ export function MedicalConsentDownloadLog({workspaceId,camp,timezone}:{
   const {data,loading,error,reload} = useAcademicResource<DownloadPage>(
     endpoint+'?'+params+'&page='+page
   );
-  const timestamp = new Intl.DateTimeFormat('en-IN',{
+  const timestamp = dateFormat('en-IN',{
     day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:timezone,timeZoneName:'short',
   });
   const id = 'camp-download-log-'+camp.id;

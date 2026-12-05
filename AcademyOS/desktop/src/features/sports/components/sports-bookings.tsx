@@ -4,7 +4,7 @@ import {useEffect,useState,type FormEvent} from 'react';
 import {ChevronLeft,ChevronRight} from 'lucide-react';
 import {shiftSchoolDate} from '@/features/academics/lib/academic-timetable';
 import {bookingActivities,roomActivities,roomKinds,sportsCalendarChanged,venueKinds,type SportsBooking,type SportsBookingAction,type SportsCalendar} from '@/features/sports/lib/sports-pe';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {saveSports,SportsError,sportsUrl} from './sports-pe';
 import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';

@@ -3,7 +3,7 @@ import {consentHistoryCsvDownloadsCsv, consentHistoryCsvDownloadsFilename} from 
 import {isSameOrigin} from '@/server/http/request-origin';
 import {medicalPage, medicalRecordKey} from '@/features/medical/lib/medical-room';
 import {academicScope} from '@/server/tenancy/academic-scope';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate} from '@/shared/lib/dates';
 import {workspaceIdPattern} from '@/shared/lib/ids';
 import {academicReply} from '@/server/http/reply';
 

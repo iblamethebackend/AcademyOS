@@ -1,5 +1,5 @@
 import type {HomeworkScope} from './homework';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate} from '@/shared/lib/dates';
 import {isUuid} from '@/shared/lib/ids';
 
 export const lessonPageSize = 12;

@@ -1,4 +1,5 @@
 import type {PayrollAmounts} from './hr-payroll';
+import {dateFormat} from '@/shared/lib/dates';
 
 export const payslipsEndpoint='/api/staff/hr/payslips';
 
@@ -17,7 +18,7 @@ const currency=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'});
 const monthFormat=new Intl.DateTimeFormat('en-IN',{month:'long',year:'numeric',timeZone:'UTC'});
 export const payslipMonth=(month:string)=>monthFormat.format(new Date(month+'-01T00:00:00Z'));
 export const payslipApprovalDate=(approvedAt:string,timeZone:string)=>
-  new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeZone}).format(new Date(approvedAt));
+  dateFormat('en-IN',{dateStyle:'medium',timeZone}).format(new Date(approvedAt));
 
 export function payslipBreakdown({grossPaise,extrasPaise,deductionsPaise}:PayrollAmounts) {
   return [

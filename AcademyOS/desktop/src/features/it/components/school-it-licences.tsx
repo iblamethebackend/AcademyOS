@@ -3,7 +3,7 @@
 import {useEffect,useState,type FormEvent} from 'react';
 import {licenceFilters,type LicenceFilter,type SoftwareLicence,type SoftwareLicencePage} from '@/features/it/lib/it-software-licences';
 import type {ItCampus} from '@/features/it/lib/school-it';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';

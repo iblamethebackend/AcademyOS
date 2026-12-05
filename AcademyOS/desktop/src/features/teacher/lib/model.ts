@@ -1,4 +1,5 @@
 // Synthetic teacher workspace data. Never reads school-owner or live student records.
+import {dateLabel,dateFormat} from '@/shared/lib/dates';
 export type ClassId='6a'|'7b'|'8a';
 // Context for the anonymous UI preview; no account or signed-in identity is seeded.
 export const teacher={subject:'Mathematics',school:'Greenfield School',campus:'Main campus',year:'2026–27'};
@@ -39,10 +40,9 @@ export type Student={id:string;classId:ClassId;name:string;roll:string;admission
 const names=[['Aarav Mehta','Anika Patel','Diya Rao','Ishaan Roy','Meera Shah','Kabir Sethi','Sara Khan','Vihaan Nair','Aanya Kapoor','Arjun Das','Tara Iyer','Rohan Joshi'],['Advait Rao','Siya Menon','Reyansh Jain','Myra Sen','Vivaan Gupta','Ira Thomas','Krish Bhat','Avni Reddy','Dev Sharma','Zoya Ali'],['Nisha Pillai','Aryan Verma','Rhea Bose','Neil Dutta','Kiara Singh','Dhruv Shah','Anvi Rao','Ved Sinha']];
 export const students:Student[]=classes.flatMap((group,index)=>names[index].map((name,i)=>({id:group.id+'-'+(i+1),classId:group.id,name,roll:String(i+1).padStart(2,'0'),admission:'GF-'+String(index*100+i+1).padStart(3,'0'),guardian:'Parent of '+name,...(index===0&&i===2?{careAlert:'An approved care plan is on file. Contact the school nurse for classroom guidance.'}:{})})));
 export const roster=(classId:string)=>students.filter(student=>student.classId===classId);
-export function today(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts();return ['year','month','day'].map(type=>parts.find(part=>part.type===type)!.value).join('-')}
+export function today(){const parts=dateFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts();return ['year','month','day'].map(type=>parts.find(part=>part.type===type)!.value).join('-')}
 export function addDays(date:string,count:number){const next=new Date(date+'T12:00:00Z');next.setUTCDate(next.getUTCDate()+count);return next.toISOString().slice(0,10)}
 export function monday(date:string){const day=new Date(date+'T12:00:00Z').getUTCDay();return addDays(date,-((day+6)%7))}
-export function dateLabel(date:string,options:Intl.DateTimeFormatOptions={day:'numeric',month:'short'}){return new Intl.DateTimeFormat('en-IN',{...options,timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'))}
 export function marksDateRange(opensOn:string, closesOn:string) {
  const format = (date:string) => dateLabel(date,{day:'numeric',month:'short',year:'numeric'});
  return opensOn===closesOn ? format(opensOn) : format(opensOn)+' – '+format(closesOn);

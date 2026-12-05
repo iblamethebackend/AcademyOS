@@ -5,7 +5,7 @@ import {useDebouncedValue} from '@/shared/hooks/use-debounced-value';
 import {artsReservationChangeEvent,performanceKinds,performanceStatuses,type Performance,type PerformanceAction,type PerformanceChoice,
   type PerformanceKind,type PerformancePage,type PerformanceResource} from '@/features/arts/lib/arts-performances';
 import type {AssetCampus} from '@/features/arts/lib/performing-arts';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {AppError,AppLoading,AppToast} from '@/shared/ui/workspace-data';
 import {StaffParticipation} from './arts-participation';

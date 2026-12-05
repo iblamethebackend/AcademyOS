@@ -8,6 +8,7 @@ import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import {SiblingPriorityBadge} from '@/features/admissions/components/sibling-priority-badge';
 import '@/features/communications/styles/approvals.css';
+import {dateFormat} from '@/shared/lib/dates';
 
 const endpoint = '/api/staff/approvals';
 const savedMessages:Record<ApprovalAction,string> = {
@@ -38,7 +39,7 @@ export function ApprovalsInbox({workspaceId,view,pendingPage}:{
   const requested = useAcademicResource<ApprovalQueue>(shared?undefined:endpoint+'?'+query+'&'+new URLSearchParams({tab,page:String(page)}),true);
   const resource = shared??requested;
   const inbox = resource.data;
-  const date = new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:inbox?.timezone});
+  const date = dateFormat('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:inbox?.timezone});
   const isHistory = tab==='history';
 
   function change(nextTab:ApprovalTab,nextPage:number) {

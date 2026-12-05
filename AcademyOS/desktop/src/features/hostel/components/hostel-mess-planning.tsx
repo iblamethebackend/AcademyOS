@@ -3,7 +3,7 @@
 import {useEffect,useState,type FormEvent} from 'react';
 import {hostelMeals,type HostelCampus,type HostelMeal} from '@/features/hostel/lib/hostel';
 import type {HostelMessPlan} from '@/features/hostel/lib/hostel-mess-planning';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 

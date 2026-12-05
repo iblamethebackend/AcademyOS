@@ -1,5 +1,5 @@
 import {validCalendarMonth} from '@/features/academics/lib/school-calendar';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate} from '@/shared/lib/dates';
 
 export type MeetingSlotInput={classId:string;date:string;startsAt:string;endsAt:string;location:string};
 export type CalendarMeeting=Omit<MeetingSlotInput,'classId'> & {id:string;className:string;participant:string|null};

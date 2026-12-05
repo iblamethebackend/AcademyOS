@@ -9,6 +9,7 @@ import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import {AppLoading} from '@/shared/ui/workspace-data';
+import {dateFormat} from '@/shared/lib/dates';
 
 const endpoint='/api/staff/hostel/leave';
 const labels:Record<HostelLeaveAction,string>={
@@ -46,7 +47,7 @@ export function HostelLeave({workspaceId,campus}:{workspaceId:string;campus:stri
   const [editor,setEditor]=useState<Editor>();
   const [notice,setNotice]=useState('');
   const {data,error,loading,reload}=useAcademicResource<HostelLeavePage>(leaveUrl(workspaceId,campus,view,page),true);
-  const clock=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:data?.timezone??'UTC'});
+  const clock=dateFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:data?.timezone??'UTC'});
   const time=(value:string)=><time dateTime={value}>{clock.format(new Date(value))}</time>;
 
   useEffect(()=>{
@@ -140,7 +141,7 @@ function LeaveEditor({workspaceId,campus,editor,timezone,onClose,onSaved}:{
   const record='record' in editor?editor.record:undefined;
   const students=useAcademicResource<{records:HostelLeaveStudent[]}>(request && !student && search.length>=2
     ?leaveUrl(workspaceId,campus,'students',0,search):undefined);
-  const clock=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:timezone});
+  const clock=dateFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:timezone});
 
   async function save(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();

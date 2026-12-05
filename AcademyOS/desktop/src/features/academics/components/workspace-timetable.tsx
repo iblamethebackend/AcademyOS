@@ -4,7 +4,7 @@ import {useState,type FormEvent} from 'react';
 import {periodTeacherSubjects,validatePeriod,type PeriodDetails,type Timetable,type TimetablePeriod} from '@/features/academics/lib/academic-timetable';
 import {schoolClassName} from '@/features/school-setup/lib/classes';
 import type {State} from '@/features/school-setup/lib/model';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate} from '@/shared/lib/dates';
 import {DashIcon as Icon} from '@/shared/ui/dashboard-icons';
 import {useSetup} from '@/features/school-setup/components/setup-context';
 import {Empty,Field,Modal} from '@/shared/ui/primitives';

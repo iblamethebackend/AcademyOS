@@ -6,7 +6,7 @@ import {
   medicalCallbacks,medicalViews,type GuardianMedicalPage,type MedicalCampus,type MedicalStudent,
   type MedicalSummary,type MedicalVisit,type StaffMedicalPage,type MedicalLeadershipSummary,type MedicalCampusMetrics,
 } from '@/features/medical/lib/medical-room';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel,dateFormat} from '@/shared/lib/dates';
 import type {MedicalStudentHealthSummary} from '@/features/medical/lib/medical-health-profile';
 import {Badge,Field} from '@/shared/ui/primitives';
 import {StaffHealthProfiles} from './medical-health-profile';
@@ -27,7 +27,7 @@ function visitUrl(workspaceId:string,filters:Record<string,string>) {
 }
 
 function dateTime(timezone:string,instant:string) {
-  return new Intl.DateTimeFormat('en-IN',{timeZone:timezone,dateStyle:'medium',timeStyle:'short'}).format(new Date(instant));
+  return dateFormat('en-IN',{timeZone:timezone,dateStyle:'medium',timeStyle:'short'}).format(new Date(instant));
 }
 
 function MedicalCounts({data,studentHealth,leadership=false}:{data?:MedicalSummary;studentHealth?:MedicalStudentHealthSummary;leadership?:boolean}) {

@@ -3,7 +3,7 @@ import type {FormEvent} from 'react';
 import {admissionOfferNumber,admissionOffersPath,type AdmissionOfferRegister as OfferRegister} from '@/features/admissions/lib/admission-offers';
 import type {Admission,AdmissionBoard} from '@/features/admissions/lib/admissions';
 import {SiblingPriorityBadge} from './sibling-priority-badge';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Field,Modal} from '@/shared/ui/primitives';
 
 export type OfferEdit = {action:'issue_offer'|'request_offer_exception';record:Admission};

@@ -5,7 +5,7 @@ import {
   admissionAppointmentKinds,admissionAppointmentOutcomes,
   type AdmissionAppointment,type AdmissionAppointmentCandidate,type AdmissionAppointmentKind,type AdmissionAppointmentQueue,
 } from '@/features/admissions/lib/admissions';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Field,Modal} from '@/shared/ui/primitives';
 
 type AppointmentDetails = Omit<AdmissionAppointment,'outcome'|'notes'>;

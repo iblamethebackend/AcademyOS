@@ -2,7 +2,7 @@
 
 import {useState,type FormEvent} from 'react';
 import type {Timetable,TimetablePeriod} from '@/features/academics/lib/academic-timetable';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate} from '@/shared/lib/dates';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/features/academics/styles/academic-loop.css';

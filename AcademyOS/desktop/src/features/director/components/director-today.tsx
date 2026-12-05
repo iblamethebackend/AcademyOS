@@ -7,7 +7,7 @@ import {
   Clock3, RefreshCw,
 } from 'lucide-react';
 import {directorCampus,directorCampusAttendance,type DailyAttendance,type DirectorAbsences,type DirectorDay,type DirectorPeriod} from '@/features/director/lib/director-today';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {schoolAdminRole} from '@/features/people/lib/workspace-roles';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import {Card,DataTable,EmptyState,PageHeader,StatusChip,type StatusTone} from '@/shared/ui/workspace-surface';

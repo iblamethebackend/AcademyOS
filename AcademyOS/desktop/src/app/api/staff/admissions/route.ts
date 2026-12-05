@@ -9,7 +9,7 @@ import {
 import {classSeats,schoolClassName} from '@/features/school-setup/lib/classes';
 import {familyEmail} from '@/features/family-portal/lib/family-portals';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate,dateFormat} from '@/shared/lib/dates';
 import {academicScope} from '@/server/tenancy/academic-scope';
 import {admissionSiblingFlags} from '@/features/admissions/server/admission-sibling-priority';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
@@ -48,7 +48,7 @@ export async function GET(request:NextRequest) {
     const today = academicToday(scope.state,asOf);
     const timezone = academicTimezone(scope.state);
     if (appointments) {
-      const time = new Intl.DateTimeFormat('en-GB',{
+      const time = dateFormat('en-GB',{
         timeZone:timezone,hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit',
       }).format(asOf);
       const schoolNow = today+'T'+time;

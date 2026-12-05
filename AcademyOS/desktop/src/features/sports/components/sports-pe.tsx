@@ -2,7 +2,7 @@
 
 import {useId,useState,type FormEvent} from 'react';
 import {useDebouncedValue} from '@/shared/hooks/use-debounced-value';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {sportsCalendarChanged,type SportsAction,type SportsBookingAction,type SportsCalendar,
   type SportsCampusSummary,type SportsFixture,type SportsPage,type SportsRosterMember,type SportsStudent,type SportsTeam,
 } from '@/features/sports/lib/sports-pe';

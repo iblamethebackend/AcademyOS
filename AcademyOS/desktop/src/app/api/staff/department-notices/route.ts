@@ -2,7 +2,7 @@ import type {NextRequest} from 'next/server';
 import {academicTimezone} from '@/features/academics/lib/academic-timetable';
 import {familyNoticeArchiveLastPage,type DepartmentNotice,type FamilyNoticeArchiveRows} from '@/features/family-portal/lib/family-portals';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {schoolDate} from '@/features/staff-shell/lib/staff-tasks';
+import {schoolDate} from '@/shared/lib/dates';
 import {academicScope} from '@/server/tenancy/academic-scope';
 import {isUuid} from '@/shared/lib/ids';
 import {academicReply} from '@/server/http/reply';

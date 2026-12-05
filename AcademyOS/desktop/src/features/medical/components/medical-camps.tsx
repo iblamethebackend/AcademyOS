@@ -4,7 +4,7 @@ import {timeZoneName} from '@/shared/lib/time-zone-name';
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {medicalCampKinds,medicalCampViews,type MedicalCamp,type MedicalCampPage,type MedicalCampView} from '@/features/medical/lib/medical-camps';
 import type {MedicalCampus} from '@/features/medical/lib/medical-room';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Badge,Field} from '@/shared/ui/primitives';
 import {MedicalCampConsentRegister} from './medical-camp-consent-register';
 import {MedicalConsentDownloadLog} from './medical-consent-download-log';

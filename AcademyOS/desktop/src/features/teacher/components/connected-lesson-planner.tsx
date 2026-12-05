@@ -3,7 +3,7 @@
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {ChevronRight} from 'lucide-react';
 import {lessonStatuses,type LessonAction,type LessonDraft,type LessonPlan,type LessonPlanner,type SyllabusTopic} from '@/features/academics/lib/lesson-planner';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import {TeacherBadge,TeacherEmpty,TeacherPanel} from './teacher-ui';
 import './connected-lesson-planner.css';

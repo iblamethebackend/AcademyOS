@@ -8,7 +8,7 @@ import {
   type AdmissionResponseMetrics,type AdmissionSeatCategory,type AdmissionSection,type AdmissionSummary,
 } from '@/features/admissions/lib/admissions';
 import {admissionOfferNumber,admissionOffersPath,type AdmissionOfferRegister as OfferRegister} from '@/features/admissions/lib/admission-offers';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Field,Modal} from '@/shared/ui/primitives';
 import {
   AdmissionAppointmentForm,AdmissionsAppointments,AppointmentTime,type AppointmentEdit,type AppointmentPeriod,

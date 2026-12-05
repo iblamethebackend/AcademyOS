@@ -1,3 +1,4 @@
+import { dateFormat } from '@/shared/lib/dates';
 export const visitorNameLimit=100;
 export const visitorHostLimit=100;
 export const visitorReasonLimit=300;
@@ -17,5 +18,5 @@ export function gatePassNumber(number:number) {
 }
 
 export function visitTimestamp(value:string,timezone:string) {
-  return new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:timezone}).format(new Date(value));
+  return dateFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:timezone}).format(new Date(value));
 }

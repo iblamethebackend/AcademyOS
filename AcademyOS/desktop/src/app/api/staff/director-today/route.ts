@@ -3,7 +3,7 @@ import {academicToday,academicTimezone,shiftSchoolDate} from '@/features/academi
 import {rosterStudents,schoolClassName} from '@/features/school-setup/lib/classes';
 import type {DirectorAbsences,DirectorDay,DirectorRecords} from '@/features/director/lib/director-today';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate,dateFormat} from '@/shared/lib/dates';
 import {academicScope} from '@/server/tenancy/academic-scope';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 import {academicReply} from '@/server/http/reply';
@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
     const now = new Date();
     const date = academicToday(state,now);
     const timezone = academicTimezone(state);
-    const time = new Intl.DateTimeFormat('en-GB',{timeZone:timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
+    const time = dateFormat('en-GB',{timeZone:timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
     const {data,error} = await access.admin.rpc('academyos_director_today',{p_workspace:workspaceId,p_date:date,p_timezone:timezone});
     if (error) throw error;
     if (!data) return directorError(undefined);

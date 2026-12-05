@@ -5,7 +5,7 @@ import {
   reportStatuses,reportWindowLimit,type FamilyReports,type ReportAction,type ReportPreview,type ReportQueue,
   type ReportRun,type ReportView,type ReportWindows,type StudentReport,
 } from '@/features/exams/lib/report-cards';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import './report-cards.css';

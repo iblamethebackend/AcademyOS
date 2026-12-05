@@ -10,6 +10,7 @@ import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/shared/styles/department-surface.css';
 import './it-password-reset-requests.css';
+import {dateFormat} from '@/shared/lib/dates';
 
 const endpoint='/api/staff/it/password-reset-requests';
 
@@ -25,7 +26,7 @@ function RequestStatus({record}:{record:PasswordResetRequest}) {
 }
 
 function RequestDates({record,timezone}:{record:PasswordResetRequest;timezone:string}) {
-  const date=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:timezone});
+  const date=dateFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:timezone});
   return <>
     <p>Submitted <time dateTime={record.createdAt}>{date.format(new Date(record.createdAt))}</time></p>
     {record.resolvedAt && <p>Resolved <time dateTime={record.resolvedAt}>{date.format(new Date(record.resolvedAt))}</time></p>}

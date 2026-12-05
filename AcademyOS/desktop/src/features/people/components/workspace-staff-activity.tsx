@@ -8,9 +8,10 @@ import {Badge,Empty,Field,Modal} from '@/shared/ui/primitives';
 import {id,roles} from '@/features/school-setup/lib/model';
 import {departmentInfo} from '@/features/school-setup/lib/workspace';
 import {normalizeDepartmentName,suggestedDepartmentPrefix} from '@/features/people/lib/invitation-department';
-import {schoolDate,schoolTasks,staffActivity,taskOverdue,validSubmissionFile,assignStaffTask,matchesTaskDepartment,taskDepartment,type StaffTask,type TaskAttachment} from '@/features/staff-shell/lib/staff-tasks';
+import {schoolTasks,staffActivity,taskOverdue,validSubmissionFile,assignStaffTask,matchesTaskDepartment,taskDepartment,type StaffTask,type TaskAttachment} from '@/features/staff-shell/lib/staff-tasks';
 import {downloadTaskFile,uploadTaskFile} from '@/features/school-setup/lib/staff-task-files';
 import './workspace-staff-activity.css';
+import {schoolDate,dateFormat} from '@/shared/lib/dates';
 
 export function WorkspaceStaffActivity(){
  const {state,update,cloud,saving,storageError,notify}=useSetup();
@@ -25,7 +26,7 @@ export function WorkspaceStaffActivity(){
  function complete(task:StaffTask){update(s=>({...s,staffTasks:schoolTasks(s).map(t=>t.id===task.id&&t.status==='Submitted'?{...t,status:'Completed',completedAt:new Date().toISOString()}:t)}),'Task reviewed and completed: '+task.title+'.',false)}
  function reopen(task:StaffTask){update(s=>({...s,staffTasks:schoolTasks(s).map(t=>t.id===task.id?{...t,status:'Assigned',completedAt:undefined}:t)}),'Task reopened: '+task.title+'.',false)}
  async function download(attachment:TaskAttachment){try{await downloadTaskFile(attachment)}catch(error){notify((error as Error).message)}}
- function time(value:string){return new Intl.DateTimeFormat('en',{dateStyle:'medium',timeStyle:'short',timeZone:state.school.timezone||'UTC'}).format(new Date(value))}
+ function time(value:string){return dateFormat('en',{dateStyle:'medium',timeStyle:'short',timeZone:state.school.timezone||'UTC'}).format(new Date(value))}
  return <div className="staff-activity-page">
   <div className="staff-intro"><p>Assign work, record submissions received from staff, then review and complete each task.</p><button className="button primary" disabled={blocked||tasks.length>=500} onClick={()=>setAssign(true)}><Icon name="plus" size={17}/>Assign task</button></div>
   <div className="staff-summary" aria-label="Staff task summary">{[{label:'Submitting in last 7 days',value:active},{label:'Assigned tasks',value:tasks.filter(t=>t.status==='Assigned').length},{label:'Awaiting review',value:tasks.filter(t=>t.status==='Submitted').length},{label:'Overdue tasks',value:tasks.filter(t=>taskOverdue(t,today)).length}].map(item=><div className="ws-panel" key={item.label}><strong>{item.value}</strong><span>{item.label}</span></div>)}</div>

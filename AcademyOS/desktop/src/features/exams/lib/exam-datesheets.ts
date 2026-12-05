@@ -1,5 +1,5 @@
 import {validCalendarMonth} from '@/features/academics/lib/school-calendar';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate} from '@/shared/lib/dates';
 
 export const examStatuses={draft:'Draft',published:'Published',cancelled:'Cancelled'} as const;
 export type ExamPeriod='upcoming'|'all';

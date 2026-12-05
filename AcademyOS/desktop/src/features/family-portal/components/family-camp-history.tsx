@@ -2,7 +2,7 @@
 
 import {useState} from 'react';
 import {medicalCampKinds,type GuardianCampHistoryPage} from '@/features/medical/lib/medical-camps';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Badge} from '@/shared/ui/primitives';
 import {useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/shared/styles/department-surface.css';

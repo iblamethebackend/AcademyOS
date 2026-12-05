@@ -8,7 +8,7 @@ import {
   medicineQuantityLimit,medicineStockFilters,type MedicineBatch,type MedicineRegisterPage,type MedicineStockFilter,
   type MedicineStockItem,type MedicineStockPage,
 } from '@/features/medical/lib/medicine-stock';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Badge,Field} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/shared/styles/department-surface.css';

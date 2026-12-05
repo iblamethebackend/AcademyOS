@@ -2,7 +2,7 @@ import { AppLoading } from '@/shared/ui/workspace-data';
 import {useEffect,useState,type FormEvent} from 'react';
 import {admissionIdCardPath,studentIdCardChanged,type AdmissionIdCard} from '@/features/admissions/lib/admissions-id-card';
 import {certificateStages,staffCertificatesPath} from '@/features/front-office/lib/certificates';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 

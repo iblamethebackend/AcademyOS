@@ -3,7 +3,7 @@ import 'server-only';
 import type {NextRequest} from 'next/server';
 import {mailDirections,mailFollowUpFilters,mailLimits} from '@/features/front-office/lib/front-office-mail';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate} from '@/shared/lib/dates';
 import {isUuid} from '@/shared/lib/ids';
 import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';

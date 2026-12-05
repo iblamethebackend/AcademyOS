@@ -5,7 +5,7 @@ import {
   transportComplianceFilters,transportDocumentNames,
   type TransportComplianceFilter,type TransportCompliancePage,type TransportExpiry,
 } from '@/features/transport/lib/transport';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Pagination} from '@/shared/ui/pagination';
 import {Badge} from '@/shared/ui/primitives';
 import {useAcademicResource} from '@/shared/hooks/use-academic-resource';

@@ -1,10 +1,11 @@
 'use client';
 import Link from 'next/link';
 import {useState,type FormEvent} from 'react';
-import {personalTasks,dateLabel,type LeaveRequest} from '@/features/teacher/lib/model';
+import {personalTasks,type LeaveRequest} from '@/features/teacher/lib/model';
 import {DashIcon as Icon} from '@/shared/ui/dashboard-icons';
 import {useTeacher} from './teacher-context';
 import {TeacherBadge,TeacherDialog,TeacherEmpty,TeacherHeading,TeacherNotice,TeacherPanel} from './teacher-ui';
+import {dateLabel} from '@/shared/lib/dates';
 
 export function TeacherWork(){
  const {state,update}=useTeacher(),[tab,setTab]=useState('tasks'),[draft,setDraft]=useState<LeaveRequest|null>(null),[cancel,setCancel]=useState<LeaveRequest|null>(null),[error,setError]=useState('');

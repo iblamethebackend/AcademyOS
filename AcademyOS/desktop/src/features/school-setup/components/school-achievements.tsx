@@ -6,9 +6,10 @@ import {Icon} from '@/shared/ui/icons';
 import {Badge,Field,Modal,SectionTitle} from '@/shared/ui/primitives';
 import {id} from '@/features/school-setup/lib/model';
 import {validCertificateFile,type SchoolAchievement} from '@/features/school-setup/lib/school-achievements';
-import {validTaskDate,type TaskAttachment} from '@/features/staff-shell/lib/staff-tasks';
+import {type TaskAttachment} from '@/features/staff-shell/lib/staff-tasks';
 import {downloadTaskFile,readSchoolFile,uploadTaskFile} from '@/features/school-setup/lib/staff-task-files';
 import './school-achievements.css';
+import {validTaskDate} from '@/shared/lib/dates';
 
 export function SchoolAchievements(){
  const {state,saving,storageError,notify,cloud}=useSetup();

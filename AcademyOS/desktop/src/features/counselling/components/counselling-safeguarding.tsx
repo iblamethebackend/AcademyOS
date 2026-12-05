@@ -10,9 +10,10 @@ import {CounsellingError,CounsellingPages,counsellingUrl,saveCounselling} from '
 import {Modal} from '@/shared/ui/primitives';
 import {useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import {AppLoading} from '@/shared/ui/workspace-data';
+import {dateFormat} from '@/shared/lib/dates';
 
 const reference = (id:string) => id.slice(-8).toUpperCase();
-const sentAt = (iso:string) => new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(iso));
+const sentAt = (iso:string) => dateFormat('en-IN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(iso));
 
 export function CounsellingSafeguarding({workspaceId,audience}:{workspaceId:string;audience:SafeguardingAudience}) {
   const [page,setPage] = useState(0);

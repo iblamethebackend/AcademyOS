@@ -9,6 +9,7 @@ import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {Metrics} from '@/shared/ui/workspace-data';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/shared/styles/department-surface.css';
+import {dateFormat} from '@/shared/lib/dates';
 
 const endpoint='/api/staff/it/network-backups';
 type View='outages'|'backups'|'runs';
@@ -38,7 +39,7 @@ export function SchoolItNetworkBackups({workspaceId,campusId}:{workspaceId:strin
   if (view==='runs' && job) params.set('job',job.id);
   const {data,error,loading,reload}=useAcademicResource<ItNetworkBackupPage>(endpoint+'?'+params,true);
   const counts=data?.counts;
-  const clock=data?new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:data.timezone}):null;
+  const clock=data?dateFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:data.timezone}):null;
 
   useEffect(()=>{
     function refreshVisible() {if (!document.hidden) reload()}

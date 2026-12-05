@@ -3,7 +3,7 @@
 import {useRef,useState} from 'react';
 import {ChevronDown} from 'lucide-react';
 import type {FamilyNoticeReceipt,FamilyPortalNotice,NoticeReceiptAction} from '@/features/family-portal/lib/family-portals';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Badge} from '@/shared/ui/primitives';
 
 export function NoticeItem({notice,showYear,recordReceipt,onReceipt}:{

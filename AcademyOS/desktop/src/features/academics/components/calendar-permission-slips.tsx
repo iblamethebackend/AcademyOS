@@ -5,7 +5,7 @@ import {
   permissionLabels,permissionSlipLimit,permissionTones,
   type FamilyPermissionSlip,type PermissionDecision,type PermissionRegister,type PermissionStatus,
 } from '@/features/academics/lib/permission-slips';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import './calendar-permission-slips.css';

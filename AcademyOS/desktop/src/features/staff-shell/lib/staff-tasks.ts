@@ -1,6 +1,7 @@
 import type {State} from '@/features/school-setup/lib/model';
 import {prepareStaffMember,type StaffMemberDraft} from '@/features/people/lib/staff-members';
 import {normalizeDepartmentName,suggestedDepartmentPrefix} from '@/features/people/lib/invitation-department';
+import {validTaskDate} from '@/shared/lib/dates';
 
 export const schoolFilesBucket='staff-task-submissions';
 export type TaskAttachment={id:string;name:string;size:number;type:string;path:string;storage:'local'|'cloud'};
@@ -11,9 +12,6 @@ export const submissionExtensions=['pdf','csv','txt','docx','xlsx','png','jpg','
 export function validSubmissionFile(file:{name:string;size:number}){
  return file.size>0&&file.size<=maxSubmissionBytes&&file.name.length<=180&&submissionExtensions.includes(file.name.split('.').pop()?.toLowerCase()||'');
 }
-export function schoolDate(timezone:string,now=new Date()){
- return new Intl.DateTimeFormat('en-CA',{timeZone:timezone||'UTC',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
-}
 export function taskOverdue(task:StaffTask,today:string){return task.status!=='Completed'&&task.dueDate<today}
 export function staffActivity(tasks:StaffTask[],memberId:string,now=Date.now()){
  const assigned=tasks.filter(task=>task.memberId===memberId);
@@ -22,7 +20,6 @@ export function staffActivity(tasks:StaffTask[],memberId:string,now=Date.now()){
 }
 const text=(v:unknown,max:number,min=0):v is string=>typeof v==='string'&&v.trim().length>=min&&v.length<=max;
 const timestamp=(v:unknown):v is string=>typeof v==='string'&&Number.isFinite(Date.parse(v));
-export function validTaskDate(value:unknown):value is string{return typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value}
 export function validStaffTaskConfiguration(value:unknown):boolean{
  if(!value||typeof value!=='object')return false;
  const tasks=(value as {staffTasks?:unknown}).staffTasks;

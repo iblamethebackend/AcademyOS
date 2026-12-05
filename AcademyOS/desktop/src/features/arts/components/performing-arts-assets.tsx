@@ -7,7 +7,7 @@ import {sportsEquipmentCategories} from '@/features/sports/lib/sports-pe';
 import {shiftSchoolDate} from '@/features/academics/lib/academic-timetable';
 import {assetCategories,assetConditions,assetViews,type AssetAction,type AssetBorrower,type AssetCampus,
   type AssetCondition,type AssetPage,type AssetView,type BorrowerKind,type DepartmentAsset,type DepartmentAssetLoan} from '@/features/arts/lib/performing-arts';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {AppError,AppLoading,AppToast} from '@/shared/ui/workspace-data';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';

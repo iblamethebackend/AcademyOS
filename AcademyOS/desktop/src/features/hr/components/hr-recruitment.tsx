@@ -5,7 +5,7 @@ import {useState,type FormEvent} from 'react';
 import {
   recruitmentActions,recruitmentStages,type RecruitmentAction,type RecruitmentCandidate,type RecruitmentPage,type RecruitmentVacancy,
 } from '@/features/hr/lib/hr-recruitment';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';

@@ -2,7 +2,7 @@ import type { NextRequest } from 'next/server';
 import { academicToday } from '@/features/academics/lib/academic-timetable';
 import type { ClassTeacherOverview, ClassTeacherStudent, DailyClassMark } from '@/features/teacher/lib/class-teacher';
 import { rosterStudents } from '@/features/school-setup/lib/classes';
-import { validTaskDate } from '@/features/staff-shell/lib/staff-tasks';
+import { validTaskDate } from '@/shared/lib/dates';
 import { academicScope } from '@/server/tenancy/academic-scope';
 import { workspaceIdPattern } from '@/shared/lib/ids';
 import { academicReply } from '@/server/http/reply';

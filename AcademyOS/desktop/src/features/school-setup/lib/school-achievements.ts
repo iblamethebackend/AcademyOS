@@ -1,4 +1,5 @@
-import {maxSubmissionBytes,validTaskDate,type TaskAttachment} from '@/features/staff-shell/lib/staff-tasks';
+import {maxSubmissionBytes,type TaskAttachment} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate} from '@/shared/lib/dates';
 
 export type SchoolAchievement={id:string;kind:'Achievement'|'Certificate';title:string;issuedBy:string;awardedOn:string;description:string;createdAt:string;updatedAt:string;certificate?:TaskAttachment};
 export function validCertificateFile(file:{name:string;size:number}){

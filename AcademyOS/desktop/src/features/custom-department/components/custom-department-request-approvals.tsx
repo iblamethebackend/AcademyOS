@@ -5,6 +5,7 @@ import type {CustomRequestApproval,CustomRequestApprovalSnapshot} from '@/featur
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import './custom-department-request-approvals.css';
+import {dateFormat} from '@/shared/lib/dates';
 
 const endpoint='/api/staff/custom-department/approvals';
 const approvalViews={pending:'Pending',history:'Decision history'} as const;
@@ -26,7 +27,7 @@ export function CustomDepartmentRequestApprovals({workspaceId,campusId,readOnly,
   const params=new URLSearchParams({workspaceId,campus:campusId,tab,page:String(page)});
   const inbox=useAcademicResource<CustomRequestApprovalSnapshot>(endpoint+'?'+params,true);
   const data=inbox.data;
-  const dateLabel=new Intl.DateTimeFormat('en-IN',{
+  const dateLabel=dateFormat('en-IN',{
     dateStyle:'medium',timeStyle:'short',timeZone:data?.timezone??'UTC',
   });
   const blocked=readOnly||inbox.loading||!!inbox.error;

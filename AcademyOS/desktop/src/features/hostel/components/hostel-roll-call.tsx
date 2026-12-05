@@ -4,7 +4,7 @@ import {useEffect,useState} from 'react';
 import {
   hostelRollCallViews,type HostelRollCall,type HostelRollCallBoarder,type HostelRollCallMark,type HostelRollCallView,
 } from '@/features/hostel/lib/hostel-roll-call';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel,dateFormat} from '@/shared/lib/dates';
 import {Pagination} from '@/shared/ui/pagination';
 import {Badge} from '@/shared/ui/primitives';
 import {Metrics} from '@/shared/ui/workspace-data';
@@ -25,7 +25,7 @@ export function HostelNightRollCall({workspaceId,campus}:{workspaceId:string;cam
   const params=new URLSearchParams({workspaceId,view,page:String(page)});
   if (campus) params.set('campus',campus);
   const {data,error,loading,reload}=useAcademicResource<HostelRollCall>(endpoint+'?'+params,true);
-  const clock=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:data?.timezone??'UTC'});
+  const clock=dateFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:data?.timezone??'UTC'});
 
   useEffect(()=>{
     const refresh=()=>{if (!document.hidden) reload()};

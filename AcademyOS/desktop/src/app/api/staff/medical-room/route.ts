@@ -2,7 +2,7 @@
 import type {NextRequest} from 'next/server';
 import {medicalCallbacks,medicalPage,medicalRecordKey,medicalRole} from '@/features/medical/lib/medical-room';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate} from '@/shared/lib/dates';
 import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';

@@ -4,7 +4,7 @@ import {useRef,useState,type FormEvent} from 'react';
 import {CalendarClock,Plus} from 'lucide-react';
 import {parseMeetingSlot,type MeetingSlot,type MeetingSlotInput,type MeetingSlots,type TeacherMeetingSlots} from '@/features/communications/lib/parent-teacher-meetings';
 import {lastCalendarMonth} from '@/features/academics/lib/school-calendar';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import './parent-teacher-meetings.css';

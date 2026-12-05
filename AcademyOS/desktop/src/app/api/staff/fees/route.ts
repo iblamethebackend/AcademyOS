@@ -2,7 +2,7 @@ import type {NextRequest} from 'next/server';
 import {academicToday,academicTimezone} from '@/features/academics/lib/academic-timetable';
 import {feeMethods,feePage,parsePaise} from '@/features/finance/lib/fees';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate} from '@/shared/lib/dates';
 import {academicScope} from '@/server/tenancy/academic-scope';
 import {feeError} from '@/features/finance/server/fee-response';
 import {addTestCheckoutStatus,razorpayTestSettings} from '@/features/finance/server/razorpay-test';

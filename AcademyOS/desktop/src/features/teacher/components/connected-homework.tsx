@@ -2,7 +2,7 @@
 
 import {useState,type FormEvent} from 'react';
 import {type Homework, type HomeworkDetail, type HomeworkDraft, type HomeworkList, type HomeworkReview, type HomeworkScope, type HomeworkStudent} from '@/features/academics/lib/homework';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {DashIcon as Icon} from '@/shared/ui/dashboard-icons';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import {Modal} from '@/shared/ui/primitives';

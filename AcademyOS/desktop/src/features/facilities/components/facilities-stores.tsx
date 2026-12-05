@@ -5,7 +5,7 @@ import {storesCategories,storesMovementLabels,type StoresAction,type StoresItem,
 import {FacilitiesError} from './facilities';
 import {Pagination} from '@/shared/ui/pagination';
 import {Field,Modal,Badge} from '@/shared/ui/primitives';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/shared/styles/department-surface.css';
 import './facilities.css';

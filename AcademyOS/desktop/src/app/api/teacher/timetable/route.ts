@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { academicToday, schoolWeek } from '@/features/academics/lib/academic-timetable';
-import { validTaskDate } from '@/features/staff-shell/lib/staff-tasks';
+import { validTaskDate } from '@/shared/lib/dates';
 import { academicDatabaseError, academicScope, readPeriods } from '@/server/tenancy/academic-scope';
 import { workspaceIdPattern } from '@/shared/lib/ids';
 import { academicReply } from '@/server/http/reply';

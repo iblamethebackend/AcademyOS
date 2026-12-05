@@ -3,8 +3,7 @@
 import {useState} from 'react';
 import Link from 'next/link';
 import {shiftSchoolDate,type Timetable} from '@/features/academics/lib/academic-timetable';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {validTaskDate,dateLabel} from '@/shared/lib/dates';
 import {useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import {TeacherEmpty,TeacherPanel} from './teacher-ui';
 import '@/features/academics/styles/academic-loop.css';

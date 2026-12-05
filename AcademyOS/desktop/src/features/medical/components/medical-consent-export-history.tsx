@@ -5,6 +5,7 @@ import {consentHistoryCsvFilename,type ConsentExportRecord,type MedicalCamp} fro
 import {download} from '@/features/school-setup/lib/model';
 import {Field} from '@/shared/ui/primitives';
 import {useAcademicResource} from '@/shared/hooks/use-academic-resource';
+import {dateFormat} from '@/shared/lib/dates';
 
 const endpoint='/api/staff/medical-room/camps/consent-register/export-history';
 type HistoryPage={records:ConsentExportRecord[];hasMore:boolean;exporters:{id:string;label:string}[]};
@@ -30,7 +31,7 @@ export function MedicalConsentExportHistory({workspaceId,camp,timezone}:{
   const {data,loading,error,reload}=useAcademicResource<HistoryPage>(
     endpoint+'?'+params+'&page='+page
   );
-  const timestamp=new Intl.DateTimeFormat('en-IN',{
+  const timestamp=dateFormat('en-IN',{
     day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:timezone,timeZoneName:'short',
   });
   useEffect(()=>{

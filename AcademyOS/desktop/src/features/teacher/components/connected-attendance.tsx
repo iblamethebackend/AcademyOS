@@ -3,7 +3,7 @@
 import {useState} from 'react';
 import {useSearchParams} from 'next/navigation';
 import {attendanceMarks,type AttendanceMark,type AttendanceRegister,type RegisterStatus} from '@/features/academics/lib/academic-timetable';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import {useTeacher} from './teacher-context';

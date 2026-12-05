@@ -6,7 +6,7 @@ import {BookOpen,CheckCircle2,Inbox,Search} from 'lucide-react';
 import {AppEmpty,AppError,AppLoading,AppToast} from '@/shared/ui/workspace-data';
 import {shiftSchoolDate} from '@/features/academics/lib/academic-timetable';
 import {libraryTabs,type LibraryAction,type LibraryCopy,type LibraryLoan,type LibraryPage,type LibraryStudent,type LibraryTab,type LibraryTitle} from '@/features/library/lib/library';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import './library-circulation.css';

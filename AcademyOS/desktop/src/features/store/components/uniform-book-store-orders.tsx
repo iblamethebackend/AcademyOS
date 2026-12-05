@@ -10,6 +10,7 @@ import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/shared/styles/department-surface.css';
 import './uniform-book-store-orders.css';
+import {dateFormat} from '@/shared/lib/dates';
 
 const endpoint='/api/staff/uniform-book-store/orders';
 const views=[['pending','Pending'],['fulfilled','Fulfilled']] as const;
@@ -41,7 +42,7 @@ export function UniformBookStoreOrders({workspaceId,campus,onFulfilled}:{workspa
   const pendingButton=useRef<HTMLButtonElement|null>(null);
   const params=new URLSearchParams({workspaceId,campus:campus.id,view,page:String(page)});
   const {data,error,loading,reload}=useAcademicResource<UniformBookStoreOrderQueue>(endpoint+'?'+params,true);
-  const formatter=data && new Intl.DateTimeFormat('en-IN',{
+  const formatter=data && dateFormat('en-IN',{
     dateStyle:'medium',timeStyle:'short',timeZone:data.timezone,
   });
 

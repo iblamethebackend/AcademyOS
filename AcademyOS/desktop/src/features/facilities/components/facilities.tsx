@@ -5,7 +5,7 @@ import {facilitiesFilters,facilitiesPhotoLimit,facilitiesPriorities,facilitiesSt
   type FacilitiesAction,type FacilitiesCampus,type FacilitiesFilter,type FacilitiesOrder,
   type FacilitiesPage,type FacilitiesSummary,type FacilitiesView,
 } from '@/features/facilities/lib/facilities';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {AppError,AppLoading,AppToast} from '@/shared/ui/workspace-data';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';

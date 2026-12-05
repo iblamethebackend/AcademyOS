@@ -4,6 +4,7 @@ import {useState,type RefObject} from 'react';
 import {familyRoleLabels,type FamilyNotice,type FamilyNoticeReceiptsView} from '@/features/family-portal/lib/family-portals';
 import {Modal} from '@/shared/ui/primitives';
 import {useAcademicResource} from '@/shared/hooks/use-academic-resource';
+import {dateFormat} from '@/shared/lib/dates';
 
 export function DirectorNoticeReceipts({workspaceId,notice,returnFocus,onClose}:{
   workspaceId:string;notice:FamilyNotice;returnFocus:RefObject<HTMLButtonElement|null>;onClose:()=>void;
@@ -13,7 +14,7 @@ export function DirectorNoticeReceipts({workspaceId,notice,returnFocus,onClose}:
     '/api/staff/family-notices?'+new URLSearchParams({workspaceId,notice:notice.id,page:String(page)}),
     true,
   );
-  const formatter=data&&new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:data.timezone});
+  const formatter=data&&dateFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:data.timezone});
 
   return <Modal title="Notice receipts" eyebrow="" className="family-notice-receipts-dialog" wide
     returnFocus={returnFocus} onClose={onClose}>

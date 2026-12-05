@@ -11,6 +11,7 @@ import {DashIcon as Icon} from '@/shared/ui/dashboard-icons';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {WorkspaceInvite} from '@/features/people/components/workspace-invite';
 import './department-workspace.css';
+import {dateFormat} from '@/shared/lib/dates';
 const money=(value:number)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(value/100);
 export function DepartmentWorkspace({departmentId}:{departmentId:string}){
  const {state,update,saving,storageError}=useSetup();
@@ -20,7 +21,7 @@ export function DepartmentWorkspace({departmentId}:{departmentId:string}){
  if(!department)return <section className="dw-missing"><Icon name="grid" size={32}/><h1>Department unavailable</h1><p>This department may have been removed or its link is incorrect.</p><Link className="button primary" href="/workspace/departments">Back to departments</Link></section>;
  const template=departmentTemplate(department),records=(state.departmentRecords||[]).filter(r=>r.departmentId===departmentId),team=state.members.filter(m=>m.departmentId===departmentId&&m.status!=='Revoked');
  const active=team.filter(m=>m.status==='Active');
- const today=new Intl.DateTimeFormat('en-CA',{timeZone:state.school.timezone||'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const today=dateFormat('en-CA',{timeZone:state.school.timezone||'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const open=records.filter(r=>!terminalStatus(r.status)),overdue=open.filter(r=>r.dueDate&&r.dueDate<today);
  const module=template.modules.find(m=>m.id===tab);
  const draftModule=template.modules.find(m=>m.id===draft?.moduleId);

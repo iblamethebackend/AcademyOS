@@ -8,7 +8,7 @@ import {
   payoutFilterLabels,payoutFilterValid,
   type PayrollAmounts,type PayrollPage,type PayrollStaff,type PayoutFilter,
 } from '@/features/hr/lib/hr-payroll';
-import {dateLabel} from '@/features/teacher/lib/model';
+import {dateLabel} from '@/shared/lib/dates';
 import {download} from '@/features/school-setup/lib/model';
 import {Pagination} from '@/shared/ui/pagination';
 import {PayrollPayoutEditor,PayoutStatus} from './hr-payroll-payout';

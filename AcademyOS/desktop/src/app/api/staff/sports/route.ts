@@ -2,7 +2,7 @@ import type {NextRequest} from 'next/server';
 import {academicToday} from '@/features/academics/lib/academic-timetable';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {bookingActivities,roomActivities,roomKinds,sportsActions,sportsBookingActions,sportsViews,venueKinds,type SportsAction,type SportsBookingAction} from '@/features/sports/lib/sports-pe';
-import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {validTaskDate} from '@/shared/lib/dates';
 import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';

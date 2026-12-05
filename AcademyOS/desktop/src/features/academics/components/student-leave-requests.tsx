@@ -5,7 +5,7 @@ import {
   earliestLeaveDate, latestLeaveDate, leaveTextLimit,
   type LeaveDecision, type LeaveRequest, type LeaveRequestPage,
 } from '@/features/academics/lib/student-leave';
-import { dateLabel } from '@/features/teacher/lib/model';
+import { dateLabel } from '@/shared/lib/dates';
 import { Badge, Field, Modal } from '@/shared/ui/primitives';
 import { academicRequest, useAcademicResource } from '@/shared/hooks/use-academic-resource';
 import './student-leave-requests.css';
