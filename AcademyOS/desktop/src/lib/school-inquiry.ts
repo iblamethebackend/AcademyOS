@@ -22,7 +22,8 @@ export async function submitSchoolInquiry(request: NextRequest, kind: 'preregist
     return reply({ error: 'Pre-registration is closed.' }, 404);
   }
 
-  const config = preregistrationEmailConfig();
+  const demoSender = demo ? process.env.DEMO_FROM_EMAIL?.trim() : undefined;
+  const config = preregistrationEmailConfig(demoSender);
   if (!config) {
     console.error('School inquiry email is not configured', { kind });
     return reply({ error: unavailable }, 503);
@@ -56,7 +57,7 @@ export async function submitSchoolInquiry(request: NextRequest, kind: 'preregist
   const lines = [subject, '', `Name: ${name}`, `School: ${school}`, `Work email: ${email}`];
   if (notes) lines.push('', 'What they’d like to see:', notes);
   const text = lines.join('\n');
-  const submission = createHash('sha256').update(text).digest('hex');
+  const submission = createHash('sha256').update(demoSender ? `${demoSender}\n${text}` : text).digest('hex');
   try {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',

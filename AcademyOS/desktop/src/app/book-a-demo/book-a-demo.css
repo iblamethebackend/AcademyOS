@@ -5,13 +5,10 @@
   --demo-accent: #5856d6;
   --demo-line: rgb(0 0 0 / 10%);
   --demo-chip: rgb(255 255 255 / 60%);
-  position: relative;
-  isolation: isolate;
   min-width: 0;
   max-width: none;
   margin: 0;
   padding: 0;
-  background: #f5f5f7;
   color: var(--demo-ink);
   font-family: var(--mac-font);
 }
@@ -22,13 +19,14 @@
   --demo-accent: #9d9bff;
   --demo-line: rgb(255 255 255 / 12%);
   --demo-chip: rgb(40 40 46 / 60%);
-  background: #0e0e12;
 }
-.demo-request-main::before {
+
+/* Paint from the top of the page so the gradient also sits behind the floating navbar. */
+.site-page:has(> .demo-request-main)::before {
   position: absolute;
   z-index: -1;
   inset: 0 0 auto;
-  height: min(1000px, 120%);
+  height: min(1000px, 100%);
   content: '';
   pointer-events: none;
   background:
@@ -39,7 +37,7 @@
   -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
   mask-image: linear-gradient(to bottom, #000 45%, transparent);
 }
-.lp-root[data-theme="dark"] .demo-request-main::before {
+:is(.site-page[data-theme="dark"], .theme-pending[data-theme="dark"] .site-page):has(> .demo-request-main)::before {
   background:
     radial-gradient(52% 60% at 6% 0%, rgb(46 70 190 / 55%), transparent 72%),
     radial-gradient(48% 58% at 96% 6%, rgb(140 40 120 / 45%), transparent 72%),
