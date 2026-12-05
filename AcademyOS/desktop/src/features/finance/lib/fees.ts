@@ -1,3 +1,4 @@
+import {formatInr} from '@/shared/lib/money';
 export const feeMethods = {cash:'Cash',bank_transfer:'Bank transfer',upi:'UPI'};
 export type FeeMethod = keyof typeof feeMethods;
 export type FeeReceiptMethod = FeeMethod | 'upi_test';
@@ -11,8 +12,7 @@ export function feePage(params:URLSearchParams) {
   const page = Number(params.get('page') ?? '0');
   return Number.isInteger(page) && page>=0 && page<=10000 ? page : null;
 }
-const inr = new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'});
-export function feeAmount(paise:number) {return inr.format(paise/100)}
+export function feeAmount(paise:number) {return formatInr(paise)}
 export function parsePaise(value:unknown) {
   if (typeof value!=='string' || !/^\d{1,7}(?:\.\d{1,2})?$/.test(value)) return null;
   const [rupees,paise=''] = value.split('.');

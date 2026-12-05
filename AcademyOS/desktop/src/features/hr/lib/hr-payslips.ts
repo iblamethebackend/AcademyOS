@@ -1,5 +1,6 @@
 import type {PayrollAmounts} from './hr-payroll';
 import {dateFormat} from '@/shared/lib/dates';
+import {formatInr} from '@/shared/lib/money';
 
 export const payslipsEndpoint='/api/staff/hr/payslips';
 
@@ -14,7 +15,6 @@ export type Payslip=PayrollAmounts&{
 
 export type PayslipPage={payslips:Payslip[];hasMore:boolean;timeZone:string};
 
-const currency=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'});
 const monthFormat=new Intl.DateTimeFormat('en-IN',{month:'long',year:'numeric',timeZone:'UTC'});
 export const payslipMonth=(month:string)=>monthFormat.format(new Date(month+'-01T00:00:00Z'));
 export const payslipApprovalDate=(approvedAt:string,timeZone:string)=>
@@ -22,9 +22,9 @@ export const payslipApprovalDate=(approvedAt:string,timeZone:string)=>
 
 export function payslipBreakdown({grossPaise,extrasPaise,deductionsPaise}:PayrollAmounts) {
   return [
-    {label:'Gross pay',amount:currency.format(grossPaise/100)},
-    {label:'Extra earnings',amount:currency.format(extrasPaise/100)},
-    {label:'Deductions',amount:currency.format(deductionsPaise/100)},
-    {label:'Net pay',amount:currency.format((grossPaise+extrasPaise-deductionsPaise)/100)},
+    {label:'Gross pay',amount:formatInr(grossPaise)},
+    {label:'Extra earnings',amount:formatInr(extrasPaise)},
+    {label:'Deductions',amount:formatInr(deductionsPaise)},
+    {label:'Net pay',amount:formatInr(grossPaise+extrasPaise-deductionsPaise)},
   ];
 }

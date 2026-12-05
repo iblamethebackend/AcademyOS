@@ -7,6 +7,7 @@ import {FacilitiesError} from './facilities';
 import {Pagination} from '@/shared/ui/pagination';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/shared/styles/department-surface.css';
+import {formatInr as money} from '@/shared/lib/money';
 
 const endpoint='/api/staff/facilities/purchases';
 type Purchase={id:string;campusId:string;name:string;quantity:number;unit:string;estimatedPaise:number;supplier:string;reason:string;
@@ -18,7 +19,6 @@ const statuses:Record<string,string>={requested:'Awaiting Principal',principal_a
 const historyLabels:Record<string,string>={request:'Purchase requested',principal_approve:'Principal approved',
  principal_decline:'Principal declined',approve:'Finance approved',decline:'Finance declined',order:'Order recorded',receive:'Goods received'};
 type Editor={action:Action;id:string;requestId:string;purchase?:Purchase;item?:StoresItem};
-const money=(amount:number)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(amount/100);
 
 export function PurchaseRequestButton({workspaceId,item}:{workspaceId:string;item:StoresItem}) {
  const [editor,setEditor]=useState<Editor>();const [saved,setSaved]=useState(false);

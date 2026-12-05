@@ -12,7 +12,7 @@ import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {WorkspaceInvite} from '@/features/people/components/workspace-invite';
 import './department-workspace.css';
 import {dateFormat} from '@/shared/lib/dates';
-const money=(value:number)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(value/100);
+import {formatInr as money} from '@/shared/lib/money';
 export function DepartmentWorkspace({departmentId}:{departmentId:string}){
  const {state,update,saving,storageError}=useSetup();
  const department=state.departments?.find(d=>d.id===departmentId);

@@ -11,9 +11,8 @@ import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/shared/styles/department-surface.css';
 import './hr-payroll.css';
+import {formatInr as money} from '@/shared/lib/money';
 
-const currency=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'});
-const money=(paise:number)=>currency.format(paise/100);
 const monthName=(month:string)=>dateLabel(month+'-01',{month:'long',year:'numeric'});
 
 export function DirectorPayrollApprovals({workspaceId}:{workspaceId:string}) {
