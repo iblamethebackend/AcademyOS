@@ -1,6 +1,6 @@
 import type {HomeworkScope} from './homework';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
 export const lessonPageSize = 12;
 export const lessonStatuses = {draft:'Draft',ready:'Ready',taught:'Taught'} as const;
@@ -35,7 +35,7 @@ function textValue(value:unknown,min:number,max:number) {
 
 export function readLessonDraft(value:unknown,year:LessonYear):LessonDraft|null {
   const draft = value as Partial<LessonDraft>|null;
-  if (!draft || typeof draft.topicId!=='string' || !workspaceIdPattern.test(draft.topicId) ||
+  if (!draft || !isUuid(draft.topicId) ||
       !validTaskDate(draft.date) || draft.date<year.start || draft.date>year.end ||
       (draft.status!=='draft' && draft.status!=='ready')) return null;
   const title = textValue(draft.title,3,120);

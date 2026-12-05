@@ -4,7 +4,7 @@ import {medicalPage,medicalRecordKey} from '@/features/medical/lib/medical-room'
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {counsellingBody,counsellingDate,counsellingError,counsellingTime} from '@/features/counselling/server/counselling';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -38,8 +38,8 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,id,action,classId,topic,sessionOn,startsAt,students} = await counsellingBody(request);
-  if (typeof workspaceId !== 'string' || !workspaceIdPattern.test(workspaceId)
-    || typeof id !== 'string' || !workspaceIdPattern.test(id)
+  if (!isUuid(workspaceId)
+    || !isUuid(id)
     || (action!=='schedule' && action!=='cancel')) {
     return academicReply({error:'Choose a valid career guidance action.'},400);
   }

@@ -3,7 +3,7 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {srNumberLimit,studentRegisterSearchLimit,type StudentRegisterAction} from '@/features/people/lib/student-register';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 const usableText = (value:unknown,max:number):value is string =>
   typeof value==='string' && value.length>0 && value.length<=max && !/[\u0000-\u001f\u007f]/.test(value);
@@ -61,7 +61,7 @@ function readAction(value:Record<string,unknown>):StudentRegisterAction|null {
 export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body = await request.json().catch(()=>null);
-  if (!body || typeof body.workspaceId!=='string' || !workspaceIdPattern.test(body.workspaceId) || !validId(body.studentId))
+  if (!body || !isUuid(body.workspaceId) || !validId(body.studentId))
     return academicReply({error:'Choose a valid student record.'},400);
   const values = readAction(body);
   if (!values) return academicReply({error:'Enter a valid SR number or choose a sibling from the register.'},400);

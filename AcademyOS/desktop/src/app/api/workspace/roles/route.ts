@@ -4,7 +4,8 @@ import { schoolAdminWorkspace, type StoredWorkspaceConfiguration } from '@/featu
 import { adminSupabase } from '@/server/supabase/admin';
 import { serverSupabase } from '@/server/supabase/server';
 import { linkedStaffUserId, ownedRosterMember } from '@/server/tenancy/staff';
-import { additionalWorkspaceRoles, assignedWorkspaceRoles, readAdditionalWorkspaceRoles, schoolAdminRole, setWorkspaceRoles, workspaceIdPattern } from '@/features/people/lib/workspace-roles';
+import { additionalWorkspaceRoles, assignedWorkspaceRoles, readAdditionalWorkspaceRoles, schoolAdminRole, setWorkspaceRoles } from '@/features/people/lib/workspace-roles';
+import { workspaceIdPattern } from '@/shared/lib/ids';
 
 const fields = 'id,slug,school_name,configuration,revision';
 const reply = (body: unknown, status = 200) => NextResponse.json(body, {status,headers:{'Cache-Control':'private, no-store'}});

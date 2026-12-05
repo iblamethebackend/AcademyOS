@@ -5,7 +5,7 @@ import type {PayslipPage} from '@/features/hr/lib/hr-payslips';
 import {buildPayslipPdf} from '@/features/hr/server/hr-payslip-pdf';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern} from '@/shared/lib/ids';
 
 export const runtime='nodejs';
 

@@ -5,7 +5,7 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {hashInviteCode,newInviteCode} from '@/features/people/server/invite-codes';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 function failure(error:unknown) {
   const {code,message} = (error ?? {}) as {code?:string;message?:string};
@@ -38,9 +38,8 @@ export async function GET(request:NextRequest) {
 export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,admissionId,id,action,role,email,guardianConfirmed} = (await request.json().catch(()=>null)) ?? {};
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) ||
-      typeof admissionId!=='string' || !workspaceIdPattern.test(admissionId) || typeof id!=='string' ||
-      !workspaceIdPattern.test(id) || !['create','send','cancel'].includes(action))
+  if (!isUuid(workspaceId) ||
+      !isUuid(admissionId) || !isUuid(id) || !['create','send','cancel'].includes(action))
     return academicReply({error:'Choose a valid family invitation.'},400);
   const address = familyEmail(email);
   if (action==='create' && (!familyRole(role) || !address || (role==='guardian' && guardianConfirmed!==true)))

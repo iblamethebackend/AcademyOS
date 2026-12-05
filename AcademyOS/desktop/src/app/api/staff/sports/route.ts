@@ -5,11 +5,8 @@ import {bookingActivities,roomActivities,roomKinds,sportsActions,sportsBookingAc
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-function uuid(value:unknown):value is string {
-  return typeof value==='string' && workspaceIdPattern.test(value);
-}
 
 function field(value:unknown,max:number,min=1) {
   if (typeof value!=='string') return undefined;
@@ -48,8 +45,8 @@ export async function GET(request:NextRequest) {
   const directorView=view==='summary' || view==='director_bookings' || view==='director_rooms';
   const query=field(params.get('q') ?? '',100,0);
   const page=Number(params.get('page') ?? '0');
-  if (!uuid(workspaceId) || !sportsViews.some(option=>option===view) || query===undefined ||
-      (date!==null && !validTaskDate(date)) || (campus!==null && !field(campus,64)) || (teamId!==null && !uuid(teamId)) ||
+  if (!isUuid(workspaceId) || !sportsViews.some(option=>option===view) || query===undefined ||
+      (date!==null && !validTaskDate(date)) || (campus!==null && !field(campus,64)) || (teamId!==null && !isUuid(teamId)) ||
       ((view==='roster' || view==='students') && !teamId) || !Number.isInteger(page) || page<0 || page>10000)
     return academicReply({error:'Choose a valid Sports & PE view.'},400);
   try {
@@ -103,7 +100,7 @@ function bookingValues(action:SportsBookingAction,body:Record<string,unknown>,fa
   }
   if (action==='cancel_booking') return {revision:revisionOf(body.revision)};
   const {venueId,activity}=body;
-  if (!uuid(venueId)) throw new Error('Choose a venue.');
+  if (!isUuid(venueId)) throw new Error('Choose a venue.');
   if (typeof activity!=='string' || !Object.hasOwn(facilities?roomActivities:bookingActivities,activity)) throw new Error('Choose a booking activity.');
   return {venueId,activity,title:required(body.title,100,'a booking title'),...sportsSlot(body),
     ...(action==='edit_booking'?{revision:revisionOf(body.revision)}:{})};
@@ -111,7 +108,7 @@ function bookingValues(action:SportsBookingAction,body:Record<string,unknown>,fa
 
 function sportsValues(action:SportsAction,body:Record<string,unknown>) {
   if (action==='add_member' || action==='remove_member' || action==='schedule_fixture') {
-    if (!uuid(body.teamId)) throw new Error('Choose a team.');
+    if (!isUuid(body.teamId)) throw new Error('Choose a team.');
   }
   const revision=body.revision;
   if (action==='edit_team' || action==='edit_fixture' || action==='cancel_fixture' || action==='record_result') {
@@ -146,7 +143,7 @@ export async function POST(request:NextRequest) {
   const {workspaceId,id,action}=body ?? {};
   const booking=isBookingAction(action);
   const facilities=booking && body?.department==='facilities';
-  if (!uuid(workspaceId) || !uuid(id) || (!booking && !isAction(action)))
+  if (!isUuid(workspaceId) || !isUuid(id) || (!booking && !isAction(action)))
     return academicReply({error:'Choose a valid Sports & PE action.'},400);
   try {
     const scope=await academicScope(workspaceId,facilities?'facilities':'sports');

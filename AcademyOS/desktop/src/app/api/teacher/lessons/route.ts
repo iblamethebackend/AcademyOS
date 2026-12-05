@@ -5,7 +5,7 @@ import {lessonActions,lessonPageSize,lessonYear,readLessonChange,type LessonActi
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {lessonDatabaseError} from '@/features/academics/server/lesson-planner';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 export async function GET(request:NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -47,8 +47,8 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body = await request.json().catch(()=>null);
   const {workspaceId,id,action,revision,classId,subject} = body??{};
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) ||
-      typeof id!=='string' || !workspaceIdPattern.test(id) ||
+  if (!isUuid(workspaceId) ||
+      !isUuid(id) ||
       !Number.isInteger(revision) || revision<0 || revision>2147483646 ||
       !lessonActions.includes(action) || (revision===0 && action!=='save_topic' && action!=='save_plan')) {
     return academicReply({error:'Choose a valid record and action.'},400);

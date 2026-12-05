@@ -4,9 +4,8 @@ import {passwordResetFilters,passwordResetOutcomes,passwordResetReasons} from '@
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const isId=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const isCampus=(value:unknown):value is string=>typeof value==='string'&&value.trim().length>0&&value.length<=64&&
   !/[\u0000-\u001f\u007f]/.test(value);
 const hasOption=(options:object,value:unknown)=>typeof value==='string'&&Object.hasOwn(options,value);
@@ -25,7 +24,7 @@ export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),campus=params.get('campus');
   const view=params.get('view')??'mine',filter=params.get('filter')??'open',page=Number(params.get('page')??0);
-  if (!isId(workspaceId) || (view!=='mine' && view!=='queue') ||
+  if (!isUuid(workspaceId) || (view!=='mine' && view!=='queue') ||
     campus!==null && (view!=='queue' || !isCampus(campus)) ||
     !hasOption(passwordResetFilters,filter) || !Number.isInteger(page) || page<0 || page>10000)
     return academicReply({error:'Choose a valid password reset request view.'},400);
@@ -45,7 +44,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,id,action,campusId,reason,outcome}=body??{};
-  if (!isId(workspaceId) || !isId(id) || (action!=='submit' && action!=='review' && action!=='resolve') ||
+  if (!isUuid(workspaceId) || !isUuid(id) || (action!=='submit' && action!=='review' && action!=='resolve') ||
     action==='submit' && (!isCampus(campusId) || !hasOption(passwordResetReasons,reason)) ||
     action==='resolve' && !hasOption(passwordResetOutcomes,outcome))
     return academicReply({error:'Choose a valid password reset request action.'},400);

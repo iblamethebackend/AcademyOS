@@ -1,7 +1,6 @@
 import {cleanUniformBookStoreLabel,maxStoreSizeLabel} from './uniform-book-store';
 import {maxStoreOrderItems,maxStoreOrderQuantity,type UniformBookStoreOrderInput} from './uniform-book-store-orders';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
-const isUuid=(value:unknown):value is string=>typeof value==='string' && workspaceIdPattern.test(value);
+import {isUuid} from '@/shared/lib/ids';
 
 export function parseUniformBookStoreOrderLines(value:unknown):UniformBookStoreOrderInput[]|null {
   if (!Array.isArray(value) || !value.length || value.length>maxStoreOrderItems) return null;

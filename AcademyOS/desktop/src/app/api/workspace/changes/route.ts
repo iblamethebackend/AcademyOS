@@ -7,7 +7,7 @@ import {staffMembership} from '@/server/tenancy/staff';
 import {familyStorageMissing,readFamilyLinks} from '@/server/tenancy/family-access';
 import {verifiedAccountEmail} from '@/features/account/server/account-onboarding';
 import {familyEmail} from '@/features/family-portal/lib/family-portals';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern} from '@/shared/lib/ids';
 
 // Change feed for open dashboards: which of this school's tables changed since the caller's cursor.
 // The school comes from the caller's verified membership (owner, staff, director, teacher) or accepted family link;

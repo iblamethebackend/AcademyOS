@@ -14,7 +14,6 @@ import {alumniRole} from '@/features/alumni/lib/alumni-outreach';
 import {uniformBookStoreRole} from '@/features/store/lib/uniform-book-store';
 
 export const schoolAdminRole = 'School Admin';
-export const workspaceIdPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 export const additionalWorkspaceRoles = ['Teacher', 'Director', 'Science Labs', 'Performing Arts', sportsRole, facilitiesRole, transportRole, hrRole, medicalRole, counsellorRole, safeguardingLeadRole, schoolItRole, hostelRole, canteenRole, uniformBookStoreRole, alumniRole, departmentStaffRole] as const;
 export type AdditionalWorkspaceRole = (typeof additionalWorkspaceRoles)[number];
 

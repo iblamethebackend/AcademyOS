@@ -5,9 +5,8 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const quantity=(value:unknown):value is number=>typeof value==='number'&&Number.isInteger(value)&&value>=0&&value<=medicineQuantityLimit;
 function field(value:unknown,limit:number) {
   if(typeof value!=='string')return undefined;
@@ -31,7 +30,7 @@ export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),campus=params.get('campus'),medicine=params.get('medicine');
   const filter=params.get('filter')??'all',query=field(params.get('q')??'',100),page=medicalPage(params.get('page'));
-  if(!uuid(workspaceId)||(campus!==null&&!medicalRecordKey(campus))||(medicine!==null&&(!uuid(medicine)||!campus))
+  if(!isUuid(workspaceId)||(campus!==null&&!medicalRecordKey(campus))||(medicine!==null&&(!isUuid(medicine)||!campus))
     ||!Object.hasOwn(medicineStockFilters,filter)||query===undefined||page===null)
     return academicReply({error:'Choose a valid medicine stock view.'},400);
   try {
@@ -49,7 +48,7 @@ export async function POST(request:NextRequest) {
   if(!isSameOrigin(request))return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,campus,id,medicine,action,revision}=body??{};
-  if(!uuid(workspaceId)||!medicalRecordKey(campus)||!uuid(id)||!medicineStockActions.some(option=>option===action))
+  if(!isUuid(workspaceId)||!medicalRecordKey(campus)||!isUuid(id)||!medicineStockActions.some(option=>option===action))
     return academicReply({error:'Choose a valid medicine stock action.'},400);
   const editing=action==='edit_medicine'||action==='edit_batch';
   if(editing&&(!Number.isInteger(revision)||revision<1||revision>=2147483647))
@@ -63,7 +62,7 @@ export async function POST(request:NextRequest) {
     values={name,unit,minimum};
   } else {
     const code=field(body.code,64),{expiresOn,quantity:counted}=body;
-    if(!uuid(medicine)||!code||!quantity(counted)||!validTaskDate(expiresOn)||expiresOn.startsWith('0000'))
+    if(!isUuid(medicine)||!code||!quantity(counted)||!validTaskDate(expiresOn)||expiresOn.startsWith('0000'))
       return academicReply({error:'Choose a medicine and enter a batch number, whole-unit quantity and expiry date.'},400);
     values={code,expiresOn,quantity:counted};
   }

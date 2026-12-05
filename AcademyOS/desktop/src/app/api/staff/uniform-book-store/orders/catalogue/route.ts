@@ -2,7 +2,7 @@ import type {NextRequest} from 'next/server';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {uniformBookStoreOrderError} from '@/features/store/server/uniform-book-store-orders';
 import {cleanUniformBookStoreLabel,isUniformBookStoreCampusId,maxStoreItemName} from '@/features/store/lib/uniform-book-store';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern} from '@/shared/lib/ids';
 
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;

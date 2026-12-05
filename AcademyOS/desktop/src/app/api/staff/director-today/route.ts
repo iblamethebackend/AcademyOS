@@ -5,7 +5,7 @@ import type {DirectorAbsences,DirectorDay,DirectorRecords} from '@/features/dire
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 function directorError(error: unknown) {
   const {code,message} = (error ?? {}) as {code?:string;message?:string};
@@ -58,8 +58,8 @@ export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body = await request.json().catch(()=>null);
   const {workspaceId,periodId} = body ?? {};
-  if (typeof workspaceId !== 'string' || !workspaceIdPattern.test(workspaceId) ||
-      typeof periodId !== 'string' || !workspaceIdPattern.test(periodId)) return academicReply({error:'Choose a valid period.'},400);
+  if (!isUuid(workspaceId) ||
+      !isUuid(periodId)) return academicReply({error:'Choose a valid period.'},400);
   try {
     const access = await academicScope(workspaceId,'director');
     if (access.failure) return access.failure;

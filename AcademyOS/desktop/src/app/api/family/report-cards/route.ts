@@ -6,7 +6,7 @@ import {adminSupabase} from '@/server/supabase/admin';
 import {readFamilyLinks} from '@/server/tenancy/family-access';
 import {printReport,reportError} from '@/features/exams/server/report-cards';
 import {serverSupabase} from '@/server/supabase/server';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern} from '@/shared/lib/ids';
 
 export async function GET(request:NextRequest) {
   const params = request.nextUrl.searchParams;

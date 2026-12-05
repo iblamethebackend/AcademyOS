@@ -4,9 +4,8 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const viewRoles={register:'hr',hr_history:'hr',mine:'staff',principal:'principal',director:'director'} as const;
 const leaveActions=['profile','balance','request','withdraw','approve','decline'] as const;
 type LeaveAction=typeof leaveActions[number];
@@ -45,7 +44,7 @@ export async function GET(request:NextRequest) {
   const filter=params.get('filter')??'all';
   const query=(params.get('q')??'').trim();
   const page=Number(params.get('page')??0);
-  if(!uuid(workspaceId)||!Object.hasOwn(viewRoles,view)||!['all','pending'].includes(filter)||
+  if(!isUuid(workspaceId)||!Object.hasOwn(viewRoles,view)||!['all','pending'].includes(filter)||
     query.length>100||!Number.isInteger(page)||page<0||page>10000)
     return academicReply({error:'Choose a valid HR view.'},400);
   try {
@@ -80,7 +79,7 @@ export async function POST(request:NextRequest) {
   if(!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,id,action,reviewer}=body??{};
-  if(!uuid(workspaceId)||!leaveActions.includes(action)||(!['profile','balance'].includes(action)&&!uuid(id))
+  if(!isUuid(workspaceId)||!leaveActions.includes(action)||(!['profile','balance'].includes(action)&&!isUuid(id))
     ||(['approve','decline'].includes(action)&&reviewer!=='principal'&&reviewer!=='director'))
     return academicReply({error:'Choose a valid HR action.'},400);
   const role=action==='profile'||action==='balance'?'hr':action==='approve'||action==='decline'?reviewer as 'principal'|'director':'staff';

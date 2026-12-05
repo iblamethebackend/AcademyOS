@@ -5,7 +5,7 @@ import {academicReply} from '@/server/tenancy/academic-scope';
 import {adminSupabase} from '@/server/supabase/admin';
 import {familyStorageMissing,readFamilyLinks} from '@/server/tenancy/family-access';
 import {serverSupabase} from '@/server/supabase/server';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern} from '@/shared/lib/ids';
 
 export async function GET(request:NextRequest) {
   const link=request.nextUrl.searchParams.get('link')??'';

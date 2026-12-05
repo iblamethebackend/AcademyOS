@@ -6,9 +6,8 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid=(value:unknown):value is string=>typeof value==='string' && workspaceIdPattern.test(value);
 const validKind=(value:unknown)=>typeof value==='string' && Object.hasOwn(performanceKinds,value);
 const clockTime=/^(?:[01]\d|2[0-3]):[0-5]\d$/;
 
@@ -30,8 +29,8 @@ export async function GET(request:NextRequest) {
   const kind=params.get('kind');
   const query=cleanArtsText(params.get('q') ?? '',100,0);
   const page=Number(params.get('page') ?? '0');
-  if (!uuid(workspaceId) || !['upcoming','history','plan','choices'].includes(view) || query===undefined ||
-      ((view==='plan'||view==='choices') && !uuid(id)) || (view==='choices'&&!validKind(kind)) ||
+  if (!isUuid(workspaceId) || !['upcoming','history','plan','choices'].includes(view) || query===undefined ||
+      ((view==='plan'||view==='choices') && !isUuid(id)) || (view==='choices'&&!validKind(kind)) ||
       !Number.isInteger(page) || page<0 || page>10000)
     return academicReply({error:'Choose a valid performance view.'},400);
   try {
@@ -50,7 +49,7 @@ export async function GET(request:NextRequest) {
 function actionValues(action:PerformanceAction,body:Record<string,unknown>,today:string) {
   if (action==='add_link'||action==='remove_link') {
     const {performanceId,kind,targetId}=body;
-    if (!uuid(performanceId) || (action==='add_link' && (!validKind(kind)||!uuid(targetId))))
+    if (!isUuid(performanceId) || (action==='add_link' && (!validKind(kind)||!isUuid(targetId))))
       throw new Error('Choose a resource for this performance.');
     return {performanceId,kind,targetId};
   }
@@ -72,7 +71,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,id,action}=body ?? {};
-  if (!uuid(workspaceId) || !uuid(id) || !performanceActions.includes(action))
+  if (!isUuid(workspaceId) || !isUuid(id) || !performanceActions.includes(action))
     return academicReply({error:'Choose a valid performance action.'},400);
   try {
     const scope=await academicScope(workspaceId,'performing_arts');
@@ -80,7 +79,7 @@ export async function POST(request:NextRequest) {
     const today=academicToday(scope.state);
     if (action==='reserve_asset'||action==='release_asset') {
       const {performanceId,reservationRevision}=body;
-      if (!uuid(performanceId) || typeof reservationRevision!=='number' ||
+      if (!isUuid(performanceId) || typeof reservationRevision!=='number' ||
           !Number.isInteger(reservationRevision) || reservationRevision<0 || reservationRevision>=2147483647)
         return academicReply({error:'Refresh this plan before changing its equipment reservation.'},400);
       const {error}=await scope.admin.rpc('academyos_set_arts_asset_reservation',{

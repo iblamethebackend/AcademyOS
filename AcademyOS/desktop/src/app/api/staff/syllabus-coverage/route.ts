@@ -4,7 +4,7 @@ import {schoolClassName} from '@/features/school-setup/lib/classes';
 import {lessonYear,type SyllabusCoverage} from '@/features/academics/lib/lesson-planner';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {lessonDatabaseError} from '@/features/academics/server/lesson-planner';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern} from '@/shared/lib/ids';
 
 type CoverageRow = {member_id:string;class_id:string;subject:string;total:number;covered:number};
 

@@ -6,9 +6,8 @@ import {canteenOrderStatuses,maxCanteenOrderLines,maxCanteenOrderQuantity,
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const isUuid = (value: unknown): value is string => typeof value==='string' && workspaceIdPattern.test(value);
 
 function parseItems(value: unknown): CanteenOrderItem[] | null {
   if (!Array.isArray(value) || value.length<1 || value.length>maxCanteenOrderLines) return null;

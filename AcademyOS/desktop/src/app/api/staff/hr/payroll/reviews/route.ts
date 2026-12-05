@@ -4,9 +4,8 @@ import {payrollMonthValid} from '@/features/hr/lib/hr-payroll';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const campusId=(value:unknown):value is string=>typeof value==='string'&&value.length>0&&value.length<=64
   &&value.trim()===value&&!/[\u0000-\u001f\u007f]/.test(value);
 
@@ -23,7 +22,7 @@ export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),status=params.get('status')??'submitted';
   const campus=params.get('campus'),month=params.get('month'),page=Number(params.get('page')??0);
-  if(!uuid(workspaceId)||(status!=='submitted'&&status!=='approved')
+  if(!isUuid(workspaceId)||(status!=='submitted'&&status!=='approved')
     ||((campus!==null||month!==null)&&(!campusId(campus)||!payrollMonthValid(month)))
     ||!Number.isInteger(page)||page<0||page>10000)
     return academicReply({error:'Choose a valid payroll approval view.'},400);
@@ -41,7 +40,7 @@ export async function GET(request:NextRequest) {
 export async function POST(request:NextRequest) {
   if(!isSameOrigin(request))return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,campus,month,action,revision,note}=await request.json().catch(()=>null)??{};
-  if(!uuid(workspaceId)||!campusId(campus)||!payrollMonthValid(month)
+  if(!isUuid(workspaceId)||!campusId(campus)||!payrollMonthValid(month)
     ||(action!=='submit'&&action!=='approve'&&action!=='return')||!Number.isInteger(revision)||revision<1||revision>=2147483647
     ||(action==='return'?(typeof note!=='string'||!note.trim()||note.length>500||note.includes('\u0000')):note!==undefined))
     return academicReply({error:'Check the payroll action and return reason.'},400);

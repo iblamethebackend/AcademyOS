@@ -4,9 +4,8 @@ import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {alumniCampus,alumniText} from '@/features/alumni/lib/alumni-outreach';
 import {isMentoringStatus} from '@/features/alumni/lib/alumni-mentoring';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid = (value:unknown):value is string => typeof value==='string' && workspaceIdPattern.test(value);
 
 function failure(error:unknown) {
   const {code,message}=(error??{}) as {code?:string;message?:string};
@@ -23,7 +22,7 @@ export async function GET(request:NextRequest) {
   const workspaceId=params.get('workspaceId'),campus=params.get('campus');
   const page=params.get('page')??'0',view=params.get('view')??'requests';
   const status=params.get('status')??'all',query=alumniText(params.get('query')??'',100);
-  if(!uuid(workspaceId)||!alumniCampus(campus)||!/^\d{1,6}$/.test(page)||Number(page)>100000
+  if(!isUuid(workspaceId)||!alumniCampus(campus)||!/^\d{1,6}$/.test(page)||Number(page)>100000
     ||(view!=='requests'&&view!=='mentors')||(status!=='all'&&!isMentoringStatus(status))||query===null) {
     return academicReply({error:'Choose a valid campus, status and page.'},400);
   }
@@ -49,11 +48,11 @@ export async function POST(request:NextRequest) {
   const body=await request.json().catch(()=>null);
   const {workspaceId,campusId,id,revision,status,mentorId,details}=body??{};
   const requester=alumniText(body?.requester,120,true),topic=alumniText(body?.topic,160,true);
-  if(!uuid(workspaceId)||!alumniCampus(campusId)||!uuid(id)
+  if(!isUuid(workspaceId)||!alumniCampus(campusId)||!isUuid(id)
     ||!Number.isInteger(revision)||revision<0||revision>=2147483647
     ||!requester||!topic||typeof details!=='string'||details.length>1000
     ||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(details)
-    ||!isMentoringStatus(status)||(mentorId!==null&&!uuid(mentorId))) {
+    ||!isMentoringStatus(status)||(mentorId!==null&&!isUuid(mentorId))) {
     return academicReply({error:'Check the campus, requester, topic and status.'},400);
   }
   if((status==='requested'&&mentorId!==null)||(['matched','in_progress','completed'].includes(status)&&mentorId===null)) {

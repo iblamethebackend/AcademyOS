@@ -9,7 +9,7 @@ import {readFamilyLinks} from '@/server/tenancy/family-access';
 import {feeError} from '@/features/finance/server/fee-response';
 import {addTestCheckoutStatus,createTestOrder,razorpayTestSettings} from '@/features/finance/server/razorpay-test';
 import {serverSupabase} from '@/server/supabase/server';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 async function guardianFeesAccess(link:string) {
   const {data:{user},error:authError} = await (await serverSupabase()).auth.getUser();
@@ -47,8 +47,8 @@ export async function POST(request:NextRequest) {
   const settings = razorpayTestSettings();
   if (!settings) return academicReply({error:'Test payments are unavailable.'},404);
   const {link,chargeId} = await request.json().catch(()=>null) ?? {};
-  if (typeof link!=='string' || !workspaceIdPattern.test(link) ||
-      typeof chargeId!=='string' || !workspaceIdPattern.test(chargeId))
+  if (!isUuid(link) ||
+      !isUuid(chargeId))
     return academicReply({error:'Choose a valid fee charge.'},400);
 
   try {

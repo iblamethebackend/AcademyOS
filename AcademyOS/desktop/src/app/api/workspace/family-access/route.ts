@@ -4,7 +4,7 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {hashInviteCode,newInviteCode} from '@/features/people/server/invite-codes';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 function failure(error:unknown) {
   const {code,message} = (error ?? {}) as {code?:string;message?:string};
@@ -41,7 +41,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body = await request.json().catch(()=>null);
   const {workspaceId,id,studentId,action} = body ?? {};
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) || typeof id!=='string' || !workspaceIdPattern.test(id) ||
+  if (!isUuid(workspaceId) || !isUuid(id) ||
       typeof studentId!=='string' || !studentId || studentId.length>64 || (action!=='add' && action!=='revoke' && action!=='resend'))
     return academicReply({error:'Choose a valid student access record.'},400);
   try {

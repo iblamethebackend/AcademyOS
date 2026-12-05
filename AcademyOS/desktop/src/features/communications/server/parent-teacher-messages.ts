@@ -5,7 +5,7 @@ import { academicTimezone } from '@/features/academics/lib/academic-timetable';
 import { familyEmail } from '@/features/family-portal/lib/family-portals';
 import { messageLengthLimit, readParentTeacherReplyHours } from '@/features/communications/lib/parent-teacher-messages';
 import { isSameOrigin } from '@/server/http/request-origin';
-import { workspaceIdPattern } from '@/features/people/lib/workspace-roles';
+import { isUuid } from '@/shared/lib/ids';
 import { academicReply, academicScope } from '@/server/tenancy/academic-scope';
 import { adminSupabase } from '@/server/supabase/admin';
 import { familyStorageMissing, readFamilyLinks } from '@/server/tenancy/family-access';
@@ -13,7 +13,6 @@ import { serverSupabase } from '@/server/supabase/server';
 
 type Audience = 'teacher' | 'guardian';
 
-const isId = (value: unknown): value is string => typeof value === 'string' && workspaceIdPattern.test(value);
 
 function isClass(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0 && value.length <= 64 &&
@@ -62,8 +61,8 @@ export async function readParentTeacherMessages(request: NextRequest, audience: 
   const before = searchParams.get('before');
   const page = searchParams.get('page') ?? '0';
   const search = (searchParams.get('search') ?? '').trim();
-  if (!isId(identity) || (classId !== null && !isClass(classId)) ||
-      (contact !== null && (!isId(contact) || !classId)) ||
+  if (!isUuid(identity) || (classId !== null && !isClass(classId)) ||
+      (contact !== null && (!isUuid(contact) || !classId)) ||
       (before !== null && (!/^[1-9]\d{0,9}$/.test(before) || Number(before) > 2147483647 || !contact)) ||
       !/^\d{1,5}$/.test(page) || Number(page) > 10000 || search.length > 100) {
     return academicReply({ error: 'Choose a valid conversation or message page.' }, 400);
@@ -98,9 +97,9 @@ export async function changeParentTeacherMessages(request: NextRequest, audience
   const { workspaceId, link, classId, contact, action, requestId, text, through } = payload ?? {};
   const identity = audience === 'teacher' ? workspaceId : link;
   const body = typeof text === 'string' ? text.trim() : '';
-  if (!isId(identity) || !isClass(classId) || !isId(contact) ||
+  if (!isUuid(identity) || !isClass(classId) || !isUuid(contact) ||
       (action !== 'send' && action !== 'read') ||
-      (action === 'send' && (!isId(requestId) || !body || body.length > messageLengthLimit || body.includes('\0'))) ||
+      (action === 'send' && (!isUuid(requestId) || !body || body.length > messageLengthLimit || body.includes('\0'))) ||
       (action === 'read' && (!Number.isInteger(through) || through < 1 || through > 2147483647))) {
     return academicReply({ error: 'Check the conversation and message details.' }, 400);
   }

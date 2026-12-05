@@ -5,13 +5,10 @@ import {awardKinds} from '@/features/sports/lib/sports-awards';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
 type Action = 'create'|'edit'|'void';
 
-function uuid(value:unknown):value is string {
-  return typeof value==='string' && workspaceIdPattern.test(value);
-}
 
 function text(value:unknown,max:number,min=1) {
   if (typeof value!=='string') return undefined;
@@ -38,9 +35,9 @@ export async function GET(request:NextRequest) {
   const kind=params.get('kind');
   const query=text(params.get('q')??'',100,0);
   const page=Number(params.get('page')??0);
-  if (!uuid(workspaceId) || !['awards','summary','students','teams','fixtures'].includes(view) ||
+  if (!isUuid(workspaceId) || !['awards','summary','students','teams','fixtures'].includes(view) ||
     (campus!==null && !text(campus,64)) || (kind!==null && !Object.hasOwn(awardKinds,kind)) ||
-    (team!==null && !uuid(team)) || (view==='fixtures' && !team) ||
+    (team!==null && !isUuid(team)) || (view==='fixtures' && !team) ||
     (['students','teams','fixtures'].includes(view) && !campus) ||
     query===undefined || !Number.isInteger(page) || page<0 || page>10000)
     return academicReply({error:'Choose a valid sports awards view.'},400);
@@ -70,10 +67,10 @@ function awardValues(action:Action,body:Record<string,unknown>) {
   const {recipientKind,fixtureId}=body;
   const campusId=text(body.campusId,64),recipientId=text(body.recipientId,64);
   if (!campusId || !recipientId || (recipientKind!=='student' && recipientKind!=='team') ||
-    (recipientKind==='team' && !uuid(recipientId)))
+    (recipientKind==='team' && !isUuid(recipientId)))
     throw new Error('Choose a campus and a valid student or team.');
   const fixture=fixtureId==='' || fixtureId===undefined || fixtureId===null?null:fixtureId;
-  if (fixture!==null && (recipientKind!=='team' || !uuid(fixture)))
+  if (fixture!==null && (recipientKind!=='team' || !isUuid(fixture)))
     throw new Error('Choose a completed fixture for the selected team.');
   return {...details,campusId,recipientKind,recipientId,fixtureId:fixture};
 }
@@ -82,7 +79,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,awardId,action}=body??{};
-  if (!uuid(workspaceId) || !uuid(awardId) || (action!=='create' && action!=='edit' && action!=='void'))
+  if (!isUuid(workspaceId) || !isUuid(awardId) || (action!=='create' && action!=='edit' && action!=='void'))
     return academicReply({error:'Choose a valid sports award action.'},400);
   try {
     const scope=await academicScope(workspaceId,'sports');

@@ -5,9 +5,8 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply} from '@/server/tenancy/academic-scope';
 import {adminSupabase} from '@/server/supabase/admin';
 import {serverSupabase} from '@/server/supabase/server';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid=(v:unknown):v is string=>typeof v==='string'&&workspaceIdPattern.test(v);
 type ResponseInput={camp:string;campRevision:number;responseRevision:number;decision:ConsentDecision};
 
 async function guardianConsent(link:string,response?:ResponseInput) {
@@ -29,13 +28,13 @@ async function guardianConsent(link:string,response?:ResponseInput) {
 
 export async function GET(request:NextRequest) {
   const link=request.nextUrl.searchParams.get('link');
-  return uuid(link)?guardianConsent(link):academicReply({error:'Choose a valid child account.'},400);
+  return isUuid(link)?guardianConsent(link):academicReply({error:'Choose a valid child account.'},400);
 }
 
 export async function POST(request:NextRequest) {
   if(!isSameOrigin(request))return academicReply({error:'Invalid request origin.'},403);
   const {link,camp,campRevision,responseRevision,decision}=await request.json().catch(()=>null)??{};
-  if(!uuid(link)||!uuid(camp)||!Number.isInteger(campRevision)||campRevision<1||campRevision>2147483647||
+  if(!isUuid(link)||!isUuid(camp)||!Number.isInteger(campRevision)||campRevision<1||campRevision>2147483647||
     !Number.isInteger(responseRevision)||responseRevision<0||responseRevision>=2147483647||
     (decision!=='approved'&&decision!=='declined'))return academicReply({error:'Choose a valid camp and response.'},400);
   return guardianConsent(link,{camp,campRevision,responseRevision,decision});

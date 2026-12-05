@@ -5,11 +5,10 @@ import {academicTimezone} from '@/features/academics/lib/academic-timetable';
 import {gatePassNumber,visitorHostLimit,visitorNameLimit,visitorReasonLimit,visitTimestamp} from '@/features/front-office/lib/office-visitors';
 import {escapeDocumentText as escapeHtml,privatePrintDocument} from '@/server/documents/print-document';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 
-const isId=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const isCampus=(value:unknown):value is string=>typeof value==='string'&&value.length>0&&value.length<=64&&
   !/[\u0000-\u001f\u007f]/.test(value);
 const line=(value:unknown)=>typeof value==='string'?value.trim():'';
@@ -51,7 +50,7 @@ export async function readOfficeVisitors(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),campus=params.get('campus'),pass=params.get('pass');
   const view=params.get('view')??'active',page=Number(params.get('page')??'0');
-  if(!isId(workspaceId)||(campus!==null&&!isCampus(campus))||(pass!==null&&!isId(pass))||
+  if(!isUuid(workspaceId)||(campus!==null&&!isCampus(campus))||(pass!==null&&!isUuid(pass))||
     (view!=='active'&&view!=='history')||!Number.isInteger(page)||page<0||page>10000)
     return academicReply({error:'Choose a valid campus, visit, or page.'},400);
   try {
@@ -75,7 +74,7 @@ export async function readOfficeVisitors(request:NextRequest) {
 export async function changeOfficeVisitors(request:NextRequest) {
   if(!isSameOrigin(request))return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,campus,id,action,name,host,reason}=(await request.json().catch(()=>null))??{};
-  if(!isId(workspaceId)||!isId(id)||!isCampus(campus)||(action!=='check_in'&&action!=='check_out'))
+  if(!isUuid(workspaceId)||!isUuid(id)||!isCampus(campus)||(action!=='check_in'&&action!=='check_out'))
     return academicReply({error:'Choose a valid campus and visit.'},400);
   const visitor=line(name),contact=line(host),purpose=line(reason);
   if(action==='check_in'&&(!validText(visitor,visitorNameLimit,/[\u0000-\u001f\u007f]/)||

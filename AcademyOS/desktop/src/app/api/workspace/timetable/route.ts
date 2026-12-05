@@ -3,7 +3,7 @@ import { academicToday, validatePeriod, type PeriodDetails } from '@/features/ac
 import { isSameOrigin } from '@/server/http/request-origin';
 import { validTaskDate } from '@/features/staff-shell/lib/staff-tasks';
 import { academicDatabaseError, academicReply, academicScope, readPeriods } from '@/server/tenancy/academic-scope';
-import { workspaceIdPattern } from '@/features/people/lib/workspace-roles';
+import { workspaceIdPattern, isUuid } from '@/shared/lib/ids';
 
 export async function GET(request: NextRequest) {
   const workspaceId = request.nextUrl.searchParams.get('workspaceId') ?? '';
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   if (typeof body?.workspaceId !== 'string' || !workspaceIdPattern.test(body.workspaceId) ||
     (body.operation !== 'save' && body.operation !== 'delete') ||
-    (body.periodId !== null && (typeof body.periodId !== 'string' || !workspaceIdPattern.test(body.periodId))) ||
+    (body.periodId !== null && (!isUuid(body.periodId))) ||
     (body.periodId === null ? body.revision !== 0 || body.operation !== 'save' :
       !Number.isSafeInteger(body.revision) || body.revision < 1))
     return academicReply({error:'Choose a valid school timetable period.'},400);

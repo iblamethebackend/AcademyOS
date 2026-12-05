@@ -5,9 +5,8 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid = (value:unknown): value is string => typeof value==='string' && workspaceIdPattern.test(value);
 
 function cleanText(value:unknown,max:number) {
   if (typeof value!=='string') return undefined;
@@ -29,7 +28,7 @@ export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),campus=params.get('campus');
   const filter=params.get('filter')??'active',page=Number(params.get('page')??0);
-  if (!uuid(workspaceId) || campus!==null && !cleanText(campus,64) ||
+  if (!isUuid(workspaceId) || campus!==null && !cleanText(campus,64) ||
     filter!=='summary' && !Object.hasOwn(licenceFilters,filter) || !Number.isInteger(page) || page<0 || page>10000)
     return academicReply({error:'Choose a valid licence view.'},400);
 
@@ -52,7 +51,7 @@ export async function POST(request:NextRequest) {
   const software=cleanText(body?.software,120);
   const rawVendor=body?.vendor;
   const vendor=rawVendor==null || typeof rawVendor==='string' && !rawVendor.trim()?null:cleanText(rawVendor,120);
-  if (!uuid(workspaceId) || !uuid(id) || !software || vendor===undefined ||
+  if (!isUuid(workspaceId) || !isUuid(id) || !software || vendor===undefined ||
     revision===undefined && (!campus || archived===true) ||
     revision!==undefined && (!Number.isInteger(revision) || revision<1 || revision>=2147483647) ||
     archived!==undefined && typeof archived!=='boolean' ||

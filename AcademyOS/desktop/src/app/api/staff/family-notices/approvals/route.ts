@@ -4,7 +4,7 @@ import {familyNoticeApprovalRoles,type FamilyNoticeApprovalView} from '@/feature
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {approvalError} from '@/features/communications/server/approvals';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 function validView(view:unknown):view is FamilyNoticeApprovalView {
   return typeof view==='string' && Object.hasOwn(familyNoticeApprovalRoles,view);
@@ -34,8 +34,8 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const values=await request.json().catch(()=>null);
   const {workspaceId,view,id,action}=values??{};
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) ||
-      typeof id!=='string' || !workspaceIdPattern.test(id) || !validView(view) ||
+  if (!isUuid(workspaceId) ||
+      !isUuid(id) || !validView(view) ||
       (action!=='submit'&&action!=='approve'&&action!=='decline'))
     return academicReply({error:'Choose a valid announcement approval action.'},400);
 

@@ -6,7 +6,7 @@ import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {feeError} from '@/features/finance/server/fee-response';
 import {addTestCheckoutStatus,razorpayTestSettings} from '@/features/finance/server/razorpay-test';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 export async function GET(request:NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -46,7 +46,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body = await request.json().catch(()=>null);
   const {workspaceId,id,action,details} = body ?? {};
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) || typeof id!=='string' || !workspaceIdPattern.test(id) ||
+  if (!isUuid(workspaceId) || !isUuid(id) ||
       !['charge','receipt','reverse'].includes(action) || !details)
     return academicReply({error:'Choose a valid fee action.'},400);
   let values:Record<string,unknown>;
@@ -59,7 +59,7 @@ export async function POST(request:NextRequest) {
     values = {title,studentId,amount,dueOn:details.dueOn};
   } else {
     const chargeId = details.chargeId;
-    if (typeof chargeId!=='string' || !workspaceIdPattern.test(chargeId)) return academicReply({error:'Choose a fee charge.'},400);
+    if (!isUuid(chargeId)) return academicReply({error:'Choose a fee charge.'},400);
     if (action==='receipt') {
       const {method} = details;
       const reference = text(details.reference,method==='cash'?0:3,100);

@@ -4,9 +4,8 @@ import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {uniformBookStoreOrderError} from '@/features/store/server/uniform-book-store-orders';
 import {isUniformBookStoreCampusId} from '@/features/store/lib/uniform-book-store';
 import {parseUniformBookStoreOrderLines} from '@/features/store/lib/uniform-book-store-order-input';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const isUuid=(value:unknown):value is string=>typeof value==='string' && workspaceIdPattern.test(value);
 
 export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);

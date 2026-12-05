@@ -6,7 +6,7 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
 import {sportsEquipmentCategories} from '@/features/sports/lib/sports-pe';
 
@@ -31,9 +31,6 @@ function includes(options:readonly string[],value:unknown) {
   return typeof value==='string' && options.includes(value);
 }
 
-function uuid(value:unknown):value is string {
-  return typeof value==='string' && workspaceIdPattern.test(value);
-}
 
 export async function readDepartmentAssets(request:NextRequest,department:EquipmentDepartment) {
   const settings=equipmentSettings[department];
@@ -44,7 +41,7 @@ export async function readDepartmentAssets(request:NextRequest,department:Equipm
   const query=cleanArtsText(params.get('q') ?? '',100,0);
   const campus=params.get('campus');
   const kind=params.get('kind');
-  if (!uuid(workspaceId) || (!Object.hasOwn(assetViews,view) && view!=='borrowers') || query===undefined ||
+  if (!isUuid(workspaceId) || (!Object.hasOwn(assetViews,view) && view!=='borrowers') || query===undefined ||
       !Number.isInteger(page) || page<0 || page>10000 || (campus!==null && !cleanArtsText(campus,64)) ||
       (view==='borrowers' && (!campus || !includes(borrowerKinds,kind))))
     return academicReply({error:'Choose a valid campus and asset view.'},400);
@@ -79,14 +76,14 @@ function assetValues(action:AssetAction,body:Record<string,unknown>,today:string
   if (action==='checkout') {
     const {assetId,borrowerKind,dueOn}=body;
     const borrowerId=cleanArtsText(body.borrowerId,64);
-    if (!uuid(assetId) || !includes(borrowerKinds,borrowerKind) || !borrowerId || !validTaskDate(dueOn) || dueOn<today)
+    if (!isUuid(assetId) || !includes(borrowerKinds,borrowerKind) || !borrowerId || !validTaskDate(dueOn) || dueOn<today)
       throw new Error('Choose a borrower and enter a due date on or after today.');
     return {assetId,borrowerKind,borrowerId,dueOn};
   }
   const note=cleanArtsText(body.note ?? '',240,0);
   if (!validCondition || note===undefined || ((condition==='needs_repair' || action==='condition') && !note))
     throw new Error('Choose the asset’s condition and add a note for a repair or condition change.');
-  if (action==='condition' && (!uuid(body.assetId) || !validRevision)) throw new Error('Reload the asset register.');
+  if (action==='condition' && (!isUuid(body.assetId) || !validRevision)) throw new Error('Reload the asset register.');
   return {condition,note,assetId:action==='condition'?body.assetId:undefined,revision};
 }
 
@@ -95,7 +92,7 @@ export async function writeDepartmentAsset(request:NextRequest,department:Equipm
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,id,action}=body ?? {};
-  if (!uuid(workspaceId) || !uuid(id) || !includes(assetActions,action))
+  if (!isUuid(workspaceId) || !isUuid(id) || !includes(assetActions,action))
     return academicReply({error:'Choose a valid asset action.'},400);
   try {
     const scope=await academicScope(workspaceId,settings.scope);

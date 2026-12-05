@@ -1,4 +1,6 @@
-export const invitationIdValid=(value:unknown):value is string=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
+import {isUuid} from '@/shared/lib/ids';
+
+export const invitationIdValid=isUuid;
 export const invitationPasswordValid=(value:unknown):value is string=>typeof value==='string'&&value.length>=8&&value.length<=128&&/[a-z]/i.test(value)&&/[0-9]/.test(value);
 export class InvitationConfigurationError extends Error {
  constructor(public readonly code:string,message:string){super(message);this.name='InvitationConfigurationError'}

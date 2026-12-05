@@ -6,7 +6,7 @@ import {academicReply} from '@/server/tenancy/academic-scope';
 import {adminSupabase} from '@/server/supabase/admin';
 import {familyStorageMissing,readFamilyLinks} from '@/server/tenancy/family-access';
 import {serverSupabase} from '@/server/supabase/server';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 const unavailable = () => academicReply({error:'This student access request is unavailable.'},404);
 
@@ -48,8 +48,7 @@ export async function GET(request:NextRequest) {
 export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {link,invite,consent} = (await request.json().catch(()=>null)) ?? {};
-  if (typeof link!=='string' || !workspaceIdPattern.test(link) || typeof invite!=='string' ||
-      !workspaceIdPattern.test(invite) || consent!==true)
+  if (!isUuid(link) || !isUuid(invite) || consent!==true)
     return academicReply({error:'Confirm consent for this student email.'},400);
   return consentRequest(link,invite);
 }

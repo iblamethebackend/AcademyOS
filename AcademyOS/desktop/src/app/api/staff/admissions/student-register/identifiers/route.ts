@@ -3,7 +3,7 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {examSessionLimit,isStudentIdentifierKind,validIdentifierText,validStudentIdentifier} from '@/features/people/lib/student-identifiers';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 function failure(error:unknown) {
   const {code,message} = (error ?? {}) as {code?:string;message?:string};
@@ -35,11 +35,11 @@ export async function GET(request:NextRequest) {
 export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,studentId,kind,session,value,expected} = (await request.json().catch(()=>null)) ?? {};
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) || !validIdentifierText(studentId,64))
+  if (!isUuid(workspaceId) || !validIdentifierText(studentId,64))
     return academicReply({error:'Choose a valid student record.'},400);
   if (!isStudentIdentifierKind(kind) || typeof session!=='string' ||
       (kind==='board_roll' ? !validIdentifierText(session.trim(),examSessionLimit) : session!=='') ||
-      (expected!==null && (typeof expected!=='string' || !workspaceIdPattern.test(expected))) ||
+      (expected!==null && (!isUuid(expected))) ||
       (value===null ? expected===null : typeof value!=='string' || !validStudentIdentifier(kind,value.trim()))) {
     return academicReply({error:'Check the identifier and exam session.'},400);
   }

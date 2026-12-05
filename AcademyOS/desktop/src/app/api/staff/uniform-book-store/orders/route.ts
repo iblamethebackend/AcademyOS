@@ -5,11 +5,10 @@ import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {uniformBookStoreOrderError} from '@/features/store/server/uniform-book-store-orders';
 import {cleanUniformBookStoreLabel,isUniformBookStoreCampusId} from '@/features/store/lib/uniform-book-store';
 import {maxStoreOrderReference} from '@/features/store/lib/uniform-book-store-orders';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
 import {parseUniformBookStoreOrderLines} from '@/features/store/lib/uniform-book-store-order-input';
 
-const isUuid=(value:unknown):value is string=>typeof value==='string' && workspaceIdPattern.test(value);
 
 
 export async function GET(request:NextRequest) {

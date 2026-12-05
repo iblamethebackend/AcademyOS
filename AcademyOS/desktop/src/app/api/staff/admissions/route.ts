@@ -12,7 +12,7 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {admissionSiblingFlags} from '@/features/admissions/server/admission-sibling-priority';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 const pageSize = 20;
 const appointmentFields = 'id,kind,starts_at,location';
@@ -132,7 +132,7 @@ export async function POST(request:NextRequest) {
   const body = await request.json().catch(()=>null);
   const {workspaceId,id,revision,action} = body ?? {};
   const appointment = action==='schedule_appointment' || action==='record_appointment_outcome';
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) || typeof id!=='string' || !workspaceIdPattern.test(id) ||
+  if (!isUuid(workspaceId) || !isUuid(id) ||
       (!appointment && !['create','advance','documents','first_response','follow_up','withdraw'].includes(action)) ||
       !Number.isInteger(revision) || revision>2147483646 ||
       (action==='create' ? revision!==0 : revision<1)) return academicReply({error:'Choose a valid admissions action.'},400);
@@ -147,7 +147,7 @@ export async function POST(request:NextRequest) {
     if (appointment) {
       const {appointmentId,kind,startsAt} = form;
       const scheduling = action==='schedule_appointment';
-      if (appointmentId!==undefined && (typeof appointmentId!=='string' || !workspaceIdPattern.test(appointmentId)))
+      if (appointmentId!==undefined && (!isUuid(appointmentId)))
         return academicReply({error:'Choose a valid appointment.'},400);
       if (!appointmentId && (typeof kind!=='string' || !Object.hasOwn(admissionAppointmentKinds,kind)))
         return academicReply({error:'Choose an interview or entrance test.'},400);

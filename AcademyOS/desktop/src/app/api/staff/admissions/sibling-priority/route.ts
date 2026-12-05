@@ -2,7 +2,7 @@ import type {NextRequest} from 'next/server';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 function failure(error:unknown) {
   const {code,message} = (error ?? {}) as {code?:string;message?:string};
@@ -35,8 +35,8 @@ export async function GET(request:NextRequest) {
 export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,admissionId,revision,action,studentId,relationshipConfirmed} = (await request.json().catch(()=>null)) ?? {};
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) ||
-      typeof admissionId!=='string' || !workspaceIdPattern.test(admissionId) ||
+  if (!isUuid(workspaceId) ||
+      !isUuid(admissionId) ||
       !Number.isInteger(revision) || revision<1 || revision>2147483646 ||
       (action!=='confirm' && action!=='clear')) {
     return academicReply({error:'Choose a valid sibling confirmation.'},400);

@@ -5,7 +5,7 @@ import { familyEmail } from '@/features/family-portal/lib/family-portals';
 import { earliestLeaveDate, latestLeaveDate, leaveTextLimit } from '@/features/academics/lib/student-leave';
 import { validTaskDate } from '@/features/staff-shell/lib/staff-tasks';
 import { isSameOrigin } from '@/server/http/request-origin';
-import { workspaceIdPattern } from '@/features/people/lib/workspace-roles';
+import { isUuid } from '@/shared/lib/ids';
 import { academicReply, academicScope } from '@/server/tenancy/academic-scope';
 import { adminSupabase } from '@/server/supabase/admin';
 import { familyStorageMissing, readFamilyLinks } from '@/server/tenancy/family-access';
@@ -13,9 +13,6 @@ import { serverSupabase } from '@/server/supabase/server';
 
 type Audience = 'teacher' | 'guardian';
 
-function isId(value: unknown): value is string {
-  return typeof value === 'string' && workspaceIdPattern.test(value);
-}
 
 function isClass(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0 && value.length <= 64 &&
@@ -54,7 +51,7 @@ export async function readStudentLeave(request: NextRequest, audience: Audience)
   const classId = searchParams.get('classId');
   const review = searchParams.get('review') ?? 'pending';
   const page = searchParams.get('page') ?? '0';
-  if (!isId(identity) || (audience === 'teacher' && !isClass(classId)) ||
+  if (!isUuid(identity) || (audience === 'teacher' && !isClass(classId)) ||
       (review !== 'pending' && review !== 'reviewed') || !/^\d{1,5}$/.test(page) || Number(page) > 10000) {
     return academicReply({ error: 'Choose a valid leave requests page.' }, 400);
   }
@@ -84,7 +81,7 @@ export async function submitStudentLeave(request: NextRequest) {
   if (!isSameOrigin(request)) return academicReply({ error: 'Invalid request origin.' }, 403);
   const { link, id, startsOn, endsOn, reason } = (await request.json().catch(() => null)) ?? {};
   const body = typeof reason === 'string' ? reason.trim() : '';
-  if (!isId(link) || !isId(id) || !validTaskDate(startsOn) || !validTaskDate(endsOn) ||
+  if (!isUuid(link) || !isUuid(id) || !validTaskDate(startsOn) || !validTaskDate(endsOn) ||
       startsOn < earliestLeaveDate || endsOn > latestLeaveDate || endsOn < startsOn ||
       !body || body.length > leaveTextLimit || body.includes('\0')) {
     return academicReply({ error: 'Enter a valid date range and leave reason.' }, 400);
@@ -105,7 +102,7 @@ export async function reviewStudentLeave(request: NextRequest) {
   if (!isSameOrigin(request)) return academicReply({ error: 'Invalid request origin.' }, 403);
   const { workspaceId, classId, id, decision, note } = (await request.json().catch(() => null)) ?? {};
   const body = typeof note === 'string' ? note.trim() : '';
-  if (!isId(workspaceId) || !isClass(classId) || !isId(id) ||
+  if (!isUuid(workspaceId) || !isClass(classId) || !isUuid(id) ||
       (decision !== 'approved' && decision !== 'declined') ||
       (note != null && typeof note !== 'string') || body.length > leaveTextLimit || body.includes('\0')) {
     return academicReply({ error: 'Choose a valid leave request and decision.' }, 400);

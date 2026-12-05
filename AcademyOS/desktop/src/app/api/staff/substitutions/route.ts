@@ -5,7 +5,7 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicDatabaseError,academicReply,academicScope,readPeriods} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 export async function GET(request:NextRequest){
   const workspaceId = request.nextUrl.searchParams.get('workspaceId')??'';
@@ -37,7 +37,7 @@ export async function POST(request:NextRequest){
   if(!isSameOrigin(request))return academicReply({error:'Invalid request origin.'},403);
   const body = await request.json().catch(()=>null);
   if(typeof body?.workspaceId!=='string'||!workspaceIdPattern.test(body.workspaceId)||
-    typeof body.periodId!=='string'||!workspaceIdPattern.test(body.periodId)||
+    !isUuid(body.periodId)||
     !Number.isSafeInteger(body.revision)||body.revision<1||
     (body.teacherId!==null&&(typeof body.teacherId!=='string'||!body.teacherId||body.teacherId.length>64)))
     return academicReply({error:'Choose a scheduled period and cover teacher.'},400);

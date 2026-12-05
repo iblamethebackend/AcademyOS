@@ -4,7 +4,7 @@ import {payrollCsvFilename,payrollIdentifier,payrollMonthValid} from '@/features
 import {formatPayrollCsv,type PayrollExport} from '@/features/hr/server/hr-payroll-export';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern} from '@/shared/lib/ids';
 
 function exportError(error:unknown) {
   const {code,message}=(error??{}) as {code?:string;message?:string};

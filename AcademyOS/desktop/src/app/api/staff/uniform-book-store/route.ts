@@ -4,9 +4,8 @@ import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {cleanUniformBookStoreLabel,isUniformBookStoreCampusId,maxStoreItemName,maxStoreSizeLabel,maxStoreSizes,maxStoreStock,
   type UniformBookStoreCategory,type UniformBookStoreSize} from '@/features/store/lib/uniform-book-store';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const isUuid=(value:unknown):value is string=>typeof value==='string' && workspaceIdPattern.test(value);
 
 const isStockCount=(value:unknown):value is number=>
   typeof value==='number' && Number.isInteger(value) && value>=0 && value<=maxStoreStock;

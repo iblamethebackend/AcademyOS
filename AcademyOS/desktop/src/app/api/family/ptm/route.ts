@@ -7,9 +7,8 @@ import {adminSupabase} from '@/server/supabase/admin';
 import {readFamilyLinks} from '@/server/tenancy/family-access';
 import {ptmError} from '@/features/communications/server/parent-teacher-meetings';
 import {serverSupabase} from '@/server/supabase/server';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const isId=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 
 async function parentScope(link:string) {
   const {data:{user},error}=await (await serverSupabase()).auth.getUser();
@@ -25,7 +24,7 @@ async function parentScope(link:string) {
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const link=params.get('link'),page=params.get('page')??'0';
-  if (!isId(link)||!/^\d{1,5}$/.test(page)||Number(page)>10000)
+  if (!isUuid(link)||!/^\d{1,5}$/.test(page)||Number(page)>10000)
     return academicReply({error:'Choose a valid child and meeting page.'},400);
   try {
     const scope=await parentScope(link);
@@ -39,7 +38,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const payload=await request.json().catch(()=>null);
   const {link,id,action,expectedRevision}=payload??{};
-  if (!isId(link)||!isId(id)||(action!=='book'&&action!=='cancel')||
+  if (!isUuid(link)||!isUuid(id)||(action!=='book'&&action!=='cancel')||
       !Number.isInteger(expectedRevision)||expectedRevision<1||expectedRevision>2147483646)
     return academicReply({error:'Choose a valid meeting slot and action.'},400);
   try {

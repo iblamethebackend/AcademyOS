@@ -5,9 +5,8 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const staffRoles={medical:medicalRole,principal:'Principal',director:'Director'} as const;
 
 function medicalError(error:unknown,summary=false) {
@@ -31,7 +30,7 @@ export async function GET(request:NextRequest) {
   const workspaceId=params.get('workspaceId'),campus=params.get('campus'),on=params.get('on');
   const query=params.get('q')??'',page=medicalPage(params.get('page'));
   const audience=params.get('audience')??'medical',view=params.get('view')??'log';
-  if (!uuid(workspaceId)||page===null||query.length>100||(campus!==null&&!medicalRecordKey(campus))
+  if (!isUuid(workspaceId)||page===null||query.length>100||(campus!==null&&!medicalRecordKey(campus))
     ||(on!==null&&(!validTaskDate(on)||on.startsWith('0000')||view!=='log'))
     ||!(audience==='medical'?['log','callbacks','students','context'].includes(view)
       :(audience==='director'||audience==='principal')&&view==='summary'))
@@ -51,7 +50,7 @@ export async function GET(request:NextRequest) {
 export async function POST(request:NextRequest) {
   if(!isSameOrigin(request))return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,id,action,campusId,studentId,reason,careGiven,sentHome,callback}=await request.json().catch(()=>null)??{};
-  if(!uuid(workspaceId)||!uuid(id)||(action!=='record'&&action!=='complete_callback'))
+  if(!isUuid(workspaceId)||!isUuid(id)||(action!=='record'&&action!=='complete_callback'))
     return academicReply({error:'Choose a valid visit action.'},400);
   const visitReason=note(reason,1000),visitCare=note(careGiven,1600);
   if(action==='record'&&(!medicalRecordKey(campusId)||!medicalRecordKey(studentId)||!visitReason||!visitCare

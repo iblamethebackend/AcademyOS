@@ -5,14 +5,13 @@ import {familyEmail} from '@/features/family-portal/lib/family-portals';
 import {permissionSlipLimit} from '@/features/academics/lib/permission-slips';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {adminSupabase} from '@/server/supabase/admin';
 import {readFamilyLinks} from '@/server/tenancy/family-access';
 import {schoolCalendarError} from './school-calendar';
 import {serverSupabase} from '@/server/supabase/server';
 
-const isId=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const revision=(value:unknown,min:number)=>typeof value==='number'&&Number.isInteger(value)&&value>=min&&value<=2147483646;
 const validPage=(page:number)=>Number.isInteger(page)&&page>=0&&page<=10000;
 const invalid=(error:string)=>academicReply({error},400);
@@ -32,7 +31,7 @@ export async function readPermissionRegister(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'), event=params.get('event');
   const status=params.get('status')??'pending', page=Number(params.get('page')??'0');
-  if (!isId(workspaceId)||!isId(event)||!validPage(page)||!['all','pending','approved','declined'].includes(status))
+  if (!isUuid(workspaceId)||!isUuid(event)||!validPage(page)||!['all','pending','approved','declined'].includes(status))
     return invalid('Choose a valid event and response filter.');
   try {
     const scope=await academicScope(workspaceId,'director');
@@ -51,7 +50,7 @@ export async function savePermissionSlip(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,event,eventRevision,expected,classIds,instructions,dueOn}=(await request.json().catch(()=>null))??{};
   const text=typeof instructions==='string'?instructions.trim():'';
-  if (!isId(workspaceId)||!isId(event)||!revision(eventRevision,1)||!revision(expected,0)||
+  if (!isUuid(workspaceId)||!isUuid(event)||!revision(eventRevision,1)||!revision(expected,0)||
       !Array.isArray(classIds)||classIds.length<1||classIds.length>200||
       classIds.some(id=>typeof id!=='string'||!id||id.length>64||/[\u0000-\u001f\u007f]/.test(id))||
       new Set(classIds).size!==classIds.length||!validTaskDate(dueOn)||dueOn<'1900-01-01'||dueOn>'2100-12-31'||
@@ -74,7 +73,7 @@ export async function savePermissionSlip(request:NextRequest) {
 export async function readFamilyPermissionSlips(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const link=params.get('link'),page=Number(params.get('page')??'0');
-  if (!isId(link)||!validPage(page)) return invalid('Choose a valid child and permission slips page.');
+  if (!isUuid(link)||!validPage(page)) return invalid('Choose a valid child and permission slips page.');
   try {
     const scope=await guardianScope(link);
     if (scope.failure) return scope.failure;
@@ -88,7 +87,7 @@ export async function readFamilyPermissionSlips(request:NextRequest) {
 export async function respondToPermissionSlip(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {link,event,eventRevision,slipRevision,responseRevision,decision}=(await request.json().catch(()=>null))??{};
-  if (!isId(link)||!isId(event)||!revision(eventRevision,1)||!revision(slipRevision,1)||
+  if (!isUuid(link)||!isUuid(event)||!revision(eventRevision,1)||!revision(slipRevision,1)||
       !revision(responseRevision,0)||(decision!=='approved'&&decision!=='declined'))
     return invalid('Choose a valid permission slip and response.');
   try {

@@ -5,9 +5,8 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid=(value:unknown):value is string=>typeof value==='string' && workspaceIdPattern.test(value);
 const schoolDate=(value:unknown):value is string=>validTaskDate(value) && !value.startsWith('0000-');
 
 function textValue(value:unknown,max:number,multiline=false) {
@@ -37,7 +36,7 @@ export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),campus=params.get('campus'),id=params.get('id');
   const view=params.get('view')??'all',page=Number(params.get('page')??0);
-  if (!uuid(workspaceId) || (campus!==null && !textValue(campus,64)) || (id!==null && !uuid(id))
+  if (!isUuid(workspaceId) || (campus!==null && !textValue(campus,64)) || (id!==null && !isUuid(id))
     || !Object.hasOwn(hostelIncidentViews,view) || !Number.isInteger(page) || page<0 || page>10000)
     return academicReply({error:'Choose a valid hostel incident view.'},400);
 
@@ -56,8 +55,8 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,id,incidentId,action}=body??{};
-  if (!uuid(workspaceId) || !uuid(id) || !['report','add_followup','complete_followup'].includes(action)
-    || (action!=='report' && !uuid(incidentId)))
+  if (!isUuid(workspaceId) || !isUuid(id) || !['report','add_followup','complete_followup'].includes(action)
+    || (action!=='report' && !isUuid(incidentId)))
     return academicReply({error:'Choose a valid hostel incident action.'},400);
 
   let values:Record<string,string|string[]>;
@@ -66,7 +65,7 @@ export async function POST(request:NextRequest) {
     const campusId=textValue(body.campusId,64),title=textValue(body.title,120),details=textValue(body.details,2000,true);
     if (!campusId || !title || !details || !validSchoolTime(occurredAt) || !Array.isArray(assignmentIds)
       || !assignmentIds.length || assignmentIds.length>maxHostelIncidentBoarders
-      || !assignmentIds.every(uuid) || new Set(assignmentIds).size!==assignmentIds.length)
+      || !assignmentIds.every(isUuid) || new Set(assignmentIds).size!==assignmentIds.length)
       return academicReply({error:'Choose the boarders and enter the incident time, title and details.'},400);
     values={campusId,title,details,occurredAt,assignmentIds};
   } else if (action==='add_followup') {

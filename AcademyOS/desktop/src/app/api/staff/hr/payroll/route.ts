@@ -4,9 +4,8 @@ import {payrollIdentifier,payrollMaxPaise,payrollMonthValid,payoutFilterValid} f
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const amount=(value:unknown):value is number=>typeof value==='number'&&Number.isInteger(value)&&value>=0&&value<=payrollMaxPaise;
 
 function payrollError(error:unknown) {
@@ -27,7 +26,7 @@ export async function GET(request:NextRequest) {
   const query=(params.get('q')??'').trim();
   const page=Number(params.get('page')??0);
   const payoutStatus=params.get('payout')??'all';
-  if(!uuid(workspaceId)||(campus!==null&&!payrollIdentifier(campus))||(month!==null&&!payrollMonthValid(month))
+  if(!isUuid(workspaceId)||(campus!==null&&!payrollIdentifier(campus))||(month!==null&&!payrollMonthValid(month))
      ||!payoutFilterValid(payoutStatus)||query.length>100||query.includes('\u0000')||!Number.isInteger(page)||page<0||page>10000)
     return academicReply({error:'Choose a valid payroll view.'},400);
 
@@ -46,7 +45,7 @@ export async function POST(request:NextRequest) {
   if(!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,campus,month,action,staff,revision,grossPaise,extrasPaise,deductionsPaise}
     =await request.json().catch(()=>null)??{};
-  if(!uuid(workspaceId)||!payrollIdentifier(campus)||!payrollMonthValid(month)
+  if(!isUuid(workspaceId)||!payrollIdentifier(campus)||!payrollMonthValid(month)
      ||(action!=='create'&&action!=='save'&&action!=='clear')
      ||(action!=='create'&&(!payrollIdentifier(staff)||!Number.isInteger(revision)||revision<0||revision>=2147483647))
      ||(action==='clear'&&revision===0)

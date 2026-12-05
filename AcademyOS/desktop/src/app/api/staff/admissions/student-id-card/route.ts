@@ -4,7 +4,7 @@ import {certificateSerial} from '@/features/front-office/lib/certificates';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {certificateError} from '@/features/front-office/server/certificates';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 type CardResult = {available:false} | (
   Omit<Extract<AdmissionIdCard,{available:true}>,'card'|'canOpenRegister'> & {
@@ -55,9 +55,9 @@ export function GET(request:NextRequest) {
 export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,admissionId,id,note} = (await request.json().catch(()=>null)) ?? {};
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) ||
-      typeof admissionId!=='string' || !workspaceIdPattern.test(admissionId) ||
-      typeof id!=='string' || !workspaceIdPattern.test(id) ||
+  if (!isUuid(workspaceId) ||
+      !isUuid(admissionId) ||
+      !isUuid(id) ||
       typeof note!=='string' || note.includes('\0') || note.trim().length>300)
     return academicReply({error:'Choose an enrolled application and enter a note of up to 300 characters.'},400);
   return admissionCard(workspaceId,admissionId,{id,note:note.trim()});

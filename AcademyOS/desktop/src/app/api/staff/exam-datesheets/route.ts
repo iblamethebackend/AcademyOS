@@ -4,9 +4,8 @@ import {parseExam,validExamTarget} from '@/features/exams/lib/exam-datesheets';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const isId=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 
 function failure(error:unknown) {
   const {code,message}=(error??{}) as {code?:string;message?:string};
@@ -22,7 +21,7 @@ export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),period=params.get('period')??'upcoming';
   const campus=params.get('campus'),page=params.get('page')??'0';
-  if (!isId(workspaceId)||(period!=='upcoming'&&period!=='all')||(campus!==null&&!validExamTarget(campus))||
+  if (!isUuid(workspaceId)||(period!=='upcoming'&&period!=='all')||(campus!==null&&!validExamTarget(campus))||
       !/^\d{1,5}$/.test(page)||Number(page)>10000)
     return academicReply({error:'Choose a valid datesheet view.'},400);
   try {
@@ -42,7 +41,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const payload=await request.json().catch(()=>null);
   const {workspaceId,id,action,expectedRevision}=payload??{};
-  if (!isId(workspaceId)||!isId(id)||(action!=='save'&&action!=='publish'&&action!=='cancel')||
+  if (!isUuid(workspaceId)||!isUuid(id)||(action!=='save'&&action!=='publish'&&action!=='cancel')||
       !Number.isInteger(expectedRevision)||expectedRevision<0||expectedRevision>2147483646||
       (action!=='save'&&expectedRevision===0))
     return academicReply({error:'Choose a valid exam action.'},400);

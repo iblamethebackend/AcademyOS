@@ -5,9 +5,8 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid=(value:unknown):value is string=>typeof value==='string' && workspaceIdPattern.test(value);
 const schoolTime=/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d$/;
 
 function textValue(value:unknown,max:number) {
@@ -34,7 +33,7 @@ export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),campus=params.get('campus');
   const view=params.get('view')??'pending',query=(params.get('q')??'').trim(),page=Number(params.get('page')??0);
-  if (!uuid(workspaceId) || (campus!==null && !textValue(campus,64)) ||
+  if (!isUuid(workspaceId) || (campus!==null && !textValue(campus,64)) ||
     (!Object.hasOwn(hostelLeaveViews,view) && view!=='students') || (query && !textValue(query,100)) ||
     !Number.isInteger(page) || page<0 || page>10000)
     return academicReply({error:'Choose a valid hostel leave view.'},400);
@@ -54,14 +53,14 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,id,action}=body??{};
-  if (!uuid(workspaceId) || !uuid(id) || !['request','approve','decline','depart','return'].includes(action))
+  if (!isUuid(workspaceId) || !isUuid(id) || !['request','approve','decline','depart','return'].includes(action))
     return academicReply({error:'Choose a valid hostel leave action.'},400);
 
   let values:Record<string,string>={};
   if (action==='request') {
     const {assignmentId,startsAt,expectedReturnAt}=body;
     const reason=textValue(body.reason,300);
-    if (!uuid(assignmentId) || !validSchoolTime(startsAt) || !validSchoolTime(expectedReturnAt) ||
+    if (!isUuid(assignmentId) || !validSchoolTime(startsAt) || !validSchoolTime(expectedReturnAt) ||
       startsAt>=expectedReturnAt || !reason)
       return academicReply({error:'Choose a student and enter a reason and return time after departure.'},400);
     values={assignmentId,startsAt,expectedReturnAt,reason};

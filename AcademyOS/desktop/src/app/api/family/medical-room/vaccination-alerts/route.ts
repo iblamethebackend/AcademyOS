@@ -5,9 +5,8 @@ import {academicReply} from '@/server/tenancy/academic-scope';
 import {adminSupabase} from '@/server/supabase/admin';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {serverSupabase} from '@/server/supabase/server';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 
 async function vaccinationAlert(link:string,alert?:string) {
   try {
@@ -33,7 +32,7 @@ async function vaccinationAlert(link:string,alert?:string) {
 
 export async function GET(request:NextRequest) {
   const link=request.nextUrl.searchParams.get('link');
-  if(!uuid(link))return academicReply({error:'Choose a valid child account.'},400);
+  if(!isUuid(link))return academicReply({error:'Choose a valid child account.'},400);
   return vaccinationAlert(link);
 }
 
@@ -41,6 +40,6 @@ export async function POST(request:NextRequest) {
   if(!isSameOrigin(request))return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {link,alert}=body??{};
-  if(!uuid(link)||!uuid(alert))return academicReply({error:'Choose a valid vaccination alert.'},400);
+  if(!isUuid(link)||!isUuid(alert))return academicReply({error:'Choose a valid vaccination alert.'},400);
   return vaccinationAlert(link,alert);
 }

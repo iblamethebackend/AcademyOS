@@ -1,6 +1,6 @@
 import type {NextRequest} from 'next/server';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern} from '@/shared/lib/ids';
 
 export async function GET(request:NextRequest) {
  const workspaceId=request.nextUrl.searchParams.get('workspaceId');

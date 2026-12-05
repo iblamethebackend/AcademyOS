@@ -7,7 +7,7 @@ import {
 } from '@/features/academics/lib/homework';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply, academicScope, type AcademicScope} from '@/server/tenancy/academic-scope';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 const homeworkFields = 'id,class_id,subject,title,instructions,due_date,max_points,status,revision';
 type HomeworkRow = {
@@ -109,8 +109,8 @@ export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body = await request.json().catch(() => null);
   const {workspaceId,id,action,revision} = body ?? {};
-  if (typeof workspaceId !== 'string' || !workspaceIdPattern.test(workspaceId) ||
-      typeof id !== 'string' || !workspaceIdPattern.test(id) ||
+  if (!isUuid(workspaceId) ||
+      !isUuid(id) ||
       !Number.isInteger(revision) || revision < 0 || revision > 2147483646 ||
       !['save','publish','close','review'].includes(action))
     return academicReply({error:'Choose a valid homework record and action.'},400);

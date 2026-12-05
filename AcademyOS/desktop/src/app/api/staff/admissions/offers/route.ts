@@ -5,7 +5,7 @@ import {buildAdmissionOfferPdf} from '@/features/admissions/server/admission-off
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 export const runtime = 'nodejs';
 const pageSize = 20;
@@ -62,8 +62,8 @@ export async function GET(request:NextRequest) {
 export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,id,revision,action,values} = (await request.json().catch(()=>null)) ?? {};
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) ||
-      typeof id!=='string' || !workspaceIdPattern.test(id) || !Number.isInteger(revision) ||
+  if (!isUuid(workspaceId) ||
+      !isUuid(id) || !Number.isInteger(revision) ||
       revision<1 || revision>2147483646 || !admissionOfferActions.includes(action as AdmissionOfferAction))
     return academicReply({error:'Choose a valid offer action.'},400);
   const campusId = typeof values?.campusId==='string' ? values.campusId.trim() : '';

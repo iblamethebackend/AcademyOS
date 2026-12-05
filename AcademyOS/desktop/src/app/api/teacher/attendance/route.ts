@@ -3,7 +3,7 @@ import { academicToday, validateAttendance, type AttendanceEntry, type Attendanc
 import { rosterStudents } from '@/features/school-setup/lib/classes';
 import { isSameOrigin } from '@/server/http/request-origin';
 import { academicDatabaseError, academicReply, academicScope, assignedPeriod, periodView } from '@/server/tenancy/academic-scope';
-import { workspaceIdPattern } from '@/features/people/lib/workspace-roles';
+import { workspaceIdPattern, isUuid } from '@/shared/lib/ids';
 
 export async function GET(request: NextRequest) {
   const workspaceId = request.nextUrl.searchParams.get('workspaceId') ?? '';
@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body = await request.json().catch(() => null);
   if (typeof body?.workspaceId !== 'string' || !workspaceIdPattern.test(body.workspaceId) ||
-    typeof body.periodId !== 'string' || !workspaceIdPattern.test(body.periodId) ||
+    !isUuid(body.periodId) ||
     !Number.isSafeInteger(body.periodRevision) || body.periodRevision < 1 ||
     !Number.isSafeInteger(body.revision) || body.revision < 0 ||
     (body.status !== 'draft' && body.status !== 'finalized'))

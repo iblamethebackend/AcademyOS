@@ -3,8 +3,7 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {alumniCampus,alumniPayload,alumniText} from '@/features/alumni/lib/alumni-outreach';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
+import {isUuid} from '@/shared/lib/ids';
 function failure(error:unknown){
  const {code}=(error??{}) as {code?:string};
  if(code==='42501')return academicReply({error:'An active Alumni & Outreach assignment for this campus is required.'},403);
@@ -16,7 +15,7 @@ function failure(error:unknown){
 export async function GET(request:NextRequest){
  const p=request.nextUrl.searchParams,workspaceId=p.get('workspaceId'),campus=p.get('campus'),view=p.get('view')??'directory',page=p.get('page')??'0';
  const query=alumniText(p.get('query')??'',100);
- if(!uuid(workspaceId)||(campus!==null&&!alumniCampus(campus))||!['directory','events'].includes(view)||query===null||!/^\d{1,6}$/.test(page)||Number(page)>100000)
+ if(!isUuid(workspaceId)||(campus!==null&&!alumniCampus(campus))||!['directory','events'].includes(view)||query===null||!/^\d{1,6}$/.test(page)||Number(page)>100000)
   return academicReply({error:'Choose a valid campus, register and search.'},400);
  try{
   const scope=await academicScope(workspaceId,'alumni');if(scope.failure)return scope.failure;
@@ -28,7 +27,7 @@ export async function POST(request:NextRequest){
  if(!isSameOrigin(request))return academicReply({error:'Invalid request origin.'},403);
  const body=await request.json().catch(()=>null);
  const {workspaceId,campusId,id,revision,view,archive=false}=body??{};
- if(!uuid(workspaceId)||!alumniCampus(campusId)||!uuid(id)||!Number.isInteger(revision)||revision<0||revision>=2147483647||
+ if(!isUuid(workspaceId)||!alumniCampus(campusId)||!isUuid(id)||!Number.isInteger(revision)||revision<0||revision>=2147483647||
   !['directory','events'].includes(view)||typeof archive!=='boolean'||(archive&&(revision===0||view!=='directory')))
   return academicReply({error:'Choose a valid record and campus.'},400);
  const data=archive?{}:alumniPayload(view,body.data);

@@ -3,9 +3,8 @@ import {hostelBedFilters} from '@/features/hostel/lib/hostel';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid=(value:unknown):value is string=>typeof value==='string' && workspaceIdPattern.test(value);
 const clean=(value:string)=>!/[\u0000-\u001f\u007f]/.test(value);
 function textValue(value:unknown,max:number) {
   if (typeof value!=='string') return undefined;
@@ -28,8 +27,8 @@ export async function GET(request:NextRequest) {
   const workspaceId=params.get('workspaceId'),campus=params.get('campus'),roomId=params.get('roomId');
   const view=params.get('view')??'rooms',filter=params.get('filter')??'all';
   const query=(params.get('q')??'').trim(),page=Number(params.get('page')??0);
-  if (!uuid(workspaceId) || !['rooms','beds','students'].includes(view) ||
-    (view==='rooms'?roomId!==null:!uuid(roomId)) || (campus!==null && !textValue(campus,64)) ||
+  if (!isUuid(workspaceId) || !['rooms','beds','students'].includes(view) ||
+    (view==='rooms'?roomId!==null:!isUuid(roomId)) || (campus!==null && !textValue(campus,64)) ||
     !Object.hasOwn(hostelBedFilters,filter) || query.length>100 || !clean(query) ||
     !Number.isInteger(page) || page<0 || page>10000)
     return academicReply({error:'Choose a valid hostel register view.'},400);
@@ -49,8 +48,8 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,id,action,roomId,bedId}=body??{};
-  if (!uuid(workspaceId) || !uuid(id) || !['add_room','add_bed','assign','release'].includes(action) ||
-    (action!=='add_room' && !uuid(roomId)) || ((action==='assign'||action==='release') && !uuid(bedId)))
+  if (!isUuid(workspaceId) || !isUuid(id) || !['add_room','add_bed','assign','release'].includes(action) ||
+    (action!=='add_room' && !isUuid(roomId)) || ((action==='assign'||action==='release') && !isUuid(bedId)))
     return academicReply({error:'Choose a valid hostel register action.'},400);
 
   let values:Record<string,string>={};

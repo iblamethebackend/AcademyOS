@@ -6,15 +6,14 @@ import {medicalPage,medicalRecordKey} from '@/features/medical/lib/medical-room'
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {careAlertError} from '@/features/medical/server/care-alerts';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),campus=params.get('campus'),student=params.get('student');
   const page=medicalPage(params.get('page'));
-  if(!uuid(workspaceId)||!medicalRecordKey(campus)||!medicalRecordKey(student)||page===null)
+  if(!isUuid(workspaceId)||!medicalRecordKey(campus)||!medicalRecordKey(student)||page===null)
     return academicReply({error:'Choose a student at an assigned campus.'},400);
   try {
     const scope=await academicScope(workspaceId,'medical');
@@ -30,7 +29,7 @@ export async function GET(request:NextRequest) {
 export async function POST(request:NextRequest) {
   if(!isSameOrigin(request))return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,campus,student,id,action,title,instructions,allergens,expected}=await request.json().catch(()=>null)??{};
-  if(!uuid(workspaceId)||!medicalRecordKey(campus)||!medicalRecordKey(student)||!uuid(id)
+  if(!isUuid(workspaceId)||!medicalRecordKey(campus)||!medicalRecordKey(student)||!isUuid(id)
     ||(action!=='publish'&&action!=='withdraw'&&action!=='classify_allergens'))
     return academicReply({error:'Choose a valid student and care alert action.'},400);
   const safeTitle=careAlertText(title,careAlertTitleLimit);

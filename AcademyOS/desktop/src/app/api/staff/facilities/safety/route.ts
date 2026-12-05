@@ -5,9 +5,8 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 function field(value:unknown,limit:number,multiline=false) {
   if (typeof value!=='string') return undefined;
   const text=value.trim();
@@ -32,7 +31,7 @@ export async function GET(request:NextRequest) {
   const view=params.get('view')??'schedule';
   const campus=params.get('campus');
   const page=Number(params.get('page')??0);
-  if (!uuid(workspaceId)||(!Object.hasOwn(safetyViews,view)&&view!=='summary')
+  if (!isUuid(workspaceId)||(!Object.hasOwn(safetyViews,view)&&view!=='summary')
     ||(campus!==null&&!field(campus,64))||!Number.isInteger(page)||page<0||page>10000)
     return academicReply({error:'Choose a valid safety audit view.'},400);
 
@@ -98,7 +97,7 @@ export async function POST(request:NextRequest) {
   const body=await request.json().catch(()=>null);
   const {workspaceId,id,action}=body??{};
   const selected=safetyActions.find(option=>option===action);
-  if (!uuid(workspaceId)||!uuid(id)||!selected) return academicReply({error:'Choose a valid safety audit action.'},400);
+  if (!isUuid(workspaceId)||!isUuid(id)||!selected) return academicReply({error:'Choose a valid safety audit action.'},400);
 
   try {
     const scope=await academicScope(workspaceId,'facilities');

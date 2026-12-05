@@ -12,6 +12,7 @@ import {hashInviteCode,newInviteCode} from '@/features/people/server/invite-code
 import {clerkAccountMode} from '@/features/account/server/clerk-account';
 import {memberPhotoObjectPath} from '@/features/people/lib/member-photos';
 import {tenantWriteCheck} from '@/features/admin/server/tenant-access';
+import {workspaceIdPattern} from '@/shared/lib/ids';
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 // Read-only diagnostics for verified owners. Never return credentials or roster data.
 export async function GET(){
@@ -60,7 +61,7 @@ export async function POST(request:NextRequest){
   const blocked=await tenantWriteCheck(w.id,{staff:state.members.length},{staff:state.members.length+(existing?0:1)});
   if(blocked)return reply({error:blocked.error,code:blocked.code},blocked.status);
   if(body.memberId!==undefined&&(typeof body.memberId!=='string'||
-    (!existing&&!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(body.memberId))))return reply({error:'Check the invited member and try again.'},400);
+    (!existing&&!workspaceIdPattern.test(body.memberId))))return reply({error:'Check the invited member and try again.'},400);
   const memberId=existing?.id??body.memberId??crypto.randomUUID();
   if(!existing&&state.members.some(member=>member.id===memberId))return reply({error:'This member record already exists. Reload before inviting.'},409);
   const photo=body.photo===undefined?existing?.photo:body.photo;

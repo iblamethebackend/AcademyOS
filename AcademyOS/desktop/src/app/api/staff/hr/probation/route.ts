@@ -4,9 +4,8 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const date=(value:unknown):value is string=>validTaskDate(value)&&!value.startsWith('0000');
 
 function probationError(error:unknown) {
@@ -24,7 +23,7 @@ export async function GET(request:NextRequest) {
   const campus=params.get('campus');
   const filter=params.get('filter')??'open';
   const page=Number(params.get('page')??0);
-  if(!uuid(workspaceId)||(campus!==null&&(!campus.trim()||campus.length>64||/[\u0000-\u001f\u007f]/.test(campus)))
+  if(!isUuid(workspaceId)||(campus!==null&&(!campus.trim()||campus.length>64||/[\u0000-\u001f\u007f]/.test(campus)))
      ||!Object.hasOwn(probationFilters,filter)||!Number.isInteger(page)||page<0||page>10000)
     return academicReply({error:'Choose a valid probation review view.'},400);
 
@@ -41,7 +40,7 @@ export async function GET(request:NextRequest) {
 export async function POST(request:NextRequest) {
   if(!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,id,revision,joiningOn,action,dueOn,note}=await request.json().catch(()=>null)??{};
-  if(!uuid(workspaceId)||!uuid(id)||!Number.isInteger(revision)||revision<0||revision>=2147483647||!date(joiningOn)
+  if(!isUuid(workspaceId)||!isUuid(id)||!Number.isInteger(revision)||revision<0||revision>=2147483647||!date(joiningOn)
      ||typeof action!=='string'||!Object.hasOwn(probationActions,action)
      ||(action==='confirm'?dueOn!==null:!date(dueOn))
      ||typeof note!=='string'||note.length>500||note.includes('\u0000')

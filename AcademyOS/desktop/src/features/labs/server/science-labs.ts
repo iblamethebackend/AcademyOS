@@ -5,7 +5,7 @@ import {schoolClassName} from '@/features/school-setup/lib/classes';
 import {computerLabActions,staffLabActions,staffLabViews,teacherLabActions,type LabAction} from '@/features/labs/lib/science-labs';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 import {academicReply,academicScope,type AcademicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {staffCampuses} from '@/server/tenancy/staff';
@@ -52,7 +52,7 @@ export async function readLabs(request:NextRequest,access:LabAccess,kind:LabKind
   if (!workspaceIdPattern.test(workspaceId) || !validView ||
       (computer && campus!==null && (teacher || !cleanText(campus,64))) ||
       (date!==null && (!validTaskDate(date) || date.startsWith('0000-'))) ||
-      (room!==null && (!roomView || !uuid(room))) || (query && !roomView) ||
+      (room!==null && (!roomView || !isUuid(room))) || (query && !roomView) ||
       (teacherPractical && (!room || !cleanText(classId,64))) || (view==='practical_equipment' && !room) ||
       query.length>100 || query.includes('\0') || !Number.isInteger(page) || page<0 || page>10000)
     return academicReply({error:'Choose a valid lab view and date.'},400);
@@ -89,9 +89,6 @@ function cleanText(value:unknown,max:number) {
   return text.length>0 && text.length<=max && !/[\u0000-\u001f\u007f]/.test(text) ? text : undefined;
 }
 
-function uuid(value:unknown):value is string {
-  return typeof value==='string' && workspaceIdPattern.test(value);
-}
 
 function count(value:unknown,min:number) {
   if (typeof value!=='string' && typeof value!=='number') return undefined;
@@ -115,10 +112,10 @@ function actionValues(action:LabAction,body:Record<string,unknown>,today:string)
       const title=cleanText(body.title,120);
       const practicalId=body.practicalId || null;
       const practicalRevision=practicalId?revision(body.practicalRevision,1):null;
-      const practicalValid=practicalId===null?!!title:uuid(practicalId)&&practicalRevision!==undefined;
+      const practicalValid=practicalId===null?!!title:isUuid(practicalId)&&practicalRevision!==undefined;
       const classId=cleanText(body.classId,64);
       const {roomId,date,startsAt,endsAt}=body;
-      if (!practicalValid || !classId || !uuid(roomId) || !validTaskDate(date) || date<today || date>shiftSchoolDate(today,90) ||
+      if (!practicalValid || !classId || !isUuid(roomId) || !validTaskDate(date) || date<today || date>shiftSchoolDate(today,90) ||
           typeof startsAt!=='string' || !clockTime.test(startsAt) || typeof endsAt!=='string' || !clockTime.test(endsAt) || startsAt>=endsAt)
         throw new Error('Choose a class and lab, give the session a title, and enter a valid time within the next 90 days.');
       return {title,classId,roomId,date,startsAt,endsAt,practicalId,practicalRevision};
@@ -129,14 +126,14 @@ function actionValues(action:LabAction,body:Record<string,unknown>,today:string)
       const grade=body.grade===''?'':cleanText(body.grade,40);
       const practicalRevision=revision(body.practicalRevision,0);
       const {roomId,active,equipment}=body;
-      if (!title || syllabus===undefined || grade===undefined || !uuid(roomId) || practicalRevision===undefined ||
+      if (!title || syllabus===undefined || grade===undefined || !isUuid(roomId) || practicalRevision===undefined ||
           typeof active!=='boolean' || !Array.isArray(equipment) || equipment.length>20)
         throw new Error('Enter a practical title, choose a lab, and check the practical details.');
       const used=new Set<string>();
       const kit=equipment.map(item=>{
         const equipmentId=item?.id;
         const quantity=count(item?.quantity,1);
-        if (!uuid(equipmentId) || quantity===undefined || used.has(equipmentId.toLowerCase()))
+        if (!isUuid(equipmentId) || quantity===undefined || used.has(equipmentId.toLowerCase()))
           throw new Error('Choose unique equipment items and enter whole-number quantities.');
         used.add(equipmentId.toLowerCase());
         return {id:equipmentId.toLowerCase(),quantity};
@@ -152,7 +149,7 @@ function actionValues(action:LabAction,body:Record<string,unknown>,today:string)
       const name=cleanText(body.name,100),code=cleanText(body.code,48);
       const {roomId}=body;
       const quantity=count(body.quantity,0),minimum=count(body.minimum,0);
-      if (!name || !code || !uuid(roomId) || quantity===undefined || minimum===undefined)
+      if (!name || !code || !isUuid(roomId) || quantity===undefined || minimum===undefined)
         throw new Error('Enter an equipment name, code, lab and whole-number stock counts.');
       return {name,code,roomId,quantity,minimum};
     }
@@ -164,14 +161,14 @@ function actionValues(action:LabAction,body:Record<string,unknown>,today:string)
     case 'issue': {
       const {equipmentId,bookingId}=body;
       const quantity=count(body.quantity,1);
-      if (!uuid(equipmentId) || !uuid(bookingId) || quantity===undefined)
+      if (!isUuid(equipmentId) || !isUuid(bookingId) || quantity===undefined)
         throw new Error('Choose equipment and an approved booking, and enter a quantity.');
       return {equipmentId,bookingId,quantity};
     }
     case 'restock': {
       const {equipmentId}=body;
       const quantity=count(body.quantity,1);
-      if (!uuid(equipmentId) || quantity===undefined) throw new Error('Enter a whole-number quantity to add.');
+      if (!isUuid(equipmentId) || quantity===undefined) throw new Error('Enter a whole-number quantity to add.');
       return {equipmentId,quantity};
     }
     case 'record_return': {
@@ -190,7 +187,7 @@ export async function writeLabs(request:NextRequest,access:LabAccess,kind:LabKin
   const {workspaceId,id,action}=body ?? {};
   const teacher=access==='teacher';
   const allowed:readonly string[]=teacher?teacherLabActions:kind==='computer'?computerLabActions:staffLabActions;
-  if (!uuid(workspaceId) || !uuid(id) || !allowed.includes(action))
+  if (!isUuid(workspaceId) || !isUuid(id) || !allowed.includes(action))
     return academicReply({error:'Choose a valid lab action.'},400);
   try {
     const scope=await academicScope(workspaceId,access);

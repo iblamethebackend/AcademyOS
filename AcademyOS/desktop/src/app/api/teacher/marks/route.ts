@@ -5,7 +5,7 @@ import {readMarksEntries as validateEntries,type MarksSheet,type TeacherMarks} f
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply,academicScope,type AcademicScope} from '@/server/tenancy/academic-scope';
 import {marksDatabaseError,marksPage,marksTimezone,marksWindowView,readMarksEntries,readMarksWindows,readTeacherWindow,type MarksWindowRow} from '@/features/academics/server/gradebook';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 function assignedClass(scope: AcademicScope, row: MarksWindowRow) {
   return periodTeacherSubjects(scope.state,row.class_id,scope.teacherId!).includes(row.subject)
@@ -50,8 +50,8 @@ export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body = await request.json().catch(()=>null);
   const {workspaceId,id,revision,action} = body ?? {};
-  if (typeof workspaceId !== 'string' || !workspaceIdPattern.test(workspaceId) ||
-      typeof id !== 'string' || !workspaceIdPattern.test(id) ||
+  if (!isUuid(workspaceId) ||
+      !isUuid(id) ||
       !Number.isInteger(revision) || revision < 1 || revision > 2147483646 || (action !== 'save' && action !== 'submit'))
     return academicReply({error:'Choose a valid marks sheet and action.'},400);
   try {

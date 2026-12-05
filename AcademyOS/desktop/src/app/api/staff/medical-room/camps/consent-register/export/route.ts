@@ -4,15 +4,15 @@ import {medicalRecordKey} from '@/features/medical/lib/medical-room';
 import {registerConsentLabels,consentCsvFilename,type ConsentStatus} from '@/features/medical/lib/medical-camps';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
 type ExportRow={name:string;reference:string;status:ConsentStatus};
 
 export async function POST(request:NextRequest) {
   if(!isSameOrigin(request))return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,campus,camp}=await request.json().catch(()=>null)??{};
-  if(typeof workspaceId!=='string'||!workspaceIdPattern.test(workspaceId)||!medicalRecordKey(campus)||
-    typeof camp!=='string'||!workspaceIdPattern.test(camp))
+  if(!isUuid(workspaceId)||!medicalRecordKey(campus)||
+    !isUuid(camp))
     return academicReply({error:'Choose a valid campus and vaccination camp.'},400);
   try {
     const scope=await academicScope(workspaceId,'medical');

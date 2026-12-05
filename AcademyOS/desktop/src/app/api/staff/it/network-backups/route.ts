@@ -4,9 +4,8 @@ import {backupOutcomes,outageFilters,type ItNetworkBackupPage} from '@/features/
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid=(value:unknown):value is string=>typeof value==='string' && workspaceIdPattern.test(value);
 const invalidDetails=()=>academicReply({error:'Check the status details. Use a date and time in the past.'},400);
 
 function cleanText(value:unknown,max:number,multiline=false) {
@@ -36,9 +35,9 @@ export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),campus=params.get('campus'),job=params.get('job');
   const view=params.get('view')??'outages',filter=params.get('filter')??'open',page=Number(params.get('page')??0);
-  if (!uuid(workspaceId) || (campus!==null && !cleanText(campus,64)) ||
+  if (!isUuid(workspaceId) || (campus!==null && !cleanText(campus,64)) ||
     !['outages','backups','runs'].includes(view) || !Object.hasOwn(outageFilters,filter) ||
-    (view==='runs'?!uuid(job):job!==null) || !Number.isInteger(page) || page<0 || page>10000)
+    (view==='runs'?!isUuid(job):job!==null) || !Number.isInteger(page) || page<0 || page>10000)
     return academicReply({error:'Choose a valid status view.'},400);
 
   try {
@@ -56,7 +55,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,id,action}=body??{};
-  if (!uuid(workspaceId) || !uuid(id)) return invalidDetails();
+  if (!isUuid(workspaceId) || !isUuid(id)) return invalidDetails();
 
   let campus:string|null=null;
   if (action==='report' || action==='add_job') {
@@ -93,7 +92,7 @@ export async function POST(request:NextRequest) {
       const {jobId,outcome}=body;
       const actualAt=body.actualAt??null;
       const note=body.note==null || (typeof body.note==='string' && !body.note.trim())?null:cleanText(body.note,500,true);
-      if (!uuid(jobId) || typeof outcome!=='string' || !Object.hasOwn(backupOutcomes,outcome) ||
+      if (!isUuid(jobId) || typeof outcome!=='string' || !Object.hasOwn(backupOutcomes,outcome) ||
         note===undefined || (actualAt!==null && !validTimestamp(actualAt))) return invalidDetails();
       values={jobId,outcome,note,actualAt};
       break;

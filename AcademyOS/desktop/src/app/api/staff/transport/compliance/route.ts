@@ -3,7 +3,7 @@ import {academicToday} from '@/features/academics/lib/academic-timetable';
 import {transportComplianceFilters} from '@/features/transport/lib/transport';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern} from '@/shared/lib/ids';
 
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;

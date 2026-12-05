@@ -2,10 +2,8 @@ import type { NextRequest } from 'next/server';
 import { isSameOrigin } from '@/server/http/request-origin';
 import { academicReply, academicScope } from '@/server/tenancy/academic-scope';
 import { approvalError } from '@/features/communications/server/approvals';
-import { workspaceIdPattern } from '@/features/people/lib/workspace-roles';
+import { isUuid } from '@/shared/lib/ids';
 
-const uuid = (value: unknown): value is string =>
-  typeof value === 'string' && workspaceIdPattern.test(value);
 
 function campusId(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0 && value.length <= 64 &&
@@ -24,7 +22,7 @@ export async function GET(request: NextRequest) {
   const campus = params.get('campus');
   const tab = params.get('tab') ?? 'pending';
   const page = params.get('page') ?? '0';
-  if (!uuid(workspaceId) || !campusId(campus) || (tab !== 'pending' && tab !== 'history') ||
+  if (!isUuid(workspaceId) || !campusId(campus) || (tab !== 'pending' && tab !== 'history') ||
     !/^\d{1,5}$/.test(page) || Number(page) > 10000) {
     return academicReply({ error: 'Choose a valid campus and request approvals view.' }, 400);
   }
@@ -45,7 +43,7 @@ export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) return academicReply({ error: 'Invalid request origin.' }, 403);
   const body = await request.json().catch(() => null);
   const { workspaceId, campusId: campus, id, action, decision } = body ?? {};
-  if (!uuid(workspaceId) || !campusId(campus) || !uuid(id) || (action !== 'submit' && action !== 'decide')) {
+  if (!isUuid(workspaceId) || !campusId(campus) || !isUuid(id) || (action !== 'submit' && action !== 'decide')) {
     return academicReply({ error: 'Choose a valid request and campus.' }, 400);
   }
 

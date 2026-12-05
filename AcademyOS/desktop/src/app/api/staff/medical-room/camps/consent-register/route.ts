@@ -2,7 +2,7 @@ import type {NextRequest} from 'next/server';
 import {consentLabels} from '@/features/medical/lib/medical-camps';
 import {medicalPage,medicalRecordKey} from '@/features/medical/lib/medical-room';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern} from '@/shared/lib/ids';
 
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;

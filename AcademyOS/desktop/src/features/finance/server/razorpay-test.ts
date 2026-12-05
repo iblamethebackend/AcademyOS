@@ -1,7 +1,7 @@
 import 'server-only';
 import {createHmac,timingSafeEqual} from 'node:crypto';
 import type {FeeStatement} from '@/features/finance/lib/fees';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern} from '@/shared/lib/ids';
 import {adminSupabase} from '@/server/supabase/admin';
 
 const orderIdPattern = /^order_[a-zA-Z0-9]{1,48}$/;

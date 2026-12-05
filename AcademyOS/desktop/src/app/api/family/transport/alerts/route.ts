@@ -6,9 +6,8 @@ import {academicReply} from '@/server/tenancy/academic-scope';
 import {adminSupabase} from '@/server/supabase/admin';
 import {familyStorageMissing,readFamilyLinks} from '@/server/tenancy/family-access';
 import {serverSupabase} from '@/server/supabase/server';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const unavailable=()=>academicReply({error:'These ride alerts are unavailable.'},404);
 
 async function guardianAccess(link:string) {
@@ -31,7 +30,7 @@ export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const link=params.get('link');
   const page=Number(params.get('page')??0);
-  if(!uuid(link)||!Number.isInteger(page)||page<0||page>10000)
+  if(!isUuid(link)||!Number.isInteger(page)||page<0||page>10000)
     return academicReply({error:'Choose a valid ride alert page.'},400);
   try {
     const access=await guardianAccess(link);
@@ -46,7 +45,7 @@ export async function POST(request:NextRequest) {
   if(!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {link,id,revision}=body??{};
-  if(!uuid(link)||!uuid(id)||!Number.isInteger(revision)||revision<1||revision>2147483647)
+  if(!isUuid(link)||!isUuid(id)||!Number.isInteger(revision)||revision<1||revision>2147483647)
     return academicReply({error:'Choose a valid ride alert.'},400);
   try {
     const access=await guardianAccess(link);

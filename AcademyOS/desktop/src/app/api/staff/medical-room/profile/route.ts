@@ -5,7 +5,7 @@ import {emergencyContactLimit} from '@/features/medical/lib/medical-health-profi
 import {medicalRecordKey} from '@/features/medical/lib/medical-room';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
@@ -25,7 +25,7 @@ export async function PATCH(request:NextRequest) {
 async function staffProfile(workspace:unknown,campus:unknown,student:unknown,verification?:{
   revision:number;contact:number;verified:boolean;
 }) {
-  if(typeof workspace!=='string'||!workspaceIdPattern.test(workspace)||!medicalRecordKey(campus)||!medicalRecordKey(student))
+  if(!isUuid(workspace)||!medicalRecordKey(campus)||!medicalRecordKey(student))
     return academicReply({error:'Choose a student at an assigned campus.'},400);
 
   try {

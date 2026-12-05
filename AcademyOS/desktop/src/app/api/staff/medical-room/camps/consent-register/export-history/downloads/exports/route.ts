@@ -4,7 +4,7 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {medicalPage, medicalRecordKey} from '@/features/medical/lib/medical-room';
 import {academicReply, academicScope} from '@/server/tenancy/academic-scope';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern} from '@/shared/lib/ids';
 
 async function logExportHistoryResponse(request: NextRequest) {
   const csv = request.method === 'POST';

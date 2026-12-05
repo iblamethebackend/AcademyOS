@@ -10,7 +10,7 @@ import {familyEmail} from '@/features/family-portal/lib/family-portals';
 import {escapeDocumentText as escapeHtml,privatePrintDocument} from '@/server/documents/print-document';
 import {schoolDate,validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import type {WorkspaceRoleConfiguration} from '@/features/people/lib/workspace-roles';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {adminSupabase} from '@/server/supabase/admin';
 import {familyStorageMissing,readFamilyLinks} from '@/server/tenancy/family-access';
@@ -107,7 +107,7 @@ type ClassCertificateRow = Pick<CertificateRow,'id'|'student_label'|'admission_n
 };
 
 async function classCertificateScope(workspace:unknown,classId:unknown) {
-  if (typeof workspace!=='string' || !workspaceIdPattern.test(workspace) ||
+  if (!isUuid(workspace) ||
       typeof classId!=='string' || !classId || classId.length>64) {
     return {failure:academicReply({error:'Choose a valid class.'},400)};
   }
@@ -148,7 +148,7 @@ export async function readClassCertificates(request:NextRequest) {
 export async function reviewClassCertificate(request:NextRequest) {
   const {workspaceId,classId,id,revision,decision,note} = (await request.json().catch(()=>null)) ?? {};
   const text = typeof note==='string' ? note.trim() : '';
-  if (typeof id!=='string' || !workspaceIdPattern.test(id) ||
+  if (!isUuid(id) ||
       !Number.isInteger(revision) || revision<1 || revision>2147483646 ||
       (decision!=='approved' && decision!=='declined') || (note!=null && typeof note!=='string') ||
       text.length>300 || text.includes('\0')) {
@@ -232,7 +232,7 @@ export async function readCertificateQueue(request:NextRequest,scope:Certificate
 
 export async function writeCertificate(scope:CertificateScope,body:Record<string,unknown>) {
   const {id,revision,action,kind,studentId,departureOn} = body;
-  if (typeof id!=='string' || !workspaceIdPattern.test(id) || typeof action!=='string' ||
+  if (!isUuid(id) || typeof action!=='string' ||
       !certificateActions[scope.view].includes(action as CertificateAction) || typeof revision!=='number' ||
       !Number.isInteger(revision) || revision>2147483646 || (action==='request' ? revision!==0 : revision<1))
     return academicReply({error:'Choose a valid certificate action.'},400);

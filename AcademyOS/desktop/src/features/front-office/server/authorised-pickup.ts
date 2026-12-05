@@ -6,13 +6,12 @@ import {pickupNameLimit,pickupRelationshipLimit} from '@/features/front-office/l
 import {familyEmail} from '@/features/family-portal/lib/family-portals';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {adminSupabase} from '@/server/supabase/admin';
 import {familyStorageMissing,readFamilyLinks} from '@/server/tenancy/family-access';
 import {serverSupabase} from '@/server/supabase/server';
 
-const isId=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const invalid=(error:string)=>academicReply({error},400);
 const control=/[\u0000-\u001f\u007f]/;
 
@@ -39,7 +38,7 @@ async function pickupGuardianScope(link:string) {
 
 export async function readFamilyPickup(request:NextRequest) {
   const link=request.nextUrl.searchParams.get('link');
-  if (!isId(link)) return invalid('Choose a linked child.');
+  if (!isUuid(link)) return invalid('Choose a linked child.');
   try {
     const scope=await pickupGuardianScope(link);
     if (scope.failure) return scope.failure;
@@ -53,7 +52,7 @@ export async function readFamilyPickup(request:NextRequest) {
 export async function changeFamilyPickup(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {link,id,action,name,relationship,expiresOn}=(await request.json().catch(()=>null))??{};
-  if (!isId(link)||!isId(id)||(action!=='add'&&action!=='revoke')) return invalid('Choose a valid pickup permission.');
+  if (!isUuid(link)||!isUuid(id)||(action!=='add'&&action!=='revoke')) return invalid('Choose a valid pickup permission.');
   const person=typeof name==='string'?name.trim().replace(/\s+/g,' '):'';
   const relation=typeof relationship==='string'?relationship.trim().replace(/\s+/g,' '):'';
   if (action==='add'&&(!person||person.length>pickupNameLimit||control.test(person)||
@@ -78,7 +77,7 @@ export async function searchOfficePickup(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,query}=(await request.json().catch(()=>null))??{};
   const term=typeof query==='string'?query.trim():'';
-  if (!isId(workspaceId)||term.length<2||term.length>100||control.test(term))
+  if (!isUuid(workspaceId)||term.length<2||term.length>100||control.test(term))
     return invalid('Enter at least two characters of the student’s name or admission number.');
   try {
     const scope=await academicScope(workspaceId,'office');
@@ -95,7 +94,7 @@ export async function searchOfficePickup(request:NextRequest) {
 export async function checkOfficePickup(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'), studentId=params.get('studentId');
-  if (!isId(workspaceId)||!studentId||studentId.length>64||control.test(studentId)) return invalid('Choose a valid student.');
+  if (!isUuid(workspaceId)||!studentId||studentId.length>64||control.test(studentId)) return invalid('Choose a valid student.');
   try {
     const scope=await academicScope(workspaceId,'office');
     if (scope.failure) return scope.failure;

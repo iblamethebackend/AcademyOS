@@ -3,6 +3,7 @@ import { departmentTemplate } from './department-workspaces';
 import type { State } from './model';
 import { validCertificateFile } from './school-achievements';
 import { assignedWorkspaceRoles, schoolAdminRole, type WorkspaceRoleConfiguration } from '@/features/people/lib/workspace-roles';
+import { workspaceIdPattern } from '@/shared/lib/ids';
 
 export { schoolAdminRole } from '@/features/people/lib/workspace-roles';
 export type StoredWorkspaceConfiguration = WorkspaceRoleConfiguration & { setupActivity?: State['activity'] };
@@ -66,11 +67,11 @@ export function setupFileFolder(state: State, target: SetupFileTarget) {
   if (target.kind === 'certificate') return 'school-certificates';
   if (target.kind === 'member' && /^[a-z0-9_-]{1,64}$/i.test(target.memberId) &&
     (state.members.some(member => member.id === target.memberId) ||
-      /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(target.memberId)))return 'member-' + target.memberId;
+      workspaceIdPattern.test(target.memberId)))return 'member-' + target.memberId;
   if ('campusId' in target && /^[a-z0-9_-]{1,64}$/i.test(target.campusId) &&
     (state.campuses.some(campus => campus.id === target.campusId) ||
       target.newCampus === true && state.campuses.length < 2000 &&
-      /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(target.campusId))) {
+      workspaceIdPattern.test(target.campusId))) {
     return 'campus-' + target.campusId;
   }
 }

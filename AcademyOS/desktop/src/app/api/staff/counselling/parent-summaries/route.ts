@@ -4,9 +4,8 @@ import {medicalPage,medicalRecordKey} from '@/features/medical/lib/medical-room'
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {counsellingBody,counsellingError} from '@/features/counselling/server/counselling';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid = (value:unknown):value is string => typeof value==='string' && workspaceIdPattern.test(value);
 
 export async function GET(request:NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -14,7 +13,7 @@ export async function GET(request:NextRequest) {
   const studentId = params.get('studentId');
   const id = params.get('id');
   const page = medicalPage(params.get('page'));
-  if (!uuid(workspaceId) || page===null || (id!==null && (!uuid(id) || page!==0 || studentId!==null))
+  if (!isUuid(workspaceId) || page===null || (id!==null && (!isUuid(id) || page!==0 || studentId!==null))
     || (studentId!==null && (!medicalRecordKey(studentId) || page!==0))) {
     return academicReply({error:'Choose a valid parent summary view.'},400);
   }
@@ -35,13 +34,13 @@ export async function GET(request:NextRequest) {
 export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,action,id,studentId,title,body,recipients} = await counsellingBody(request);
-  if (!uuid(workspaceId) || !uuid(id) || (action!=='share' && action!=='withdraw')) {
+  if (!isUuid(workspaceId) || !isUuid(id) || (action!=='share' && action!=='withdraw')) {
     return academicReply({error:'Choose a valid parent summary action.'},400);
   }
   if (action==='share' && (!medicalRecordKey(studentId) || typeof title!=='string' || !title.trim()
     || title.trim().length>parentSummaryLimits.title || typeof body!=='string' || !body.trim()
     || body.trim().length>parentSummaryLimits.body || !Array.isArray(recipients) || !recipients.length
-    || recipients.length>parentSummaryLimits.recipients || !recipients.every(uuid))) {
+    || recipients.length>parentSummaryLimits.recipients || !recipients.every(isUuid))) {
     return academicReply({error:'Enter a title and summary, and choose at least one linked parent.'},400);
   }
 

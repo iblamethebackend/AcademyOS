@@ -1,12 +1,13 @@
 import 'server-only';
 import {approvalActions,approvalReasonRequired,approvalRoles,type ApprovalAction,type ApprovalView,type ReviewWorkflow} from '@/features/communications/lib/approvals';
 import {academicToday} from '@/features/academics/lib/academic-timetable';
-import {workspaceIdPattern,type WorkspaceRoleConfiguration} from '@/features/people/lib/workspace-roles';
+import {type WorkspaceRoleConfiguration} from '@/features/people/lib/workspace-roles';
 import {academicReply} from '@/server/tenancy/academic-scope';
 import {adminSupabase} from '@/server/supabase/admin';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {serverSupabase} from '@/server/supabase/server';
 import {staffMembership} from '@/server/tenancy/staff';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 type ApprovalScope = {workspaceId:string;userId:string;memberId:string;view:ApprovalView;state:WorkspaceRoleConfiguration;revision:number};
 
@@ -33,7 +34,7 @@ export function approvalError(error:unknown) {
 export async function decideApproval(scope:ApprovalScope,body:Record<string,unknown>,workflow:ReviewWorkflow) {
   const {id,revision,action} = body;
   const actions:readonly ApprovalAction[] = approvalActions[workflow];
-  if (typeof id!=='string' || !workspaceIdPattern.test(id) || !Number.isInteger(revision) || typeof revision!=='number' ||
+  if (!isUuid(id) || !Number.isInteger(revision) || typeof revision!=='number' ||
       revision<1 || revision>2147483646 || !actions.includes(action as ApprovalAction))
     return academicReply({error:'Choose a valid approval action.'},400);
   const note = typeof body.note==='string' ? body.note.trim() : '';

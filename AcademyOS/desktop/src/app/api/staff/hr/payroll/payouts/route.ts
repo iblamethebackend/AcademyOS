@@ -5,10 +5,10 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
 function payoutSelection(workspaceId:unknown,campus:unknown,month:unknown,staff:unknown) {
-  if(typeof workspaceId==='string'&&workspaceIdPattern.test(workspaceId)&&payrollIdentifier(campus)
+  if(isUuid(workspaceId)&&payrollIdentifier(campus)
     &&payrollMonthValid(month)&&payrollIdentifier(staff)) {
     return {workspaceId,campus,period:month+'-01',staff};
   }

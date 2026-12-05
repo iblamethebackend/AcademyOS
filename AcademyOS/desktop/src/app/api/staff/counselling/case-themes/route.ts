@@ -4,7 +4,7 @@ import {medicalPage,medicalRecordKey} from '@/features/medical/lib/medical-room'
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {counsellingBody,counsellingError} from '@/features/counselling/server/counselling';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 export async function GET(request:NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -28,7 +28,7 @@ export async function GET(request:NextRequest) {
 export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,studentId,theme,expected} = await counsellingBody(request);
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) || !medicalRecordKey(studentId)
+  if (!isUuid(workspaceId) || !medicalRecordKey(studentId)
     || (theme!==null && !isCounsellingTheme(theme)) || (expected!==null && !isCounsellingTheme(expected))) {
     return academicReply({error:'Choose a reporting theme for an assigned student.'},400);
   }

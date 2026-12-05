@@ -4,11 +4,10 @@ import type {NextRequest} from 'next/server';
 import {mailDirections,mailFollowUpFilters,mailLimits} from '@/features/front-office/lib/front-office-mail';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 
-const isId=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const singleLine=/[\u0000-\u001f\u007f]/;
 const multiLine=/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
 const isCampus=(value:unknown):value is string=>typeof value==='string'&&value.length>0&&value.length<=64&&!singleLine.test(value);
@@ -31,7 +30,7 @@ export async function handleOfficeMail(request:NextRequest) {
   if(!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const payload=await request.json().catch(()=>null);
   const {workspaceId,campus,action}=payload??{};
-  if(!isId(workspaceId)||!['read','add','schedule','complete'].includes(action)||
+  if(!isUuid(workspaceId)||!['read','add','schedule','complete'].includes(action)||
     (action==='read'&&campus==null?false:!isCampus(campus))) return invalid('Choose a valid campus and register action.');
   try {
     const scope=await academicScope(workspaceId,'office');
@@ -49,7 +48,7 @@ export async function handleOfficeMail(request:NextRequest) {
     }
 
     const {id,expected,direction,date,followUpDueOn:due}=payload;
-    if(!isId(id)||!Number.isInteger(expected)||expected<0||expected>2147483646||(action==='add')!==(expected===0)) {
+    if(!isUuid(id)||!Number.isInteger(expected)||expected<0||expected>2147483646||(action==='add')!==(expected===0)) {
       return invalid('Choose a valid correspondence entry.');
     }
     const reference=text(payload.reference),correspondent=text(payload.correspondent),subject=text(payload.subject);

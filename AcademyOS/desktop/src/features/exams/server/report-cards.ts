@@ -5,12 +5,13 @@ import {schoolClassName} from '@/features/school-setup/lib/classes';
 import {escapeDocumentText as escape,privatePrintDocument} from '@/server/documents/print-document';
 import {reportPage,reportPageSize,reportRoles,reportWindowLimit,type ReportAction,type ReportRun,
   type ReportSummary,type ReportView,type StudentReport} from '@/features/exams/lib/report-cards';
-import {workspaceIdPattern,type WorkspaceRoleConfiguration} from '@/features/people/lib/workspace-roles';
+import {type WorkspaceRoleConfiguration} from '@/features/people/lib/workspace-roles';
 import {academicReply} from '@/server/tenancy/academic-scope';
 import {adminSupabase} from '@/server/supabase/admin';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {serverSupabase} from '@/server/supabase/server';
 import {staffCampuses,staffMembership} from '@/server/tenancy/staff';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 const actions:Record<ReportView,readonly ReportAction[]> = {exams:['draft','discard'],principal:['publish','withdraw'],director:[]};
 const runFields = 'id,title,class_name,campus_name,school_name,academic_year,published_on,publisher_name,publisher_role,status,revision,student_count,withdrawal_reason,return_reason';
@@ -120,7 +121,7 @@ export async function readStaffReports(request:NextRequest,scope:StaffReports) {
 
 export async function writeStaffReport(scope:StaffReports,body:Record<string,unknown>) {
   const {id,revision,action,classId,windowIds} = body;
-  if (typeof id!=='string' || !workspaceIdPattern.test(id) || typeof action!=='string' ||
+  if (!isUuid(id) || typeof action!=='string' ||
       !actions[scope.view].includes(action as ReportAction) || typeof revision!=='number' || !Number.isInteger(revision) ||
       revision>2147483646 || (action==='draft'?revision!==0:revision<1))
     return academicReply({error:'Choose a valid report action.'},400);
@@ -129,7 +130,7 @@ export async function writeStaffReport(scope:StaffReports,body:Record<string,unk
   if (action==='draft' && (title.length<3 || title.length>80 || title.includes('\0') ||
       typeof classId!=='string' || !reportClasses(scope.state).some(cls=>cls.id===classId) ||
       !Array.isArray(windowIds) || windowIds.length<1 || windowIds.length>reportWindowLimit ||
-      new Set(windowIds).size!==windowIds.length || !windowIds.every(id=>typeof id==='string' && workspaceIdPattern.test(id))))
+      new Set(windowIds).size!==windowIds.length || !windowIds.every(id=>isUuid(id))))
     return academicReply({error:'Enter a report title, class and up to sixteen submitted marks windows.'},400);
   if (action==='withdraw' && (reason.length<5 || reason.length>300 || reason.includes('\0')))
     return academicReply({error:'Enter a reason for withdrawing the report.'},400);

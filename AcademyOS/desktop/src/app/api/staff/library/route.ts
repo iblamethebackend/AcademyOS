@@ -5,7 +5,7 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 function libraryError(error:unknown) {
   const {code,message} = (error ?? {}) as {code?:string;message?:string};
@@ -59,8 +59,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body = await request.json().catch(()=>null);
   const {workspaceId,action,id} = body ?? {};
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) || typeof id!=='string' ||
-      !workspaceIdPattern.test(id) || !libraryActions.includes(action as LibraryAction))
+  if (!isUuid(workspaceId) || !isUuid(id) || !libraryActions.includes(action as LibraryAction))
     return academicReply({error:'Choose a valid library action.'},400);
   try {
     const scope = await academicScope(workspaceId,'library');
@@ -80,12 +79,12 @@ export async function POST(request:NextRequest) {
     } else if (action==='add_copy') {
       const code=text(body.code,48,1);
       const {bookId}=body;
-      if (!code || typeof bookId!=='string' || !workspaceIdPattern.test(bookId))
+      if (!code || !isUuid(bookId))
         return academicReply({error:'Enter a unique copy code for an existing title.'},400);
       values={bookId,code};
     } else if (action==='checkout') {
       const {copyId,studentId,dueOn}=body;
-      if (typeof copyId!=='string' || !workspaceIdPattern.test(copyId) || typeof studentId!=='string' ||
+      if (!isUuid(copyId) || typeof studentId!=='string' ||
           !studentId || studentId.length>64 || studentId.includes('\0') || !validTaskDate(dueOn) || dueOn<today)
         return academicReply({error:'Choose a copy, student and due date on or after today.'},400);
       values={copyId,studentId,dueOn};

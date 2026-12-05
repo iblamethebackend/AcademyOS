@@ -6,7 +6,7 @@ import {academicReply} from '@/server/tenancy/academic-scope';
 import {adminSupabase} from '@/server/supabase/admin';
 import {counsellingBody,counsellingDate,counsellingError} from '@/features/counselling/server/counselling';
 import {serverSupabase} from '@/server/supabase/server';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 async function checkIn(link:string, input?:{weekOf:string;mood:unknown;schoolwork:unknown}) {
   try {
@@ -34,7 +34,7 @@ export async function GET(request:NextRequest) {
 export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {link,weekOf,mood,schoolwork} = await counsellingBody(request);
-  if (typeof link!=='string' || !workspaceIdPattern.test(link) || !counsellingDate(weekOf)
+  if (!isUuid(link) || !counsellingDate(weekOf)
     || !isWellbeingRating(mood) || !isWellbeingRating(schoolwork)) {
     return academicReply({error:'Choose one answer for each check-in question.'},400);
   }

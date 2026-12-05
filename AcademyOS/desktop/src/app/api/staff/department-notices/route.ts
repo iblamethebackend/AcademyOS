@@ -5,11 +5,8 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {schoolDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-function isId(value:unknown):value is string {
-  return typeof value==='string' && workspaceIdPattern.test(value);
-}
 
 function failure(error:unknown) {
   const {code,message}=(error??{}) as {code?:string;message?:string};
@@ -23,7 +20,7 @@ function failure(error:unknown) {
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),page=params.get('page')??'0';
-  if (!isId(workspaceId) || !/^\d{1,5}$/.test(page) || Number(page)>familyNoticeArchiveLastPage)
+  if (!isUuid(workspaceId) || !/^\d{1,5}$/.test(page) || Number(page)>familyNoticeArchiveLastPage)
     return academicReply({error:'Choose a valid school and notice page.'},400);
   try {
     const scope=await academicScope(workspaceId,'staff');
@@ -46,7 +43,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const payload=await request.json().catch(()=>null);
   const {workspaceId,id,action}=payload??{};
-  if (!isId(workspaceId) || !isId(id) || (action!=='read' && action!=='acknowledge'))
+  if (!isUuid(workspaceId) || !isUuid(id) || (action!=='read' && action!=='acknowledge'))
     return academicReply({error:'Choose a valid notice response.'},400);
   try {
     const scope=await academicScope(workspaceId,'staff');

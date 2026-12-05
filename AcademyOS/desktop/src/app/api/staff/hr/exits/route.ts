@@ -4,9 +4,8 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const identifier=(value:unknown):value is string=>typeof value==='string'&&value.length>0&&value.length<=64
   &&value.trim()===value&&!/[\u0000-\u001f\u007f]/.test(value);
 
@@ -26,7 +25,7 @@ export async function GET(request:NextRequest) {
   const staff=params.get('staff');
   const filter=params.get('filter')??'open';
   const page=Number(params.get('page')??0);
-  if(!uuid(workspaceId)||(staff!==null&&!identifier(staff))||!Object.hasOwn(staffExitStatuses,filter)
+  if(!isUuid(workspaceId)||(staff!==null&&!identifier(staff))||!Object.hasOwn(staffExitStatuses,filter)
      ||!Number.isInteger(page)||page<0||page>10000)
     return academicReply({error:'Choose a valid staff exit view.'},400);
 
@@ -44,7 +43,7 @@ export async function GET(request:NextRequest) {
 export async function POST(request:NextRequest) {
   if(!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,id,revision,action,staff,campus,lastWorkingOn,checklist}=await request.json().catch(()=>null)??{};
-  if(!uuid(workspaceId)||!uuid(id)||!Number.isInteger(revision)||revision<0||revision>=2147483647
+  if(!isUuid(workspaceId)||!isUuid(id)||!Number.isInteger(revision)||revision<0||revision>=2147483647
      ||(action!=='save'&&action!=='clear'&&action!=='cancel')
      ||(revision===0&&(action!=='save'||!identifier(staff)||!identifier(campus)))
      ||(revision>0&&(staff!==undefined||campus!==undefined))

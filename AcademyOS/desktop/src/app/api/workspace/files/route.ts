@@ -5,9 +5,9 @@ import { hasSetupFile, setupFileFolder, validSetupUpload, type SetupFileTarget }
 import { schoolFilesBucket } from '@/features/staff-shell/lib/staff-tasks';
 import { adminSupabase } from '@/server/supabase/admin';
 import { serverSupabase } from '@/server/supabase/server';
+import { workspaceIdPattern } from '@/shared/lib/ids';
 
 const reply = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
-const workspaceIdPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 
 async function ownedSetupFiles(workspaceId: string) {
   const client = await serverSupabase();

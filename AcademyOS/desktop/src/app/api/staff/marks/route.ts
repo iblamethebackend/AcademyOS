@@ -6,7 +6,7 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {activeAcademicTeachers} from '@/features/academics/server/academic-teachers';
 import {academicReply,academicScope,type AcademicScope} from '@/server/tenancy/academic-scope';
 import {marksDatabaseError,marksPage,marksTimezone,marksWindowView,readMarksWindows} from '@/features/academics/server/gradebook';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 async function marksTargets(scope: AcademicScope, workspaceId: string) {
   const teachers = new Map((await activeAcademicTeachers(scope,workspaceId)).map(teacher=>[teacher.id,teacher.name]));
@@ -53,8 +53,8 @@ export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body = await request.json().catch(()=>null);
   const {workspaceId,id,revision,action} = body ?? {};
-  if (typeof workspaceId !== 'string' || !workspaceIdPattern.test(workspaceId) ||
-      typeof id !== 'string' || !workspaceIdPattern.test(id) ||
+  if (!isUuid(workspaceId) ||
+      !isUuid(id) ||
       (action !== 'create' && action !== 'close') ||
       (action === 'create' ? revision !== 0 : !Number.isInteger(revision) || revision < 1 || revision > 2147483646))
     return academicReply({error:'Choose a valid marks window and action.'},400);

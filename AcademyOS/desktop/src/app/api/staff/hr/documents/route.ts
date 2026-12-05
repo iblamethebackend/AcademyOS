@@ -5,9 +5,8 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const staffId=(value:unknown):value is string=>typeof value==='string'&&value.trim().length>0&&value.length<=64
   &&!/[\u0000-\u001f\u007f]/.test(value);
 
@@ -27,7 +26,7 @@ export async function GET(request:NextRequest) {
   const staff=params.get('staffId');
   const view=params.get('view')??'reminders';
   const page=Number(params.get('page')??0);
-  if(!uuid(workspaceId)||(staff!==null&&!staffId(staff))||!Object.hasOwn(hrDocumentViews,view)
+  if(!isUuid(workspaceId)||(staff!==null&&!staffId(staff))||!Object.hasOwn(hrDocumentViews,view)
     ||!Number.isInteger(page)||page<0||page>10000) return academicReply({error:'Choose a valid staff document view.'},400);
   try {
     const scope=await academicScope(workspaceId,'hr');
@@ -44,7 +43,7 @@ export async function POST(request:NextRequest) {
   if(!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,id,staffId:staff,kind,title,expiresOn,archived,revision}=body??{};
-  if(!uuid(workspaceId)||!uuid(id)||!staffId(staff)||typeof kind!=='string'||!Object.hasOwn(hrDocumentKinds,kind)
+  if(!isUuid(workspaceId)||!isUuid(id)||!staffId(staff)||typeof kind!=='string'||!Object.hasOwn(hrDocumentKinds,kind)
     ||typeof title!=='string'||!title.trim()||title.trim().length>100||/[\u0000-\u001f\u007f]/.test(title)
     ||!validTaskDate(expiresOn)||expiresOn.startsWith('0000')||typeof archived!=='boolean'
     ||!Number.isInteger(revision)||revision<0||revision>=2147483647)

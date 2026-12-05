@@ -4,9 +4,8 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const timing=/^(?:[01]\d|2[0-3]):[0-5]\d$/;
 function text(value:unknown,maximum:number,label:string,optional=false) {
   if(value===undefined&&optional) return '';
@@ -48,7 +47,7 @@ export async function GET(request:NextRequest) {
     campus=selected===null?null:text(selected,64,'the campus');
     query=text(params.get('q')??'',100,'the search text',true);
   } catch(error) {return academicReply({error:(error as Error).message},400)}
-  if(!uuid(workspaceId)||(view!=='options'&&!Object.hasOwn(transportViews,view))||(view==='options'&&!campus)
+  if(!isUuid(workspaceId)||(view!=='options'&&!Object.hasOwn(transportViews,view))||(view==='options'&&!campus)
     ||!Number.isInteger(page)||page<0||page>10000) return academicReply({error:'Choose a valid Transport view.'},400);
   try {
     const scope=await academicScope(workspaceId,'transport');
@@ -82,14 +81,14 @@ function writeValues(kind:TransportView,body:Record<string,unknown>) {
     verificationOn:date(body.verificationOn,'police verification date')};
 
   const {vehicleId,driverId,stops}=body;
-  if((vehicleId&& !uuid(vehicleId))||(driverId&& !uuid(driverId))) throw new Error('Choose a valid vehicle and driver.');
+  if((vehicleId&& !isUuid(vehicleId))||(driverId&& !isUuid(driverId))) throw new Error('Choose a valid vehicle and driver.');
   if(!Array.isArray(stops)||stops.length<1||stops.length>stopLimit) throw new Error('Add between 1 and '+stopLimit+' stops.');
   const checked=stops.map((entry:unknown,index:number)=>{
     if(!entry||typeof entry!=='object') throw new Error('Check stop '+(index+1)+'.');
     const stop=entry as Record<string,unknown>;
     const pickup=text(stop.pickup,5,'the pickup time at stop '+(index+1),true);
     const dropoff=text(stop.dropoff,5,'the drop-off time at stop '+(index+1),true);
-    if(!uuid(stop.id)||(!pickup&&!dropoff)||(pickup&&!timing.test(pickup))||(dropoff&&!timing.test(dropoff)))
+    if(!isUuid(stop.id)||(!pickup&&!dropoff)||(pickup&&!timing.test(pickup))||(dropoff&&!timing.test(dropoff)))
       throw new Error('Enter a valid pickup or drop-off time at stop '+(index+1)+'.');
     return {id:stop.id,name:text(stop.name,100,'the name of stop '+(index+1)),
       landmark:text(stop.landmark,180,'the landmark at stop '+(index+1),true),pickup:pickup||null,dropoff:dropoff||null};
@@ -102,7 +101,7 @@ export async function POST(request:NextRequest) {
   if(!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,id,kind}=body??{};
-  if(!uuid(workspaceId)||!uuid(id)||typeof kind!=='string'||!Object.hasOwn(transportViews,kind))
+  if(!isUuid(workspaceId)||!isUuid(id)||typeof kind!=='string'||!Object.hasOwn(transportViews,kind))
     return academicReply({error:'Choose a valid Transport record.'},400);
   const view=kind as TransportView;
   try {

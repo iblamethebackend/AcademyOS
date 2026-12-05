@@ -5,9 +5,8 @@ import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
-import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {isUuid} from '@/shared/lib/ids';
 
-const uuid=(value:unknown):value is string=>typeof value==='string' && workspaceIdPattern.test(value);
 const validCampus=(value:unknown):value is string=>typeof value==='string' && !!value.trim()
   && value.length<=64 && !/[\u0000-\u001f\u007f]/.test(value);
 const validMenuDate=(value:unknown):value is string=>validTaskDate(value) && !value.startsWith('0000-');
@@ -24,7 +23,7 @@ function failure(error:unknown) {
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),campus=params.get('campus'),date=params.get('date');
-  if (!uuid(workspaceId) || (campus!==null && !validCampus(campus)) || (date!==null && !validMenuDate(date)))
+  if (!isUuid(workspaceId) || (campus!==null && !validCampus(campus)) || (date!==null && !validMenuDate(date)))
     return academicReply({error:'Choose a valid campus and menu date.'},400);
 
   try {
@@ -43,7 +42,7 @@ export async function POST(request:NextRequest) {
   const body=await request.json().catch(()=>null);
   const {workspaceId,campusId,date,meal,revision}=body??{};
   const menu=typeof body?.menu==='string'?body.menu.replace(/\r\n?/g,'\n').trim():'';
-  if (!uuid(workspaceId) || !validCampus(campusId) || !isHostelMeal(meal) || !validMenuDate(date) ||
+  if (!isUuid(workspaceId) || !validCampus(campusId) || !isHostelMeal(meal) || !validMenuDate(date) ||
     !menu || menu.length>1000 || /[\u0000-\u0008\u000b-\u001f\u007f]/.test(menu) ||
     !Number.isInteger(revision) || revision<0 || revision>=2147483647)
     return academicReply({error:'Choose a date and meal, then enter a menu of up to 1,000 characters.'},400);
