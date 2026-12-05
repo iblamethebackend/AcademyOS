@@ -45,7 +45,8 @@ export async function GET(request:NextRequest) {
     const academicYear=validTaskDate(start) && validTaskDate(end) && start<=end?{name,start,end}:null;
     const currentPeriod=view!=='setup' && period==='year'?academicYear:null;
     const {data,error}=await scope.admin.rpc('academyos_read_house_points',{
-      p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:scope.memberId??null,
+      // Only the campus-scoped ledger is per member; setup (owner) and standings (director) are whole-school views.
+      p_workspace:workspaceId,p_revision:scope.revision,p_actor:scope.userId,p_member:view==='ledger'?scope.memberId??null:null,
       p_view:view,p_campus:campus,p_from:currentPeriod?.start??null,p_through:currentPeriod?.end??null,p_page:page,
     });
     return error?houseError(error):academicReply({...data,academicYear,today:academicToday(scope.state)});
