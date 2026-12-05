@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const ts=require('typescript');
 require.extensions['.ts']=(module,filename)=>module._compile(ts.transpileModule(fs.readFileSync(filename,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText,filename);
-const {validStaffTaskConfiguration,validSubmissionFile,validTaskDate,schoolDate,staffActivity,taskOverdue,maxSubmissionBytes,assignStaffTask,matchesTaskDepartment}=require('../src/lib/staff-tasks.ts');
+const {validStaffTaskConfiguration,validSubmissionFile,validTaskDate,schoolDate,staffActivity,taskOverdue,maxSubmissionBytes,assignStaffTask,matchesTaskDepartment}=require('../src/features/staff-shell/lib/staff-tasks.ts');
 const task={id:'task-1',memberId:'member-1',memberName:'Test Teacher',title:'Weekly record',description:'Upload your completed record.',dueDate:'2026-11-12',createdAt:'2026-11-10T10:00:00.000Z',status:'Assigned',submissions:[]};
 const submission={id:'submission-1',submittedAt:'2026-11-13T10:00:00.000Z',note:'Weekly record received.',recordedBy:'School owner'};
 assert.equal(validStaffTaskConfiguration({}),true,'Old workspaces remain compatible');
@@ -31,8 +31,8 @@ assert.equal(validSubmissionFile({name:'record.pdf',size:maxSubmissionBytes+1}),
 assert.equal(validSubmissionFile({name:'record.pdf',size:0}),false);
 console.log('PASS: task validation, completion evidence, staff activity, overdue dates, school timezones and upload limits.');
 
-const {initialState}=require('../src/lib/model.ts');
-const {validDepartmentConfiguration}=require('../src/lib/departments.ts');
+const {initialState}=require('../src/features/school-setup/lib/model.ts');
+const {validDepartmentConfiguration}=require('../src/features/school-setup/lib/departments.ts');
 const school=structuredClone(initialState),before=structuredClone(school);
 const assignment={id:'new-task',memberId:'m2',title:'Submit records',description:'Weekly records',dueDate:'2026-11-20',createdAt:'2026-11-14T10:00:00Z'};
 const staff={id:'new-staff',name:'  Riya Shah ',email:' RIYA@example.com ',role:'Teacher',departmentId:'suggested:Science'};
@@ -68,7 +68,7 @@ assert.equal(matchesTaskDepartment(school,{...task,memberId:'m1'},'suggested:Sci
 assert.deepEqual(school,before,'Department filtering must not create departments or change assignments');
 console.log('PASS: department filters match current staff assignments, support unassigned staff and never create records.');
 
-const {prepareStaffMember}=require('../src/lib/staff-members.ts');
+const {prepareStaffMember}=require('../src/features/people/lib/staff-members.ts');
 const standalone=prepareStaffMember(school,{...staff,id:'standalone-staff'});
 assert.equal(standalone.state.members.length,school.members.length+1);
 assert.equal(standalone.state.staffTasks,school.staffTasks,'Adding staff alone must not create tasks');

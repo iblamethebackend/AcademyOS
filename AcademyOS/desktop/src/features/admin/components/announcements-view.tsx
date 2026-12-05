@@ -2,8 +2,8 @@
 
 import { Megaphone } from 'lucide-react';
 import { useState } from 'react';
-import { WorkspaceHeader } from '@/components/ui/application-shell';
-import { AppEmpty } from '@/components/ui/workspace-data';
+import { WorkspaceHeader } from '@/shared/ui/application-shell';
+import { AppEmpty } from '@/shared/ui/workspace-data';
 import { TenantAnnouncementBanner } from '@/features/admin/components/tenant-banner';
 import { adminCan } from '../lib/permissions';
 import { formatDate, severityMeta } from '../lib/format';

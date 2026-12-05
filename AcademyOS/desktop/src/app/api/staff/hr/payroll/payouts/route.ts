@@ -1,11 +1,11 @@
 import type {NextRequest} from 'next/server';
-import {academicTimezone,academicToday} from '@/lib/academic-timetable';
-import {payrollIdentifier,payrollMonthValid,payoutReason,payoutReference} from '@/lib/hr-payroll';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicTimezone,academicToday} from '@/features/academics/lib/academic-timetable';
+import {payrollIdentifier,payrollMonthValid,payoutReason,payoutReference} from '@/features/hr/lib/hr-payroll';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 function payoutSelection(workspaceId:unknown,campus:unknown,month:unknown,staff:unknown) {
   if(typeof workspaceId==='string'&&workspaceIdPattern.test(workspaceId)&&payrollIdentifier(campus)

@@ -3,13 +3,13 @@
  "generatedBy": "node scripts/refactor/build-move-map.mjs",
  "note": "Paths are relative to the app root (AcademyOS/desktop). src/app/** route files are not listed: they stay and only get import updates. Entries with from === to are listed for completeness and are skipped by apply-moves. status \"dead\" = unreachable from any route/proxy (delete instead of moving).",
  "stats": {
-  "files": 614,
-  "moves": 581,
+  "files": 604,
+  "moves": 571,
   "unchanged": 33,
-  "dead": 13,
+  "dead": 1,
   "byDomain": {
    "academics": 22,
-   "account": 50,
+   "account": 47,
    "admin": 0,
    "admissions": 19,
    "alumni": 5,
@@ -30,18 +30,18 @@
    "labs": 5,
    "library": 3,
    "medical": 21,
-   "people": 31,
+   "people": 30,
    "root": 0,
-   "school-setup": 52,
+   "school-setup": 50,
    "server/auth": 4,
    "server/documents": 3,
    "server/http": 2,
    "server/supabase": 3,
-   "server/tenancy": 3,
-   "shared/hooks": 2,
+   "server/tenancy": 4,
+   "shared/hooks": 3,
    "shared/lib": 10,
    "shared/styles": 6,
-   "shared/ui": 50,
+   "shared/ui": 44,
    "site": 46,
    "sports": 8,
    "staff-shell": 10,
@@ -195,12 +195,6 @@
     ]
    },
    {
-    "from": "src/components/dashboard.tsx",
-    "to": "src/features/account/components/dashboard.tsx",
-    "reason": "DEAD: legacy demo dashboard, no importers",
-    "status": "dead"
-   },
-   {
     "from": "src/components/demo-session-gate.tsx",
     "to": "src/features/account/components/demo-session-gate.tsx"
    },
@@ -240,12 +234,6 @@
    {
     "from": "src/components/session-activity.tsx",
     "to": "src/features/account/components/session-activity.tsx"
-   },
-   {
-    "from": "src/components/signup-choice.tsx",
-    "to": "src/features/account/components/signup-choice.tsx",
-    "reason": "DEAD: no importers",
-    "status": "dead"
    },
    {
     "from": "src/components/signup-email-verification.css",
@@ -317,12 +305,6 @@
     "pathRefs": [
      "scripts/clerk-signout-review.cjs"
     ]
-   },
-   {
-    "from": "src/lib/dashboard-data.ts",
-    "to": "src/features/account/lib/dashboard-data.ts",
-    "reason": "DEAD: only imported by dead components/dashboard.tsx",
-    "status": "dead"
    },
    {
     "from": "src/lib/demo-auth.ts",
@@ -1544,12 +1526,6 @@
     "to": "src/features/people/components/school-directory.tsx"
    },
    {
-    "from": "src/components/staff-activity-overview.tsx",
-    "to": "src/features/people/components/staff-activity-overview.tsx",
-    "reason": "DEAD: no importers",
-    "status": "dead"
-   },
-   {
     "from": "src/components/student-identifiers.tsx",
     "to": "src/features/people/components/student-identifiers.tsx"
    },
@@ -1760,18 +1736,6 @@
    {
     "from": "src/components/setup-people.tsx",
     "to": "src/features/school-setup/components/setup-people.tsx"
-   },
-   {
-    "from": "src/components/setup-screen.tsx",
-    "to": "src/features/school-setup/components/setup-screen.tsx",
-    "reason": "DEAD: legacy setup screen, only imported by dead shell.tsx",
-    "status": "dead"
-   },
-   {
-    "from": "src/components/shell.tsx",
-    "to": "src/features/school-setup/components/shell.tsx",
-    "reason": "DEAD: legacy setup shell, no importers",
-    "status": "dead"
    },
    {
     "from": "src/components/subject-autocomplete.css",
@@ -2038,6 +2002,11 @@
     "pathRefs": [
      "scripts/teacher-access-review.cjs"
     ]
+   },
+   {
+    "from": "src/lib/supabase/workspace-config.ts",
+    "to": "src/server/tenancy/workspace-config.ts",
+    "reason": "Hash-keyed workspace configuration cache (server-only)"
    }
   ],
   "shared/hooks": [
@@ -2050,6 +2019,11 @@
     "from": "src/components/use-academic-resource.ts",
     "to": "src/shared/hooks/use-academic-resource.ts",
     "reason": "The data-fetching hook (129 importers); survivor for the fetch-hook consolidation"
+   },
+   {
+    "from": "src/components/use-debounced-value.ts",
+    "to": "src/shared/hooks/use-debounced-value.ts",
+    "reason": "Debounce hook used by search inputs"
    }
   ],
   "shared/lib": [
@@ -2169,12 +2143,6 @@
     "reason": "Icon set used by 46 files across every shell"
    },
    {
-    "from": "src/components/glass-ribbon.tsx",
-    "to": "src/shared/ui/glass-ribbon.tsx",
-    "reason": "DEAD: no importers (delete instead of moving, see REDUNDANCY.md)",
-    "status": "dead"
-   },
-   {
     "from": "src/components/icons.tsx",
     "to": "src/shared/ui/icons.tsx"
    },
@@ -2275,18 +2243,6 @@
     "reason": "Design-system primitives and shells"
    },
    {
-    "from": "src/components/ui/cylinder-carousel.css",
-    "to": "src/shared/ui/cylinder-carousel.css",
-    "reason": "Design-system primitives and shells",
-    "status": "dead"
-   },
-   {
-    "from": "src/components/ui/cylinder-carousel.tsx",
-    "to": "src/shared/ui/cylinder-carousel.tsx",
-    "reason": "Design-system primitives and shells",
-    "status": "dead"
-   },
-   {
     "from": "src/components/ui/gooey-search.css",
     "to": "src/shared/ui/gooey-search.css",
     "reason": "Design-system primitives and shells"
@@ -2295,18 +2251,6 @@
     "from": "src/components/ui/gooey-search.tsx",
     "to": "src/shared/ui/gooey-search.tsx",
     "reason": "Design-system primitives and shells"
-   },
-   {
-    "from": "src/components/ui/liquid-button.css",
-    "to": "src/shared/ui/liquid-button.css",
-    "reason": "Design-system primitives and shells",
-    "status": "dead"
-   },
-   {
-    "from": "src/components/ui/liquid-button.tsx",
-    "to": "src/shared/ui/liquid-button.tsx",
-    "reason": "Design-system primitives and shells",
-    "status": "dead"
    },
    {
     "from": "src/components/ui/mac-chrome.css",
@@ -2355,12 +2299,6 @@
     "from": "src/components/ui/rainbow-loader.tsx",
     "to": "src/shared/ui/rainbow-loader.tsx",
     "reason": "Design-system primitives and shells"
-   },
-   {
-    "from": "src/components/ui/text-effect.tsx",
-    "to": "src/shared/ui/text-effect.tsx",
-    "reason": "Design-system primitives and shells",
-    "status": "dead"
    },
    {
     "from": "src/components/ui/workspace-data.tsx",

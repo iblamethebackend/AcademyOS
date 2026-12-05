@@ -1,12 +1,12 @@
 
 import type {NextRequest} from 'next/server';
-import {familyEmail} from '@/lib/family-portals';
-import {medicalPage} from '@/lib/medical-room';
-import {academicReply} from '@/lib/supabase/academic-timetable';
-import {adminSupabase} from '@/lib/supabase/admin';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {serverSupabase} from '@/lib/supabase/server';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {familyEmail} from '@/features/family-portal/lib/family-portals';
+import {medicalPage} from '@/features/medical/lib/medical-room';
+import {academicReply} from '@/server/tenancy/academic-scope';
+import {adminSupabase} from '@/server/supabase/admin';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {serverSupabase} from '@/server/supabase/server';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 export async function GET(request:NextRequest) {
   const link=request.nextUrl.searchParams.get('link')??'';

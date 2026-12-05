@@ -1,10 +1,10 @@
 import type {NextRequest} from 'next/server';
-import {academicToday,academicTimezone,shiftSchoolDate} from '@/lib/academic-timetable';
-import {approvalRoles} from '@/lib/approvals';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday,academicTimezone,shiftSchoolDate} from '@/features/academics/lib/academic-timetable';
+import {approvalRoles} from '@/features/communications/lib/approvals';
+import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 function failure(error:unknown) {
   const {code,message} = (error ?? {}) as {code?:string;message?:string};

@@ -1,12 +1,12 @@
 import type {NextRequest} from 'next/server';
-import {academicToday,academicTimezone} from '@/lib/academic-timetable';
-import {feeMethods,feePage,parsePaise} from '@/lib/fees';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {feeError} from '@/lib/supabase/fee-response';
-import {addTestCheckoutStatus,razorpayTestSettings} from '@/lib/supabase/razorpay-test';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday,academicTimezone} from '@/features/academics/lib/academic-timetable';
+import {feeMethods,feePage,parsePaise} from '@/features/finance/lib/fees';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {feeError} from '@/features/finance/server/fee-response';
+import {addTestCheckoutStatus,razorpayTestSettings} from '@/features/finance/server/razorpay-test';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 export async function GET(request:NextRequest) {
   const params = request.nextUrl.searchParams;

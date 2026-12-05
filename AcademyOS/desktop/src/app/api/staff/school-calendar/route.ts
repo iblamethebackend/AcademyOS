@@ -1,9 +1,9 @@
 import type {NextRequest} from 'next/server';
-import {isSameOrigin} from '@/lib/request-origin';
-import {parseCalendarEvent,validCalendarMonth} from '@/lib/school-calendar';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {calendarContext,schoolCalendarError,schoolCalendarReply} from '@/lib/supabase/school-calendar';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {parseCalendarEvent,validCalendarMonth} from '@/features/academics/lib/school-calendar';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {calendarContext,schoolCalendarError,schoolCalendarReply} from '@/features/academics/server/school-calendar';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 const isId=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 

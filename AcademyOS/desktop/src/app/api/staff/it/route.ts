@@ -1,10 +1,10 @@
 import type {NextRequest} from 'next/server';
-import {deviceStatuses,ticketPriorities,ticketStatuses} from '@/lib/school-it';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {deviceStatuses,ticketPriorities,ticketStatuses} from '@/features/it/lib/school-it';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 const isId = (value:unknown): value is string => typeof value==='string' && workspaceIdPattern.test(value);
 const hasOption = (options:object,value:unknown): value is string => typeof value==='string' && Object.hasOwn(options,value);

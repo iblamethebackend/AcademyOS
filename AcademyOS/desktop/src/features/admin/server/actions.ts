@@ -1,6 +1,6 @@
 import 'server-only';
 import type { NextRequest } from 'next/server';
-import { adminSupabase } from '@/lib/supabase/admin';
+import { adminSupabase } from '@/server/supabase/admin';
 import type { AdminIdentity } from '../lib/types';
 import type { AdminAction } from '../lib/permissions';
 import { requestMeta } from './auth';

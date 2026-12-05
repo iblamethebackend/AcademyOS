@@ -1,8 +1,8 @@
 import type { NextRequest } from 'next/server';
-import { isSameOrigin } from '@/lib/request-origin';
-import { academicReply, academicScope } from '@/lib/supabase/academic-timetable';
-import { approvalError } from '@/lib/supabase/approvals';
-import { workspaceIdPattern } from '@/lib/workspace-roles';
+import { isSameOrigin } from '@/server/http/request-origin';
+import { academicReply, academicScope } from '@/server/tenancy/academic-scope';
+import { approvalError } from '@/features/communications/server/approvals';
+import { workspaceIdPattern } from '@/features/people/lib/workspace-roles';
 
 const uuid = (value: unknown): value is string =>
   typeof value === 'string' && workspaceIdPattern.test(value);

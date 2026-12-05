@@ -1,11 +1,11 @@
 import type {NextRequest} from 'next/server';
-import {academicToday,periodTeacherSubjects} from '@/lib/academic-timetable';
-import {rosterStudents} from '@/lib/classes';
-import {readMarksEntries as validateEntries,type MarksSheet,type TeacherMarks} from '@/lib/gradebook';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope,type AcademicScope} from '@/lib/supabase/academic-timetable';
-import {marksDatabaseError,marksPage,marksTimezone,marksWindowView,readMarksEntries,readMarksWindows,readTeacherWindow,type MarksWindowRow} from '@/lib/supabase/gradebook';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday,periodTeacherSubjects} from '@/features/academics/lib/academic-timetable';
+import {rosterStudents} from '@/features/school-setup/lib/classes';
+import {readMarksEntries as validateEntries,type MarksSheet,type TeacherMarks} from '@/features/academics/lib/gradebook';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply,academicScope,type AcademicScope} from '@/server/tenancy/academic-scope';
+import {marksDatabaseError,marksPage,marksTimezone,marksWindowView,readMarksEntries,readMarksWindows,readTeacherWindow,type MarksWindowRow} from '@/features/academics/server/gradebook';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 function assignedClass(scope: AcademicScope, row: MarksWindowRow) {
   return periodTeacherSubjects(scope.state,row.class_id,scope.teacherId!).includes(row.subject)

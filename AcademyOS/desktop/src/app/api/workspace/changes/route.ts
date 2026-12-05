@@ -1,13 +1,13 @@
 import type {NextRequest} from 'next/server';
 import type {User} from '@supabase/supabase-js';
-import {academicReply} from '@/lib/supabase/academic-timetable';
-import {adminSupabase} from '@/lib/supabase/admin';
-import {serverSupabase} from '@/lib/supabase/server';
-import {staffMembership} from '@/lib/supabase/staff';
-import {familyStorageMissing,readFamilyLinks} from '@/lib/supabase/family-access';
-import {verifiedAccountEmail} from '@/lib/supabase/account-onboarding';
-import {familyEmail} from '@/lib/family-portals';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicReply} from '@/server/tenancy/academic-scope';
+import {adminSupabase} from '@/server/supabase/admin';
+import {serverSupabase} from '@/server/supabase/server';
+import {staffMembership} from '@/server/tenancy/staff';
+import {familyStorageMissing,readFamilyLinks} from '@/server/tenancy/family-access';
+import {verifiedAccountEmail} from '@/features/account/server/account-onboarding';
+import {familyEmail} from '@/features/family-portal/lib/family-portals';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 // Change feed for open dashboards: which of this school's tables changed since the caller's cursor.
 // The school comes from the caller's verified membership (owner, staff, director, teacher) or accepted family link;

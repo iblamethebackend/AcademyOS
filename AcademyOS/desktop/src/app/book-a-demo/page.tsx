@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { DemoRequestForm } from '@/components/landing/demo-request-form';
-import { MarketingShell } from '@/components/landing/marketing-shell';
+import { DemoRequestForm } from '@/features/site/components/landing/demo-request-form';
+import { MarketingShell } from '@/features/site/components/landing/marketing-shell';
 import { DemoWindow } from './demo-window';
 import './book-a-demo.css';
 

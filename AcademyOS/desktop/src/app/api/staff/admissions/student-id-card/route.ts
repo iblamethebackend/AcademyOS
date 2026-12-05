@@ -1,10 +1,10 @@
 import type {NextRequest} from 'next/server';
-import type {AdmissionIdCard,AdmissionIdCardStage} from '@/lib/admissions-id-card';
-import {certificateSerial} from '@/lib/certificates';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {certificateError} from '@/lib/supabase/certificates';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import type {AdmissionIdCard,AdmissionIdCardStage} from '@/features/admissions/lib/admissions-id-card';
+import {certificateSerial} from '@/features/front-office/lib/certificates';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {certificateError} from '@/features/front-office/server/certificates';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 type CardResult = {available:false} | (
   Omit<Extract<AdmissionIdCard,{available:true}>,'card'|'canOpenRegister'> & {

@@ -1,7 +1,7 @@
 import {NextResponse,type NextRequest} from 'next/server';
-import {isSameOrigin} from '@/lib/request-origin';
-import {invitationTokenValid} from '@/lib/invite-code-format';
-import {allowInviteLookup,clearInviteCode,permitsInvitedSignup,rememberInviteCode} from '@/lib/supabase/invite-codes';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {invitationTokenValid} from '@/features/people/lib/invite-code-format';
+import {allowInviteLookup,clearInviteCode,permitsInvitedSignup,rememberInviteCode} from '@/features/people/server/invite-codes';
 
 const reply=(body:object,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 

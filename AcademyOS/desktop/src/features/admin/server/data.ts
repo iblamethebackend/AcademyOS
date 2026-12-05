@@ -1,5 +1,5 @@
 import 'server-only';
-import { adminSupabase } from '@/lib/supabase/admin';
+import { adminSupabase } from '@/server/supabase/admin';
 import type {
   AdminIdentity, Announcement, AuditEntry, FeatureFlag, Invoice, InvoiceLine, Payment, Plan, PlatformAdmin, Subscription,
   TenantMember, TenantNote, TenantOverride, TenantRow, Ticket, TicketMessage, UserResult,

@@ -1,11 +1,11 @@
 import type {NextRequest} from 'next/server';
-import {academicTimezone} from '@/lib/academic-timetable';
-import {familyNoticeArchiveLastPage,type DepartmentNotice,type FamilyNoticeArchiveRows} from '@/lib/family-portals';
-import {isSameOrigin} from '@/lib/request-origin';
-import {schoolDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicTimezone} from '@/features/academics/lib/academic-timetable';
+import {familyNoticeArchiveLastPage,type DepartmentNotice,type FamilyNoticeArchiveRows} from '@/features/family-portal/lib/family-portals';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {schoolDate} from '@/features/staff-shell/lib/staff-tasks';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 function isId(value:unknown):value is string {
   return typeof value==='string' && workspaceIdPattern.test(value);

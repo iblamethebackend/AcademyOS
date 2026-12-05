@@ -1,10 +1,10 @@
 import type {NextRequest} from 'next/server';
-import {medicalAttendanceStatuses} from '@/lib/medical-camps';
-import {medicalPage,medicalRecordKey} from '@/lib/medical-room';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {medicalAttendanceStatuses} from '@/features/medical/lib/medical-camps';
+import {medicalPage,medicalRecordKey} from '@/features/medical/lib/medical-room';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 

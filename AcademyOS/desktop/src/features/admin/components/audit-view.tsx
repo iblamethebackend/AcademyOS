@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, History } from 'lucide-react';
-import { WorkspaceHeader } from '@/components/ui/application-shell';
-import { AppEmpty } from '@/components/ui/workspace-data';
+import { WorkspaceHeader } from '@/shared/ui/application-shell';
+import { AppEmpty } from '@/shared/ui/workspace-data';
 import type { listAudit } from '../server/data';
 import { actionLabel, formatDate } from '../lib/format';
 import { roleLabels } from '../lib/permissions';

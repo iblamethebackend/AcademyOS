@@ -1,8 +1,8 @@
 import {NextResponse} from 'next/server';
-import {serverSupabase} from '@/lib/supabase/server';
-import {getVerifiedAccountRoute} from '@/lib/supabase/account-onboarding';
-import {selectAccountWorkspace} from '@/lib/supabase/account-access';
-import {pendingInviteCode} from '@/lib/supabase/invite-codes';
+import {serverSupabase} from '@/server/supabase/server';
+import {getVerifiedAccountRoute} from '@/features/account/server/account-onboarding';
+import {selectAccountWorkspace} from '@/server/auth/account-access';
+import {pendingInviteCode} from '@/features/people/server/invite-codes';
 
 export async function GET() {
  const reply=(path:string)=>new NextResponse(null,{status:303,headers:{Location:path,'Cache-Control':'private, no-store'}});

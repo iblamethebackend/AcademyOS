@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect} from 'react';
-import {SystemPage} from '@/components/site/system-page';
+import {SystemPage} from '@/shared/ui/system-page';
 
 export default function Error({error, retry}: {error: unknown; retry: () => void}) {
   useEffect(() => { console.error(error); }, [error]);

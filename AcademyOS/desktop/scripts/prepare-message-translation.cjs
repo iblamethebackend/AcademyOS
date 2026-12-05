@@ -2,7 +2,7 @@ const {createHash} = require('node:crypto');
 const {copyFile, mkdir, readFile, rename, unlink, writeFile} = require('node:fs/promises');
 const {dirname, join} = require('node:path');
 const {version} = require('@browsermt/bergamot-translator/package.json');
-const {assetPath, models} = require('../src/lib/private-message-translation-assets.json');
+const {assetPath, models} = require('../src/features/communications/lib/private-message-translation-assets.json');
 
 const modelHost = 'https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/';
 const source = join(dirname(require.resolve('@browsermt/bergamot-translator/package.json')), 'worker');

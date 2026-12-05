@@ -1,16 +1,16 @@
 import {NextResponse,type NextRequest} from 'next/server';
 import {auth as clerkAuth} from '@clerk/nextjs/server';
-import {clerkAccountMode,clerkAccountConfigured} from '@/lib/clerk-account';
+import {clerkAccountMode,clerkAccountConfigured} from '@/features/account/server/clerk-account';
 import {createHmac} from 'node:crypto';
-import {adminSupabase} from '@/lib/supabase/admin';
-import {serverSupabase} from '@/lib/supabase/server';
-import {googleAuthEnabled,liveSupabase,supabaseConfig} from '@/lib/supabase/config';
-import {accountSignupsEnabled} from '@/lib/signup-availability';
-import {clearPendingSignup,readPendingSignup,setPendingSignup} from '@/lib/supabase/pending-signup';
-import {clearInviteCode,permitsInvitedSignup,publicOrInvitedSignup} from '@/lib/supabase/invite-codes';
-import {signupSource} from '@/lib/supabase/signup-source';
-import {signupMailAvailable,signupVerificationLimit} from '@/lib/supabase/signup-verification';
-import {clearClerkWorkspaceCookies,revokeClerkWorkspaceSession} from '@/lib/supabase/clerk-session';
+import {adminSupabase} from '@/server/supabase/admin';
+import {serverSupabase} from '@/server/supabase/server';
+import {googleAuthEnabled,liveSupabase,supabaseConfig} from '@/shared/lib/supabase/config';
+import {accountSignupsEnabled} from '@/features/account/lib/signup-availability';
+import {clearPendingSignup,readPendingSignup,setPendingSignup} from '@/features/account/server/pending-signup';
+import {clearInviteCode,permitsInvitedSignup,publicOrInvitedSignup} from '@/features/people/server/invite-codes';
+import {signupSource} from '@/features/account/server/signup-source';
+import {signupMailAvailable,signupVerificationLimit} from '@/features/account/server/signup-verification';
+import {clearClerkWorkspaceCookies,revokeClerkWorkspaceSession} from '@/server/auth/clerk-session';
 
 const reply=(body:object,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 

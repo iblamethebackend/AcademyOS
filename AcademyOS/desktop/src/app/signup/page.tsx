@@ -1,12 +1,12 @@
 import {redirect} from 'next/navigation';
-import {LoginScreen} from '@/components/login-screen';
-import {liveSupabase} from '@/lib/supabase/config';
-import {serverSupabase} from '@/lib/supabase/server';
-import {readPendingSignup} from '@/lib/supabase/pending-signup';
-import {ClerkSignupScreen} from '@/components/clerk-account-screen';
-import {clerkAccountMode} from '@/lib/clerk-account';
-import {accountSignupsEnabled} from '@/lib/signup-availability';
-import {pendingInviteCode,permitsInvitedSignup} from '@/lib/supabase/invite-codes';
+import {LoginScreen} from '@/features/account/components/login-screen';
+import {liveSupabase} from '@/shared/lib/supabase/config';
+import {serverSupabase} from '@/server/supabase/server';
+import {readPendingSignup} from '@/features/account/server/pending-signup';
+import {ClerkSignupScreen} from '@/features/account/components/clerk-account-screen';
+import {clerkAccountMode} from '@/features/account/server/clerk-account';
+import {accountSignupsEnabled} from '@/features/account/lib/signup-availability';
+import {pendingInviteCode,permitsInvitedSignup} from '@/features/people/server/invite-codes';
 import '../login/login.css';
 export const metadata={title:'Create your account · AcademyOS'};
 export default async function Page({searchParams}:{searchParams:Promise<{verification?:string;invite?:string}>}){

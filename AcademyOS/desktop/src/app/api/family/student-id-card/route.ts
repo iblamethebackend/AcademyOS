@@ -1,5 +1,5 @@
 import type {NextRequest} from 'next/server';
-import {certificateError,readStudentIdCard} from '@/lib/supabase/certificates';
+import {certificateError,readStudentIdCard} from '@/features/front-office/server/certificates';
 
 export async function GET(request:NextRequest) {
   try {

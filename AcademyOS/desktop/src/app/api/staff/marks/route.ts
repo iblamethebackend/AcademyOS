@@ -1,12 +1,12 @@
 import type {NextRequest} from 'next/server';
-import {academicToday,periodTeacherSubjects} from '@/lib/academic-timetable';
-import {schoolClassName} from '@/lib/classes';
-import {readMarksWindow,type DirectorMarks,type MarksTarget} from '@/lib/gradebook';
-import {isSameOrigin} from '@/lib/request-origin';
-import {activeAcademicTeachers} from '@/lib/supabase/academic-teachers';
-import {academicReply,academicScope,type AcademicScope} from '@/lib/supabase/academic-timetable';
-import {marksDatabaseError,marksPage,marksTimezone,marksWindowView,readMarksWindows} from '@/lib/supabase/gradebook';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday,periodTeacherSubjects} from '@/features/academics/lib/academic-timetable';
+import {schoolClassName} from '@/features/school-setup/lib/classes';
+import {readMarksWindow,type DirectorMarks,type MarksTarget} from '@/features/academics/lib/gradebook';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {activeAcademicTeachers} from '@/features/academics/server/academic-teachers';
+import {academicReply,academicScope,type AcademicScope} from '@/server/tenancy/academic-scope';
+import {marksDatabaseError,marksPage,marksTimezone,marksWindowView,readMarksWindows} from '@/features/academics/server/gradebook';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 async function marksTargets(scope: AcademicScope, workspaceId: string) {
   const teachers = new Map((await activeAcademicTeachers(scope,workspaceId)).map(teacher=>[teacher.id,teacher.name]));

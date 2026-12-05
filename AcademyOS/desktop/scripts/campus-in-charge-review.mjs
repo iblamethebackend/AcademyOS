@@ -9,7 +9,7 @@ const ts=require('typescript');
 require.extensions['.ts']=(module,filename)=>module._compile(ts.transpileModule(fs.readFileSync(filename,'utf8'),{
  compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020},
 }).outputText,filename);
-const {initialState}=require('../src/lib/model.ts');
+const {initialState}=require('../src/features/school-setup/lib/model.ts');
 const base=new URL(process.env.BASE_URL||'http://127.0.0.1:3215');
 assert(['localhost','127.0.0.1','[::1]'].includes(base.hostname),'Use a local preview, never a hosted workspace.');
 const fixture=structuredClone(initialState);

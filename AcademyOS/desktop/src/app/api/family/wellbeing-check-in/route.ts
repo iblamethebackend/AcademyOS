@@ -1,12 +1,12 @@
 import type {NextRequest} from 'next/server';
-import {familyEmail} from '@/lib/family-portals';
-import {isSameOrigin} from '@/lib/request-origin';
-import {isWellbeingRating} from '@/lib/wellbeing';
-import {academicReply} from '@/lib/supabase/academic-timetable';
-import {adminSupabase} from '@/lib/supabase/admin';
-import {counsellingBody,counsellingDate,counsellingError} from '@/lib/supabase/counselling';
-import {serverSupabase} from '@/lib/supabase/server';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {familyEmail} from '@/features/family-portal/lib/family-portals';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {isWellbeingRating} from '@/features/counselling/lib/wellbeing';
+import {academicReply} from '@/server/tenancy/academic-scope';
+import {adminSupabase} from '@/server/supabase/admin';
+import {counsellingBody,counsellingDate,counsellingError} from '@/features/counselling/server/counselling';
+import {serverSupabase} from '@/server/supabase/server';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 async function checkIn(link:string, input?:{weekOf:string;mood:unknown;schoolwork:unknown}) {
   try {

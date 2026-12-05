@@ -1,9 +1,9 @@
 import {NextResponse,type NextRequest} from 'next/server';
-import {adminSupabase} from '@/lib/supabase/admin';
-import {serverSupabase} from '@/lib/supabase/server';
-import {staffMembership} from '@/lib/supabase/staff';
-import {selectedStaffWorkspace} from '@/lib/supabase/account-access';
-import {teacherPhotoBucket,teacherPhotoExtensions,teacherPhotoPath} from '@/lib/teacher/profile-photo';
+import {adminSupabase} from '@/server/supabase/admin';
+import {serverSupabase} from '@/server/supabase/server';
+import {staffMembership} from '@/server/tenancy/staff';
+import {selectedStaffWorkspace} from '@/server/auth/account-access';
+import {teacherPhotoBucket,teacherPhotoExtensions,teacherPhotoPath} from '@/features/teacher/lib/profile-photo';
 
 function reply(body:unknown,status=200){
  return NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});

@@ -1,5 +1,5 @@
 import type {ReactNode} from 'react';
-import {DirectorFrame} from '@/components/director/frame';
+import {DirectorFrame} from '@/features/director/components/frame';
 import {directorWorkspace} from './workspace';
 import {TenantGate} from '@/features/admin/components/tenant-gate';
 import '../staff/staff.css';

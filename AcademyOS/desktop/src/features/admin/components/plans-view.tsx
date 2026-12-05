@@ -2,8 +2,8 @@
 
 import { CreditCard } from 'lucide-react';
 import { useState } from 'react';
-import { WorkspaceHeader } from '@/components/ui/application-shell';
-import { AppEmpty } from '@/components/ui/workspace-data';
+import { WorkspaceHeader } from '@/shared/ui/application-shell';
+import { AppEmpty } from '@/shared/ui/workspace-data';
 import { adminCan } from '../lib/permissions';
 import { formatCount, formatINR } from '../lib/format';
 import type { AdminRole, FeatureFlag, Plan } from '../lib/types';

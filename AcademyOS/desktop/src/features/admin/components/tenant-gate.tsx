@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
-import { DemoSignOut } from '@/components/demo-session-gate';
-import { EntryScene, EntryWindow } from '@/components/ui/mac-entry';
+import { DemoSignOut } from '@/features/account/components/demo-session-gate';
+import { EntryScene, EntryWindow } from '@/shared/ui/mac-entry';
 import { billingContact, tenantAccess, type TenantAccess } from '../server/tenant-access';
 import { formatDate } from '../lib/format';
 import { TenantNotices } from './tenant-banner';
-import '@/components/account-signup.css';
-import '@/components/account-home.css';
+import '@/features/account/styles/account-signup.css';
+import '@/features/account/components/account-home.css';
 import './tenant-banner.css';
 
 export type TenantAudience = 'owner' | 'staff' | 'family';

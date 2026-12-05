@@ -1,14 +1,14 @@
 import {redirect} from 'next/navigation';
-import {Brand} from '@/components/brand';
-import {FamilyPortal} from '@/components/family-portal';
-import {familyEmail} from '@/lib/family-portals';
-import {liveSupabase} from '@/lib/supabase/config';
-import {serverSupabase} from '@/lib/supabase/server';
-import {readFamilyLinks} from '@/lib/supabase/family-access';
+import {Brand} from '@/shared/ui/brand';
+import {FamilyPortal} from '@/features/family-portal/components/family-portal';
+import {familyEmail} from '@/features/family-portal/lib/family-portals';
+import {liveSupabase} from '@/shared/lib/supabase/config';
+import {serverSupabase} from '@/server/supabase/server';
+import {readFamilyLinks} from '@/server/tenancy/family-access';
 import {FamilyTenantGate} from '@/features/admin/components/tenant-gate';
 import '../workspace/workspace.css';
 import '../workspace/workspace-theme.css';
-import '@/components/family-portal.css';
+import '@/features/family-portal/components/family-portal.css';
 
 export const metadata = {title:'Family portal · AcademyOS',robots:{index:false,follow:false}};
 

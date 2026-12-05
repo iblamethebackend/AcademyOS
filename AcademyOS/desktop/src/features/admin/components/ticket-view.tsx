@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { ChevronLeft, Lock } from 'lucide-react';
 import { useState } from 'react';
-import { AppEmpty, AppSection } from '@/components/ui/workspace-data';
+import { AppEmpty, AppSection } from '@/shared/ui/workspace-data';
 import type { ticketDetail } from '../server/data';
 import { adminCan } from '../lib/permissions';
 import { formatDate, priorityMeta, ticketStatusMeta } from '../lib/format';

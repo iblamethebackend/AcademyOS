@@ -1,11 +1,11 @@
 import type {NextRequest} from 'next/server';
-import {familyEmail} from '@/lib/family-portals';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply} from '@/lib/supabase/academic-timetable';
-import {adminSupabase} from '@/lib/supabase/admin';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {serverSupabase} from '@/lib/supabase/server';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {familyEmail} from '@/features/family-portal/lib/family-portals';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply} from '@/server/tenancy/academic-scope';
+import {adminSupabase} from '@/server/supabase/admin';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {serverSupabase} from '@/server/supabase/server';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 

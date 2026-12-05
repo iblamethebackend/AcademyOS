@@ -1,10 +1,10 @@
 import type {NextRequest} from 'next/server';
-import {parentSummaryLimits} from '@/lib/counselling-parent-summaries';
-import {medicalPage,medicalRecordKey} from '@/lib/medical-room';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {counsellingBody,counsellingError} from '@/lib/supabase/counselling';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {parentSummaryLimits} from '@/features/counselling/lib/counselling-parent-summaries';
+import {medicalPage,medicalRecordKey} from '@/features/medical/lib/medical-room';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {counsellingBody,counsellingError} from '@/features/counselling/server/counselling';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 const uuid = (value:unknown):value is string => typeof value==='string' && workspaceIdPattern.test(value);
 

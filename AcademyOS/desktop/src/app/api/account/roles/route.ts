@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { staffDestination } from '@/lib/account-routing';
-import { isSameOrigin } from '@/lib/request-origin';
-import { selectAccountWorkspace, workspaceRoleOptions } from '@/lib/supabase/account-access';
-import { serverSupabase } from '@/lib/supabase/server';
-import { schoolAdminRole, workspaceIdPattern } from '@/lib/workspace-roles';
+import { staffDestination } from '@/features/account/lib/account-routing';
+import { isSameOrigin } from '@/server/http/request-origin';
+import { selectAccountWorkspace, workspaceRoleOptions } from '@/server/auth/account-access';
+import { serverSupabase } from '@/server/supabase/server';
+import { schoolAdminRole, workspaceIdPattern } from '@/features/people/lib/workspace-roles';
 
 const reply = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
 

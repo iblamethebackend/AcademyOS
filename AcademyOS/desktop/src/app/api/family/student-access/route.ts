@@ -1,12 +1,12 @@
 import type {NextRequest} from 'next/server';
-import {familyEmail} from '@/lib/family-portals';
-import {isSameOrigin} from '@/lib/request-origin';
-import {verifiedAccountEmail} from '@/lib/supabase/account-onboarding';
-import {academicReply} from '@/lib/supabase/academic-timetable';
-import {adminSupabase} from '@/lib/supabase/admin';
-import {familyStorageMissing,readFamilyLinks} from '@/lib/supabase/family-access';
-import {serverSupabase} from '@/lib/supabase/server';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {familyEmail} from '@/features/family-portal/lib/family-portals';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {verifiedAccountEmail} from '@/features/account/server/account-onboarding';
+import {academicReply} from '@/server/tenancy/academic-scope';
+import {adminSupabase} from '@/server/supabase/admin';
+import {familyStorageMissing,readFamilyLinks} from '@/server/tenancy/family-access';
+import {serverSupabase} from '@/server/supabase/server';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 const unavailable = () => academicReply({error:'This student access request is unavailable.'},404);
 

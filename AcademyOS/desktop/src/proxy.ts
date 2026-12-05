@@ -2,15 +2,15 @@ import {createServerClient} from '@supabase/ssr';
 import {clerkMiddleware} from '@clerk/nextjs/server';
 import {NextResponse,type NextFetchEvent,type NextRequest} from 'next/server';
 import type {User} from '@supabase/supabase-js';
-import {clerkPreview,clerkPreviewEnabled} from '@/lib/clerk-preview';
-import {clerkAccount,clerkAccountConfigured,clerkAccountMode} from '@/lib/clerk-account';
-import {clerkSessionEndedStatus} from '@/lib/clerk-account-routes';
-import {clerkWorkspaceCookie,revokeClerkWorkspaceSession,validClerkWorkspaceSession} from '@/lib/supabase/clerk-session';
-import {signupsPaused} from '@/lib/signup-availability';
-import {checkSessionActivity,recentSessionActivity} from '@/lib/supabase/session-activity';
-import {sessionCookieDigest,sessionProof,verifiedSessionHeader} from '@/lib/supabase/verified-session';
-import {liveSupabase,supabaseConfig} from '@/lib/supabase/config';
-import {CLERK_ENABLED} from '@/lib/auth-providers';
+import {clerkPreview,clerkPreviewEnabled} from '@/features/account/lib/clerk-preview';
+import {clerkAccount,clerkAccountConfigured,clerkAccountMode} from '@/features/account/server/clerk-account';
+import {clerkSessionEndedStatus} from '@/features/account/lib/clerk-account-routes';
+import {clerkWorkspaceCookie,revokeClerkWorkspaceSession,validClerkWorkspaceSession} from '@/server/auth/clerk-session';
+import {signupsPaused} from '@/features/account/lib/signup-availability';
+import {checkSessionActivity,recentSessionActivity} from '@/server/auth/session-activity';
+import {sessionCookieDigest,sessionProof,verifiedSessionHeader} from '@/server/auth/verified-session';
+import {liveSupabase,supabaseConfig} from '@/shared/lib/supabase/config';
+import {CLERK_ENABLED} from '@/features/account/lib/auth-providers';
 // Clerk middleware is only built while Clerk is enabled (see lib/auth-providers.ts).
 const clerkPreviewMiddleware=CLERK_ENABLED?clerkMiddleware({signInUrl:clerkPreview.signIn,signUpUrl:clerkPreview.signUp}):null;
 const clerkEntryPath=(path:string)=>path==='/login'||path.startsWith('/login/')||

@@ -1,12 +1,12 @@
 import type {NextRequest} from 'next/server';
-import {academicToday,academicTimezone} from '@/lib/academic-timetable';
-import {cleanCanteenLabel,isCanteenCampusId} from '@/lib/canteen';
+import {academicToday,academicTimezone} from '@/features/academics/lib/academic-timetable';
+import {cleanCanteenLabel,isCanteenCampusId} from '@/features/canteen/lib/canteen';
 import {canteenOrderStatuses,maxCanteenOrderLines,maxCanteenOrderQuantity,
-  type CanteenOrderItem} from '@/lib/canteen-orders';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+  type CanteenOrderItem} from '@/features/canteen/lib/canteen-orders';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 const isUuid = (value: unknown): value is string => typeof value==='string' && workspaceIdPattern.test(value);
 

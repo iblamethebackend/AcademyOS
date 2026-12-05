@@ -1,12 +1,12 @@
 
 import type {NextRequest} from 'next/server';
-import {careAlertTitleLimit,careAlertInstructionsLimit,careAlertText} from '@/lib/medical-care-alerts';
-import {validCanteenAllergens} from '@/lib/canteen';
-import {medicalPage,medicalRecordKey} from '@/lib/medical-room';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {careAlertError} from '@/lib/supabase/care-alerts';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {careAlertTitleLimit,careAlertInstructionsLimit,careAlertText} from '@/features/medical/lib/medical-care-alerts';
+import {validCanteenAllergens} from '@/features/canteen/lib/canteen';
+import {medicalPage,medicalRecordKey} from '@/features/medical/lib/medical-room';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {careAlertError} from '@/features/medical/server/care-alerts';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 

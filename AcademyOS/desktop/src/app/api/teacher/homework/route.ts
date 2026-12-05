@@ -1,13 +1,13 @@
 import type {NextRequest} from 'next/server';
-import {academicToday} from '@/lib/academic-timetable';
-import {rosterStudents} from '@/lib/classes';
+import {academicToday} from '@/features/academics/lib/academic-timetable';
+import {rosterStudents} from '@/features/school-setup/lib/classes';
 import {
   homeworkPageSize, homeworkScopes, readHomeworkDraft, readHomeworkReview,
   type Homework, type HomeworkDetail, type HomeworkList,
-} from '@/lib/homework';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply, academicScope, type AcademicScope} from '@/lib/supabase/academic-timetable';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+} from '@/features/academics/lib/homework';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply, academicScope, type AcademicScope} from '@/server/tenancy/academic-scope';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 const homeworkFields = 'id,class_id,subject,title,instructions,due_date,max_points,status,revision';
 type HomeworkRow = {

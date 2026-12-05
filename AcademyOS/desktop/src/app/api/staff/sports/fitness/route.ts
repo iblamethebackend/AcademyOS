@@ -1,11 +1,11 @@
 import type {NextRequest} from 'next/server';
-import {academicToday} from '@/lib/academic-timetable';
-import {isSameOrigin} from '@/lib/request-origin';
-import {fitnessStatuses,fitnessUnits,validFitnessValue,type FitnessResult} from '@/lib/sports-fitness';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday} from '@/features/academics/lib/academic-timetable';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {fitnessStatuses,fitnessUnits,validFitnessValue,type FitnessResult} from '@/features/sports/lib/sports-fitness';
+import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 type Action = 'create'|'edit'|'save_results';
 

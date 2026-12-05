@@ -3,8 +3,8 @@
 import { usePathname } from 'next/navigation';
 import { Command } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { ApplicationShell, type NavigationSection } from '@/components/ui/application-shell';
-import { DemoSignOut } from '@/components/demo-session-gate';
+import { ApplicationShell, type NavigationSection } from '@/shared/ui/application-shell';
+import { DemoSignOut } from '@/features/account/components/demo-session-gate';
 import { roleLabels } from '../lib/permissions';
 import type { AdminIdentity } from '../lib/types';
 import { CommandPalette } from './command-palette';

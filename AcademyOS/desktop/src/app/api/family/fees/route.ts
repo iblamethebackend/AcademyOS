@@ -1,15 +1,15 @@
 import type {NextRequest} from 'next/server';
-import {academicToday,academicTimezone} from '@/lib/academic-timetable';
-import {familyEmail} from '@/lib/family-portals';
-import {feePage} from '@/lib/fees';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply} from '@/lib/supabase/academic-timetable';
-import {adminSupabase} from '@/lib/supabase/admin';
-import {readFamilyLinks} from '@/lib/supabase/family-access';
-import {feeError} from '@/lib/supabase/fee-response';
-import {addTestCheckoutStatus,createTestOrder,razorpayTestSettings} from '@/lib/supabase/razorpay-test';
-import {serverSupabase} from '@/lib/supabase/server';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday,academicTimezone} from '@/features/academics/lib/academic-timetable';
+import {familyEmail} from '@/features/family-portal/lib/family-portals';
+import {feePage} from '@/features/finance/lib/fees';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply} from '@/server/tenancy/academic-scope';
+import {adminSupabase} from '@/server/supabase/admin';
+import {readFamilyLinks} from '@/server/tenancy/family-access';
+import {feeError} from '@/features/finance/server/fee-response';
+import {addTestCheckoutStatus,createTestOrder,razorpayTestSettings} from '@/features/finance/server/razorpay-test';
+import {serverSupabase} from '@/server/supabase/server';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 async function guardianFeesAccess(link:string) {
   const {data:{user},error:authError} = await (await serverSupabase()).auth.getUser();

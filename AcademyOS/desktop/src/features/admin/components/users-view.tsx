@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search, UserRound } from 'lucide-react';
 import { useState } from 'react';
-import { WorkspaceHeader } from '@/components/ui/application-shell';
-import { AppEmpty } from '@/components/ui/workspace-data';
+import { WorkspaceHeader } from '@/shared/ui/application-shell';
+import { AppEmpty } from '@/shared/ui/workspace-data';
 import { adminCan, roleLabels } from '../lib/permissions';
 
 import type { AdminRole, UserResult } from '../lib/types';

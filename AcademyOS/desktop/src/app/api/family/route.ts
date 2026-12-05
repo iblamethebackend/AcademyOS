@@ -1,14 +1,14 @@
 import type {NextRequest} from 'next/server';
-import {academicToday,academicTimezone,shiftSchoolDate} from '@/lib/academic-timetable';
-import {familyEmail,familyNoticeArchiveFilters,type FamilyDay,type FamilyNoticeArchiveRows,type FamilyPeriod,type FamilyPortalNotice} from '@/lib/family-portals';
-import {isSameOrigin} from '@/lib/request-origin';
-import {schoolDate,validTaskDate} from '@/lib/staff-tasks';
-import {academicReply} from '@/lib/supabase/academic-timetable';
-import {adminSupabase} from '@/lib/supabase/admin';
-import {familyStorageMissing,readFamilyLinks} from '@/lib/supabase/family-access';
-import {verifiedAccountEmail} from '@/lib/supabase/account-onboarding';
-import {serverSupabase} from '@/lib/supabase/server';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday,academicTimezone,shiftSchoolDate} from '@/features/academics/lib/academic-timetable';
+import {familyEmail,familyNoticeArchiveFilters,type FamilyDay,type FamilyNoticeArchiveRows,type FamilyPeriod,type FamilyPortalNotice} from '@/features/family-portal/lib/family-portals';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {schoolDate,validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {academicReply} from '@/server/tenancy/academic-scope';
+import {adminSupabase} from '@/server/supabase/admin';
+import {familyStorageMissing,readFamilyLinks} from '@/server/tenancy/family-access';
+import {verifiedAccountEmail} from '@/features/account/server/account-onboarding';
+import {serverSupabase} from '@/server/supabase/server';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 function familyError(error:unknown) {
   const {code,message} = (error ?? {}) as {code?:string;message?:string};

@@ -1,9 +1,9 @@
 import type { NextRequest } from 'next/server';
-import { academicToday, validateAttendance, type AttendanceEntry, type AttendanceRegister } from '@/lib/academic-timetable';
-import { rosterStudents } from '@/lib/classes';
-import { isSameOrigin } from '@/lib/request-origin';
-import { academicDatabaseError, academicReply, academicScope, assignedPeriod, periodView } from '@/lib/supabase/academic-timetable';
-import { workspaceIdPattern } from '@/lib/workspace-roles';
+import { academicToday, validateAttendance, type AttendanceEntry, type AttendanceRegister } from '@/features/academics/lib/academic-timetable';
+import { rosterStudents } from '@/features/school-setup/lib/classes';
+import { isSameOrigin } from '@/server/http/request-origin';
+import { academicDatabaseError, academicReply, academicScope, assignedPeriod, periodView } from '@/server/tenancy/academic-scope';
+import { workspaceIdPattern } from '@/features/people/lib/workspace-roles';
 
 export async function GET(request: NextRequest) {
   const workspaceId = request.nextUrl.searchParams.get('workspaceId') ?? '';

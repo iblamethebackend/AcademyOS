@@ -1,9 +1,9 @@
 import type {NextRequest} from 'next/server';
-import {approvalWorkflows} from '@/lib/approvals';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {approvalError} from '@/lib/supabase/approvals';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {approvalWorkflows} from '@/features/communications/lib/approvals';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {approvalError} from '@/features/communications/server/approvals';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 export async function GET(request:NextRequest) {
   const workspaceId = request.nextUrl.searchParams.get('workspaceId') ?? '';

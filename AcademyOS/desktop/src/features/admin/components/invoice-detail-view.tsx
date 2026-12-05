@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { ChevronLeft, Plus, Printer, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { AppSection } from '@/components/ui/workspace-data';
+import { AppSection } from '@/shared/ui/workspace-data';
 import type { InvoiceDetail } from '../server/data';
 import { adminCan } from '../lib/permissions';
 import { formatDate, formatINR, invoiceStatusMeta, paymentMethodLabels } from '../lib/format';

@@ -1,10 +1,10 @@
 import type {NextRequest} from 'next/server';
-import {academicToday} from '@/lib/academic-timetable';
-import {payrollMonthValid} from '@/lib/hr-payroll';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday} from '@/features/academics/lib/academic-timetable';
+import {payrollMonthValid} from '@/features/hr/lib/hr-payroll';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const campusId=(value:unknown):value is string=>typeof value==='string'&&value.length>0&&value.length<=64

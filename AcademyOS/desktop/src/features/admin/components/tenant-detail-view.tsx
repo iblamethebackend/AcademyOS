@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ChevronDown, ChevronLeft, Download, FileText, Lock, MapPin, ShieldAlert, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { AppEmpty, AppSection, InsetList, InsetRow, SummaryStrip } from '@/components/ui/workspace-data';
+import { AppEmpty, AppSection, InsetList, InsetRow, SummaryStrip } from '@/shared/ui/workspace-data';
 import type { TenantDetail } from '../server/data';
 import { adminCan } from '../lib/permissions';
 import {

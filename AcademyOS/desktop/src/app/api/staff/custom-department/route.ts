@@ -1,10 +1,10 @@
 import type {NextRequest} from 'next/server';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {complianceKinds,customStatuses,inspectionResults,inventoryConditions,isCustomTool,loanRecipients,maxStockQuantity} from '@/lib/custom-department';
-import {ticketPriorities,ticketStatuses} from '@/lib/school-it';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {complianceKinds,customStatuses,inspectionResults,inventoryConditions,isCustomTool,loanRecipients,maxStockQuantity} from '@/features/custom-department/lib/custom-department';
+import {ticketPriorities,ticketStatuses} from '@/features/it/lib/school-it';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 function text(value:unknown,max:number,required=false){

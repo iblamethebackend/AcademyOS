@@ -1,10 +1,10 @@
 import type {NextRequest} from 'next/server';
-import {academicTimezone} from '@/lib/academic-timetable';
-import {backupOutcomes,outageFilters,type ItNetworkBackupPage} from '@/lib/it-network-backups';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicTimezone} from '@/features/academics/lib/academic-timetable';
+import {backupOutcomes,outageFilters,type ItNetworkBackupPage} from '@/features/it/lib/it-network-backups';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 const uuid=(value:unknown):value is string=>typeof value==='string' && workspaceIdPattern.test(value);
 const invalidDetails=()=>academicReply({error:'Check the status details. Use a date and time in the past.'},400);

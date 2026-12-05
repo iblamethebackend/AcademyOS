@@ -21,15 +21,15 @@ const slip={
   grossPaise:5000000,extrasPaise:125050,deductionsPaise:100000,
 };
 const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
-const pdf=load('src/lib/hr-payslip-pdf.ts',{
+const pdf=load('src/features/hr/server/hr-payslip-pdf.ts',{
   'server-only':{},
-  './hr-payslips':load('src/lib/hr-payslips.ts'),
+  './hr-payslips':load('src/features/hr/lib/hr-payslips.ts'),
 });
 let signedIn=true,verified=true,member='neha',storageError;
 const calls=[];
 const {GET}=load('src/app/api/staff/hr/payslips/route.ts',{
   '@/lib/academic-timetable':{academicTimezone:()=>timeZone},
-  '@/lib/hr-payroll':load('src/lib/hr-payroll.ts'),
+  '@/lib/hr-payroll':load('src/features/hr/lib/hr-payroll.ts'),
   '@/lib/hr-payslip-pdf':pdf,
   '@/lib/supabase/academic-timetable':{
     academicReply:reply,

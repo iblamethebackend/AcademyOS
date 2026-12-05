@@ -1,18 +1,18 @@
 import { tenantWriteCheck } from '@/features/admin/server/tenant-access';
 import type {NextRequest} from 'next/server';
-import {academicToday,academicTimezone} from '@/lib/academic-timetable';
+import {academicToday,academicTimezone} from '@/features/academics/lib/academic-timetable';
 import {
   admissionActivityFilters,admissionAppointmentKinds,admissionAppointmentOutcomes,admissionDocumentKeys,admissionDocumentStatusLabels,admissionResponseChannels,admissionResponseDeadlineMs,admissionStages,
   type AdmissionBoard,type AdmissionDocumentChecklist,type AdmissionResponseMetrics,
   type AdmissionSection,type AdmissionStage,type AdmissionSummary,
-} from '@/lib/admissions';
-import {classSeats,schoolClassName} from '@/lib/classes';
-import {familyEmail} from '@/lib/family-portals';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {admissionSiblingFlags} from '@/lib/supabase/admission-sibling-priority';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+} from '@/features/admissions/lib/admissions';
+import {classSeats,schoolClassName} from '@/features/school-setup/lib/classes';
+import {familyEmail} from '@/features/family-portal/lib/family-portals';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {admissionSiblingFlags} from '@/features/admissions/server/admission-sibling-priority';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 const pageSize = 20;
 const appointmentFields = 'id,kind,starts_at,location';

@@ -9,8 +9,8 @@ require.extensions['.ts'] = (module, filename) => {
   }).outputText, filename);
 };
 
-const {eligibleCoverTeachers} = require('../src/lib/period-cover.ts');
-const {initialState} = require('../src/lib/model.ts');
+const {eligibleCoverTeachers} = require('../src/features/front-office/lib/period-cover.ts');
+const {initialState} = require('../src/features/school-setup/lib/model.ts');
 
 const members = [
   {id:'teacher',name:'Mina',role:'Teacher',status:'Active'},

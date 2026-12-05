@@ -3,11 +3,11 @@ import { cache } from 'react';
 import { redirect, unstable_rethrow } from 'next/navigation';
 import { connection, NextResponse, type NextRequest } from 'next/server';
 import type { User } from '@supabase/supabase-js';
-import { serverSupabase } from '@/lib/supabase/server';
+import { serverSupabase } from '@/server/supabase/server';
 import { lookupPlatformAdmin } from './admin-lookup';
-import { liveSupabase } from '@/lib/supabase/config';
-import { verifiedAccountEmail } from '@/lib/supabase/account-onboarding';
-import { isSameOrigin } from '@/lib/request-origin';
+import { liveSupabase } from '@/shared/lib/supabase/config';
+import { verifiedAccountEmail } from '@/features/account/server/account-onboarding';
+import { isSameOrigin } from '@/server/http/request-origin';
 import { adminCan } from '../lib/permissions';
 import type { AdminIdentity } from '../lib/types';
 

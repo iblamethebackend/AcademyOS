@@ -3,8 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { LifeBuoy } from 'lucide-react';
 import { useState } from 'react';
-import { WorkspaceHeader } from '@/components/ui/application-shell';
-import { AppEmpty, SummaryStrip } from '@/components/ui/workspace-data';
+import { WorkspaceHeader } from '@/shared/ui/application-shell';
+import { AppEmpty, SummaryStrip } from '@/shared/ui/workspace-data';
 import { adminCan } from '../lib/permissions';
 import { priorityMeta, ticketStatusMeta } from '../lib/format';
 import { ticketPriorities, ticketStatuses, type AdminIdentity, type PlatformAdmin, type Ticket } from '../lib/types';

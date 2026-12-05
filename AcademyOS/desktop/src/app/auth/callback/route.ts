@@ -1,9 +1,9 @@
 import {NextResponse,type NextRequest} from 'next/server';
-import {serverSupabase} from '@/lib/supabase/server';
-import {googleAuthEnabled,liveSupabase} from '@/lib/supabase/config';
-import {safeDestination} from '@/lib/demo-auth';
-import {clearPendingSignup} from '@/lib/supabase/pending-signup';
-import {verifiedAccountEmail} from '@/lib/supabase/account-onboarding';
+import {serverSupabase} from '@/server/supabase/server';
+import {googleAuthEnabled,liveSupabase} from '@/shared/lib/supabase/config';
+import {safeDestination} from '@/features/account/lib/demo-auth';
+import {clearPendingSignup} from '@/features/account/server/pending-signup';
+import {verifiedAccountEmail} from '@/features/account/server/account-onboarding';
 
 function googleRedirect(request:NextRequest,path:string,error?:string) {
  const target=new URL(path,request.url);

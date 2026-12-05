@@ -1,9 +1,9 @@
 import type {NextRequest} from 'next/server';
-import {academicScope,academicReply} from '@/lib/supabase/academic-timetable';
-import {academicToday} from '@/lib/academic-timetable';
-import {isSameOrigin} from '@/lib/request-origin';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
-import {approvalError} from '@/lib/supabase/approvals';
+import {academicScope,academicReply} from '@/server/tenancy/academic-scope';
+import {academicToday} from '@/features/academics/lib/academic-timetable';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
+import {approvalError} from '@/features/communications/server/approvals';
 
 const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 function clean(value:unknown,max:number) {

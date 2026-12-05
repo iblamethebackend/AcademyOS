@@ -1,5 +1,5 @@
 import 'server-only';
-import { adminSupabase } from '@/lib/supabase/admin';
+import { adminSupabase } from '@/server/supabase/admin';
 import { adminRoles, type AdminIdentity, type AdminRole } from '../lib/types';
 
 /**

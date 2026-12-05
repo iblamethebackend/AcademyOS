@@ -7,7 +7,7 @@ import {
   cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useId, useMemo, useRef, useState,
   type FormEvent, type ReactElement, type ReactNode,
 } from 'react';
-import { AppEmpty, AppToast } from '@/components/ui/workspace-data';
+import { AppEmpty, AppToast } from '@/shared/ui/workspace-data';
 import { formatDate, relativeTime, type Tone } from '../lib/format';
 import type { AdminAction } from '../lib/permissions';
 

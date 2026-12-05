@@ -1,11 +1,11 @@
 import {TenantGate} from '@/features/admin/components/tenant-gate';
 import {redirect} from 'next/navigation';
-import {serverSupabase} from '@/lib/supabase/server';
-import {selectedStaffWorkspace} from '@/lib/supabase/account-access';
-import {staffAccount} from '@/lib/supabase/staff';
-import {staffDestination} from '@/lib/account-routing';
-import {CustomDepartmentWorkspace} from '@/components/custom-department-workspace';
-import {StaffWorkspaceFrame} from '@/components/staff-workspace-frame';
+import {serverSupabase} from '@/server/supabase/server';
+import {selectedStaffWorkspace} from '@/server/auth/account-access';
+import {staffAccount} from '@/server/tenancy/staff';
+import {staffDestination} from '@/features/account/lib/account-routing';
+import {CustomDepartmentWorkspace} from '@/features/custom-department/components/custom-department-workspace';
+import {StaffWorkspaceFrame} from '@/features/staff-shell/components/staff-workspace-frame';
 import '../staff.css';
 
 export const metadata={title:'Department tools · AcademyOS',robots:{index:false,follow:false}};

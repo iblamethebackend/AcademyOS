@@ -2,8 +2,8 @@
 
 import { Shield } from 'lucide-react';
 import { useState } from 'react';
-import { WorkspaceHeader } from '@/components/ui/application-shell';
-import { AppEmpty, AppSection } from '@/components/ui/workspace-data';
+import { WorkspaceHeader } from '@/shared/ui/application-shell';
+import { AppEmpty, AppSection } from '@/shared/ui/workspace-data';
 import { adminCan, roleDescriptions, roleLabels } from '../lib/permissions';
 import { formatDate } from '../lib/format';
 import { adminRoles, type AdminIdentity, type PlatformAdmin } from '../lib/types';

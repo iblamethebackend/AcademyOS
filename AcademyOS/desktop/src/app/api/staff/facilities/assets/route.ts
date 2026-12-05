@@ -1,12 +1,12 @@
 import type {NextRequest} from 'next/server';
-import {academicToday} from '@/lib/academic-timetable';
+import {academicToday} from '@/features/academics/lib/academic-timetable';
 import {facilitiesAssetActions,facilitiesAssetCategories,facilitiesAssetConditions,facilitiesServiceKinds,
-  type FacilitiesAssetAction} from '@/lib/facilities-assets';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+  type FacilitiesAssetAction} from '@/features/facilities/lib/facilities-assets';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 function uuid(value:unknown):value is string {
   return typeof value==='string' && workspaceIdPattern.test(value);

@@ -1,11 +1,11 @@
 import type {NextRequest} from 'next/server';
-import {familyEmail} from '@/lib/family-portals';
-import type {ConsentDecision} from '@/lib/medical-camps';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply} from '@/lib/supabase/academic-timetable';
-import {adminSupabase} from '@/lib/supabase/admin';
-import {serverSupabase} from '@/lib/supabase/server';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {familyEmail} from '@/features/family-portal/lib/family-portals';
+import type {ConsentDecision} from '@/features/medical/lib/medical-camps';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply} from '@/server/tenancy/academic-scope';
+import {adminSupabase} from '@/server/supabase/admin';
+import {serverSupabase} from '@/server/supabase/server';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 const uuid=(v:unknown):v is string=>typeof v==='string'&&workspaceIdPattern.test(v);
 type ResponseInput={camp:string;campRevision:number;responseRevision:number;decision:ConsentDecision};

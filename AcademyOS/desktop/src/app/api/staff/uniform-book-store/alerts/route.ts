@@ -1,9 +1,9 @@
 import type {NextRequest} from 'next/server';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {uniformBookStoreOrderError} from '@/lib/supabase/uniform-book-store-orders';
-import {isUniformBookStoreCampusId} from '@/lib/uniform-book-store';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {uniformBookStoreOrderError} from '@/features/store/server/uniform-book-store-orders';
+import {isUniformBookStoreCampusId} from '@/features/store/lib/uniform-book-store';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 const uuid=(value:unknown):value is string=>typeof value==='string' && workspaceIdPattern.test(value);
 
 export async function GET(request:NextRequest) {

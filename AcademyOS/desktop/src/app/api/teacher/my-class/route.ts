@@ -1,10 +1,10 @@
 import type { NextRequest } from 'next/server';
-import { academicToday } from '@/lib/academic-timetable';
-import type { ClassTeacherOverview, ClassTeacherStudent, DailyClassMark } from '@/lib/class-teacher';
-import { rosterStudents } from '@/lib/classes';
-import { validTaskDate } from '@/lib/staff-tasks';
-import { academicReply, academicScope } from '@/lib/supabase/academic-timetable';
-import { workspaceIdPattern } from '@/lib/workspace-roles';
+import { academicToday } from '@/features/academics/lib/academic-timetable';
+import type { ClassTeacherOverview, ClassTeacherStudent, DailyClassMark } from '@/features/teacher/lib/class-teacher';
+import { rosterStudents } from '@/features/school-setup/lib/classes';
+import { validTaskDate } from '@/features/staff-shell/lib/staff-tasks';
+import { academicReply, academicScope } from '@/server/tenancy/academic-scope';
+import { workspaceIdPattern } from '@/features/people/lib/workspace-roles';
 
 type ClassRecords = {
   marks: (DailyClassMark & { studentId: string })[];

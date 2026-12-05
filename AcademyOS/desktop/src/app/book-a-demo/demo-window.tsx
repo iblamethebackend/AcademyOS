@@ -1,9 +1,9 @@
 'use client';
 
 import type {ReactNode} from 'react';
-import {useTheme} from '@/components/theme-toggle';
-import {EntryWindow} from '@/components/ui/mac-entry';
-import '@/components/ui/entry-theme.css';
+import {useTheme} from '@/shared/ui/theme-toggle';
+import {EntryWindow} from '@/shared/ui/mac-entry';
+import '@/shared/styles/entry-theme.css';
 
 /** Hosts the demo request form in a macOS window that follows the site appearance. */
 export function DemoWindow({children}: {children: ReactNode}) {

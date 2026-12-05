@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
-import { adminSupabase } from '@/lib/supabase/admin';
-import { invitationSite } from '@/lib/invitations';
-import { isSameOrigin } from '@/lib/request-origin';
+import { adminSupabase } from '@/server/supabase/admin';
+import { invitationSite } from '@/features/people/lib/invitations';
+import { isSameOrigin } from '@/server/http/request-origin';
 import { adminApi, adminReply } from '@/features/admin/server/auth';
 import { AdminActionError, runAdminAction } from '@/features/admin/server/actions';
 import { isAdminAction } from '@/features/admin/lib/permissions';

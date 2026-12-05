@@ -3,8 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { FileText } from 'lucide-react';
 import { useState } from 'react';
-import { WorkspaceHeader } from '@/components/ui/application-shell';
-import { AppEmpty, SummaryStrip } from '@/components/ui/workspace-data';
+import { WorkspaceHeader } from '@/shared/ui/application-shell';
+import { AppEmpty, SummaryStrip } from '@/shared/ui/workspace-data';
 import { adminCan } from '../lib/permissions';
 import { formatCount, formatDate, formatINR, formatINRCompact, invoiceStatusMeta } from '../lib/format';
 import type { AdminRole, Invoice } from '../lib/types';

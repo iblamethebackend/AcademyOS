@@ -1,10 +1,10 @@
 import type {NextRequest} from 'next/server';
-import {quoteCsvText} from '@/lib/csv';
-import {medicalRecordKey} from '@/lib/medical-room';
-import {registerConsentLabels,consentCsvFilename,type ConsentStatus} from '@/lib/medical-camps';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {quoteCsvText} from '@/shared/lib/csv';
+import {medicalRecordKey} from '@/features/medical/lib/medical-room';
+import {registerConsentLabels,consentCsvFilename,type ConsentStatus} from '@/features/medical/lib/medical-camps';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 type ExportRow={name:string;reference:string;status:ConsentStatus};
 

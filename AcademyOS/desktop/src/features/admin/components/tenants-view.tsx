@@ -1,8 +1,8 @@
 'use client';
 
 import { Building2 } from 'lucide-react';
-import { WorkspaceHeader } from '@/components/ui/application-shell';
-import { AppEmpty } from '@/components/ui/workspace-data';
+import { WorkspaceHeader } from '@/shared/ui/application-shell';
+import { AppEmpty } from '@/shared/ui/workspace-data';
 import { formatCount, formatDate, tenantStatusMeta } from '../lib/format';
 import type { Plan, TenantRow } from '../lib/types';
 import { Ago, Badge, DataTable, Monogram, type Column } from './ui';

@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { isSameOrigin } from '@/lib/request-origin';
-import { schoolAdminWorkspace, type StoredWorkspaceConfiguration } from '@/lib/school-admin';
-import { adminSupabase } from '@/lib/supabase/admin';
-import { serverSupabase } from '@/lib/supabase/server';
-import { linkedStaffUserId, ownedRosterMember } from '@/lib/supabase/staff';
-import { additionalWorkspaceRoles, assignedWorkspaceRoles, readAdditionalWorkspaceRoles, schoolAdminRole, setWorkspaceRoles, workspaceIdPattern } from '@/lib/workspace-roles';
+import { isSameOrigin } from '@/server/http/request-origin';
+import { schoolAdminWorkspace, type StoredWorkspaceConfiguration } from '@/features/school-setup/lib/school-admin';
+import { adminSupabase } from '@/server/supabase/admin';
+import { serverSupabase } from '@/server/supabase/server';
+import { linkedStaffUserId, ownedRosterMember } from '@/server/tenancy/staff';
+import { additionalWorkspaceRoles, assignedWorkspaceRoles, readAdditionalWorkspaceRoles, schoolAdminRole, setWorkspaceRoles, workspaceIdPattern } from '@/features/people/lib/workspace-roles';
 
 const fields = 'id,slug,school_name,configuration,revision';
 const reply = (body: unknown, status = 200) => NextResponse.json(body, {status,headers:{'Cache-Control':'private, no-store'}});

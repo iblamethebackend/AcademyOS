@@ -1,11 +1,11 @@
 import type {NextRequest} from 'next/server';
-import {academicToday,academicTimezone,shiftSchoolDate} from '@/lib/academic-timetable';
-import {rosterStudents,schoolClassName} from '@/lib/classes';
-import type {DirectorAbsences,DirectorDay,DirectorRecords} from '@/lib/director-today';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday,academicTimezone,shiftSchoolDate} from '@/features/academics/lib/academic-timetable';
+import {rosterStudents,schoolClassName} from '@/features/school-setup/lib/classes';
+import type {DirectorAbsences,DirectorDay,DirectorRecords} from '@/features/director/lib/director-today';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 function directorError(error: unknown) {
   const {code,message} = (error ?? {}) as {code?:string;message?:string};

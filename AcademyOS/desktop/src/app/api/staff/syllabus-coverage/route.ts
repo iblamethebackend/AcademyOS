@@ -1,10 +1,10 @@
 import type {NextRequest} from 'next/server';
-import {periodTeacherSubjects} from '@/lib/academic-timetable';
-import {schoolClassName} from '@/lib/classes';
-import {lessonYear,type SyllabusCoverage} from '@/lib/lesson-planner';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {lessonDatabaseError} from '@/lib/supabase/lesson-planner';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {periodTeacherSubjects} from '@/features/academics/lib/academic-timetable';
+import {schoolClassName} from '@/features/school-setup/lib/classes';
+import {lessonYear,type SyllabusCoverage} from '@/features/academics/lib/lesson-planner';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {lessonDatabaseError} from '@/features/academics/server/lesson-planner';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 type CoverageRow = {member_id:string;class_id:string;subject:string;total:number;covered:number};
 

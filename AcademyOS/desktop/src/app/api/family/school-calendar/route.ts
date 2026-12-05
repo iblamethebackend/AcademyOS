@@ -1,12 +1,12 @@
 import type {NextRequest} from 'next/server';
-import {familyEmail} from '@/lib/family-portals';
-import {validCalendarMonth} from '@/lib/school-calendar';
-import {academicReply} from '@/lib/supabase/academic-timetable';
-import {adminSupabase} from '@/lib/supabase/admin';
-import {readFamilyLinks} from '@/lib/supabase/family-access';
-import {calendarContext,schoolCalendarError,schoolCalendarReply} from '@/lib/supabase/school-calendar';
-import {serverSupabase} from '@/lib/supabase/server';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {familyEmail} from '@/features/family-portal/lib/family-portals';
+import {validCalendarMonth} from '@/features/academics/lib/school-calendar';
+import {academicReply} from '@/server/tenancy/academic-scope';
+import {adminSupabase} from '@/server/supabase/admin';
+import {readFamilyLinks} from '@/server/tenancy/family-access';
+import {calendarContext,schoolCalendarError,schoolCalendarReply} from '@/features/academics/server/school-calendar';
+import {serverSupabase} from '@/server/supabase/server';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;

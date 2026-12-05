@@ -1,10 +1,10 @@
 import type {NextRequest} from 'next/server';
-import {careerGuidanceParticipantLimit} from '@/lib/counselling';
-import {medicalPage,medicalRecordKey} from '@/lib/medical-room';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {counsellingBody,counsellingDate,counsellingError,counsellingTime} from '@/lib/supabase/counselling';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {careerGuidanceParticipantLimit} from '@/features/counselling/lib/counselling';
+import {medicalPage,medicalRecordKey} from '@/features/medical/lib/medical-room';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {counsellingBody,counsellingDate,counsellingError,counsellingTime} from '@/features/counselling/server/counselling';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;

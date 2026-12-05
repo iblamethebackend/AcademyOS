@@ -1,11 +1,11 @@
 import type {NextRequest} from 'next/server';
-import {academicToday,schoolWeek} from '@/lib/academic-timetable';
-import {cleanArtsText,rehearsalActions,type RehearsalAction} from '@/lib/performing-arts';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday,schoolWeek} from '@/features/academics/lib/academic-timetable';
+import {cleanArtsText,rehearsalActions,type RehearsalAction} from '@/features/arts/lib/performing-arts';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 function rehearsalError(error:unknown) {
   const {code,message}=(error ?? {}) as {code?:string;message?:string};

@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { adminApi, adminReply } from '@/features/admin/server/auth';
 import { invoiceDetail } from '@/features/admin/server/data';
-import { escapeDocumentText as esc, privatePrintDocument } from '@/lib/print-document';
+import { escapeDocumentText as esc, privatePrintDocument } from '@/server/documents/print-document';
 import { formatDate, formatINR, paymentMethodLabels } from '@/features/admin/lib/format';
 
 // Printable tax invoice (open, then Print or Save as PDF). Scriptless under a strict CSP.

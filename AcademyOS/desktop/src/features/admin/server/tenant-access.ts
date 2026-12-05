@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import { adminSupabase } from '@/lib/supabase/admin';
+import { adminSupabase } from '@/server/supabase/admin';
 import type { AnnouncementSeverity, TenantStatus } from '../lib/types';
 
 /*

@@ -1,11 +1,11 @@
 import type {NextRequest} from 'next/server';
-import {academicToday} from '@/lib/academic-timetable';
-import {homeworkScopes} from '@/lib/homework';
-import {lessonActions,lessonPageSize,lessonYear,readLessonChange,type LessonAction,type LessonPlanner} from '@/lib/lesson-planner';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {lessonDatabaseError} from '@/lib/supabase/lesson-planner';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday} from '@/features/academics/lib/academic-timetable';
+import {homeworkScopes} from '@/features/academics/lib/homework';
+import {lessonActions,lessonPageSize,lessonYear,readLessonChange,type LessonAction,type LessonPlanner} from '@/features/academics/lib/lesson-planner';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {lessonDatabaseError} from '@/features/academics/server/lesson-planner';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 export async function GET(request:NextRequest) {
   const params = request.nextUrl.searchParams;

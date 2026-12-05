@@ -1,11 +1,11 @@
 import type {NextRequest} from 'next/server';
-import {academicTimezone} from '@/lib/academic-timetable';
-import {payrollMonthValid} from '@/lib/hr-payroll';
-import type {PayslipPage} from '@/lib/hr-payslips';
-import {buildPayslipPdf} from '@/lib/hr-payslip-pdf';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicTimezone} from '@/features/academics/lib/academic-timetable';
+import {payrollMonthValid} from '@/features/hr/lib/hr-payroll';
+import type {PayslipPage} from '@/features/hr/lib/hr-payslips';
+import {buildPayslipPdf} from '@/features/hr/server/hr-payslip-pdf';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 export const runtime='nodejs';
 

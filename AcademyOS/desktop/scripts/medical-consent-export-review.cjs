@@ -19,13 +19,13 @@ const rows=[
 ];
 let allowed=false,dbResult={data:rows},calls=0;
 let received;
-const csvText=load('src/lib/csv.ts');
+const csvText=load('src/shared/lib/csv.ts');
 const mocks={
   '@/lib/csv':csvText,
-  '@/lib/medical-camps':load('src/lib/medical-camps.ts',{'./csv':csvText}),
-  '@/lib/staff-tasks':load('src/lib/staff-tasks.ts',{'./staff-members':{},'./invitation-department':{}}),
-  '@/lib/medical-room':load('src/lib/medical-room.ts'),
-  '@/lib/request-origin':load('src/lib/request-origin.ts'),
+  '@/lib/medical-camps':load('src/features/medical/lib/medical-camps.ts',{'./csv':csvText}),
+  '@/lib/staff-tasks':load('src/features/staff-shell/lib/staff-tasks.ts',{'./staff-members':{},'./invitation-department':{}}),
+  '@/lib/medical-room':load('src/features/medical/lib/medical-room.ts'),
+  '@/lib/request-origin':load('src/server/http/request-origin.ts'),
   '@/lib/workspace-roles':{workspaceIdPattern:/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i},
   '@/lib/supabase/academic-timetable':{
     academicReply:(data,status)=>Response.json(data,{status}),

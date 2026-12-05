@@ -1,5 +1,5 @@
 import {NextResponse,type NextRequest} from 'next/server';
-import {invitationTokenValid} from '@/lib/invite-code-format';
+import {invitationTokenValid} from '@/features/people/lib/invite-code-format';
 
 export async function GET(request:NextRequest) {
  const token=request.nextUrl.searchParams.get('code');

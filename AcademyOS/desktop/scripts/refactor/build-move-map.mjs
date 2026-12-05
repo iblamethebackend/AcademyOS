@@ -57,6 +57,8 @@ const OVERRIDES = [
   ['lib/prepare-passport-photo.ts', 'shared/lib/prepare-passport-photo.ts', 'Browser image helper (canvas), no domain knowledge'],
   ['lib/change-feed.ts', 'shared/lib/change-feed.ts', 'Realtime change-feed client used by every workspace shell'],
   ['components/change-feed-provider.tsx', 'shared/hooks/change-feed-provider.tsx', 'Context provider + hook pair for the change feed'],
+  ['components/use-debounced-value.ts', 'shared/hooks/use-debounced-value.ts', 'Debounce hook used by search inputs'],
+  ['lib/supabase/workspace-config.ts', 'server/tenancy/workspace-config.ts', 'Hash-keyed workspace configuration cache (server-only)'],
   ['components/use-academic-resource.ts', 'shared/hooks/use-academic-resource.ts', 'The data-fetching hook (129 importers); survivor for the fetch-hook consolidation'],
   ['lib/supabase/browser.ts', 'shared/lib/supabase/browser.ts', 'Browser Supabase client (client components only)'],
   ['lib/supabase/config.ts', 'shared/lib/supabase/config.ts', 'Public env config read by both browser and server clients'],

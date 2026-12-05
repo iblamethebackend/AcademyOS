@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { AlertTriangle, Building2, CheckCircle2 } from 'lucide-react';
-import { WorkspaceHeader } from '@/components/ui/application-shell';
-import { AppEmpty, AppSection, InsetList, InsetRow, SummaryStrip } from '@/components/ui/workspace-data';
+import { WorkspaceHeader } from '@/shared/ui/application-shell';
+import { AppEmpty, AppSection, InsetList, InsetRow, SummaryStrip } from '@/shared/ui/workspace-data';
 import type { overview } from '../server/data';
 import { formatCount, formatINR, formatINRCompact, tenantStatusMeta } from '../lib/format';
 import { ColumnChart, TrendChart } from './charts';

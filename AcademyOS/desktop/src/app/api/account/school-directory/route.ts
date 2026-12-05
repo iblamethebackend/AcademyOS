@@ -1,12 +1,12 @@
 import {NextResponse,type NextRequest} from 'next/server';
-import type {Member,State} from '@/lib/model';
-import type {SchoolDirectoryProfile} from '@/lib/school-directory';
-import {adminSupabase} from '@/lib/supabase/admin';
-import {withConfiguration} from '@/lib/supabase/workspace-config';
-import {serverSupabase} from '@/lib/supabase/server';
-import {teacherPhotoBucket,teacherPhotoPath} from '@/lib/teacher/profile-photo';
-import {memberPhotoObjectPath} from '@/lib/member-photos';
-import {schoolFilesBucket} from '@/lib/staff-tasks';
+import type {Member,State} from '@/features/school-setup/lib/model';
+import type {SchoolDirectoryProfile} from '@/features/people/lib/school-directory';
+import {adminSupabase} from '@/server/supabase/admin';
+import {withConfiguration} from '@/server/tenancy/workspace-config';
+import {serverSupabase} from '@/server/supabase/server';
+import {teacherPhotoBucket,teacherPhotoPath} from '@/features/teacher/lib/profile-photo';
+import {memberPhotoObjectPath} from '@/features/people/lib/member-photos';
+import {schoolFilesBucket} from '@/features/staff-shell/lib/staff-tasks';
 
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 

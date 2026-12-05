@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import type { State } from '@/lib/model';
-import { isSameOrigin } from '@/lib/request-origin';
-import { hasSetupFile, setupFileFolder, validSetupUpload, type SetupFileTarget } from '@/lib/school-admin';
-import { schoolFilesBucket } from '@/lib/staff-tasks';
-import { adminSupabase } from '@/lib/supabase/admin';
-import { serverSupabase } from '@/lib/supabase/server';
+import type { State } from '@/features/school-setup/lib/model';
+import { isSameOrigin } from '@/server/http/request-origin';
+import { hasSetupFile, setupFileFolder, validSetupUpload, type SetupFileTarget } from '@/features/school-setup/lib/school-admin';
+import { schoolFilesBucket } from '@/features/staff-shell/lib/staff-tasks';
+import { adminSupabase } from '@/server/supabase/admin';
+import { serverSupabase } from '@/server/supabase/server';
 
 const reply = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
 const workspaceIdPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;

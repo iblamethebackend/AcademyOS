@@ -1,8 +1,8 @@
 'use client';
 
 import { CheckCircle2 } from 'lucide-react';
-import { WorkspaceHeader } from '@/components/ui/application-shell';
-import { AppEmpty, AppSection, SummaryStrip } from '@/components/ui/workspace-data';
+import { WorkspaceHeader } from '@/shared/ui/application-shell';
+import { AppEmpty, AppSection, SummaryStrip } from '@/shared/ui/workspace-data';
 import type { systemHealth } from '../server/data';
 import { formatCount, formatDate } from '../lib/format';
 import { Badge, KeyValues } from './ui';

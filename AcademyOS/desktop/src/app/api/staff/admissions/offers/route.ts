@@ -1,11 +1,11 @@
 import type {NextRequest} from 'next/server';
-import {academicTimezone} from '@/lib/academic-timetable';
-import {admissionOfferActions,admissionOfferNumber,type AdmissionOfferAction,type IssuedAdmissionOffer} from '@/lib/admission-offers';
-import {buildAdmissionOfferPdf} from '@/lib/admission-offer-pdf';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicTimezone} from '@/features/academics/lib/academic-timetable';
+import {admissionOfferActions,admissionOfferNumber,type AdmissionOfferAction,type IssuedAdmissionOffer} from '@/features/admissions/lib/admission-offers';
+import {buildAdmissionOfferPdf} from '@/features/admissions/server/admission-offer-pdf';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 export const runtime = 'nodejs';
 const pageSize = 20;

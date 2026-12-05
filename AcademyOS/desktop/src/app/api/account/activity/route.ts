@@ -1,7 +1,7 @@
 import {NextResponse,type NextRequest} from 'next/server';
-import {serverSupabase} from '@/lib/supabase/server';
-import {checkSessionActivity} from '@/lib/supabase/session-activity';
-import {isSameOrigin} from '@/lib/request-origin';
+import {serverSupabase} from '@/server/supabase/server';
+import {checkSessionActivity} from '@/server/auth/session-activity';
+import {isSameOrigin} from '@/server/http/request-origin';
 const reply=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
 async function activity(touch:boolean){
  try{

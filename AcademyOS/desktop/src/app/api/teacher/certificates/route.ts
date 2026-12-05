@@ -1,7 +1,7 @@
 import type {NextRequest} from 'next/server';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply} from '@/lib/supabase/academic-timetable';
-import {readClassCertificates,reviewClassCertificate} from '@/lib/supabase/certificates';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply} from '@/server/tenancy/academic-scope';
+import {readClassCertificates,reviewClassCertificate} from '@/features/front-office/server/certificates';
 
 export const GET = readClassCertificates;
 

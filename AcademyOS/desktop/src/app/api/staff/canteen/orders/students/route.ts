@@ -1,8 +1,8 @@
 import type {NextRequest} from 'next/server';
-import {cleanCanteenLabel,isCanteenCampusId} from '@/lib/canteen';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {cleanCanteenLabel,isCanteenCampusId} from '@/features/canteen/lib/canteen';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);

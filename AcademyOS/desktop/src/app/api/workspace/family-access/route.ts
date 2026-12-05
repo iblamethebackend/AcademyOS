@@ -1,10 +1,10 @@
 import type {NextRequest} from 'next/server';
-import {familyEligible,familyEmail,familyRole,type FamilyAdminLink} from '@/lib/family-portals';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {hashInviteCode,newInviteCode} from '@/lib/supabase/invite-codes';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {familyEligible,familyEmail,familyRole,type FamilyAdminLink} from '@/features/family-portal/lib/family-portals';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {hashInviteCode,newInviteCode} from '@/features/people/server/invite-codes';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 function failure(error:unknown) {
   const {code,message} = (error ?? {}) as {code?:string;message?:string};

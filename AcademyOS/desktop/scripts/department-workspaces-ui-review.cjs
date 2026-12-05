@@ -1,7 +1,7 @@
 // Run against an isolated build with NEXT_PUBLIC_SUPABASE_ENABLED=false.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript');
 const {chromium}=require('Z:/Rainbow/node_modules/playwright');
-const code=ts.transpileModule(fs.readFileSync('src/lib/model.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+const code=ts.transpileModule(fs.readFileSync('src/features/school-setup/lib/model.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
 const exportsModel={};vm.runInNewContext(code,{exports:exportsModel});
 const initial=structuredClone(exportsModel.initialState);
 const school={ownerName:'Department reviewer',email:'owner@example.invalid',name:'Department Review School',slug:'department-review',board:'CBSE',city:'Jaipur',phone:'+91 9999999999',address:'Review campus address',createdAt:Date.now()};

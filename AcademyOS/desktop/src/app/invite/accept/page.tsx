@@ -1,9 +1,9 @@
-import {InvitationAccept} from '@/components/invitation-accept';
-import {MacStepper} from '@/components/ui/mac-stepper';
-import {EntryScene,EntryWindow} from '@/components/ui/mac-entry';
-import {clerkAccountMode} from '@/lib/clerk-account';
-import {invitationTokenValid} from '@/lib/invite-code-format';
-import '@/components/account-signup.css';
+import {InvitationAccept} from '@/features/account/components/invitation-accept';
+import {MacStepper} from '@/shared/ui/mac-stepper';
+import {EntryScene,EntryWindow} from '@/shared/ui/mac-entry';
+import {clerkAccountMode} from '@/features/account/server/clerk-account';
+import {invitationTokenValid} from '@/features/people/lib/invite-code-format';
+import '@/features/account/styles/account-signup.css';
 import './invitation.css';
 
 const steps=['Verify email','Join school','Open workspace'];

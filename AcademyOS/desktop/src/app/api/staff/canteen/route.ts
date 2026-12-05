@@ -1,11 +1,11 @@
 import type {NextRequest} from 'next/server';
-import {academicToday} from '@/lib/academic-timetable';
-import {canteenMeals,cleanCanteenLabel,isCanteenCampusId,validCanteenAllergens} from '@/lib/canteen';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday} from '@/features/academics/lib/academic-timetable';
+import {canteenMeals,cleanCanteenLabel,isCanteenCampusId,validCanteenAllergens} from '@/features/canteen/lib/canteen';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 const isUuid = (value: unknown): value is string => typeof value==='string' && workspaceIdPattern.test(value);
 const isDate = (value: unknown): value is string => validTaskDate(value) && !value.startsWith('0000-');

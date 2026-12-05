@@ -1,12 +1,12 @@
 import {NextResponse,type NextRequest} from 'next/server';
-import {staffDestination} from '@/lib/account-routing';
-import {serverSupabase} from '@/lib/supabase/server';
-import {adminSupabase} from '@/lib/supabase/admin';
-import {invitationIdValid,invitationPasswordValid} from '@/lib/invitations';
-import {hasGoogleIdentity,verifiedAccountEmail} from '@/lib/supabase/account-onboarding';
-import {clearInviteCode,hashInviteCode} from '@/lib/supabase/invite-codes';
-import {selectAccountWorkspace} from '@/lib/supabase/account-access';
-import {clerkAccountMode} from '@/lib/clerk-account';
+import {staffDestination} from '@/features/account/lib/account-routing';
+import {serverSupabase} from '@/server/supabase/server';
+import {adminSupabase} from '@/server/supabase/admin';
+import {invitationIdValid,invitationPasswordValid} from '@/features/people/lib/invitations';
+import {hasGoogleIdentity,verifiedAccountEmail} from '@/features/account/server/account-onboarding';
+import {clearInviteCode,hashInviteCode} from '@/features/people/server/invite-codes';
+import {selectAccountWorkspace} from '@/server/auth/account-access';
+import {clerkAccountMode} from '@/features/account/server/clerk-account';
 import type {User} from '@supabase/supabase-js';
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 

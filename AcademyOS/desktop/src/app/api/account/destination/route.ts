@@ -1,10 +1,10 @@
 import {NextResponse,type NextRequest} from 'next/server';
-import {serverSupabase} from '@/lib/supabase/server';
-import {accountAccess,selectAccountWorkspace} from '@/lib/supabase/account-access';
+import {serverSupabase} from '@/server/supabase/server';
+import {accountAccess,selectAccountWorkspace} from '@/server/auth/account-access';
 import {currentUser} from '@clerk/nextjs/server';
-import {clerkAccountMode} from '@/lib/clerk-account';
-import {checkSessionActivity} from '@/lib/supabase/session-activity';
-import {hasFamilyAccess} from '@/lib/supabase/family-access';
+import {clerkAccountMode} from '@/features/account/server/clerk-account';
+import {checkSessionActivity} from '@/server/auth/session-activity';
+import {hasFamilyAccess} from '@/server/tenancy/family-access';
 
 export async function GET(request:NextRequest){
  const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});

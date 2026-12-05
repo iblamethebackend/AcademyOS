@@ -1,16 +1,16 @@
 import {NextResponse,type NextRequest} from 'next/server';
 import {cookies} from 'next/headers';
-import {serverSupabase} from '@/lib/supabase/server';
-import {adminSupabase} from '@/lib/supabase/admin';
-import {invitationDepartment} from '@/lib/invitation-department';
-import {invitationSite,InvitationConfigurationError} from '@/lib/invitations';
-import {roles,type Member,type State} from '@/lib/model';
-import {assignInvitedTeacher} from '@/lib/teaching-invitation';
-import {schoolAdminWorkspace} from '@/lib/school-admin';
-import {isSameOrigin} from '@/lib/request-origin';
-import {hashInviteCode,newInviteCode} from '@/lib/supabase/invite-codes';
-import {clerkAccountMode} from '@/lib/clerk-account';
-import {memberPhotoObjectPath} from '@/lib/member-photos';
+import {serverSupabase} from '@/server/supabase/server';
+import {adminSupabase} from '@/server/supabase/admin';
+import {invitationDepartment} from '@/features/people/lib/invitation-department';
+import {invitationSite,InvitationConfigurationError} from '@/features/people/lib/invitations';
+import {roles,type Member,type State} from '@/features/school-setup/lib/model';
+import {assignInvitedTeacher} from '@/features/people/lib/teaching-invitation';
+import {schoolAdminWorkspace} from '@/features/school-setup/lib/school-admin';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {hashInviteCode,newInviteCode} from '@/features/people/server/invite-codes';
+import {clerkAccountMode} from '@/features/account/server/clerk-account';
+import {memberPhotoObjectPath} from '@/features/people/lib/member-photos';
 import {tenantWriteCheck} from '@/features/admin/server/tenant-access';
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 // Read-only diagnostics for verified owners. Never return credentials or roster data.

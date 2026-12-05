@@ -1,11 +1,11 @@
 
 import type {NextRequest} from 'next/server';
-import {isSameOrigin} from '@/lib/request-origin';
-import {emergencyContactLimit} from '@/lib/medical-health-profile';
-import {medicalRecordKey} from '@/lib/medical-room';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {emergencyContactLimit} from '@/features/medical/lib/medical-health-profile';
+import {medicalRecordKey} from '@/features/medical/lib/medical-room';
+import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {workspaceIdPattern} from '@/features/people/lib/workspace-roles';
 
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
