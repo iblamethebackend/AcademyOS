@@ -6,6 +6,7 @@ import {MacStepper} from '@/shared/ui/mac-stepper';
 import {EntryScene,EntryWindow,MacSpinner} from '@/shared/ui/mac-entry';
 import {Icon} from '@/shared/ui/icons';
 import {invitationPasswordValid} from '@/features/people/lib/invitations';
+import {nameInitials} from '@/shared/lib/initials';
 import '@/features/account/styles/account-signup.css';
 import '@/app/invite/accept/invitation.css';
 
@@ -25,7 +26,7 @@ export function InvitationAccept(){
   }catch(e){setError((e as Error).message)}finally{setBusy(false)}
  }
  const requirements=[{label:'8+ characters',met:password.length>=8},{label:'A letter',met:/[a-z]/i.test(password)},{label:'A number',met:/[0-9]/.test(password)}];
- const initials=account?.name.trim().split(/\s+/).map(part=>part[0]).slice(0,2).join('');
+ const initials=account?nameInitials(account.name,{upper:false}):'';
  const missingLink=!!link&&!link.invitation;
  return <EntryScene className="invitation-page">
   <main className="mac-entry-stage" id="main">

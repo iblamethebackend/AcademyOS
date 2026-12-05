@@ -4,6 +4,7 @@ import type {ReactNode} from 'react';
 import {DashIcon as Icon} from '@/shared/ui/dashboard-icons';
 import {Modal} from '@/shared/ui/primitives';
 import {classes,type ClassId} from '@/features/teacher/lib/model';
+import {nameInitials} from '@/shared/lib/initials';
 
 /** Page title for the content pane. macOS panes carry one title; the toolbar already names the section and academic year, so `eyebrow` is not rendered. */
 export function TeacherHeading({title,description,children}:{eyebrow?:string;title:string;description:string;children?:ReactNode}){return <div className="tr-page-heading"><div><h1>{title}</h1><p>{description}</p></div>{children&&<div className="tr-heading-actions">{children}</div>}</div>}
@@ -14,5 +15,5 @@ export function TeacherEmpty({title,description,icon='search',children}:{title:s
 export function TeacherSearch({value,onChange,label,placeholder}:{value:string;onChange:(value:string)=>void;label:string;placeholder?:string}){return <GooeySearch className="tr-search" type="search" aria-label={label} value={value} onChange={event=>onChange(event.target.value)} placeholder={placeholder||label}/>}
 export function TeacherDialog({title,children,onClose,wide=false}:{title:string;children:ReactNode;onClose:()=>void;wide?:boolean}){return <Modal className="teacher-dialog" title={title} eyebrow="" wide={wide} onClose={onClose}><div className="tr-dialog-body">{children}</div></Modal>}
 export function TeacherNotice({children,tone='sage'}:{children:ReactNode;tone?:string}){return <div className={'tr-notice '+tone}><Icon name={tone==='sand'?'warning':'shield'} size={17}/><p>{children}</p></div>}
-export function TeacherAvatar({name,tone='sage'}:{name:string;tone?:string}){return <span className={'tr-avatar '+tone} aria-hidden="true">{name.trim().split(/\s+/).map(word=>word[0]).slice(0,2).join('')}</span>}
+export function TeacherAvatar({name,tone='sage'}:{name:string;tone?:string}){return <span className={'tr-avatar '+tone} aria-hidden="true">{nameInitials(name,{upper:false})}</span>}
 export function TeacherLoading(){return <div className="tr-loading" role="status" aria-live="polite"><span className="tr-spinner" aria-hidden="true"/><p>Preparing your teaching workspace…</p></div>}

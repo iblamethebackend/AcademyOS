@@ -10,6 +10,7 @@ import {PhoneNumberField} from '@/shared/ui/phone-number-field';
 import {id,type Campus} from '@/features/school-setup/lib/model';
 import {campusPhotos,createCampusDraft,maxCampusPhotos,saveCampusWithInCharge,removeCampus,validCampusPhoto} from '@/features/school-setup/lib/campuses';
 import {readSchoolFile,uploadTaskFile} from '@/features/school-setup/lib/staff-task-files';
+import {nameInitials} from '@/shared/lib/initials';
 import './workspace-campuses.css';
 import '@/features/school-setup/styles/campus-editor.css';
 import '@/features/school-setup/styles/campus-card.css';
@@ -34,7 +35,7 @@ export function CampusCard({campus,onManage}:{campus:Campus;onManage:(focusInCha
    <h2>{state.campuses.length===1&&campus.name==='Main campus'?state.school.name:campus.name}</h2><p className="campus-tile-city"><Icon name="globe" size={13}/>{campus.city}</p>
    {campus.address?.trim()&&<p className="campus-tile-address" title={campus.address}>{campus.address}</p>}
    {(campus.phone||campus.email)&&<div className="campus-tile-contact">{campus.phone&&<a href={'tel:'+campus.phone.replace(/\s/g,'')}>{campus.phone}</a>}{campus.email&&<a href={'mailto:'+campus.email}>{campus.email}</a>}</div>}
-   <div className="campus-tile-lead">{inCharge?<><span className="campus-tile-avatar" aria-hidden="true">{inCharge.name.trim().split(/\s+/).map(word=>word[0]).slice(0,2).join('')}</span><div><small>In-charge</small><strong>{inCharge.name}</strong></div></>:<button type="button" onClick={()=>onManage(true)}><Icon name="addperson" size={16}/>Assign in-charge<Icon name="plus" size={13}/></button>}</div>
+   <div className="campus-tile-lead">{inCharge?<><span className="campus-tile-avatar" aria-hidden="true">{nameInitials(inCharge.name,{upper:false})}</span><div><small>In-charge</small><strong>{inCharge.name}</strong></div></>:<button type="button" onClick={()=>onManage(true)}><Icon name="addperson" size={16}/>Assign in-charge<Icon name="plus" size={13}/></button>}</div>
   </div><footer className="campus-tile-footer"><div><span><Icon name="people" size={14}/><strong>{campus.staffIds?.length||0}</strong>staff</span><span><Icon name="cap" size={15}/><strong>{campus.studentIds?.length||0}</strong>students</span></div><button type="button" onClick={()=>onManage()} aria-label={'Edit '+campus.name}>Manage<Icon name="arrow" size={15}/></button></footer>
  </article>;
 }

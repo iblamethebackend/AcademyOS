@@ -6,6 +6,7 @@ import type {SchoolDirectoryProfile} from '@/features/people/lib/school-director
 import type {TaskAttachment} from '@/features/staff-shell/lib/staff-tasks';
 import {readSchoolFile} from '@/features/school-setup/lib/staff-task-files';
 import {Modal} from '@/shared/ui/primitives';
+import {nameInitials} from '@/shared/lib/initials';
 import './school-directory.css';
 
 const emptyProfiles:SchoolDirectoryProfile[]=[];
@@ -47,7 +48,7 @@ export function DirectoryAvatar({name,photoUrl,photo}:{name:string;photoUrl?:str
  },[photo,photoUrl]);
  const imageUrl=photoUrl||uploadedUrl;
  return <span className="school-directory-avatar" aria-hidden="true">
-  {name.trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase()}
+  {nameInitials(name)}
   {imageUrl&&<img key={imageUrl} src={imageUrl} alt="" loading="lazy" onError={event=>{event.currentTarget.hidden=true}}/>}
  </span>;
 }

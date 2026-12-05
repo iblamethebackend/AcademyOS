@@ -11,6 +11,7 @@ import { DashIcon as Icon } from './dashboard-icons';
 import { AnimatedBackground } from './motion/animated-background';
 import { useTheme } from './theme-toggle';
 import { AppearanceSwitch, HistoryControls, TrafficLights } from './mac-chrome';
+import {nameInitials} from '@/shared/lib/initials';
 import '@/shared/styles/workspace-motion.css';
 
 export type WorkspaceLink = {
@@ -91,7 +92,7 @@ export function ApplicationShell({ label, institution, session, activeId, sectio
   const groupOpen = (id: string) => (linkCount <= 24 || id === section?.id) !== toggledGroups.includes(id);
   const collapsed = temporaryCollapse ?? savedCollapsed;
   const drawerOpen = compact && drawer;
-  const schoolInitials = institution.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
+  const schoolInitials = nameInitials(institution);
 
   useEffect(() => {
     if (!drawerOpen) return;

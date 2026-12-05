@@ -10,6 +10,7 @@ import { WorkspaceRoleSwitcher } from './workspace-role-switcher';
 import { PasswordResetHelp } from '@/features/it/components/it-password-reset-requests';
 import { ChangeFeedProvider } from '@/shared/hooks/change-feed-provider';
 import { configChange } from '@/shared/lib/change-feed';
+import {nameInitials} from '@/shared/lib/initials';
 
 // Server-rendered parts of the staff page (school details, tasks, department summary numbers) read these tables.
 const staffRefreshSources = [configChange, 'invitations', 'hr_', 'library', 'report_runs', 'admission', 'fee_', 'exam_', 'front_office_mail', 'visitor_log'];
@@ -27,7 +28,7 @@ export function StaffWorkspaceFrame({ workspaceId, school, session, name, role, 
   const [active, setActive] = useState('overview');
   const [dialog, setDialog] = useState<'search' | 'account' | null>(null);
   const [query, setQuery] = useState('');
-  const initials = name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
+  const initials = nameInitials(name);
   function navigate(anchor: WorkspaceLink) {
     setActive(anchor.id);
     setDialog(null);

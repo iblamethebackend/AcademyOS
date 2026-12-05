@@ -13,6 +13,7 @@ import {useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import {WorkspaceRoleSwitcher} from '@/features/staff-shell/components/workspace-role-switcher';
 import {WorkspaceNavigationShell,type NavigationGroup} from '@/shared/ui/workspace-navigation-shell';
 import {directorGroups,legacyDirectorPage} from './navigation';
+import {nameInitials} from '@/shared/lib/initials';
 
 const PendingApprovals = createContext<ReturnType<typeof useAcademicResource<ApprovalQueue>>|undefined>(undefined);
 
@@ -29,7 +30,7 @@ export function DirectorFrame({workspaceId,school,year,name,hasCustomDepartment,
   const router = useRouter();
   const query = new URLSearchParams({workspaceId,view:'director',tab:'pending',page:'0'});
   const pending = useAcademicResource<ApprovalQueue>('/api/staff/approvals?'+query,true);
-  const initials = name.trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase();
+  const initials = nameInitials(name);
   const groups:NavigationGroup[] = directorGroups.map(group=>({
     label:'label' in group?group.label:undefined,
     items:group.items.map(item=>({...item,badge:item.id==='approvals-inbox'?pending.data?.pending:undefined})),

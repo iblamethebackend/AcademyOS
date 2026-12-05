@@ -8,6 +8,7 @@ import {Brand} from './brand';
 import {Modal} from './primitives';
 import {useTheme} from './theme-toggle';
 import {AppearanceSwitch, HistoryControls, TrafficLights} from './mac-chrome';
+import {nameInitials} from '@/shared/lib/initials';
 import './workspace-navigation-shell.css';
 
 export type NavigationItem = {
@@ -56,7 +57,7 @@ export function WorkspaceNavigationShell({label,school,year,groups,avatar,accoun
   const group = groups.find(entry=>entry.items.some(item=>item.href===pathname));
   const active = group?.items.find(item=>item.href===pathname);
   const results = groups.flatMap(entry=>entry.items).filter(item=>item.label.toLowerCase().includes(query.trim().toLowerCase()));
-  const initials = school.trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase();
+  const initials = nameInitials(school);
 
   useEffect(()=>{
     content.current?.scrollTo(0,0);

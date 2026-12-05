@@ -18,6 +18,7 @@ import { departmentHref, departmentTemplate } from '@/features/school-setup/lib/
 import { schoolClassName } from '@/features/school-setup/lib/classes';
 import { workspacePages, workspaceHref } from '@/features/school-setup/lib/workspace';
 import { schoolAdminRole } from '@/features/school-setup/lib/school-admin';
+import {nameInitials} from '@/shared/lib/initials';
 
 const WorkspaceInvite = dynamic(() => import('@/features/people/components/workspace-invite').then(module => module.WorkspaceInvite));
 const WorkspaceActivityPopup = dynamic(() => import('@/features/people/components/workspace-activity-popup').then(module => module.WorkspaceActivityPopup));
@@ -80,7 +81,7 @@ export function WorkspaceShell({ children, ownerAccount }: { children: ReactNode
   const email = ownerAccount?.email;
   const owner = state.members.find(member => email ? member.email.toLowerCase() === email.toLowerCase() : member.role === schoolAdminRole || member.role === 'School leader');
   const name = owner?.name || email || 'School owner';
-  const initials = name.split(/\s+/).filter(Boolean).map(word => word[0]).slice(0, 2).join('').toUpperCase();
+  const initials = nameInitials(name);
   const activityScope = state.school.slug + ':' + (email || '');
   const {hasUnread,seenIds,markSeen} = useActivityUnread(activityScope, state.activity);
   const close = () => setPanel('');

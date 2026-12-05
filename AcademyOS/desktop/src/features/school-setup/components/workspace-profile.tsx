@@ -5,11 +5,8 @@ import {DemoSignOut} from '@/features/account/components/demo-session-gate';
 import {DashIcon as Icon} from '@/shared/ui/dashboard-icons';
 import {WorkspaceRoleSwitcher} from '@/features/staff-shell/components/workspace-role-switcher';
 import {schoolAdminRole} from '@/features/people/lib/workspace-roles';
+import {nameInitials} from '@/shared/lib/initials';
 import './workspace-profile.css';
-
-function initials(value:string){
- return value.trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase();
-}
 
 export function WorkspaceProfile({name,email,school,photoUrl,workspaceId,saving,onClose}:{
  name:string;email?:string;school:string;photoUrl?:string;workspaceId?:string;saving?:boolean;onClose:()=>void;
@@ -35,7 +32,7 @@ export function WorkspaceProfile({name,email,school,photoUrl,workspaceId,saving,
  return <div className="workspace-profile-body">
   <div className="workspace-profile-identity">
    <span className="workspace-profile-avatar" aria-hidden="true">
-    {initials(name)}
+    {nameInitials(name)}
     {photoUrl&&<img key={photoUrl} src={photoUrl} alt="" referrerPolicy="no-referrer" onError={event=>{event.currentTarget.hidden=true}}/>}
    </span>
    <div><h3>{name}</h3><span className="workspace-profile-role"><Icon name="shield" size={14}/>{schoolAdminRole}</span></div>
@@ -54,7 +51,7 @@ export function WorkspaceProfile({name,email,school,photoUrl,workspaceId,saving,
     </button>}
    </div>
    <div>
-    <span className="workspace-profile-detail-icon workspace-profile-school-initials" aria-hidden="true">{initials(school)}</span>
+    <span className="workspace-profile-detail-icon workspace-profile-school-initials" aria-hidden="true">{nameInitials(school)}</span>
     <div className="workspace-profile-field"><dt>School workspace</dt><dd>{school}</dd></div>
    </div>
   </dl>

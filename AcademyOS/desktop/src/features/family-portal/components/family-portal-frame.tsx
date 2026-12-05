@@ -6,6 +6,7 @@ import {DemoSignOut} from '@/features/account/components/demo-session-gate';
 import {DashIcon as Icon} from '@/shared/ui/dashboard-icons';
 import {GooeySearch, SearchTrigger} from '@/shared/ui/gooey-search';
 import {Modal} from '@/shared/ui/primitives';
+import {nameInitials} from '@/shared/lib/initials';
 
 export type FamilyFrameRole = 'guardian' | 'student' | null;
 type Link = Omit<WorkspaceLink, 'href'> & {target: string};
@@ -107,7 +108,7 @@ export function FamilyPortalFrame({school, student, role, account, children}: {
     id: item.id, label: item.label, icon: item.icon, href: '#' + item.target, onSelect: () => navigate(item),
   }))}));
   const results = links.filter(item => item.label.toLowerCase().includes(query.trim().toLowerCase()));
-  const initials = (account.name || account.email).trim().split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(word => word[0]).join('').toUpperCase();
+  const initials = nameInitials(account.name || account.email, {separator: /[\s@.]+/});
   const label = role === 'student' ? 'Student portal' : 'Family portal';
 
   return <ApplicationShell className="family-workspace" label={label} institution={school || 'Family portal'} activeId={active}
