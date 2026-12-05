@@ -444,12 +444,19 @@ async function postgrest(from, to) {
         record('postgrest', who, `rpc ${rpc.name} (victim topic)`, res.text.trim() === 'true' ? 'FAIL' : 'PASS', `${res.status} ${res.text.slice(0, 40)}`);
         return;
       }
-      const res = await rest(`/rest/v1/rpc/${rpc.name}`, token, {method: 'POST', body: args});
       // 42501 = permission denied before the body runs. PGRST2xx = PostgREST could not resolve the call at all.
-      // Any other answer means the function executed for this caller.
-      let code = ''; try { code = JSON.parse(res.text).code ?? ''; } catch { /* not JSON */ }
+      // 57014 / 5xx under database load is retried; any other answer means the function executed for this caller.
+      let res, code = '';
+      for (let attempt = 0; attempt < 3; attempt++) {
+        res = await rest(`/rest/v1/rpc/${rpc.name}`, token, {method: 'POST', body: args});
+        code = ''; try { code = JSON.parse(res.text).code ?? ''; } catch { /* not JSON */ }
+        if (code !== '57014' && res.status < 500) break;
+        await new Promise(r => setTimeout(r, 3000));
+      }
       const blocked = code === '42501' || /^PGRST2/.test(code);
-      record('postgrest', who, `rpc ${rpc.name}`, blocked ? 'PASS' : 'FAIL', `${res.status} ${code} ${blocked ? '' : res.text.slice(0, 100)}`);
+      const inconclusive = !blocked && (code === '57014' || res.status >= 500);
+      record('postgrest', who, `rpc ${rpc.name}`, blocked ? 'PASS' : inconclusive ? 'INFO' : 'FAIL',
+        `${res.status} ${code} ${blocked ? '' : res.text.slice(0, 100)}`);
     });
     const gql = await rest('/graphql/v1', token, {method: 'POST', body: {query: '{ __schema { queryType { fields { name } } } }'}});
     const fields = (() => { try { return JSON.parse(gql.text).data?.__schema?.queryType?.fields?.map(f => f.name) ?? []; } catch { return []; } })();

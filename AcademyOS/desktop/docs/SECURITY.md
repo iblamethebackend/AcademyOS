@@ -66,6 +66,8 @@ functions, views, sequences, storage buckets and policies, Realtime policies).
 | DB-1 | Medium | `public` schema default privileges | Supabase's default ACL grants `ALL` on every **new** table, sequence and function in `public` to `anon` and `authenticated`, and Postgres grants `EXECUTE` on new functions to `PUBLIC`. Isolation depended on every migration remembering to revoke. It had already been missed once during this work (the platform audit-log identity sequence). One missed revoke on a table or `SECURITY DEFINER` RPC would expose it to every signed-in user of every school, or to anonymous callers. | Migration `20261206030000_tenant_isolation_hardening.sql`: revoke the default grants for objects created by `postgres` in `public`, revoke `EXECUTE … FROM PUBLIC` by default (with the existing `extensions` behaviour kept explicitly), and sweep any function or relation that still had a client grant. |
 | DB-2 | Low | Sequences `academyos_counselling_audit_id_seq`, `academyos_director_attendance_views_id_seq`, `academyos_platform_audit_log_id_seq` | `anon`/`authenticated` had `USAGE, SELECT, UPDATE` (inherited from the default ACL). It does not leak data, but lets any caller burn ids. | Same migration: revoke from client roles on all `public` sequences. |
 | DB-3 | Low | `public._academyos_seed_applied` (migration bookkeeping) | The only public table without RLS. It had no client grants, so it was not readable. | RLS enabled in the migration and in `scripts/seed/apply-schema.mjs` for fresh projects. |
+| DB-4 | Medium | 13 NO ACTION foreign keys between tenant tables (store purchases → items, purchase events → purchases, rehearsals → ensembles, sports awards → teams/fixtures, house point reversals, transport routes → vehicles/drivers, allocations → stops, hostel incident boarders, alumni mentoring requests, vaccination consent audit → exports) | A school could not be deleted (offboarding) once it had, for example, a stores purchase request: the workspace cascade reached the parent before the child and the NO ACTION check refused the whole delete. Reproduced with `scripts/qa/workspace-offboarding-check.mjs`. | Migration `20261206040000_workspace_offboarding_cascade.sql`: the 13 FKs are `DEFERRABLE INITIALLY DEFERRED`, so the check runs at commit after the cascade. Deleting a referenced row on its own (an allocated stop, an item with purchases) is still refused with 23503, which the check also asserts. |
+| DB-5 | Medium | `academyos_store_purchases`, `academyos_store_purchase_events`, `academyos_vaccination_consent_exports`, the four vaccination download/read logs, `academyos_vaccination_consent_audit` | These tenant tables had no cascade path from `academyos_workspaces`, so deleting a school would have left its purchase history and its vaccination-consent export/download history (student and guardian ids) behind. | Same migration: `workspace_id → academyos_workspaces ON DELETE CASCADE` (and `camp_id → academyos_medical_camps` for the consent audit), validated (DEV had no orphan rows). A recursive catalog check now finds no tenant table outside the workspace cascade except the platform-owned `academyos_platform_audit_log` and `academyos_support_tickets` (kept on purpose) and the pruned change-feed table `academyos_workspace_events` (table names only). |
 | APP-1 | Low | `POST /api/staff/counselling`, `/api/staff/counselling/career-guidance`, `/api/teacher/counselling-referrals` | No explicit same-origin check. The JSON content-type requirement and `SameSite=Lax` cookies already blocked cross-site form posts, but these were the only staff mutations without it. | `isSameOrigin` added, as on every other mutation. |
 | APP-2 | Low | `PATCH /api/workspace` (new platform lifecycle check) | The suspended/cancelled/trial-expired check ran on the raw `academyos-workspace` cookie *before* the ownership check, so any signed-in user who knew another school's UUID could learn that school's billing lifecycle state from the error. | The early check now runs only for a school the caller owns; the owner-verified plan/lifecycle check later in the handler is unchanged. |
 | APP-3 | Low | `src/proxy.ts` matcher | The new platform console (`/admin/**`, `/api/admin/**`), the most privileged surface, was outside the proxy, so the three-day inactivity sign-out did not apply there (pages and APIs still required a verified platform-admin account). | Both paths added to the proxy matcher. |
@@ -102,6 +104,13 @@ Residual notes (accepted):
   succeeding; that only reveals that some school used that random UUID.
 - The change-feed membership cache and the platform-admin session lookup can keep a revoked member's access to
   *table names only* (change feed) for up to 60 seconds.
+- `FOR SHARE` on the workspace row in read-path scope helpers is not needed for isolation (the membership and revision
+  checks read one consistent snapshot either way); dropping it is a performance decision. `check_session_activity`
+  locks the caller's own session row only; caching it app-side must keep the three-day expiry and sign-out effective.
+- The performance pass replaced 13 scope helpers (`academyos_approval_member`, `academyos_approval_campuses`,
+  `academyos_ptm_active_teacher`, …) with PL/pgSQL versions; the bodies were diffed against the previous definitions and
+  are logically identical, and the new `academyos_student_campus_ids(config)` (service-role only, `search_path=''`,
+  no table access) returned the same campus as `academyos_certificate_campus` for all 684 students checked in 7 DEV schools.
 
 ## Verifying
 
@@ -128,7 +137,26 @@ parent in each school, then for both directions:
 
 Any response that contains the other school's data (school, student and staff names, admission numbers, the seeded
 record titles, its e-mail domain) or a 2xx on a cross-tenant write is a failure. Results go to
-`test-results/tenant-isolation/report.md`.
+`test-results/tenant-isolation/report.md`. `PHASES=api,idor,pages,postgrest,storage` runs a subset.
+
+`node scripts/qa/workspace-offboarding-check.mjs` creates a throwaway school with records across the formerly blocking
+foreign keys, checks that an allocated stop still cannot be deleted on its own, deletes the school and verifies every
+row is gone.
+
+### Results (5 December 2026, DEV, merged branch build)
+
+- `tenant-isolation-check.mjs both`: **6,487 checks, 0 failures**, 2 informational (`GET /api/workspace` returns the
+  caller's own school whatever is passed). Per direction: 297 API calls (62 GET routes answered 200 for the caller's own
+  school and 403/404 for the other school; the rest were refused on role or validation before any data access),
+  57–58 IDOR probes, 50 forged-cookie page loads, 2,480 PostgREST/GraphQL calls (every table and RPC as anonymous,
+  owner, director and parent), 57 Storage calls, plus 297 anonymous API calls. The baseline run before the fixes found no
+  cross-tenant data either.
+- `workspace-offboarding-check.mjs`: failed before migration `20261206040000` (`academyos_store_purchases_…_item_id_fkey`),
+  passes after it.
+- All 28 QA Test School accounts still sign in and land on their dashboard (`/workspace`, `/director`, `/teacher`,
+  `/staff`, `/family`) after choosing QA Test School. Every QA staff account is now also a member of the
+  performance pass's `perf-scratch-db` copy, so `live-login-sweep.mjs` stops at the workspace chooser for them; that is
+  expected behaviour for multi-school accounts, not an access problem.
 
 ## Rules for new code
 
@@ -136,6 +164,9 @@ record titles, its e-mail domain) or a 2xx on a cross-tenant write is a failure.
   never use a client `workspaceId` directly.
 - In SQL, load every client-supplied record id with `workspace_id = p_workspace` (and campus where relevant) before using
   it; prefer composite `(workspace_id, id)` foreign keys.
+- New tenant tables: `workspace_id … references academyos_workspaces on delete cascade` (or cascade from a parent that
+  has it); foreign keys between two tenant tables that are not `on delete cascade` must be `deferrable initially
+  deferred`, otherwise deleting the school fails. Re-run `workspace-offboarding-check.mjs` after adding such tables.
 - New tables: `enable row level security`; grant only to `service_role`. New functions: `security definer` only when
   needed, always `set search_path = ''`, and `grant execute … to service_role` only. The default privileges now enforce the
   private default; the isolation check fails if a table or RPC becomes reachable with a user JWT.
