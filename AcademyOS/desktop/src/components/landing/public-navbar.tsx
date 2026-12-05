@@ -4,14 +4,14 @@ import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {AnimatePresence, motion, useMotionValueEvent, useScroll} from 'motion/react';
 import {
-  ArrowRight, BookOpen, Check, ChevronDown, CircleCheck, Coins, FileText, GitCompare, Info, LayoutDashboard, LayoutGrid,
-  Mail, Menu, MessageCircle, MonitorPlay, ShieldCheck, X, type LucideIcon,
+  ArrowRight, Check, ChevronDown, Info, LayoutDashboard, Mail, Menu, MonitorPlay, ShieldCheck, X, type LucideIcon,
 } from 'lucide-react';
 import {useEffect, useId, useRef, useState, type KeyboardEvent} from 'react';
 import {BrandMark, BrandWordmark} from '../brand';
 import {DemoSignOut} from '../demo-session-gate';
 import {AppearanceSwitch} from '../ui/mac-chrome';
 import {resources} from './marketing-catalog';
+import {guideResources} from '../site/guide-resources';
 import {useLandingAccount, type LandingAccount} from './use-landing-account';
 import './public-navbar.css';
 
@@ -29,14 +29,12 @@ const destinations = [
 ];
 
 const iconFor: Record<string, LucideIcon> = {
-  'how-it-works': LayoutGrid, faq: MessageCircle, blog: BookOpen, compare: GitCompare, 'tools/readiness-check': CircleCheck,
-  'platform/school-report': FileText, contact: Mail, about: Info, legal: ShieldCheck, pricing: Coins,
+  contact: Mail, about: Info, legal: ShieldCheck,
 };
 const page = (path: string) => resources.find(item => item.path === path);
 const resourceGroups = [
   {label: 'Explore', items: [{href: '/platform/try-now', label: 'Try the sample school', icon: MonitorPlay}]},
-  {label: 'Guides & tools', items: ['how-it-works', 'blog', 'compare', 'tools/readiness-check', 'platform/school-report', 'faq']
-    .map(path => ({href: '/' + path, label: page(path)?.label ?? path, icon: iconFor[path] ?? FileText}))},
+  {label: 'Guides & tools', items: guideResources},
   {label: 'Company', items: ['about', 'contact', 'legal'].map(path => ({href: '/' + path, label: page(path)?.label ?? path, icon: iconFor[path] ?? Info}))},
 ];
 const resourcePaths = resourceGroups.flatMap(group => group.items.map(item => item.href));

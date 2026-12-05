@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import {motion} from 'motion/react';
-import {ArrowLeft, ArrowRight, ArrowUpRight, Search} from 'lucide-react';
+import {ArrowLeft, ArrowRight, ArrowUpRight, FileText, Search} from 'lucide-react';
 import {useId, useState} from 'react';
 import {featureStatusLabels, type LandingFeatureStatus} from '../landing/feature-catalog';
 import {comparisons, guides, products, trustPages, workspaces, type MarketingPage} from '../landing/marketing-catalog';
@@ -142,18 +142,18 @@ function SearchBar({label, query, setQuery, count, total}: {label: string; query
 export function GuidesIndex({page}: {page: MarketingPage}) {
   const {query, setQuery, matches} = useSearch(guides);
   return <>
-    <div className="mh-wrap sp-narrow-head"><PageIntro crumbs={[home, {label: page.label}]} title={page.title} lede={page.summary}/>
+    <div className="mh-wrap sp-narrow-head"><PageIntro crumbs={[home, {label: page.label}]} title={page.title} lede={page.summary} animate={false}/>
       <SearchBar label="guides" query={query} setQuery={setQuery} count={matches.length} total={guides.length}/></div>
     <section className="mh-wrap sp-guides" aria-label="Guides">
-      <ol className="sp-guide-list">
-        {matches.map(item => <Reveal as="li" key={item.path} y={14}>
+      {!!matches.length&&<ul className="sp-guide-list">
+        {matches.map(item => <li key={item.path}>
           <Link href={'/' + item.path} className="sp-guide-row">
-            <span className="sp-guide-num" aria-hidden="true">{String(guides.indexOf(item) + 1).padStart(2, '0')}</span>
+            <span className="resource-guide-icon" aria-hidden="true"><FileText size={17}/></span>
             <span className="sp-guide-copy"><span className="sp-guide-kicker">{item.label}</span><strong>{item.title}</strong><span>{item.summary}</span></span>
             <span className="sp-guide-meta">{item.sections.length} steps<ArrowRight size={16} aria-hidden="true"/></span>
           </Link>
-        </Reveal>)}
-      </ol>
+        </li>)}
+      </ul>}
       {!matches.length && <SiteEmpty title="No matching guides" action={<button type="button" className="mh-text-link" onClick={() => setQuery('')}>Clear search</button>}>Try a different word, such as campus or teacher.</SiteEmpty>}
     </section>
     <ClosingBand/>
@@ -167,7 +167,7 @@ export function GuideArticle({page}: {page: MarketingPage}) {
   return <>
     <article className="mh-wrap sp-article">
       <header className="sp-article-head">
-        <PageIntro crumbs={[home, {label: 'Field guides', href: '/blog'}, {label: page.label}]} title={page.title} lede={page.summary} size="md"/>
+        <PageIntro crumbs={[home, {label: 'Field guides', href: '/blog'}, {label: page.label}]} title={page.title} lede={page.summary} size="md" animate={false}/>
         <p className="sp-article-meta"><AppIcon module={guideIcon} size={28}/>Field guide {index + 1} of {guides.length} · {page.sections.length} steps</p>
       </header>
       <div className="sp-article-grid">
@@ -195,16 +195,16 @@ export function GuideArticle({page}: {page: MarketingPage}) {
 export function CompareIndex({page}: {page: MarketingPage}) {
   const {query, setQuery, matches} = useSearch(comparisons);
   return <>
-    <div className="mh-wrap sp-narrow-head"><PageIntro crumbs={[home, {label: page.label}]} title={page.title} lede={page.summary}/>
+    <div className="mh-wrap sp-narrow-head"><PageIntro crumbs={[home, {label: page.label}]} title={page.title} lede={page.summary} animate={false}/>
       <SearchBar label="comparisons" query={query} setQuery={setQuery} count={matches.length} total={comparisons.length}/></div>
     <section className="mh-wrap" aria-label="Comparisons">
-      <div className="mh-group sp-compare-index">
+      {!!matches.length&&<div className="mh-group sp-compare-index">
         {matches.map(item => <Link key={item.path} href={'/' + item.path} className="mh-group-link sp-compare-row">
           <span className="sp-versus"><span>{item.comparison!.headings[0]}</span><small>vs</small><span>{item.comparison!.headings[1]}</span></span>
           <span className="sp-compare-q"><strong>{item.title}</strong><span>{item.summary}</span></span>
           <ArrowRight size={16} aria-hidden="true"/>
         </Link>)}
-      </div>
+      </div>}
       {!matches.length && <SiteEmpty title="No matching comparisons" action={<button type="button" className="mh-text-link" onClick={() => setQuery('')}>Clear search</button>}>Try a tool name, such as spreadsheet.</SiteEmpty>}
     </section>
     <ClosingBand/>
@@ -215,7 +215,7 @@ export function ComparePage({page}: {page: MarketingPage}) {
   const comparison = page.comparison!;
   const ours = /AcademyOS|Shared school workspace/.test(comparison.headings[0]);
   return <>
-    <div className="mh-wrap sp-narrow-head"><PageIntro crumbs={[home, {label: 'Compare', href: '/compare'}, {label: page.label}]} title={page.title} lede={page.summary}/></div>
+    <div className="mh-wrap sp-narrow-head"><PageIntro crumbs={[home, {label: 'Compare', href: '/compare'}, {label: page.label}]} title={page.title} lede={page.summary} animate={false}/></div>
     <section className="mh-wrap sp-compare" aria-label="How the work gets done">
       <table className="sp-table" data-ours={ours}>
         <caption className="mh-sr">School workflows compared across {comparison.headings.join(' and ')}</caption>

@@ -83,13 +83,14 @@ export function Breadcrumbs({items}: {items: Crumb[]}) {
 }
 
 /** Inner-page introduction: breadcrumbs, one h1, one lede and at most two actions. */
-export function PageIntro({crumbs, title, lede, children, size = 'lg', className = ''}: {
-  crumbs?: Crumb[]; title: ReactNode; lede?: ReactNode; children?: ReactNode; size?: 'lg' | 'md'; className?: string;
+export function PageIntro({crumbs, title, lede, children, size = 'lg', className = '', animate = true}: {
+  crumbs?: Crumb[]; title: ReactNode; lede?: ReactNode; children?: ReactNode; size?: 'lg' | 'md'; className?: string; animate?:boolean;
 }) {
+  const titleClass = 'sp-title' + (size === 'md' ? ' sp-title-md' : '');
   return <header className={`sp-intro ${className}`}>
     {crumbs && <Breadcrumbs items={crumbs}/>}
-    <motion.h1 className={'sp-title' + (size === 'md' ? ' sp-title-md' : '')} initial={{opacity: 0, y: 14}} animate={{opacity: 1, y: 0}} transition={{...spring, delay: 0.04}}>{title}</motion.h1>
-    {lede && <motion.p className="sp-lede" initial={{opacity: 0, y: 14}} animate={{opacity: 1, y: 0}} transition={{...spring, delay: 0.12}}>{lede}</motion.p>}
+    {animate?<motion.h1 className={titleClass} initial={{opacity: 0, y: 14}} animate={{opacity: 1, y: 0}} transition={{...spring, delay: 0.04}}>{title}</motion.h1>:<h1 className={titleClass}>{title}</h1>}
+    {lede && (animate?<motion.p className="sp-lede" initial={{opacity: 0, y: 14}} animate={{opacity: 1, y: 0}} transition={{...spring, delay: 0.12}}>{lede}</motion.p>:<p className="sp-lede">{lede}</p>)}
     {children}
   </header>;
 }

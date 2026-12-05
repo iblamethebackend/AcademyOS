@@ -4,6 +4,8 @@ import type {MarketingPage} from './marketing-catalog';
 import {MarketingShell} from './marketing-shell';
 import {AboutPage, ContactPage, FaqPage, HowItWorksPage, PricingPage, ReadinessPage} from '../site/resource-pages';
 import {CompareIndex, ComparePage, GuideArticle, GuidesIndex, ProductPage, TrustIndex, TrustTopic, WorkspacePage} from '../site/catalog-pages';
+import {GuideResourceWindow} from '../site/guide-resource-window';
+import {guideResourceFor} from '../site/guide-resources';
 import '../site/pages.css';
 
 type DetailProps = {page: MarketingPage; scope: {campuses?: string; staff?: string; rollout?: string}; focus?: string};
@@ -33,9 +35,11 @@ function PageBody({page, scope, focus}: DetailProps) {
 }
 
 export function MarketingDetail(props: DetailProps) {
+  const {page}=props;
+  const body=<PageBody key={page.path} {...props}/>;
   return <MarketingShell>
-    <main id="landing-main" className="sp-main" tabIndex={-1} data-page={props.page.path}>
-      <PageBody key={props.page.path} {...props}/>
+    <main id="landing-main" className="sp-main" tabIndex={-1} data-page={page.path}>
+      {guideResourceFor(page.path)?<GuideResourceWindow key={page.path} path={page.path} title={page.label}>{body}</GuideResourceWindow>:body}
     </main>
   </MarketingShell>;
 }

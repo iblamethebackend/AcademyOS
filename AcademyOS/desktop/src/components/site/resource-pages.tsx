@@ -97,12 +97,12 @@ export function PricingPage({page}: {page: MarketingPage}) {
 const stepIcons = [ScrollText, Building2, KeyRound, MessagesSquare, Check];
 export function HowItWorksPage({page}: {page: MarketingPage}) {
   return <>
-    <div className="mh-wrap"><PageIntro crumbs={[home, {label: page.label}]} title={page.title} lede={page.summary}/></div>
+    <div className="mh-wrap"><PageIntro crumbs={[home, {label: page.label}]} title={page.title} lede={page.summary} animate={false}/></div>
     <section className="mh-wrap sp-timeline-wrap" aria-label="Setup sequence">
       <ol className="sp-timeline">
         {workflowSteps.map(([stage, headline, record, details, next, guide], index) => {
           const Icon = stepIcons[index];
-          return <Reveal as="li" key={stage} className="sp-timeline-step" y={20}>
+          return <li key={stage} className="sp-timeline-step">
             <div className="sp-timeline-marker" aria-hidden="true"><Icon size={18} strokeWidth={2}/></div>
             <div className="sp-timeline-copy">
               <p className="sp-timeline-stage">{stage}</p>
@@ -114,7 +114,7 @@ export function HowItWorksPage({page}: {page: MarketingPage}) {
               <div><dt>Key details</dt><dd>{details}</dd></div>
               <div><dt>Next action</dt><dd>{next}</dd></div>
             </dl>
-          </Reveal>;
+          </li>;
         })}
       </ol>
     </section>
@@ -139,7 +139,7 @@ export function FaqPage({page}: {page: MarketingPage}) {
   return <>
     <div className="mh-wrap sp-faq">
       <aside className="sp-faq-side">
-        <PageIntro crumbs={[home, {label: page.label}]} title={page.title} lede={page.summary} size="md"/>
+        <PageIntro crumbs={[home, {label: page.label}]} title={page.title} lede={page.summary} size="md" animate={false}/>
         <div className="mh-search"><Search size={17} aria-hidden="true"/><input className="mh-input" type="search" placeholder="Search questions" aria-label="Search questions" value={query} onChange={e => setQuery(e.target.value)}/></div>
         <nav className="sp-faq-groups" aria-label="FAQ category">
           {faqGroups.map((name, i) => <button key={name} type="button" aria-pressed={group === i} onClick={() => setGroup(i)}>
@@ -273,22 +273,23 @@ export function ReadinessPage({page, scope, focus}: {page: MarketingPage; scope:
     const a = document.createElement('a'); const url = URL.createObjectURL(new Blob([text], {type: 'text/plain;charset=utf-8'}));
     a.href = url; a.download = 'academyos-rollout-report.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); setDownloaded(true);
   }
-  const circumference = 2 * Math.PI * 52;
   return <>
-    <div className="mh-wrap"><PageIntro crumbs={[home, {label: page.label}]} title={page.title} lede={page.summary}>
+    <div className="mh-wrap"><PageIntro crumbs={[home, {label: page.label}]} title={page.title} lede={page.summary} animate={false}>
       {topic && <p className="sp-note"><Check size={15} strokeWidth={2.6} aria-hidden="true"/>Your starting point: {topic[0]}. {topic[4]}.</p>}
     </PageIntro></div>
     <section className="mh-wrap sp-ready" data-variant={report ? 'report' : 'check'} aria-labelledby={id + '-title'}>
       <div className="sp-ready-list">
-        <p className="sp-ready-scope">{scopeLine || 'School launch checklist'}</p>
+        {scopeLine&&<p className="sp-ready-scope">{scopeLine}</p>}
         <h2 id={id + '-title'} className="sp-h3">Your rollout readiness</h2>
         <p className="mh-muted">Mark the steps your school has completed.</p>
         <div className="mh-group sp-ready-group">
-          {readinessRows.map((v, i) => <label key={v} htmlFor={id + i} className="sp-check-row">
-            <input id={id + i} type="checkbox" checked={checked.includes(i)} onChange={e => { setDownloaded(false); set(e.target.checked ? [...checked, i] : checked.filter(x => x !== i)); }}/>
-            <span>{v}</span>
-            <TextLinkSmall href={'/' + workflowSteps[i][5]}/>
-          </label>)}
+          {readinessRows.map((v, i) => <div key={v} className="sp-check-row">
+            <label htmlFor={id + i}>
+              <input id={id + i} type="checkbox" checked={checked.includes(i)} onChange={e => { setDownloaded(false); set(e.target.checked ? [...checked, i] : checked.filter(x => x !== i)); }}/>
+              <span>{v}</span>
+            </label>
+            <Link href={'/' + workflowSteps[i][5]} className="sp-check-guide" aria-label={'Read the guide for '+v} title={'Read the guide for '+v}><ArrowRight size={15} aria-hidden="true"/></Link>
+          </div>)}
         </div>
       </div>
       {report ? <div className="sp-paper" aria-live="polite">
@@ -300,11 +301,13 @@ export function ReadinessPage({page, scope, focus}: {page: MarketingPage; scope:
         {nextSteps.length ? <ol>{nextSteps.map(step => <li key={step[0]}>{step[4]}</li>)}</ol> : <p>Your team is ready for a launch review.</p>}
         <button type="button" className="mh-btn" data-tone="primary" data-size="md" onClick={download}><Download size={16} aria-hidden="true"/><span>Download report</span></button>
         {downloaded && <small role="status">Report prepared for download.</small>}
-      </div> : <div className="sp-gauge" aria-live="polite">
-        <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" className="sp-gauge-track"/><circle cx="60" cy="60" r="52" className="sp-gauge-fill" strokeDasharray={circumference} strokeDashoffset={circumference * (1 - percent / 100)}/></svg>
-        <strong>{percent}%</strong>
-        <p>{checked.length} of {readinessRows.length} foundations ready</p>
-        <p className="sp-gauge-next">{nextSteps[0]?.[4] || 'Your team is ready for a launch review.'}</p>
+      </div> : <div className="resource-progress">
+        <header aria-live="polite">
+          <strong>{percent}%</strong>
+          <p>{checked.length} of {readinessRows.length} foundations ready</p>
+        </header>
+        <progress value={checked.length} max={readinessRows.length} aria-label="Rollout readiness"/>
+        <p>{nextSteps[0]?.[4] || 'Your team is ready for a launch review.'}</p>
         <button type="button" className="mh-btn" data-tone="primary" data-size="md" onClick={download}><Download size={16} aria-hidden="true"/><span>Download report</span></button>
         {downloaded && <small role="status">Report prepared for download.</small>}
       </div>}
@@ -312,9 +315,5 @@ export function ReadinessPage({page, scope, focus}: {page: MarketingPage; scope:
     <ClosingBand title={report ? 'Take the report to your next team meeting.' : 'Turn the checklist into a rollout plan.'} body="We can review it with you on a short walkthrough call."/>
   </>;
 }
-function TextLinkSmall({href}: {href: string}) {
-  return <Link href={href} className="sp-check-guide" aria-label="Read the guide" onClick={e => e.stopPropagation()}><ArrowRight size={15} aria-hidden="true"/></Link>;
-}
-
 /** Product modules overview used by the About page and product pages. */
 export const productIndex = products.map(p => ({...p, visual: productVisuals[p.path.split('/')[1]], group: featureGroups.find(g => 'product/' + g.id === p.path)}));
