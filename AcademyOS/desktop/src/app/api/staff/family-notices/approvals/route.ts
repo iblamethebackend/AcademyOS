@@ -2,9 +2,10 @@ import type {NextRequest} from 'next/server';
 import {academicTimezone} from '@/features/academics/lib/academic-timetable';
 import {familyNoticeApprovalRoles,type FamilyNoticeApprovalView} from '@/features/communications/lib/family-notice-approvals';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {approvalError} from '@/features/communications/server/approvals';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 function validView(view:unknown):view is FamilyNoticeApprovalView {
   return typeof view==='string' && Object.hasOwn(familyNoticeApprovalRoles,view);

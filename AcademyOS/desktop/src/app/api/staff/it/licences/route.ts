@@ -3,9 +3,10 @@ import {academicToday} from '@/features/academics/lib/academic-timetable';
 import {licenceFilters} from '@/features/it/lib/it-software-licences';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 
 function cleanText(value:unknown,max:number) {

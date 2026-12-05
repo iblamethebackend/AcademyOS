@@ -3,9 +3,10 @@ import type {NextRequest} from 'next/server';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {emergencyContactLimit} from '@/features/medical/lib/medical-health-profile';
 import {medicalRecordKey} from '@/features/medical/lib/medical-room';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;

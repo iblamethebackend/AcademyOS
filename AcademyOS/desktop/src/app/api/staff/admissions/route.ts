@@ -10,9 +10,10 @@ import {classSeats,schoolClassName} from '@/features/school-setup/lib/classes';
 import {familyEmail} from '@/features/family-portal/lib/family-portals';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {admissionSiblingFlags} from '@/features/admissions/server/admission-sibling-priority';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import { academicReply } from '@/server/http/reply';
 
 const pageSize = 20;
 const appointmentFields = 'id,kind,starts_at,location';

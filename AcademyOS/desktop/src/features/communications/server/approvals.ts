@@ -2,7 +2,7 @@ import 'server-only';
 import {approvalActions,approvalReasonRequired,approvalRoles,type ApprovalAction,type ApprovalView,type ReviewWorkflow} from '@/features/communications/lib/approvals';
 import {academicToday} from '@/features/academics/lib/academic-timetable';
 import {type WorkspaceRoleConfiguration} from '@/features/people/lib/workspace-roles';
-import {academicReply} from '@/server/tenancy/academic-scope';
+import {academicReply} from '@/server/http/reply';
 import {adminSupabase} from '@/server/supabase/admin';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {serverSupabase} from '@/server/supabase/server';

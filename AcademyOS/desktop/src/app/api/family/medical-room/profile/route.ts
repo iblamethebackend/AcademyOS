@@ -3,7 +3,7 @@ import type {NextRequest} from 'next/server';
 import {familyEmail} from '@/features/family-portal/lib/family-portals';
 import {healthProfileInput,type HealthProfileDetails} from '@/features/medical/lib/medical-health-profile';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply} from '@/server/tenancy/academic-scope';
+import {academicReply} from '@/server/http/reply';
 import {adminSupabase} from '@/server/supabase/admin';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {serverSupabase} from '@/server/supabase/server';

@@ -3,9 +3,10 @@ import {academicTimezone} from '@/features/academics/lib/academic-timetable';
 import {hostelIncidentViews,maxHostelIncidentBoarders} from '@/features/hostel/lib/hostel-incidents';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 const schoolDate=(value:unknown):value is string=>validTaskDate(value) && !value.startsWith('0000-');
 

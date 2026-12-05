@@ -3,9 +3,10 @@ import {academicTimezone} from '@/features/academics/lib/academic-timetable';
 import {payrollMonthValid} from '@/features/hr/lib/hr-payroll';
 import type {PayslipPage} from '@/features/hr/lib/hr-payslips';
 import {buildPayslipPdf} from '@/features/hr/server/hr-payslip-pdf';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {workspaceIdPattern} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 export const runtime='nodejs';
 

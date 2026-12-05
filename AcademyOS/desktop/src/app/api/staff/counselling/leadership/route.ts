@@ -1,7 +1,8 @@
 import type {NextRequest} from 'next/server';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {counsellingError} from '@/features/counselling/server/counselling';
 import {workspaceIdPattern} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 export async function GET(request:NextRequest) {
   const params = request.nextUrl.searchParams;

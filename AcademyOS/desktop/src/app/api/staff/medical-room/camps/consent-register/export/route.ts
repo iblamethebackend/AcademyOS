@@ -3,8 +3,9 @@ import {quoteCsvText} from '@/shared/lib/csv';
 import {medicalRecordKey} from '@/features/medical/lib/medical-room';
 import {registerConsentLabels,consentCsvFilename,type ConsentStatus} from '@/features/medical/lib/medical-camps';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 type ExportRow={name:string;reference:string;status:ConsentStatus};
 

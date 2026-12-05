@@ -6,8 +6,9 @@ import {
   type Homework, type HomeworkDetail, type HomeworkList,
 } from '@/features/academics/lib/homework';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply, academicScope, type AcademicScope} from '@/server/tenancy/academic-scope';
+import {academicScope,type AcademicScope} from '@/server/tenancy/academic-scope';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 const homeworkFields = 'id,class_id,subject,title,instructions,due_date,max_points,status,revision';
 type HomeworkRow = {

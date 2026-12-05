@@ -1,10 +1,11 @@
 import type {NextRequest} from 'next/server';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {uniformBookStoreOrderError} from '@/features/store/server/uniform-book-store-orders';
 import {isUniformBookStoreCampusId} from '@/features/store/lib/uniform-book-store';
 import {parseUniformBookStoreOrderLines} from '@/features/store/lib/uniform-book-store-order-input';
 import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 
 export async function POST(request:NextRequest) {

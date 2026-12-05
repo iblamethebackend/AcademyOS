@@ -1,9 +1,10 @@
 import type {NextRequest} from 'next/server';
 import {approvalWorkflows} from '@/features/communications/lib/approvals';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {approvalError} from '@/features/communications/server/approvals';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 export async function GET(request:NextRequest) {
   const workspaceId = request.nextUrl.searchParams.get('workspaceId') ?? '';

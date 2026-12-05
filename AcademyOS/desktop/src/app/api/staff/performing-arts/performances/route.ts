@@ -4,9 +4,10 @@ import {performanceActions,performanceKinds,performanceStatuses,type Performance
 import {cleanArtsText} from '@/features/arts/lib/performing-arts';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 const validKind=(value:unknown)=>typeof value==='string' && Object.hasOwn(performanceKinds,value);
 const clockTime=/^(?:[01]\d|2[0-3]):[0-5]\d$/;

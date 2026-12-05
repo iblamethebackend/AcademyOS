@@ -1,6 +1,6 @@
 import type {NextRequest} from 'next/server';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply} from '@/server/tenancy/academic-scope';
+import {academicReply} from '@/server/http/reply';
 import {certificateError,certificateScope,readCertificateQueue,writeCertificate} from '@/features/front-office/server/certificates';
 
 export async function GET(request:NextRequest) {

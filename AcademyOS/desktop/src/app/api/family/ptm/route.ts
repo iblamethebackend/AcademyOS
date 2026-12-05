@@ -2,7 +2,7 @@ import type {NextRequest} from 'next/server';
 import {academicTimezone} from '@/features/academics/lib/academic-timetable';
 import {familyEmail} from '@/features/family-portal/lib/family-portals';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply} from '@/server/tenancy/academic-scope';
+import {academicReply} from '@/server/http/reply';
 import {adminSupabase} from '@/server/supabase/admin';
 import {readFamilyLinks} from '@/server/tenancy/family-access';
 import {ptmError} from '@/features/communications/server/parent-teacher-meetings';

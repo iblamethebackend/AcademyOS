@@ -4,9 +4,10 @@ import {facilitiesAssetActions,facilitiesAssetCategories,facilitiesAssetConditio
   type FacilitiesAssetAction} from '@/features/facilities/lib/facilities-assets';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 
 function text(value:unknown,max:number,min=1,multiline=false) {

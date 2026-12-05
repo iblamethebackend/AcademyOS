@@ -4,9 +4,10 @@ import {schoolClassName} from '@/features/school-setup/lib/classes';
 import {readMarksWindow,type DirectorMarks,type MarksTarget} from '@/features/academics/lib/gradebook';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {activeAcademicTeachers} from '@/features/academics/server/academic-teachers';
-import {academicReply,academicScope,type AcademicScope} from '@/server/tenancy/academic-scope';
+import {academicScope,type AcademicScope} from '@/server/tenancy/academic-scope';
 import {marksDatabaseError,marksPage,marksTimezone,marksWindowView,readMarksWindows} from '@/features/academics/server/gradebook';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 async function marksTargets(scope: AcademicScope, workspaceId: string) {
   const teachers = new Map((await activeAcademicTeachers(scope,workspaceId)).map(teacher=>[teacher.id,teacher.name]));

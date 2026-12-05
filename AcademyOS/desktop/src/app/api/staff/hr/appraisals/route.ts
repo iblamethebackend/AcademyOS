@@ -2,9 +2,10 @@ import type {NextRequest} from 'next/server';
 import {appraisalFilters} from '@/features/hr/lib/hr-appraisals';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 const identifier=(value:unknown):value is string=>typeof value==='string'&&value.length<=64&&value.trim()===value
   &&value.length>0&&!/[\u0000-\u001f\u007f]/.test(value);

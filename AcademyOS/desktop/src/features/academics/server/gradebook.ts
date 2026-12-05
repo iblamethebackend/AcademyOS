@@ -1,7 +1,8 @@
 import 'server-only';
 import {academicToday,academicTimezone,periodLabels} from '@/features/academics/lib/academic-timetable';
 import {gradebookPageSize,type MarkEntry,type MarksWindow} from '@/features/academics/lib/gradebook';
-import {academicReply,type AcademicScope} from '@/server/tenancy/academic-scope';
+import {type AcademicScope} from '@/server/tenancy/academic-scope';
+import {academicReply} from '@/server/http/reply';
 
 const fields = 'id,class_id,teacher_member_id,subject,title,opens_on,closes_on,max_score,revision,closed_at,submitted_at';
 export type MarksWindowRow = {

@@ -6,7 +6,7 @@ import {escapeDocumentText as escape,privatePrintDocument} from '@/server/docume
 import {reportPage,reportPageSize,reportRoles,reportWindowLimit,type ReportAction,type ReportRun,
   type ReportSummary,type ReportView,type StudentReport} from '@/features/exams/lib/report-cards';
 import {type WorkspaceRoleConfiguration} from '@/features/people/lib/workspace-roles';
-import {academicReply} from '@/server/tenancy/academic-scope';
+import {academicReply} from '@/server/http/reply';
 import {adminSupabase} from '@/server/supabase/admin';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {serverSupabase} from '@/server/supabase/server';

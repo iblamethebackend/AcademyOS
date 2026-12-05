@@ -2,9 +2,10 @@ import type {NextRequest} from 'next/server';
 import {deviceStatuses,ticketPriorities,ticketStatuses} from '@/features/it/lib/school-it';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 const hasOption = (options:object,value:unknown): value is string => typeof value==='string' && Object.hasOwn(options,value);
 

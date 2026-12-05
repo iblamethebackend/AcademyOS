@@ -2,9 +2,10 @@ import type {NextRequest} from 'next/server';
 import type {AdmissionIdCard,AdmissionIdCardStage} from '@/features/admissions/lib/admissions-id-card';
 import {certificateSerial} from '@/features/front-office/lib/certificates';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {certificateError} from '@/features/front-office/server/certificates';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 type CardResult = {available:false} | (
   Omit<Extract<AdmissionIdCard,{available:true}>,'card'|'canOpenRegister'> & {

@@ -4,8 +4,9 @@ import {rosterStudents,schoolClassName} from '@/features/school-setup/lib/classe
 import type {DirectorAbsences,DirectorDay,DirectorRecords} from '@/features/director/lib/director-today';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 function directorError(error: unknown) {
   const {code,message} = (error ?? {}) as {code?:string;message?:string};

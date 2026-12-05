@@ -3,7 +3,7 @@ import {academicToday,academicTimezone} from '@/features/academics/lib/academic-
 import {familyEmail} from '@/features/family-portal/lib/family-portals';
 import {feePage} from '@/features/finance/lib/fees';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply} from '@/server/tenancy/academic-scope';
+import {academicReply} from '@/server/http/reply';
 import {adminSupabase} from '@/server/supabase/admin';
 import {readFamilyLinks} from '@/server/tenancy/family-access';
 import {feeError} from '@/features/finance/server/fee-response';

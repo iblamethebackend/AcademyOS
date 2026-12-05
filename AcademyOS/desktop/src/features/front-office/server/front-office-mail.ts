@@ -5,8 +5,9 @@ import {mailDirections,mailFollowUpFilters,mailLimits} from '@/features/front-of
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {isUuid} from '@/shared/lib/ids';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {academicReply} from '@/server/http/reply';
 
 const singleLine=/[\u0000-\u001f\u007f]/;
 const multiLine=/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;

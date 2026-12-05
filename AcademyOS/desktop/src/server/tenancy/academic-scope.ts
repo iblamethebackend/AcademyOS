@@ -1,5 +1,5 @@
 import 'server-only';
-import { NextResponse } from 'next/server';
+import { academicReply } from '@/server/http/reply';
 import { adminSupabase } from '@/server/supabase/admin';
 import { serverSupabase } from '@/server/supabase/server';
 import { staffMembership } from './staff';
@@ -19,7 +19,6 @@ import {canteenRole} from '@/features/canteen/lib/canteen';
 import {alumniRole} from '@/features/alumni/lib/alumni-outreach';
 import {uniformBookStoreRole} from '@/features/store/lib/uniform-book-store';
 
-export const academicReply = (body: unknown, status = 200) => NextResponse.json(body, {status,headers:{'Cache-Control':'private, no-store'}});
 const periodFields = 'id,class_id,teacher_member_id,cover_teacher_member_id,subject,school_date,starts_at,ends_at,room,revision';
 export type PeriodRow = {
   id:string;class_id:string;teacher_member_id:string;subject:string;school_date:string;

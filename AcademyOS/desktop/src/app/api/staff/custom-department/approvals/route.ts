@@ -1,8 +1,9 @@
 import type { NextRequest } from 'next/server';
 import { isSameOrigin } from '@/server/http/request-origin';
-import { academicReply, academicScope } from '@/server/tenancy/academic-scope';
+import { academicScope } from '@/server/tenancy/academic-scope';
 import { approvalError } from '@/features/communications/server/approvals';
 import { isUuid } from '@/shared/lib/ids';
+import { academicReply } from '@/server/http/reply';
 
 
 function campusId(value: unknown): value is string {

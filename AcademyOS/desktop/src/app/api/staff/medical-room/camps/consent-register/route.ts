@@ -1,8 +1,9 @@
 import type {NextRequest} from 'next/server';
 import {consentLabels} from '@/features/medical/lib/medical-camps';
 import {medicalPage,medicalRecordKey} from '@/features/medical/lib/medical-room';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {workspaceIdPattern} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;

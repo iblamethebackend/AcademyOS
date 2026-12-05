@@ -3,10 +3,11 @@ import {academicToday,academicTimezone} from '@/features/academics/lib/academic-
 import {feeMethods,feePage,parsePaise} from '@/features/finance/lib/fees';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {feeError} from '@/features/finance/server/fee-response';
 import {addTestCheckoutStatus,razorpayTestSettings} from '@/features/finance/server/razorpay-test';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 export async function GET(request:NextRequest) {
   const params = request.nextUrl.searchParams;

@@ -4,9 +4,10 @@ import {careAlertTitleLimit,careAlertInstructionsLimit,careAlertText} from '@/fe
 import {validCanteenAllergens} from '@/features/canteen/lib/canteen';
 import {medicalPage,medicalRecordKey} from '@/features/medical/lib/medical-room';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {careAlertError} from '@/features/medical/server/care-alerts';
 import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 
 export async function GET(request:NextRequest) {

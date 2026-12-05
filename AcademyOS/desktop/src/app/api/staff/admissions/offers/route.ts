@@ -3,9 +3,10 @@ import {academicTimezone} from '@/features/academics/lib/academic-timetable';
 import {admissionOfferActions,admissionOfferNumber,type AdmissionOfferAction,type IssuedAdmissionOffer} from '@/features/admissions/lib/admission-offers';
 import {buildAdmissionOfferPdf} from '@/features/admissions/server/admission-offer-pdf';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 export const runtime = 'nodejs';
 const pageSize = 20;

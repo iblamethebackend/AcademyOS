@@ -7,10 +7,11 @@ import {familyEmail} from '@/features/family-portal/lib/family-portals';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {isUuid} from '@/shared/lib/ids';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {adminSupabase} from '@/server/supabase/admin';
 import {familyStorageMissing,readFamilyLinks} from '@/server/tenancy/family-access';
 import {serverSupabase} from '@/server/supabase/server';
+import {academicReply} from '@/server/http/reply';
 
 const invalid=(error:string)=>academicReply({error},400);
 const control=/[\u0000-\u001f\u007f]/;

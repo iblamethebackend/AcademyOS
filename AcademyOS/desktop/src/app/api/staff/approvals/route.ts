@@ -2,7 +2,7 @@ import type {NextRequest} from 'next/server';
 import {academicTimezone} from '@/features/academics/lib/academic-timetable';
 import {approvalActions,approvalRoles,approvalTabs,type ApprovalItem,type ApprovalView} from '@/features/communications/lib/approvals';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply} from '@/server/tenancy/academic-scope';
+import {academicReply} from '@/server/http/reply';
 import {adminSupabase} from '@/server/supabase/admin';
 import {admissionSiblingFlags} from '@/features/admissions/server/admission-sibling-priority';
 import {approvalError,approvalScope,decideApproval} from '@/features/communications/server/approvals';

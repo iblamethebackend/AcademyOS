@@ -3,9 +3,10 @@ import {academicToday} from '@/features/academics/lib/academic-timetable';
 import {safetyActions,safetyKinds,safetyOutcomes,safetyViews,type SafetyAction} from '@/features/facilities/lib/facilities-safety';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 function field(value:unknown,limit:number,multiline=false) {
   if (typeof value!=='string') return undefined;

@@ -2,9 +2,10 @@ import type {NextRequest} from 'next/server';
 import {stopLimit,transportViews,vehicleDates,vehicleTypes,type TransportView} from '@/features/transport/lib/transport';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 const timing=/^(?:[01]\d|2[0-3]):[0-5]\d$/;
 function text(value:unknown,maximum:number,label:string,optional=false) {

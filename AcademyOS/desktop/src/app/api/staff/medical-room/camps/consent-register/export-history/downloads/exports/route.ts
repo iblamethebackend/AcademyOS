@@ -2,9 +2,10 @@ import type {NextRequest} from 'next/server';
 import {consentDownloadLogExportCsv, consentDownloadLogExportCsvFilename} from '@/features/medical/lib/medical-camps';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {medicalPage, medicalRecordKey} from '@/features/medical/lib/medical-room';
-import {academicReply, academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {workspaceIdPattern} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 async function logExportHistoryResponse(request: NextRequest) {
   const csv = request.method === 'POST';

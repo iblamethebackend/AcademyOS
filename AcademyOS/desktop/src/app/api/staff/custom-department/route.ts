@@ -1,10 +1,11 @@
 import type {NextRequest} from 'next/server';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {complianceKinds,customStatuses,inspectionResults,inventoryConditions,isCustomTool,loanRecipients,maxStockQuantity} from '@/features/custom-department/lib/custom-department';
 import {ticketPriorities,ticketStatuses} from '@/features/it/lib/school-it';
 import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 function text(value:unknown,max:number,required=false){
   if(typeof value!=='string'||/[\u0000-\u001f\u007f]/.test(value))return null;

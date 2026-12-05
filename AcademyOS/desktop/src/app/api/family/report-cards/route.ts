@@ -1,7 +1,7 @@
 import type {NextRequest} from 'next/server';
 import {familyEmail} from '@/features/family-portal/lib/family-portals';
 import {reportPage,type FamilyReports} from '@/features/exams/lib/report-cards';
-import {academicReply} from '@/server/tenancy/academic-scope';
+import {academicReply} from '@/server/http/reply';
 import {adminSupabase} from '@/server/supabase/admin';
 import {readFamilyLinks} from '@/server/tenancy/family-access';
 import {printReport,reportError} from '@/features/exams/server/report-cards';

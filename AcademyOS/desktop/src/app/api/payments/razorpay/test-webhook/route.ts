@@ -1,4 +1,4 @@
-import {academicReply} from '@/server/tenancy/academic-scope';
+import {academicReply} from '@/server/http/reply';
 import {adminSupabase} from '@/server/supabase/admin';
 import {razorpayTestSettings,testCapture,validTestWebhook} from '@/features/finance/server/razorpay-test';
 

@@ -1,9 +1,10 @@
 import type {NextRequest} from 'next/server';
 import {hostelBedFilters} from '@/features/hostel/lib/hostel';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 const clean=(value:string)=>!/[\u0000-\u001f\u007f]/.test(value);
 function textValue(value:unknown,max:number) {

@@ -3,8 +3,9 @@ import { academicToday } from '@/features/academics/lib/academic-timetable';
 import type { ClassTeacherOverview, ClassTeacherStudent, DailyClassMark } from '@/features/teacher/lib/class-teacher';
 import { rosterStudents } from '@/features/school-setup/lib/classes';
 import { validTaskDate } from '@/features/staff-shell/lib/staff-tasks';
-import { academicReply, academicScope } from '@/server/tenancy/academic-scope';
+import { academicScope } from '@/server/tenancy/academic-scope';
 import { workspaceIdPattern } from '@/shared/lib/ids';
+import { academicReply } from '@/server/http/reply';
 
 type ClassRecords = {
   marks: (DailyClassMark & { studentId: string })[];

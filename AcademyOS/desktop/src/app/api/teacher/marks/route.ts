@@ -3,9 +3,10 @@ import {academicToday,periodTeacherSubjects} from '@/features/academics/lib/acad
 import {rosterStudents} from '@/features/school-setup/lib/classes';
 import {readMarksEntries as validateEntries,type MarksSheet,type TeacherMarks} from '@/features/academics/lib/gradebook';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply,academicScope,type AcademicScope} from '@/server/tenancy/academic-scope';
+import {academicScope,type AcademicScope} from '@/server/tenancy/academic-scope';
 import {marksDatabaseError,marksPage,marksTimezone,marksWindowView,readMarksEntries,readMarksWindows,readTeacherWindow,type MarksWindowRow} from '@/features/academics/server/gradebook';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 function assignedClass(scope: AcademicScope, row: MarksWindowRow) {
   return periodTeacherSubjects(scope.state,row.class_id,scope.teacherId!).includes(row.subject)

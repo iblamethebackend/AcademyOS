@@ -2,9 +2,10 @@ import type {NextRequest} from 'next/server';
 import {periodTeacherSubjects} from '@/features/academics/lib/academic-timetable';
 import {schoolClassName} from '@/features/school-setup/lib/classes';
 import {lessonYear,type SyllabusCoverage} from '@/features/academics/lib/lesson-planner';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {lessonDatabaseError} from '@/features/academics/server/lesson-planner';
 import {workspaceIdPattern} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 type CoverageRow = {member_id:string;class_id:string;subject:string;total:number;covered:number};
 

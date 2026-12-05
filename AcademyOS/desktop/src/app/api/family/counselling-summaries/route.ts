@@ -1,7 +1,7 @@
 import type {NextRequest} from 'next/server';
 import {familyEmail} from '@/features/family-portal/lib/family-portals';
 import {medicalPage} from '@/features/medical/lib/medical-room';
-import {academicReply} from '@/server/tenancy/academic-scope';
+import {academicReply} from '@/server/http/reply';
 import {adminSupabase} from '@/server/supabase/admin';
 import {counsellingError} from '@/features/counselling/server/counselling';
 import {serverSupabase} from '@/server/supabase/server';

@@ -6,10 +6,11 @@ import { earliestLeaveDate, latestLeaveDate, leaveTextLimit } from '@/features/a
 import { validTaskDate } from '@/features/staff-shell/lib/staff-tasks';
 import { isSameOrigin } from '@/server/http/request-origin';
 import { isUuid } from '@/shared/lib/ids';
-import { academicReply, academicScope } from '@/server/tenancy/academic-scope';
+import { academicScope } from '@/server/tenancy/academic-scope';
 import { adminSupabase } from '@/server/supabase/admin';
 import { familyStorageMissing, readFamilyLinks } from '@/server/tenancy/family-access';
 import { serverSupabase } from '@/server/supabase/server';
+import { academicReply } from '@/server/http/reply';
 
 type Audience = 'teacher' | 'guardian';
 

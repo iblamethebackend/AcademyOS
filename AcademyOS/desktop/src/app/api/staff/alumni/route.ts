@@ -1,9 +1,10 @@
 import type {NextRequest} from 'next/server';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {alumniCampus,alumniPayload,alumniText} from '@/features/alumni/lib/alumni-outreach';
 import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 function failure(error:unknown){
  const {code}=(error??{}) as {code?:string};
  if(code==='42501')return academicReply({error:'An active Alumni & Outreach assignment for this campus is required.'},403);

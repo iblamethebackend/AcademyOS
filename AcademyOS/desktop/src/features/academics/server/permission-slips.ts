@@ -6,11 +6,12 @@ import {permissionSlipLimit} from '@/features/academics/lib/permission-slips';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {isUuid} from '@/shared/lib/ids';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {adminSupabase} from '@/server/supabase/admin';
 import {readFamilyLinks} from '@/server/tenancy/family-access';
 import {schoolCalendarError} from './school-calendar';
 import {serverSupabase} from '@/server/supabase/server';
+import {academicReply} from '@/server/http/reply';
 
 const revision=(value:unknown,min:number)=>typeof value==='number'&&Number.isInteger(value)&&value>=min&&value<=2147483646;
 const validPage=(page:number)=>Number.isInteger(page)&&page>=0&&page<=10000;

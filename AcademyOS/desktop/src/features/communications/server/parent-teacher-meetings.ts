@@ -1,6 +1,6 @@
 import 'server-only';
 
-import {academicReply} from '@/server/tenancy/academic-scope';
+import {academicReply} from '@/server/http/reply';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 
 export function ptmError(error:unknown) {

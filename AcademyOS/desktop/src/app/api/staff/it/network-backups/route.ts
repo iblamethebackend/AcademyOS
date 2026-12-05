@@ -2,9 +2,10 @@ import type {NextRequest} from 'next/server';
 import {academicTimezone} from '@/features/academics/lib/academic-timetable';
 import {backupOutcomes,outageFilters,type ItNetworkBackupPage} from '@/features/it/lib/it-network-backups';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 const invalidDetails=()=>academicReply({error:'Check the status details. Use a date and time in the past.'},400);
 

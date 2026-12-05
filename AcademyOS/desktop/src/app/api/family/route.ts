@@ -3,7 +3,7 @@ import {academicToday,academicTimezone,shiftSchoolDate} from '@/features/academi
 import {familyEmail,familyNoticeArchiveFilters,type FamilyDay,type FamilyNoticeArchiveRows,type FamilyPeriod,type FamilyPortalNotice} from '@/features/family-portal/lib/family-portals';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {schoolDate,validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {academicReply} from '@/server/tenancy/academic-scope';
+import {academicReply} from '@/server/http/reply';
 import {adminSupabase} from '@/server/supabase/admin';
 import {familyStorageMissing,readFamilyLinks} from '@/server/tenancy/family-access';
 import {verifiedAccountEmail} from '@/features/account/server/account-onboarding';

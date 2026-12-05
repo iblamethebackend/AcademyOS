@@ -11,11 +11,12 @@ import {escapeDocumentText as escapeHtml,privatePrintDocument} from '@/server/do
 import {schoolDate,validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import type {WorkspaceRoleConfiguration} from '@/features/people/lib/workspace-roles';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {adminSupabase} from '@/server/supabase/admin';
 import {familyStorageMissing,readFamilyLinks} from '@/server/tenancy/family-access';
 import {serverSupabase} from '@/server/supabase/server';
 import {staffCampuses,staffMembership} from '@/server/tenancy/staff';
+import {academicReply} from '@/server/http/reply';
 
 type CertificateScope = {
   view:CertificateStaffView|'guardian'; role:typeof certificateRoles[CertificateStaffView]|'guardian';

@@ -1,10 +1,11 @@
 import type {NextRequest} from 'next/server';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {cleanUniformBookStoreLabel,isUniformBookStoreCampusId,maxStoreItemName,maxStoreSizeLabel,maxStoreSizes,maxStoreStock,
   type UniformBookStoreCategory,type UniformBookStoreSize} from '@/features/store/lib/uniform-book-store';
 import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 
 const isStockCount=(value:unknown):value is number=>

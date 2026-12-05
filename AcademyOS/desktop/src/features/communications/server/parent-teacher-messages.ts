@@ -6,10 +6,11 @@ import { familyEmail } from '@/features/family-portal/lib/family-portals';
 import { messageLengthLimit, readParentTeacherReplyHours } from '@/features/communications/lib/parent-teacher-messages';
 import { isSameOrigin } from '@/server/http/request-origin';
 import { isUuid } from '@/shared/lib/ids';
-import { academicReply, academicScope } from '@/server/tenancy/academic-scope';
+import { academicScope } from '@/server/tenancy/academic-scope';
 import { adminSupabase } from '@/server/supabase/admin';
 import { familyStorageMissing, readFamilyLinks } from '@/server/tenancy/family-access';
 import { serverSupabase } from '@/server/supabase/server';
+import { academicReply } from '@/server/http/reply';
 
 type Audience = 'teacher' | 'guardian';
 

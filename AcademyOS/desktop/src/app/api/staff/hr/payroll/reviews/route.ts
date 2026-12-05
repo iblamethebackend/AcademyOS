@@ -2,9 +2,10 @@ import type {NextRequest} from 'next/server';
 import {academicToday} from '@/features/academics/lib/academic-timetable';
 import {payrollMonthValid} from '@/features/hr/lib/hr-payroll';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 const campusId=(value:unknown):value is string=>typeof value==='string'&&value.length>0&&value.length<=64
   &&value.trim()===value&&!/[\u0000-\u001f\u007f]/.test(value);

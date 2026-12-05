@@ -3,9 +3,10 @@ import {academicToday,schoolWeek} from '@/features/academics/lib/academic-timeta
 import {cleanArtsText,rehearsalActions,type RehearsalAction} from '@/features/arts/lib/performing-arts';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 function rehearsalError(error:unknown) {
   const {code,message}=(error ?? {}) as {code?:string;message?:string};

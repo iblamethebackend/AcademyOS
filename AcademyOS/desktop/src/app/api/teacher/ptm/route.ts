@@ -2,9 +2,10 @@ import type {NextRequest} from 'next/server';
 import {academicTimezone} from '@/features/academics/lib/academic-timetable';
 import {parseMeetingSlot} from '@/features/communications/lib/parent-teacher-meetings';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {ptmError} from '@/features/communications/server/parent-teacher-meetings';
 import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 
 export async function GET(request:NextRequest) {

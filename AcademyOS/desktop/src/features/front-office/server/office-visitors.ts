@@ -6,8 +6,9 @@ import {gatePassNumber,visitorHostLimit,visitorNameLimit,visitorReasonLimit,visi
 import {escapeDocumentText as escapeHtml,privatePrintDocument} from '@/server/documents/print-document';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {isUuid} from '@/shared/lib/ids';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {academicReply} from '@/server/http/reply';
 
 const isCampus=(value:unknown):value is string=>typeof value==='string'&&value.length>0&&value.length<=64&&
   !/[\u0000-\u001f\u007f]/.test(value);

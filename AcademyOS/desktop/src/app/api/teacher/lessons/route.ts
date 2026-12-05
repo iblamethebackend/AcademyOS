@@ -3,9 +3,10 @@ import {academicToday} from '@/features/academics/lib/academic-timetable';
 import {homeworkScopes} from '@/features/academics/lib/homework';
 import {lessonActions,lessonPageSize,lessonYear,readLessonChange,type LessonAction,type LessonPlanner} from '@/features/academics/lib/lesson-planner';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {lessonDatabaseError} from '@/features/academics/server/lesson-planner';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 export async function GET(request:NextRequest) {
   const params = request.nextUrl.searchParams;

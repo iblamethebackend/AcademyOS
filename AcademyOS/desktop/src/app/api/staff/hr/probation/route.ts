@@ -2,9 +2,10 @@ import type {NextRequest} from 'next/server';
 import {probationActions,probationFilters} from '@/features/hr/lib/hr-probation';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 const date=(value:unknown):value is string=>validTaskDate(value)&&!value.startsWith('0000');
 

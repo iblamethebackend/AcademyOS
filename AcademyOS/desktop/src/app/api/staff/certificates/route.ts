@@ -1,7 +1,7 @@
 import type {NextRequest} from 'next/server';
 import {certificateRoles,type CertificateStaffView} from '@/features/front-office/lib/certificates';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply} from '@/server/tenancy/academic-scope';
+import {academicReply} from '@/server/http/reply';
 import {certificateError,certificateScope,readCertificateQueue,writeCertificate} from '@/features/front-office/server/certificates';
 
 function staffView(view:unknown): view is CertificateStaffView {

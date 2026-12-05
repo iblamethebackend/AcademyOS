@@ -2,7 +2,7 @@ import type {NextRequest} from 'next/server';
 import {familyEmail} from '@/features/family-portal/lib/family-portals';
 import type {ConsentDecision} from '@/features/medical/lib/medical-camps';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply} from '@/server/tenancy/academic-scope';
+import {academicReply} from '@/server/http/reply';
 import {adminSupabase} from '@/server/supabase/admin';
 import {serverSupabase} from '@/server/supabase/server';
 import {isUuid} from '@/shared/lib/ids';

@@ -1,9 +1,10 @@
 import type {NextRequest} from 'next/server';
-import {academicScope,academicReply} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {academicToday} from '@/features/academics/lib/academic-timetable';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {isUuid} from '@/shared/lib/ids';
 import {approvalError} from '@/features/communications/server/approvals';
+import {academicReply} from '@/server/http/reply';
 
 function clean(value:unknown,max:number) {
  return typeof value==='string'&&value.trim().length<=max&&!/[\u0000-\u001f\u007f]/.test(value)?value.trim():undefined;

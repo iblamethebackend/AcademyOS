@@ -1,6 +1,6 @@
 import type {NextRequest} from 'next/server';
 import type {User} from '@supabase/supabase-js';
-import {academicReply} from '@/server/tenancy/academic-scope';
+import {academicReply} from '@/server/http/reply';
 import {adminSupabase} from '@/server/supabase/admin';
 import {serverSupabase} from '@/server/supabase/server';
 import {staffMembership} from '@/server/tenancy/staff';

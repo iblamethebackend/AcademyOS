@@ -4,7 +4,7 @@ import {academicToday,academicTimezone} from '@/features/academics/lib/academic-
 import {type SchoolCalendarData,validCalendarMonth} from '@/features/academics/lib/school-calendar';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import type {WorkspaceRoleConfiguration} from '@/features/people/lib/workspace-roles';
-import {academicReply} from '@/server/tenancy/academic-scope';
+import {academicReply} from '@/server/http/reply';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 
 export function calendarContext(state:WorkspaceRoleConfiguration,month:string|null) {

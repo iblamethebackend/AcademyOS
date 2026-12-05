@@ -1,9 +1,10 @@
 import type {NextRequest} from 'next/server';
 import {cleanArtsText,ensembleActions,ensembleKinds,type EnsembleAction} from '@/features/arts/lib/performing-arts';
 import {isSameOrigin} from '@/server/http/request-origin';
-import {academicReply,academicScope} from '@/server/tenancy/academic-scope';
+import {academicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 function ensembleError(error:unknown) {
   const {code,message}=(error ?? {}) as {code?:string;message?:string};

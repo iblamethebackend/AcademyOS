@@ -6,9 +6,10 @@ import {computerLabActions,staffLabActions,staffLabViews,teacherLabActions,type 
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
-import {academicReply,academicScope,type AcademicScope} from '@/server/tenancy/academic-scope';
+import {academicScope,type AcademicScope} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {staffCampuses} from '@/server/tenancy/staff';
+import {academicReply} from '@/server/http/reply';
 
 type LabAccess = 'teacher' | 'labs' | 'school_it';
 type LabKind = 'science' | 'computer';

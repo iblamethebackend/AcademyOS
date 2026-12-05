@@ -1,5 +1,5 @@
 import 'server-only';
-import {academicReply} from '@/server/tenancy/academic-scope';
+import {academicReply} from '@/server/http/reply';
 
 export function lessonDatabaseError(error:unknown) {
   const {code,message} = (error??{}) as {code?:string;message?:string};

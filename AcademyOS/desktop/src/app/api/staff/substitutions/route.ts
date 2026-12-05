@@ -3,9 +3,10 @@ import {academicToday} from '@/features/academics/lib/academic-timetable';
 import {activeAcademicTeachers} from '@/features/academics/server/academic-teachers';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {academicDatabaseError,academicReply,academicScope,readPeriods} from '@/server/tenancy/academic-scope';
+import {academicDatabaseError,academicScope,readPeriods} from '@/server/tenancy/academic-scope';
 import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 export async function GET(request:NextRequest){
   const workspaceId = request.nextUrl.searchParams.get('workspaceId')??'';
