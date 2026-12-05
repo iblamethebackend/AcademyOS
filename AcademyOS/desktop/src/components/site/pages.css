@@ -354,6 +354,13 @@
   --lp-soft: var(--mh-field); --lp-paper: var(--mh-bg); --os-radius: 14px; --os-shadow: var(--mh-card-shadow); --os-sage: var(--mh-accent);
 }
 .sp-demo-frame { overflow: hidden; border-radius: 14px; box-shadow: var(--mh-window-shadow); }
+.sp-demo-frame .app-shell { --mac-gutter: 0px; height: clamp(540px, 78dvh, 760px); min-height: 0; background: var(--app-bg); }
+.sp-demo-frame .mac-window { box-shadow: none; border-radius: 0; }
+.sp-demo-frame .app-content-scroll { overscroll-behavior: auto; }
+.sp-demo-frame .app-content { container: director-preview / inline-size; }
+@container director-preview (max-width: 680px) {
+  .sp-demo-frame .director-summary-row { grid-template-columns: minmax(0, 1fr); }
+}
 .sp-demo-roles { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); align-items: start; gap: clamp(32px, 6vw, 96px); }
 .sp-demo-roles .mh-group-row { min-height: 64px; padding: 12px 18px; }
 .sp-demo-roles .mh-group-row strong { display: block; font-size: 16px; font-weight: 650; }

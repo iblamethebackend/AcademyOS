@@ -10,6 +10,7 @@
   font: inherit;
 }
 .director-filter select { min-width: 0; padding: 6px 10px; }
+html .workspace-navigation-shell.workspace-ui .app-content label.director-filter select { padding-inline-end: 30px; }
 .director-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 6px 12px; font-weight: 600; cursor: pointer; }
 .director-button:hover { background: var(--app-subtle); }
 .director-button:disabled { cursor: wait; opacity: .7; }

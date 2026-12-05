@@ -27,16 +27,16 @@ body { text-rendering: optimizeLegibility; -moz-osx-font-smoothing: grayscale; }
 ::selection { background: #e3d7ff; color: var(--ink); }
 :is(button, a):focus-visible, :where(input, select, textarea):focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 4px; }
 :where(input, select, textarea) { accent-color: var(--brand-primary); }
-.academy-brand .academy-wordmark, .lp-demo .academy-wordmark { color: var(--brand-ink); font-weight: 750; letter-spacing: -.035em; }
+.academy-brand .academy-wordmark { color: var(--brand-ink); font-weight: 750; letter-spacing: -.035em; }
 .academy-brand small { color: var(--muted); text-transform: uppercase; letter-spacing: .11em; font-size: .5rem; }
-.academy-brand .academy-wordmark > span, .lp-demo .academy-wordmark > span { color: var(--brand-primary); font-weight: inherit; }
+.academy-brand .academy-wordmark > span { color: var(--brand-primary); font-weight: inherit; }
 @supports (background-clip: text) {
-  .academy-brand .academy-wordmark > span, .lp-demo .academy-wordmark > span {
+  .academy-brand .academy-wordmark > span {
     background: var(--brand-gradient); background-clip: text; color: transparent;
   }
 }
 @media (forced-colors: active) {
-  .academy-brand .academy-wordmark > span, .lp-demo .academy-wordmark > span { background: none; color: LinkText; }
+  .academy-brand .academy-wordmark > span { background: none; color: LinkText; }
 }
 .button { min-height: 44px; border-radius: 11px; font-size: 13px; }
 .button.primary, .button.dark { box-shadow: 0 2px 3px #1b443514; }

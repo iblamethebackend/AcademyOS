@@ -181,14 +181,6 @@
 @media (max-width: 430px) { .app-workload { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (prefers-reduced-motion: reduce) { .app-shell * { scroll-behavior: auto !important; } }
 
-/* Embedded demonstration and public tools share the same compact component rhythm. */
-.app-demo-surface .lp-demo-window { border-radius: 8px; box-shadow: none; }
-.app-demo-surface .lp-demo-sidebar { border-radius: 0; background: var(--preview-panel, #fafbfc); }
-.app-demo-surface .lp-demo-tablist { gap: 2px; }
-.app-demo-surface .lp-demo-tablist button { min-height: 34px; border-radius: 5px; box-shadow: none; }
-.app-demo-surface .lp-demo-metrics > div { border-radius: 7px; box-shadow: none; }
-.app-demo-surface :is(.lp-demo-checklist,.lp-demo-agenda,.lp-demo-directory,.lp-demo-insight,.lp-demo-year-summary) { border-radius: 7px; box-shadow: none; }
-
 .os-public .os-detail .os-detail-hero { min-height: 0; padding-block: 36px 24px; }
 .os-public .os-detail .os-detail-hero h1 { font-size: clamp(26px, 4vw, 46px); letter-spacing: -.038em; }
 .os-public .os-detail .os-detail-mark { display: none; }

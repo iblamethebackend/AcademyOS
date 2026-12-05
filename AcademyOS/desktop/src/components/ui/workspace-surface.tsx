@@ -5,13 +5,15 @@ import './workspace-surface.css';
 
 export type StatusTone = 'neutral'|'good'|'warning'|'critical';
 
-export function PageHeader({title,description,actions}:{
+export function PageHeader({title,description,actions,headingLevel=1}:{
   title:string;
   description?:ReactNode;
   actions?:ReactNode;
+  headingLevel?:1|2;
 }) {
+  const Heading = headingLevel===2?'h2':'h1';
   return <header className="surface-page-header">
-    <div><h1>{title}</h1>{description&&<p>{description}</p>}</div>
+    <div><Heading>{title}</Heading>{description&&<p>{description}</p>}</div>
     {actions&&<div className="surface-page-actions">{actions}</div>}
   </header>;
 }

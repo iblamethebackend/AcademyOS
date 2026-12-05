@@ -28,7 +28,7 @@ function subscribeViewport(update:()=>void) {
 }
 
 /** Path-routed macOS window used by the director workspace. Shares its chrome with ApplicationShell. */
-export function WorkspaceNavigationShell({label,school,year,groups,avatar,account,theme,children}:{
+export function WorkspaceNavigationShell({label,school,year,groups,avatar,account,theme,children,embeddedHref}:{
   label:string;
   school:string;
   year:string;
@@ -37,10 +37,15 @@ export function WorkspaceNavigationShell({label,school,year,groups,avatar,accoun
   account:ReactNode;
   theme:'light'|'dark';
   children:ReactNode;
+  embeddedHref?:string;
 }) {
   const pathname = usePathname();
+  const embedded = embeddedHref !== undefined;
+  const currentHref = embeddedHref ?? pathname;
   const router = useRouter();
   const sidebarId = useId();
+  const contentId = embedded ? sidebarId+'-content' : 'workspace-content';
+  const root = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLButtonElement>(null);
   const nav = useRef<HTMLElement>(null);
   const content = useRef<HTMLElement>(null);
@@ -53,14 +58,17 @@ export function WorkspaceNavigationShell({label,school,year,groups,avatar,accoun
   const [dialog,setDialog] = useState<'search'|'account'>();
   const [query,setQuery] = useState('');
   const open = mobile && drawer;
-  const group = groups.find(entry=>entry.items.some(item=>item.href===pathname));
-  const active = group?.items.find(item=>item.href===pathname);
+  const group = groups.find(entry=>entry.items.some(item=>item.href===currentHref));
+  const active = group?.items.find(item=>item.href===currentHref);
   const results = groups.flatMap(entry=>entry.items).filter(item=>item.label.toLowerCase().includes(query.trim().toLowerCase()));
   const initials = school.trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase();
+  const Content = embedded ? 'section' : 'main';
+  const NavLink = embedded ? 'a' : Link;
+  const navLinkProps = embedded ? {} : {scroll:false,prefetch:false};
 
   useEffect(()=>{
     content.current?.scrollTo(0,0);
-  },[pathname]);
+  },[currentHref]);
 
   useEffect(()=>{
     if (!open) return;
@@ -73,6 +81,7 @@ export function WorkspaceNavigationShell({label,school,year,groups,avatar,accoun
     function shortcut(event:KeyboardEvent) {
       if (event.defaultPrevented) return;
       if (open && event.key==='Escape') { event.preventDefault(); closeDrawer(); return; }
+      if (embedded && !root.current?.contains(document.activeElement)) return;
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase()!=='k' || open) return;
       event.preventDefault();
       setQuery('');
@@ -80,7 +89,7 @@ export function WorkspaceNavigationShell({label,school,year,groups,avatar,accoun
     }
     window.addEventListener('keydown',shortcut);
     return ()=>window.removeEventListener('keydown',shortcut);
-  },[open]);
+  },[open,embedded]);
 
   function closeDrawer() {
     setDrawer(false);
@@ -91,11 +100,14 @@ export function WorkspaceNavigationShell({label,school,year,groups,avatar,accoun
     else setCollapsed(value=>!value);
   }
 
-  const lights = <TrafficLights onClose={()=>router.push('/')} closeLabel="Close workspace"
+  const lights = <TrafficLights onClose={embedded?undefined:()=>router.push('/')} closeLabel="Close workspace"
     onMinimize={toggleSidebar} minimizeLabel={mobile?'Close sidebar':collapsed?'Show sidebar':'Hide sidebar'}/>;
 
-  return <div className="app-shell workspace-navigation-shell workspace-ui" data-theme={theme} data-sidebar-collapsed={collapsed} data-sidebar-open={open}>
-    <a href="#workspace-content" className="skip-link" inert={open}>Skip to workspace</a>
+  return <div ref={root} className="app-shell workspace-navigation-shell workspace-ui" data-theme={theme} data-sidebar-collapsed={collapsed} data-sidebar-open={open}>
+    <a href={'#'+contentId} className="skip-link" inert={open} onClick={embedded?event=>{
+      event.preventDefault();
+      content.current?.focus();
+    }:undefined}>Skip to workspace</a>
     <div className="mac-window" data-has-nav="true">
       {open && <button type="button" className="app-nav-scrim" aria-label="Dismiss workspace navigation" tabIndex={-1} onClick={closeDrawer}/>}
       <aside id={sidebarId} className="app-sidebar" aria-label={`${label} sidebar`}>
@@ -111,15 +123,15 @@ export function WorkspaceNavigationShell({label,school,year,groups,avatar,accoun
             <ul className="app-sidebar-links" aria-labelledby={entry.label?sidebarId+'-group-'+index:undefined}>
               {entry.items.map(item=>{
                 const Icon = item.icon;
-                return <li key={item.id}><Link href={item.href} className="wn-link" aria-label={item.label}
+                return <li key={item.id}><NavLink href={item.href} className="wn-link" aria-label={item.label}
                   aria-describedby={item.badge!==undefined?sidebarId+'-'+item.id+'-badge':undefined}
-                  aria-current={item.href===pathname?'page':undefined} scroll={false} prefetch={false}
+                  aria-current={item.href===currentHref?'page':undefined} {...navLinkProps}
                   onClick={()=>{if (open) closeDrawer()}}>
                   <Icon size={17} strokeWidth={1.75} aria-hidden="true"/>
                   <span>{item.label}</span>
                   {item.badge!==undefined && <small aria-hidden="true">{item.badge>99?'99+':item.badge}</small>}
                   {item.badge!==undefined && <span id={sidebarId+'-'+item.id+'-badge'} className="wn-sr">{item.badge} pending</span>}
-                </Link></li>;
+                </NavLink></li>;
               })}
             </ul>
           </div>)}
@@ -152,9 +164,9 @@ export function WorkspaceNavigationShell({label,school,year,groups,avatar,accoun
               onClick={()=>setDialog('account')}>{avatar}</button>
           </div>
         </header>
-        <main id="workspace-content" className="app-content-scroll wn-main" ref={content} tabIndex={-1}>
+        <Content id={contentId} className="app-content-scroll wn-main" ref={content} tabIndex={-1} aria-label={embedded?label:undefined}>
           <div className="app-content wn-content">{children}</div>
-        </main>
+        </Content>
       </div>
     </div>
     {dialog==='account' && <Modal title="Your account" eyebrow="" anchor={accountButton} returnFocus={accountButton} onClose={()=>setDialog(undefined)}>
@@ -163,9 +175,9 @@ export function WorkspaceNavigationShell({label,school,year,groups,avatar,accoun
     {dialog==='search' && <Modal title="Search school pages" eyebrow="" className="wn-search-dialog" returnFocus={searchButton} onClose={()=>setDialog(undefined)}>
       <div className="modal-body">
         <input className="wn-input" type="search" aria-label="Find a page" placeholder="Find a page" value={query} onChange={event=>setQuery(event.target.value)}/>
-        <div className="wn-search-results">{results.map(item=><Link href={item.href} key={item.id} onClick={()=>setDialog(undefined)}>
+        <div className="wn-search-results">{results.map(item=><NavLink href={item.href} key={item.id} onClick={()=>setDialog(undefined)}>
           <item.icon size={17} aria-hidden="true"/>{item.label}<ChevronRight size={15} aria-hidden="true"/>
-        </Link>)}</div>
+        </NavLink>)}</div>
         {!results.length && <p role="status">No matching pages.</p>}
       </div>
     </Modal>}

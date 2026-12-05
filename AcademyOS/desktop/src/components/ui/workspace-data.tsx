@@ -18,8 +18,9 @@ export type Metric = { label: string; value: ReactNode; note?: string; icon?: st
 export function SummaryStrip({ entries, label }: { entries: Metric[]; label?: string }) {
   return <dl className="app-metrics app-summary-strip" aria-label={label} data-count={entries.length}>{entries.map(entry => {
     const body = <><dt>{entry.label}</dt><dd data-text={typeof entry.value === 'string' && /[A-Za-z]{3}/.test(entry.value) ? 'true' : undefined}>{entry.value}</dd>{entry.note && <small>{entry.note}</small>}</>;
+    const MetricLink = entry.href?.startsWith('#') ? 'a' : Link;
     return <div key={entry.label} data-tone={entry.tone && entry.tone !== 'neutral' ? entry.tone : undefined}>
-      {entry.href ? <Link className="app-strip-link" href={entry.href}>{body}<ChevronRight className="app-strip-chevron" size={14} aria-hidden="true"/></Link> : body}
+      {entry.href ? <MetricLink className="app-strip-link" href={entry.href}>{body}<ChevronRight className="app-strip-chevron" size={14} aria-hidden="true"/></MetricLink> : body}
     </div>;
   })}</dl>;
 }

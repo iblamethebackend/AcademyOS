@@ -5,9 +5,8 @@ import {ArrowRight} from 'lucide-react';
 import {CampusExplorer} from './campus-3d/explorer';
 import {MarketingShell} from './marketing-shell';
 import {ProductPreview} from './product-preview';
-import {ActionLink, PageIntro, Reveal, Wallpaper} from '../site/primitives';
+import {ActionLink, PageIntro, Wallpaper} from '../site/primitives';
 import '../site/pages.css';
-import './product-preview-theme.css';
 
 const roles = [
   ['School owner', 'Review campus setup, team invitations and the academic year before opening the school workspace.', 'workspaces/director'],
@@ -24,10 +23,10 @@ export function WorkspaceDemoPage() {
       <section id="platform-demo" className="sp-product-hero" aria-labelledby="ac-demo-title">
         <Wallpaper/>
         <div className="mh-wrap">
-          <PageIntro title={<span id="ac-demo-title">Take a look inside.</span>} lede="Switch campuses, browse the people directory and see how school setup fits together in an interactive example.">
+          <PageIntro title={<span id="ac-demo-title">Take a look inside.</span>} lede="Switch campuses and explore today’s classes, attendance and teacher activity in a sample Director workspace.">
             <div className="mh-actions"><ActionLink href="/platform/preview/access" tone="glass" size="md" arrow>Explore the 27 role dashboards</ActionLink></div>
           </PageIntro>
-          <Reveal className="sp-demo-frame app-demo-surface" y={32}><ProductPreview/></Reveal>
+          <div className="sp-demo-frame"><ProductPreview/></div>
         </div>
       </section>
       <section id="workspace" className="mh-section" aria-labelledby="ac-roles-title">

@@ -1,5 +1,5 @@
 .surface-page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 0 0 2px; }
-.surface-page-header h1 { margin: 0; font-size: 2rem; font-weight: 710; line-height: 1.15; letter-spacing: -.035em; }
+.surface-page-header :is(h1,h2) { margin: 0; font-size: 2rem; font-weight: 710; line-height: 1.15; letter-spacing: -.035em; }
 .surface-page-header p { margin: 6px 0 0; color: var(--app-muted); }
 .surface-page-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
 .surface-card, .surface-stat-tile {
@@ -91,7 +91,7 @@
 .surface-empty p { margin: 3px 0 0; color: var(--app-muted); }
 @media (width < 768px) {
   .surface-page-header { align-items: flex-start; flex-direction: column; gap: 13px; }
-  .surface-page-header h1 { font-size: 1.625rem; }
+  .surface-page-header :is(h1,h2) { font-size: 1.625rem; }
   .surface-stat-tile {
     grid-template-columns: auto auto minmax(0,1fr);
     grid-template-rows: auto auto auto;

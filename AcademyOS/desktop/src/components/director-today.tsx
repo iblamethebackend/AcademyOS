@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import {Fragment,useEffect,useState} from 'react';
+import {Fragment,useEffect,useState,type ComponentProps} from 'react';
 import {
   Activity, ArrowRight, CalendarOff, ChevronRight, CircleCheck,
   Clock3, RefreshCw,
@@ -22,7 +22,9 @@ const sections = {
   'attendance-by-campus':'Attendance by campus',
   'teacher-activity':'Teacher activity',
 };
-type Section = keyof typeof sections;
+export type DirectorDaySection = keyof typeof sections;
+type DirectorDayPage = Exclude<DirectorDaySection,'today'>|'marks-windows'|'assigned-work';
+type DirectorDayHref = (page:DirectorDayPage,params?:Record<string,string>)=>string;
 const filters = [
   {id:'all',label:'Full day'},{id:'live',label:'Live now'},{id:'not-submitted',label:'Not submitted'},
 ] as const;
@@ -31,13 +33,18 @@ const periodsPageSize = 12;
 const attendanceCategories = ['present','late','absent','excused'] as const;
 const recordedCount = (counts:DailyAttendance) => attendanceCategories.reduce((sum,key)=>sum+counts[key],0);
 
+function DirectorLink({href,...props}:Omit<ComponentProps<'a'>,'href'>&{href:string}) {
+  const Anchor = href.startsWith('#')?'a':Link;
+  return <Anchor href={href} {...props}/>;
+}
+
 function ViewLink({href,children}:{href:string;children:string}) {
-  return <Link className="director-view-link" href={href}>{children}<ArrowRight size={15} aria-hidden="true"/></Link>;
+  return <DirectorLink className="director-view-link" href={href}>{children}<ArrowRight size={15} aria-hidden="true"/></DirectorLink>;
 }
 
 export function DirectorToday({workspaceId,section='today',campus,teacher,filter}:{
   workspaceId:string;
-  section?:Section;
+  section?:DirectorDaySection;
   campus?:string;
   teacher?:string;
   filter?:string;
@@ -54,23 +61,28 @@ export function DirectorToday({workspaceId,section='today',campus,teacher,filter
     };
   },[reload]);
   return <div className="director-page">
-    {resource.data ? <DailyOverview day={resource.data} workspaceId={workspaceId} section={section}
-      campus={campus} teacher={teacher} initialFilter={filter} refresh={reload} refreshing={resource.loading}/>
+    {resource.data ? <DirectorDayView day={resource.data} section={section}
+      campus={campus} teacher={teacher} initialFilter={filter} refresh={reload} refreshing={resource.loading} workspaceId={workspaceId}
+      readAbsences={period=>academicRequest<DirectorAbsences>(endpoint,{
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workspaceId,periodId:period.id}),
+      })}/>
       : <PageHeader title={sections[section]}/>}
     {resource.loading && !resource.data && <AppLoading label="Loading school activity…"/>}
     {resource.error && <AppError title="School activity could not be loaded" message={resource.error} onRetry={reload}/>}
   </div>;
 }
 
-function DailyOverview({day,workspaceId,section,campus,teacher,initialFilter,refresh,refreshing}:{
+export function DirectorDayView({day,workspaceId,section,campus,teacher,initialFilter,refresh,refreshing,previewHref,readAbsences}:{
   day:DirectorDay;
-  workspaceId:string;
-  section:Section;
+  workspaceId?:string;
+  section:DirectorDaySection;
   campus?:string;
   teacher?:string;
   initialFilter?:string;
-  refresh:()=>void;
-  refreshing:boolean;
+  refresh?:()=>void;
+  refreshing?:boolean;
+  previewHref?: (page:DirectorDayPage,query:URLSearchParams)=>string;
+  readAbsences?: (period:DirectorPeriod)=>Promise<DirectorAbsences>;
 }) {
   const [preferredCampus,setCampus] = useState(campus??'');
   const [filter,setFilter] = useState<PeriodFilter>(filters.find(item=>item.id===initialFilter)?.id??'all');
@@ -89,9 +101,10 @@ function DailyOverview({day,workspaceId,section,campus,teacher,initialFilter,ref
   const hasHomework = day.homework.some(matchesCampus);
   const hasMarks = day.marks.some(matchesCampus);
 
-  function href(page:Exclude<Section,'today'>|'marks-windows'|'assigned-work',params:Record<string,string>={}) {
+  function href(page:DirectorDayPage,params:Record<string,string>={}) {
     const query = new URLSearchParams(params);
-    if (campusId) query.set('campus',campusId);
+    if (campusId && !query.has('campus')) query.set('campus',campusId);
+    if (previewHref) return previewHref(page,query);
     return '/director/'+page+(query.size?'?'+query:'');
   }
 
@@ -103,11 +116,10 @@ function DailyOverview({day,workspaceId,section,campus,teacher,initialFilter,ref
   }
 
   async function loadAbsences(period:DirectorPeriod) {
+    if (!readAbsences) return;
     setAbsences({period,loading:true});
     try {
-      const result = await academicRequest<DirectorAbsences>(endpoint,{
-        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workspaceId,periodId:period.id}),
-      });
+      const result = await readAbsences(period);
       setAbsences({period,loading:false,result});
     } catch (error) {
       setAbsences({period,loading:false,error:error instanceof Error?error.message:'The absent students list is unavailable.'});
@@ -126,14 +138,14 @@ function DailyOverview({day,workspaceId,section,campus,teacher,initialFilter,ref
         <div className="director-period-detail">
           <strong>{className(period.classId)} · {period.subject}</strong>
           <small>{period.room||'Room unassigned'}{running&&!summary?' · In session':''}</small>
-          {!summary && <Link className="director-text-link" href={href('teacher-activity',{teacher:instructor})}>
+          {!summary && <DirectorLink className="director-text-link" href={href('teacher-activity',{teacher:instructor})}>
             {teacherName(instructor)}{period.coverTeacherId?' · Cover':''}
-          </Link>}
+          </DirectorLink>}
         </div>
         <div className="director-period-status">
           <StatusChip tone={tone} title={finalized?'The teacher submitted this register and its marks are locked.':undefined}>{register}</StatusChip>
           {!summary && finalized && <small>{period.counts.present} present · {period.counts.late} late · {period.counts.absent} absent · {period.counts.excused} excused</small>}
-          {!summary && finalized && period.counts.absent>0 && day.classes[period.classId] &&
+          {!summary && readAbsences && finalized && period.counts.absent>0 && day.classes[period.classId] &&
             <button className="director-text-link" type="button" aria-label={'View absences for '+className(period.classId)+' '+period.subject+' at '+period.startsAt}
               onClick={()=>void loadAbsences(period)}>View absences</button>}
         </div>
@@ -164,17 +176,17 @@ function DailyOverview({day,workspaceId,section,campus,teacher,initialFilter,ref
   const alerts = followUps.filter(item=>item.count>0);
 
   return <>
-    <PageHeader title={sections[section]} description={<><time dateTime={day.date}>{date}</time> · <time dateTime={day.time}>{day.time}</time> school time</>}
+    <PageHeader title={sections[section]} headingLevel={previewHref?2:1} description={<>{previewHref && <>Sample data · </>}<time dateTime={day.date}>{date}</time> · <time dateTime={day.time}>{day.time}</time> school time</>}
       actions={<>
         {day.campuses.length>0 && <label className="director-filter">Campus
-          <select value={campusId} onChange={event=>selectCampus(event.target.value)}>
+          <select aria-label="Campus" value={campusId} onChange={event=>selectCampus(event.target.value)}>
             <option value="">All campuses</option>
             {day.campuses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
         </label>}
-        <button className="director-button" type="button" disabled={refreshing} onClick={refresh}>
+        {refresh && <button className="director-button" type="button" disabled={refreshing} onClick={refresh}>
           <RefreshCw size={16} aria-hidden="true"/>{refreshing?'Refreshing…':'Refresh'}
-        </button>
+        </button>}
       </>}/>
 
     {section==='today' && <>
@@ -197,10 +209,10 @@ function DailyOverview({day,workspaceId,section,campus,teacher,initialFilter,ref
         </Card>
         <Card title="Needs attention" tone={alerts.length?'warning':'neutral'}>
           {alerts.length ? <ul className="director-alerts">{alerts.map(item=><li key={item.label}>
-            <Link className="director-alert-link" href={item.href}>
+            <DirectorLink className="director-alert-link" href={item.href}>
               <span><strong>{item.count} · {item.label}</strong><small>{item.hint}</small></span>
               <StatusChip tone={item.tone}>{item.status}</StatusChip>
-            </Link>
+            </DirectorLink>
           </li>)}</ul> : <EmptyState icon={CircleCheck} title="All clear">
             {view.periods.length||hasMarks?'There are no attendance or marks follow-ups in this view.':'Follow-ups will appear once classes or marks windows are scheduled.'}
           </EmptyState>}
@@ -235,13 +247,13 @@ function DailyOverview({day,workspaceId,section,campus,teacher,initialFilter,ref
     </>}
 
     {section==='attendance-by-campus' && <Card title="Attendance totals" action={<small>{view.students} students on roll</small>}>
-      <CampusAttendance day={day} campusId={campusId} showPeriodLinks/>
+      <CampusAttendance day={day} campusId={campusId} periodHref={id=>href('classes-today',id?{campus:id}:{})}/>
       <p className="director-table-note">Totals use each student’s latest finalized mark today. Finalized marks are locked for the teacher.</p>
     </Card>}
 
     {section==='teacher-activity' && <>
       <Card title="Activity totals"><ActivityCounts counts={counts}/></Card>
-      <DirectorSyllabusCoverage workspaceId={workspaceId} campusId={campusId}/>
+      {workspaceId && <DirectorSyllabusCoverage workspaceId={workspaceId} campusId={campusId}/>}
       <Card title="Activity by teacher" action={view.teachers.length>0 && <label className="director-filter">Teacher
         <select value={teacherId} onChange={event=>{setTeacher(event.target.value);setTeacherLimit(10)}}>
           <option value="">All teachers with activity</option>
@@ -281,8 +293,8 @@ function DailyOverview({day,workspaceId,section,campus,teacher,initialFilter,ref
   </>;
 }
 
-function TimetableEmpty({workspaceId,holiday}:{workspaceId:string;holiday?:string}) {
-  const access = useAcademicResource<{roles:string[]}>(holiday?undefined:'/api/account/roles?'+new URLSearchParams({workspaceId}));
+function TimetableEmpty({workspaceId,holiday}:{workspaceId?:string;holiday?:string}) {
+  const access = useAcademicResource<{roles:string[]}>(holiday||!workspaceId?undefined:'/api/account/roles?'+new URLSearchParams({workspaceId}));
   const canManage = access.data?.roles.includes(schoolAdminRole);
   return <EmptyState icon={CalendarOff} title={holiday?'No classes scheduled':'No timetable published for today'} action={
     !holiday&&canManage?<ViewLink href="/workspace/timetable">Open school timetable</ViewLink>:undefined}>
@@ -290,7 +302,7 @@ function TimetableEmpty({workspaceId,holiday}:{workspaceId:string;holiday?:strin
   </EmptyState>;
 }
 
-function CampusAttendance({day,campusId,showPeriodLinks=false}:{day:DirectorDay;campusId:string;showPeriodLinks?:boolean}) {
+function CampusAttendance({day,campusId,periodHref}:{day:DirectorDay;campusId:string;periodHref?:(campusId:string)=>string}) {
   const campuses = day.campuses.filter(item=>!campusId||item.id===campusId);
   const rows = campuses.length?campuses:[{id:'',name:'School total'}];
   return <>
@@ -305,8 +317,8 @@ function CampusAttendance({day,campusId,showPeriodLinks=false}:{day:DirectorDay;
         return <Fragment key={campus.id}>
           <tr>
             <th scope="row"><span>{campus.name}</span><small>{students} on roll</small>
-              {showPeriodLinks && <div className="director-campus-periods">
-                <ViewLink href={'/director/classes-today'+(campus.id?'?'+new URLSearchParams({campus:campus.id}):'')}>View periods</ViewLink>
+              {periodHref && <div className="director-campus-periods">
+                <ViewLink href={periodHref(campus.id)}>View periods</ViewLink>
               </div>}
             </th>
             {attendanceCategories.map(key=><td key={key}>{hasData?attendance[key]:'—'}</td>)}
