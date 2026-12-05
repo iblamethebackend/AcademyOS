@@ -8,7 +8,7 @@ import {facilitiesAssetCategories,facilitiesAssetConditions,facilitiesServiceKin
 } from '@/features/facilities/lib/facilities-assets';
 import {dateLabel} from '@/features/teacher/lib/model';
 import {FacilitiesError} from './facilities';
-import {SportsPagination} from '@/features/sports/components/sports-pe';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {AppLoading,AppToast} from '@/shared/ui/workspace-data';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
@@ -126,7 +126,7 @@ export function FacilitiesAssets({workspaceId}:{workspaceId:string}) {
       :search?'No records match your search.':view==='assets'?'Register the first asset at this campus.'
       :view==='schedule'?'To schedule service, open the asset in the register.'
       :'Completed and cancelled service entries appear here.'}</p>)}
-    <SportsPagination page={page} hasMore={data?.hasMore} onChange={setPage} loading={resource.loading}/>
+    <Pagination page={page} hasMore={data?.hasMore} onChange={setPage} loading={resource.loading}/>
     {editor && data && <AssetEditor key={editor.action+editor.id} workspaceId={workspaceId} editor={editor}
       campusId={campus?.id} data={data} onClose={()=>setEditor(undefined)} onSaved={savedCampus=>{
         setEditor(undefined);

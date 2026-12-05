@@ -6,7 +6,7 @@ import {
   payrollReviewEndpoint,payrollStatusLabels,type PayrollReviewDetail,type PayrollReviewItem,type PayrollReviewQueue,
 } from '@/features/hr/lib/hr-payroll';
 import {dateLabel} from '@/features/teacher/lib/model';
-import {SportsPagination} from '@/features/sports/components/sports-pe';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/shared/styles/department-surface.css';
@@ -55,7 +55,7 @@ export function DirectorPayrollApprovals({workspaceId}:{workspaceId:string}) {
         </div>
       </li>)}
     </ul>}
-    <SportsPagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
+    <Pagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
     {review&&<PayrollReview workspaceId={workspaceId} item={review} status={status} onClose={()=>setReview(undefined)}
       onSaved={action=>{
         setReview(undefined);setPage(0);setMessage(action==='approve'?'Payroll approved and locked.':'Payroll returned to HR.');reload();
@@ -110,7 +110,7 @@ function PayrollReview({workspaceId,item,status,onClose,onSaved}:{
             <strong>{money((row.grossPaise??0)+row.extrasPaise-row.deductionsPaise)}</strong>
           </li>)}
         </ul>
-        <SportsPagination page={page} hasMore={data.hasMore} loading={busy||!!decision} onChange={setPage}/>
+        <Pagination page={page} hasMore={data.hasMore} loading={busy||!!decision} onChange={setPage}/>
         {data.status==='submitted'&&!data.canDecide&&<p className="arts-assets-message">A different Director must review this payroll.</p>}
         {decision==='approve'&&<p className="arts-assets-message">Approval locks the amounts. Payouts are manual.</p>}
         {decision==='return'&&<Field label="Reason for returning payroll">

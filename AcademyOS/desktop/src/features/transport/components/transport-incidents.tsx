@@ -8,7 +8,7 @@ import {
 } from '@/features/transport/lib/transport-incidents';
 import {browserSupabase} from '@/shared/lib/supabase/browser';
 import {tripDirections} from '@/features/transport/lib/transport';
-import {TransportPagination} from '@/shared/ui/pagination';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/shared/styles/department-surface.css';
@@ -132,7 +132,7 @@ export function TransportIncidentInbox({workspaceId,audience}:{workspaceId:strin
     {saveError&&<p className="error" role="alert">{saveError}</p>}
     <IncidentList resource={resource} empty={filter==='all'?'No incidents reported.':'No incidents awaiting acknowledgement.'}
       onAcknowledge={acknowledge} pending={pending}/>
-    <TransportPagination page={page} hasMore={data?.hasMore} loading={resource.loading||!!pending} onChange={setPage}/>
+    <Pagination page={page} hasMore={data?.hasMore} loading={resource.loading||!!pending} onChange={setPage}/>
   </section>;
 }
 
@@ -197,7 +197,7 @@ export function TripIncidents({workspaceId,tripId,disabled,onSaving}:{
       </div>
     </form>:<>
       <IncidentList resource={resource} empty="No incidents reported for this trip."/>
-      <TransportPagination page={page} hasMore={resource.data?.hasMore} loading={resource.loading} onChange={setPage}/>
+      <Pagination page={page} hasMore={resource.data?.hasMore} loading={resource.loading} onChange={setPage}/>
     </>}
   </section>;
 }

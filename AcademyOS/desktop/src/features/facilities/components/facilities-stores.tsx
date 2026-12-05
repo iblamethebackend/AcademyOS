@@ -3,7 +3,7 @@
 import {useEffect,useState,type FormEvent} from 'react';
 import {storesCategories,storesMovementLabels,type StoresAction,type StoresItem,type StoresMovement,type StoresPage,type StoresSummary} from '@/features/facilities/lib/facilities-stores';
 import {FacilitiesError} from './facilities';
-import {SportsPagination} from '@/features/sports/components/sports-pe';
+import {Pagination} from '@/shared/ui/pagination';
 import {Field,Modal,Badge} from '@/shared/ui/primitives';
 import {dateLabel} from '@/features/teacher/lib/model';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
@@ -58,7 +58,7 @@ export function FacilitiesStores({workspaceId}:{workspaceId:string}) {
         <button className="text-button" onClick={()=>{setItem(record.id);setView('history');setPage(0)}}>View history</button></div>}
     </li>)}</ul>}
     {data&&!data.records.length&&<p className="arts-assets-message">{data.campuses.length?view==='stock'?(filter==='all'?'No stock items yet. Use Add item to start the stores ledger.':'No items at this stock level.'):'No stock movements recorded yet.':'Ask School Admin to assign your campus.'}</p>}
-    <SportsPagination loading={resource.loading} page={page} hasMore={data?.hasMore} onChange={setPage}/>
+    <Pagination loading={resource.loading} page={page} hasMore={data?.hasMore} onChange={setPage}/>
     {editor&&data&&<StockEditor workspaceId={workspaceId} editor={editor} data={data} onClose={()=>setEditor(undefined)}
       onSaved={()=>{setEditor(undefined);setMessage('Stock ledger updated.');resource.reload()}}/>}
   </section>;

@@ -10,7 +10,7 @@ import {HostelLeave} from './hostel-leave';
 import {HostelMessAttendance} from './hostel-mess-attendance';
 import {HostelMessPlanning} from './hostel-mess-planning';
 import {HostelNightRollCall} from './hostel-roll-call';
-import {TransportPagination} from '@/shared/ui/pagination';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {WorkspaceHeader} from '@/shared/ui/application-shell';
 import {Metrics} from '@/shared/ui/workspace-data';
@@ -141,7 +141,7 @@ export function HostelBoard({workspaceId}:{workspaceId:string}) {
           })}
         </ul> : <p className="arts-assets-message">{filter==='all' && bedPage===0
           ? 'Add a bed to start assigning students.' : 'No beds match this view.'}</p>}
-        <TransportPagination page={bedPage} hasMore={beds.data.hasMore} loading={beds.loading} onChange={setBedPage}/>
+        <Pagination page={bedPage} hasMore={beds.data.hasMore} loading={beds.loading} onChange={setBedPage}/>
       </> : rooms.data && <>
         {rooms.data.records.length ? <ul className="arts-assets-list hostel-room-list" aria-label="Hostel rooms">
           {rooms.data.records.map(item=><li key={item.id} className="arts-asset-row">
@@ -159,7 +159,7 @@ export function HostelBoard({workspaceId}:{workspaceId:string}) {
         </ul> : <p className="arts-assets-message">{!campuses?.length
           ? 'Ask School Admin to assign you to a campus.'
           : page>0?'There are no more rooms on this page.':'Add a room to start your bed register.'}</p>}
-        <TransportPagination page={page} hasMore={rooms.data.hasMore} loading={rooms.loading} onChange={setPage}/>
+        <Pagination page={page} hasMore={rooms.data.hasMore} loading={rooms.loading} onChange={setPage}/>
       </>}
     </section>
     <HostelLeave key={'leave:'+campus} workspaceId={workspaceId} campus={campus}/>

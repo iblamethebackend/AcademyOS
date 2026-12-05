@@ -11,7 +11,7 @@ import {dateLabel} from '@/features/teacher/lib/model';
 import {TransportAllocations} from './transport-allocations';
 import {TransportCompliance} from './transport-compliance';
 import {TransportTrips} from './transport-trips';
-import {TransportPagination} from '@/shared/ui/pagination';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/shared/styles/department-surface.css';
@@ -95,7 +95,7 @@ export function TransportRegister({workspaceId}:{workspaceId:string}) {
     </ul>}
     {data&&!data.records.length&&<p className="arts-assets-message">{!data.campuses.length?'Ask your School Admin to assign you to a campus.'
       :search?'No records match your search.':'No '+transportViews[view].toLowerCase()+' registered at these campuses.'}</p>}
-    <TransportPagination page={page} hasMore={data?.hasMore} loading={resource.loading} onChange={setPage}/>
+    <Pagination page={page} hasMore={data?.hasMore} loading={resource.loading} onChange={setPage}/>
     {tripRoute&&<TransportTrips workspaceId={workspaceId} route={tripRoute} onClose={()=>setTripRoute(undefined)}/>}
     {allocationRoute&&<TransportAllocations workspaceId={workspaceId} route={allocationRoute} onClose={()=>setAllocationRoute(undefined)}/>}
     {editor&&data&&<TransportEditor key={editor.id} workspaceId={workspaceId} view={view} campuses={data.campuses}

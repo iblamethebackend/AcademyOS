@@ -5,7 +5,7 @@ import {
   hostelRollCallViews,type HostelRollCall,type HostelRollCallBoarder,type HostelRollCallMark,type HostelRollCallView,
 } from '@/features/hostel/lib/hostel-roll-call';
 import {dateLabel} from '@/features/teacher/lib/model';
-import {TransportPagination} from '@/shared/ui/pagination';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge} from '@/shared/ui/primitives';
 import {Metrics} from '@/shared/ui/workspace-data';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
@@ -72,7 +72,7 @@ export function HostelNightRollCall({workspaceId,campus}:{workspaceId:string;cam
         onSaved={mark=>setNotice(boarder.name+' marked '+mark+'.')} onSaveStart={()=>setNotice('')}/>)}
     </ul>:<p className="arts-assets-message">{!data.campuses.length?'Ask School Admin to assign you to a campus.'
       :page>0?'There are no more boarders on this page.':empty[view]}</p>)}
-    <TransportPagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
+    <Pagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
   </section>;
 }
 

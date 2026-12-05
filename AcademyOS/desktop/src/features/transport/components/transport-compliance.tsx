@@ -6,7 +6,7 @@ import {
   type TransportComplianceFilter,type TransportCompliancePage,type TransportExpiry,
 } from '@/features/transport/lib/transport';
 import {dateLabel} from '@/features/teacher/lib/model';
-import {TransportPagination} from '@/shared/ui/pagination';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge} from '@/shared/ui/primitives';
 import {useAcademicResource} from '@/shared/hooks/use-academic-resource';
 
@@ -107,7 +107,7 @@ export function TransportCompliance({workspaceId,active,refresh,onReview,onOpenR
         :status==='expiring'?'No documents due in the next 30 days for the selected campuses.'
         :'No upcoming or overdue dates. Add or update dates in the vehicle and driver registers.'
       }</p>}
-      <TransportPagination page={page} hasMore={list.data?.hasMore} loading={list.loading} onChange={setPage}/>
+      <Pagination page={page} hasMore={list.data?.hasMore} loading={list.loading} onChange={setPage}/>
     </section>}
   </>;
 }

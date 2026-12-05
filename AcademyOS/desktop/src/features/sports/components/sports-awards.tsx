@@ -6,7 +6,8 @@ import {awardKinds,type AwardFixture,type AwardKind,type AwardPage,type AwardRec
   type AwardRecipientKind,type AwardTally,type SportsAward,
 } from '@/features/sports/lib/sports-awards';
 import {dateLabel} from '@/features/teacher/lib/model';
-import {SportsError,SportsPagination} from './sports-pe';
+import {SportsError} from './sports-pe';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {AppLoading,AppToast} from '@/shared/ui/workspace-data';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
@@ -79,7 +80,7 @@ export function SportsAwards({workspaceId}:{workspaceId:string}) {
       </li>)}
     </ul>:<p className="arts-assets-message">{!data.campuses.length?'Ask your School Admin to assign you to a campus.'
       :search||kind?'No awards match your filters.':'Record the first award for this selection.'}</p>)}
-    <SportsPagination page={page} onChange={setPage} hasMore={data?.hasMore} loading={resource.loading}/>
+    <Pagination page={page} onChange={setPage} hasMore={data?.hasMore} loading={resource.loading}/>
     {editor && data && <AwardEditor key={editor.action+editor.id} editor={editor} workspaceId={workspaceId}
       data={data} campusId={campus?.id} onClose={()=>setEditor(undefined)} onSaved={()=>{
         setEditor(undefined);

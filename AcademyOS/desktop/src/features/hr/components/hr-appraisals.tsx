@@ -4,7 +4,7 @@ import { AppLoading } from '@/shared/ui/workspace-data';
 import {useState,type FormEvent} from 'react';
 import {appraisalFilters,type AppraisalFilter,type AppraisalPage,type StaffAppraisal} from '@/features/hr/lib/hr-appraisals';
 import {dateLabel} from '@/features/teacher/lib/model';
-import {SportsPagination} from '@/features/sports/components/sports-pe';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/shared/styles/department-surface.css';
@@ -79,7 +79,7 @@ export function HrAppraisals({workspaceId,staff,onClearSelection}:{
         </div>
       </li>)}
     </ul>}
-    <SportsPagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
+    <Pagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
     {editor&&<AppraisalEditor workspaceId={workspaceId} editor={editor} onClose={()=>setEditor(undefined)}
       onReload={()=>{setEditor(undefined);reload()}}
       onSaved={action=>{

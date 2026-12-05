@@ -8,7 +8,7 @@ import {
 import {dateLabel} from '@/features/teacher/lib/model';
 import {HrProbation} from './hr-probation';
 import {Recruitment} from './hr-recruitment';
-import {SportsPagination} from '@/features/sports/components/sports-pe';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/shared/styles/department-surface.css';
@@ -88,7 +88,7 @@ function HrOnboarding({workspaceId,refresh,onSaved}:{workspaceId:string;refresh:
         </div>
       </li>)}
     </ul>}
-    <SportsPagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
+    <Pagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
     {editing&&<OnboardingEditor workspaceId={workspaceId} record={editing} onClose={()=>setEditing(undefined)}
       onReload={()=>{setEditing(undefined);reload()}} onSaved={complete=>{
         setEditing(undefined);setPage(0);setMessage(complete?'Onboarding checklist completed.':'Onboarding checklist saved.');

@@ -6,7 +6,7 @@ import {
   staffExitChecklist,staffExitStatuses,type StaffExitAction,type StaffExitPage,type StaffExitRecord,type StaffExitStatus,
 } from '@/features/hr/lib/hr-staff-exits';
 import {dateLabel} from '@/features/teacher/lib/model';
-import {SportsPagination} from '@/features/sports/components/sports-pe';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/shared/styles/department-surface.css';
@@ -88,7 +88,7 @@ export function HrStaffExits({workspaceId,staff,onClearSelection}:{
         </li>;
       })}
     </ul>}
-    <SportsPagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
+    <Pagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
     {editor&&<StaffExitEditor key={editor.kind} workspaceId={workspaceId} editor={editor}
       onCancelExit={record=>setEditor({kind:'cancel',record})}
       onClose={()=>setEditor(undefined)} onReload={()=>{setEditor(undefined);reload()}}

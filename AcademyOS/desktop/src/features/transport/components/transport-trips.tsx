@@ -3,7 +3,7 @@
 import {useRef,useState,type FormEvent} from 'react';
 import {tripDirections,type TransportRoute,type TransportTripDetail,type TransportTripList,type TripDirection} from '@/features/transport/lib/transport';
 import {dateLabel} from '@/features/teacher/lib/model';
-import {TransportPagination} from '@/shared/ui/pagination';
+import {Pagination} from '@/shared/ui/pagination';
 import {TripIncidents} from './transport-incidents';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
@@ -98,7 +98,7 @@ export function TransportTrips({workspaceId,route,onClose}:{
             <button type="button" className="button" disabled={busy} onClick={()=>openTrip(trip.id)}>View trip</button>
           </li>)}
         </ul>:<p className="arts-asset-context">No completed trips for this route yet.</p>}
-        <TransportPagination page={historyPage} hasMore={history.data.hasMore} loading={history.loading||busy} onChange={setHistoryPage}/>
+        <Pagination page={historyPage} hasMore={history.data.hasMore} loading={history.loading||busy} onChange={setHistoryPage}/>
       </>}
       {tripId&&current&&<>
         <div className="transport-trip-active">
@@ -132,7 +132,7 @@ export function TransportTrips({workspaceId,route,onClose}:{
             </button>}
           </li>)}
         </ul>:<p className="arts-asset-context">No students were allocated when this trip started.</p>}
-        <TransportPagination page={riderPage} hasMore={current.hasMore} loading={detail.loading||busy} onChange={setRiderPage}/>
+        <Pagination page={riderPage} hasMore={current.hasMore} loading={detail.loading||busy} onChange={setRiderPage}/>
       </>}
     </div>
   </Modal>;

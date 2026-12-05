@@ -6,7 +6,7 @@ import {
   recruitmentActions,recruitmentStages,type RecruitmentAction,type RecruitmentCandidate,type RecruitmentPage,type RecruitmentVacancy,
 } from '@/features/hr/lib/hr-recruitment';
 import {dateLabel} from '@/features/teacher/lib/model';
-import {SportsPagination} from '@/features/sports/components/sports-pe';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/shared/styles/department-surface.css';
@@ -93,7 +93,7 @@ export function Recruitment({workspaceId,approvals=false,onHire}:{workspaceId:st
         </div>
       </li>:<CandidateRow key={record.id} candidate={record} approvals={approvals} vacancyOpen={!!data.opening?.open} onEdit={setEditor}/>)}
     </ul>}
-    <SportsPagination page={page} hasMore={data?.hasMore} loading={resource.loading} onChange={setPage}/>
+    <Pagination page={page} hasMore={data?.hasMore} loading={resource.loading} onChange={setPage}/>
     {editor&&<RecruitmentEditor workspaceId={workspaceId} edit={editor}
       onClose={()=>setEditor(undefined)} onSaved={()=>saveFinished(editor.action)}
       onReload={()=>{setEditor(undefined);resource.reload()}}/>}

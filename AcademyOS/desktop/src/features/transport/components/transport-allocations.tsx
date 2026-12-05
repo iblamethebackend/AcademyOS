@@ -3,7 +3,7 @@
 import {useState,type FormEvent} from 'react';
 import {useDebouncedValue} from '@/shared/hooks/use-debounced-value';
 import type {TransportAllocation,TransportRoster,TransportRoute,TransportStop,TransportStudent} from '@/features/transport/lib/transport';
-import {TransportPagination} from '@/shared/ui/pagination';
+import {Pagination} from '@/shared/ui/pagination';
 import {Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import {AppLoading} from '@/shared/ui/workspace-data';
@@ -64,7 +64,7 @@ export function TransportAllocations({workspaceId,route,onClose}:{
             </div>
           </li>)}
         </ul>:<p className="arts-assets-message">No students allocated to this route yet.</p>}
-        <TransportPagination page={page} onChange={setPage} loading={roster.loading} hasMore={data.hasMore}/>
+        <Pagination page={page} onChange={setPage} loading={roster.loading} hasMore={data.hasMore}/>
       </>}
     </div>
   </Modal>;

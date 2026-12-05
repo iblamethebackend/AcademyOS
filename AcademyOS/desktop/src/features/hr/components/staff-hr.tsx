@@ -8,7 +8,7 @@ import {dateLabel} from '@/features/teacher/lib/model';
 import {HrAppraisals} from './hr-appraisals';
 import {HrDocuments} from './hr-documents';
 import {HrStaffExits} from './hr-staff-exits';
-import {SportsPagination} from '@/features/sports/components/sports-pe';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/shared/styles/department-surface.css';
@@ -85,7 +85,7 @@ export function HrRegister({workspaceId}:{workspaceId:string}) {
         </div>
       </li>)}
     </ul>}
-    <SportsPagination page={page} hasMore={data?.hasMore} loading={resource.loading} onChange={setPage}/>
+    <Pagination page={page} hasMore={data?.hasMore} loading={resource.loading} onChange={setPage}/>
     {editor&&<HrEditor workspaceId={workspaceId} editor={editor} onClose={()=>setEditor(undefined)}
       onSaved={()=>{setEditor(undefined);setMessage('Staff record saved.');resource.reload()}}/>}
     </AppSection>
@@ -165,7 +165,7 @@ export function StaffLeave({workspaceId,view='mine'}:{workspaceId:string;view?:V
         </div>
       </li>)}
     </ul>}
-    <SportsPagination page={page} hasMore={data?.hasMore} loading={resource.loading} onChange={setPage}/>
+    <Pagination page={page} hasMore={data?.hasMore} loading={resource.loading} onChange={setPage}/>
     {editor&&<HrEditor workspaceId={workspaceId} editor={editor} onClose={()=>setEditor(undefined)} onSaved={()=>{
       setEditor(undefined);setMessage(editor.action==='request'?'Leave request submitted.':'Leave request updated.');
       if(editor.action==='request')setPage(0);

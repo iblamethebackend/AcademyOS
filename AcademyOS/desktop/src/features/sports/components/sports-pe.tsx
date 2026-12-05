@@ -9,6 +9,7 @@ import {sportsCalendarChanged,type SportsAction,type SportsBookingAction,type Sp
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {AppError,AppLoading,AppToast} from '@/shared/ui/workspace-data';
 import {Card,DataTable} from '@/shared/ui/workspace-surface';
+import {Pagination} from '@/shared/ui/pagination';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/shared/styles/department-surface.css';
 import './sports-pe.css';
@@ -44,16 +45,6 @@ export function SportsError({error,reload}:{error?:string;reload:()=>void}) {
   return error?<AppError message={error} onRetry={reload}/>:null;
 }
 
-export function SportsPagination({page,hasMore,onChange,loading}:{
-  page:number;hasMore:boolean|undefined;onChange:(next:number)=>void;loading:boolean;
-}) {
-  if (!page && !hasMore) return null;
-  return <div className="arts-assets-pagination">
-    <button type="button" className="button" disabled={!page||loading} onClick={()=>onChange(page-1)}>Previous</button>
-    <span>Page {page+1}</span>
-    <button type="button" className="button" disabled={!hasMore||loading||page>=10000} onClick={()=>onChange(page+1)}>Next</button>
-  </div>;
-}
 
 export function SportsBoard({workspaceId}:{workspaceId:string}) {
   const [view,setView]=useState<BoardView>('teams');
@@ -152,7 +143,7 @@ export function SportsBoard({workspaceId}:{workspaceId:string}) {
       : view==='teams'?'Create a team to start adding students and scheduling fixtures.'
       : view==='fixtures'?'No scheduled fixtures. Open Teams to schedule one.'
       :'Completed and cancelled fixtures will appear here.'}</p>)}
-    <SportsPagination page={page} hasMore={data?.hasMore} onChange={setPage} loading={resource.loading}/>
+    <Pagination page={page} hasMore={data?.hasMore} onChange={setPage} loading={resource.loading}/>
     {editor && data && <SportsEditor key={editor.action+editor.id} workspaceId={workspaceId} editor={editor}
       campuses={data.campuses} campus={campus} today={data.today} onSaved={onSaved} onClose={()=>setEditor(undefined)}/>}
     {roster && <SportsRoster workspaceId={workspaceId} team={roster}
@@ -290,7 +281,7 @@ function SportsRoster({workspaceId,team,onChanged,onClose}:{
             aria-label={'Remove '+(item.name??'former student')} onClick={()=>void update('remove_member',item.id)}>Remove</button>
         </li>)}
       </ul>:<p>No students are on this roster yet.</p>)}
-      <SportsPagination page={page} hasMore={roster.data?.hasMore} onChange={setPage} loading={roster.loading||busy}/>
+      <Pagination page={page} hasMore={roster.data?.hasMore} onChange={setPage} loading={roster.loading||busy}/>
     </div>
   </Modal>;
 }

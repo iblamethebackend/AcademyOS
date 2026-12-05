@@ -4,10 +4,11 @@ import {useEffect,useState,type FormEvent} from 'react';
 import {
   backupOutcomes,outageFilters,type BackupCampus,type BackupJob,type ItNetworkBackupPage,type NetworkOutage,type OutageFilter,
 } from '@/features/it/lib/it-network-backups';
-import {SportsPagination} from '@/features/sports/components/sports-pe';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {Metrics} from '@/shared/ui/workspace-data';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
+import '@/shared/styles/department-surface.css';
 
 const endpoint='/api/staff/it/network-backups';
 type View='outages'|'backups'|'runs';
@@ -149,7 +150,7 @@ export function SchoolItNetworkBackups({workspaceId,campusId}:{workspaceId:strin
         </div><Badge tone={record.outcome==='failed'?'rose':'sage'}>{backupOutcomes[record.outcome]}</Badge></>}
       </li>)}
     </ul>:<p className="arts-assets-message">{emptyMessage}</p>)}
-    <SportsPagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
+    <Pagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
     {editor && data && <InfrastructureEditor key={editor.id} workspaceId={workspaceId} editor={editor}
       campuses={data.campuses} onClose={()=>setEditor(undefined)} onSaved={saved}/>}
   </section>;

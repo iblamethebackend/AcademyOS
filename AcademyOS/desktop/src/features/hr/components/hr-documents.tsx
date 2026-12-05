@@ -4,7 +4,7 @@ import { AppLoading } from '@/shared/ui/workspace-data';
 import {useEffect,useState,type FormEvent} from 'react';
 import {hrDocumentKinds,hrDocumentViews,type HrDocument,type HrDocumentPage,type HrDocumentView} from '@/features/hr/lib/hr';
 import {dateLabel} from '@/features/teacher/lib/model';
-import {SportsPagination} from '@/features/sports/components/sports-pe';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/shared/styles/department-surface.css';
@@ -96,7 +96,7 @@ export function HrDocuments({workspaceId,staff,onClearSelection}:{
         </div>
       </li>)}
     </ul>}
-    <SportsPagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
+    <Pagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
     {editor&&<HrDocumentEditor workspaceId={workspaceId} editor={editor} onClose={()=>setEditor(undefined)}
       onSaved={()=>{setEditor(undefined);setPage(0);setMessage('Staff document saved.');reload()}}/>}
   </section>;

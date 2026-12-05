@@ -3,7 +3,7 @@
 import {useState} from 'react';
 import type {DepartmentNotice,FamilyNoticeArchivePage,FamilyNoticeReceipt} from '@/features/family-portal/lib/family-portals';
 import {NoticeItem} from './family-notice-item';
-import {NoticeArchivePagination} from './notice-archive-pagination';
+import {Pagination} from '@/shared/ui/pagination';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/features/family-portal/components/family-portal.css';
 import {AppEmpty,AppError,AppLoading,AppSection} from '@/shared/ui/workspace-data';
@@ -32,6 +32,6 @@ export function DepartmentNoticeInbox({workspaceId}:{workspaceId:string}) {
         body:JSON.stringify({workspaceId,id:notice.id,action}),
       })} onReceipt={value=>setReceipts(previous=>({...previous,[notice.id]:value}))}/>;
     })}</ul>:<AppEmpty compact title={page>0?'Nothing on this page':'Inbox is empty'}>{page>0?'No notices on this page.':'No department notices have been sent to you.'}</AppEmpty>)}
-    <NoticeArchivePagination page={page} hasMore={data?.hasMore} loading={resource.loading} onPageChange={setPage}/>
+    <Pagination label="Notice archive pages" className="family-notice-pagination" page={page} hasMore={data?.hasMore} loading={resource.loading} onChange={setPage}/>
   </AppSection>;
 }

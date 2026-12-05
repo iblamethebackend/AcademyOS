@@ -4,7 +4,7 @@ import {useEffect,useState} from 'react';
 import {hostelMeals,type HostelMeal} from '@/features/hostel/lib/hostel';
 import type {MessAttendancePage,MessStatus,MessStudent} from '@/features/hostel/lib/hostel-mess-attendance';
 import {dateLabel} from '@/features/teacher/lib/model';
-import {TransportPagination} from '@/shared/ui/pagination';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge} from '@/shared/ui/primitives';
 import {Metrics} from '@/shared/ui/workspace-data';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
@@ -59,7 +59,7 @@ export function HostelMessAttendance({workspaceId,campus}:{workspaceId:string;ca
         workspaceId={workspaceId} date={data.date} meal={meal} refreshing={loading} onRefresh={reload}/>)}
     </ul> : <p className="arts-assets-message">{!data.campuses.length?'Ask School Admin to assign you to a campus.'
       :page>0?'There are no more students on this page.':'Students appear here once they have an active hostel bed assignment.'}</p>)}
-    <TransportPagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
+    <Pagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
   </section>;
 }
 

@@ -4,9 +4,10 @@ import {useEffect,useState,type FormEvent} from 'react';
 import {licenceFilters,type LicenceFilter,type SoftwareLicence,type SoftwareLicencePage} from '@/features/it/lib/it-software-licences';
 import type {ItCampus} from '@/features/it/lib/school-it';
 import {dateLabel} from '@/features/teacher/lib/model';
-import {SportsPagination} from '@/features/sports/components/sports-pe';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
+import '@/shared/styles/department-surface.css';
 
 const endpoint='/api/staff/it/licences';
 type LicenceEditor = {id:string;record?:SoftwareLicence};
@@ -93,7 +94,7 @@ export function SchoolItLicences({workspaceId,campuses,campusId,active,onReview}
       </ul>:<p className="arts-assets-message">{!campuses.length?'Ask School Admin to assign you to a campus.'
         :page>0?'There are no more licences on this page.':filter==='attention'?'No licences are expiring soon or expired.'
         :filter==='archived'?'No archived licences.':'No active software licences.'}</p>)}
-      <SportsPagination page={page} hasMore={data?.hasMore} loading={loading} onChange={next=>setPagination({campusId,page:next})}/>
+      <Pagination page={page} hasMore={data?.hasMore} loading={loading} onChange={next=>setPagination({campusId,page:next})}/>
       {editor && <EditLicence key={editor.id} workspaceId={workspaceId} editor={editor} campuses={editingCampuses}
         onClose={()=>setEditor(undefined)} onSaved={archived=>{
           setEditor(undefined);

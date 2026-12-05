@@ -5,7 +5,7 @@ import {timeZoneName} from '@/shared/lib/time-zone-name';
 import {useEffect,useState,type FormEvent} from 'react';
 import {useDebouncedValue} from '@/shared/hooks/use-debounced-value';
 import {hostelLeaveViews,type HostelLeaveAction,type HostelLeavePage,type HostelLeaveRecord,type HostelLeaveStudent,type HostelLeaveView} from '@/features/hostel/lib/hostel-leave';
-import {TransportPagination} from '@/shared/ui/pagination';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import {AppLoading} from '@/shared/ui/workspace-data';
@@ -122,7 +122,7 @@ export function HostelLeave({workspaceId,campus}:{workspaceId:string;campus:stri
       })}
     </ul>:<p className="arts-assets-message">{!data.campuses.length?'Ask School Admin to assign you to a campus.'
       :page>0?'There are no more requests on this page.':empty[view]}</p>)}
-    <TransportPagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
+    <Pagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
     {editor && <LeaveEditor key={editor.action+editor.id} workspaceId={workspaceId} campus={campus} editor={editor}
       timezone={data?.timezone??'UTC'} onClose={()=>{setEditor(undefined);reload()}} onSaved={saved}/>}
   </section>;

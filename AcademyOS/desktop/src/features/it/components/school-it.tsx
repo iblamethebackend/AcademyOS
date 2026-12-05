@@ -10,7 +10,7 @@ import {SchoolItLicences} from './school-it-licences';
 import {SchoolItNetworkBackups} from './school-it-network-backups';
 import {ScienceLabs} from '@/features/labs/components/science-labs';
 import {ItPasswordResetQueue} from './it-password-reset-requests';
-import {SportsPagination} from '@/features/sports/components/sports-pe';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {WorkspaceHeader} from '@/shared/ui/application-shell';
 import {Metrics} from '@/shared/ui/workspace-data';
@@ -107,7 +107,7 @@ export function SchoolIt({workspaceId}:{workspaceId:string}) {
         })}
       </ul>:<p className="arts-assets-message">{!campuses.length?'Ask School Admin to assign you to a campus.'
         :ticketView?'No tickets match these filters.':'No devices match these filters.'}</p>)}
-      <SportsPagination page={page} hasMore={data?.hasMore} onChange={setPage} loading={loading}/></>}
+      <Pagination page={page} hasMore={data?.hasMore} onChange={setPage} loading={loading}/></>}
     </section>
     <SchoolItNetworkBackups key={campus?.id??'assigned'} workspaceId={workspaceId} campusId={campus?.id}/>
     <ScienceLabs key={'computer-'+(campus?.id??'assigned')} workspaceId={workspaceId} campusId={campus?.id} computer/>

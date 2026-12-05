@@ -5,7 +5,7 @@ import {familyNoticeAudienceLabels,familyNoticeSearchLimit,type FamilyNotice,typ
   type FamilyNoticeDirectorArchive,type FamilyNoticeAudienceKind} from '@/features/family-portal/lib/family-portals';
 import {dateLabel} from '@/features/teacher/lib/model';
 import {Badge,Field} from '@/shared/ui/primitives';
-import {NoticeArchivePagination} from '@/features/communications/components/notice-archive-pagination';
+import {Pagination} from '@/shared/ui/pagination';
 import {DirectorNoticeReceipts} from './director-notice-receipts';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/features/family-portal/components/family-portal.css';
@@ -168,7 +168,7 @@ export function DirectorFamilyNotices({workspaceId}:{workspaceId:string}) {
         </div>}
       </div>
     </li>)}</ul> : <p>{query||status!=='all'||page>0?'No notices match these filters.':'No announcements or circulars published yet.'}</p>)}
-    <NoticeArchivePagination page={page} hasMore={resource.data?.hasMore} loading={resource.loading||busy} onPageChange={changePage}/>
+    <Pagination label="Notice archive pages" className="family-notice-pagination" page={page} hasMore={resource.data?.hasMore} loading={resource.loading||busy} onChange={changePage}/>
     {receiptNotice&&<DirectorNoticeReceipts workspaceId={workspaceId} notice={receiptNotice}
       returnFocus={receiptTrigger} onClose={()=>{setReceiptNotice(null);resource.reload()}}/>}
   </section>;

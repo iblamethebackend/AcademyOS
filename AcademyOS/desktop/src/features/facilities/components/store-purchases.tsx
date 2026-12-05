@@ -4,7 +4,7 @@ import type {StoresItem} from '@/features/facilities/lib/facilities-stores';
 import {Field,Modal,Badge} from '@/shared/ui/primitives';
 import {AppLoading} from '@/shared/ui/workspace-data';
 import {FacilitiesError} from './facilities';
-import {SportsPagination} from '@/features/sports/components/sports-pe';
+import {Pagination} from '@/shared/ui/pagination';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/shared/styles/department-surface.css';
 
@@ -46,7 +46,7 @@ export function StorePurchases({workspaceId,view}:{workspaceId:string;view:'faci
  {(view==='principal'&&purchase.status==='requested'?['principal_approve','principal_decline']:view==='finance'&&purchase.status==='principal_approved'?['approve','decline']:view==='facilities'&&purchase.status==='approved'?['order']:view==='facilities'&&purchase.status==='ordered'?['receive']:[]).map(action=><button key={action} className="button"
  onClick={()=>setEditor({action:action as Action,id:purchase.id,requestId:crypto.randomUUID(),purchase})}>{labels[action as Action]}</button>)}</div></li>)}</ul>}
  {data&&!data.records.length&&<p className="arts-assets-message">{view==='facilities'?'No purchase requests yet. Request one from an item in the stores stock ledger.':view==='principal'?'No purchase requests are waiting for you. Facilities requests appear here for your review first.':view==='finance'?'No purchase requests are waiting for Finance. Requests arrive here after the Principal approves them.':'No purchase requests at your assigned campuses yet.'}</p>}
- <SportsPagination page={page} hasMore={data?.hasMore} loading={resource.loading} onChange={setPage}/>
+ <Pagination page={page} hasMore={data?.hasMore} loading={resource.loading} onChange={setPage}/>
  {editor&&<PurchaseEditor workspaceId={workspaceId} editor={editor} onClose={()=>setEditor(undefined)} onSaved={()=>{setEditor(undefined);resource.reload();window.dispatchEvent(new Event('academyos-stock-updated'))}}/>}</section>;
 }
 

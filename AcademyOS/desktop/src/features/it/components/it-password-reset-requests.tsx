@@ -5,7 +5,7 @@ import {
   passwordResetFilters,passwordResetOutcomes,passwordResetReasons,
   type PasswordResetPage,type PasswordResetRequest,type PasswordResetReview,
 } from '@/features/it/lib/it-password-reset-requests';
-import {TransportPagination as Pagination} from '@/shared/ui/pagination';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/shared/styles/department-surface.css';

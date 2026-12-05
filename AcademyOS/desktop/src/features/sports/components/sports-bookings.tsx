@@ -5,7 +5,8 @@ import {ChevronLeft,ChevronRight} from 'lucide-react';
 import {shiftSchoolDate} from '@/features/academics/lib/academic-timetable';
 import {bookingActivities,roomActivities,roomKinds,sportsCalendarChanged,venueKinds,type SportsBooking,type SportsBookingAction,type SportsCalendar} from '@/features/sports/lib/sports-pe';
 import {dateLabel} from '@/features/teacher/lib/model';
-import {saveSports,SportsError,SportsPagination,sportsUrl} from './sports-pe';
+import {saveSports,SportsError,sportsUrl} from './sports-pe';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {AppLoading,AppToast} from '@/shared/ui/workspace-data';
 import {useAcademicResource} from '@/shared/hooks/use-academic-resource';
@@ -103,7 +104,7 @@ export function SportsBookings({workspaceId,readOnly=false,facilities=false}:{wo
         :!data.campuses.length&&!readOnly?'Ask your School Admin to assign you to a campus.'
         :readOnly?'No venues registered for the selected campuses.'
         :facilities?'Register a hall or room to start taking bookings.':'Register a ground, court, or indoor space to start taking bookings.'}</p>}
-      <SportsPagination page={page} hasMore={data.hasMore} onChange={setPage} loading={resource.loading}/>
+      <Pagination page={page} hasMore={data.hasMore} onChange={setPage} loading={resource.loading}/>
       {data.venues.length>0 && <details className="sports-venue-list">
         <summary>Registered venues ({data.venues.length})</summary>
         <ul className="arts-assets-list">

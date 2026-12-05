@@ -5,7 +5,8 @@ import {fitnessStatuses,fitnessUnits,validFitnessValue,type FitnessList,type Fit
   type FitnessResult,type FitnessSheet,type FitnessStatus,type FitnessStudent,
 } from '@/features/sports/lib/sports-fitness';
 import {dateLabel} from '@/features/teacher/lib/model';
-import {SportsError,SportsPagination} from './sports-pe';
+import {SportsError} from './sports-pe';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {AppLoading,AppToast} from '@/shared/ui/workspace-data';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
@@ -92,7 +93,7 @@ export function SportsFitness({workspaceId,readOnly=false}:{workspaceId:string;r
         :!data.campuses.length?'Ask your School Admin to assign you to a campus.'
         :!data.classes.length?'Add students to a class at your assigned campus before creating a test.'
         :'Create a fitness test to start recording class results.'}</p>)}
-      <SportsPagination page={page} hasMore={data?.hasMore} onChange={setPage} loading={list.loading}/>
+      <Pagination page={page} hasMore={data?.hasMore} onChange={setPage} loading={list.loading}/>
     </>}
     {editor && data && <FitnessTestEditor key={editor.id} workspaceId={workspaceId} data={data} editor={editor}
       campusId={campus?.id} onClose={()=>setEditor(undefined)} onSaved={()=>{
@@ -255,6 +256,6 @@ function FitnessScores({workspaceId,data,refreshing,onSaved,onReload}:{
         </li>;
       })}
     </ul>:<p className="arts-assets-message">{query?'No students match that search.':'There are no students on the current class roster.'}</p>}
-    <SportsPagination page={visiblePage} hasMore={(visiblePage+1)*rosterPageSize<matching.length} onChange={setPage} loading={busy}/>
+    <Pagination page={visiblePage} hasMore={(visiblePage+1)*rosterPageSize<matching.length} onChange={setPage} loading={busy}/>
   </form>;
 }

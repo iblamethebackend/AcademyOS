@@ -3,7 +3,7 @@
 import {useState,type FormEvent} from 'react';
 import {familyNoticeSearchLimit,type FamilyNoticeArchivePage,type FamilyNoticeReceipt,type FamilyPortalNotice} from '@/features/family-portal/lib/family-portals';
 import {NoticeItem} from '@/features/communications/components/family-notice-item';
-import {NoticeArchivePagination} from '@/features/communications/components/notice-archive-pagination';
+import {Pagination} from '@/shared/ui/pagination';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import {AppLoading} from '@/shared/ui/workspace-data';
 
@@ -63,6 +63,6 @@ export function FamilySchoolNotices({link,recent}:{link:string;recent:FamilyPort
         body:JSON.stringify({link,notice:notice.id,action}),
       })} onReceipt={value=>setReceipts(previous=>({...previous,[notice.id]:value}))}/>;
     })}</ul>:<p>{archive && (query||page>0) ? 'No notices match this search.' : 'Your school hasn’t shared any notices yet.'}</p>)}
-    {archive&&<NoticeArchivePagination page={page} hasMore={resource.data?.hasMore} loading={resource.loading} onPageChange={setPage}/>}
+    {archive&&<Pagination label="Notice archive pages" className="family-notice-pagination" page={page} hasMore={resource.data?.hasMore} loading={resource.loading} onChange={setPage}/>}
   </section>;
 }

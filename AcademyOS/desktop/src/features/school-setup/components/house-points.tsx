@@ -5,7 +5,8 @@ import {housePointLimit,type House,type HouseCampus,type HousePeriod,type HouseP
   type HousePointEntry,type HousePointsData,type HousePointView,
 } from '@/features/school-setup/lib/house-points';
 import {dateLabel} from '@/features/teacher/lib/model';
-import {SportsError,SportsPagination} from '@/features/sports/components/sports-pe';
+import {SportsError} from '@/features/sports/components/sports-pe';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {AppLoading,AppToast} from '@/shared/ui/workspace-data';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
@@ -127,7 +128,7 @@ export function HousePointsPanel({workspaceId,view}:{workspaceId:string;view:Hou
             </div>
           </li>)}
         </ul>:<p className="arts-assets-message">No point entries for this period.</p>}
-        <SportsPagination page={page} hasMore={data.hasMore} onChange={setPage} loading={resource.loading}/>
+        <Pagination page={page} hasMore={data.hasMore} onChange={setPage} loading={resource.loading}/>
       </div>}
     </>)}
     {editor && data && <HouseEditor key={editor.action+editor.id} editor={editor} workspaceId={workspaceId}

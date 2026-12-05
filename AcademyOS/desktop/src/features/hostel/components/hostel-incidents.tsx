@@ -12,7 +12,7 @@ import {
 } from '@/features/hostel/lib/hostel-incidents';
 import type {HostelLeaveStudent} from '@/features/hostel/lib/hostel-leave';
 import {dateLabel} from '@/features/teacher/lib/model';
-import {TransportPagination} from '@/shared/ui/pagination';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import {AppLoading} from '@/shared/ui/workspace-data';
@@ -103,7 +103,7 @@ export function HostelIncidents({workspaceId,campus}:{workspaceId:string;campus:
     </ul>:<p className="arts-assets-message">{!data.campuses.length?'Ask School Admin to assign you to a campus.'
       :page>0?'There are no more incidents on this page.'
       :view==='pending'?'No incidents need follow-up.':'No incidents have been logged.'}</p>)}
-    <TransportPagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
+    <Pagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
     {editor?.action==='report' && data && <ReportIncident workspaceId={workspaceId} id={editor.id}
       campuses={data.campuses} timezone={data.timezone} onClose={()=>setEditor(undefined)} onSaved={incident=>{
         setView('all');

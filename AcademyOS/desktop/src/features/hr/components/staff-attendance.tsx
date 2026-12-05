@@ -5,7 +5,7 @@ import {useState,type FormEvent} from 'react';
 import {useDebouncedValue} from '@/shared/hooks/use-debounced-value';
 import {staffAttendanceMarks,staffAttendanceStatuses,type StaffAttendanceDay,type StaffAttendanceRow} from '@/features/hr/lib/hr';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
-import {SportsPagination} from '@/features/sports/components/sports-pe';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
 import '@/shared/styles/department-surface.css';
@@ -81,7 +81,7 @@ export function StaffAttendance({workspaceId,view}:{workspaceId:string;view:View
         </div>
       </li>)}
     </ul>}
-    <SportsPagination page={page} hasMore={data?.hasMore} loading={resource.loading} onChange={setPage}/>
+    <Pagination page={page} hasMore={data?.hasMore} loading={resource.loading} onChange={setPage}/>
     {editing&&data?.campusId&&<AttendanceEditor workspaceId={workspaceId} view={view} row={editing}
       campus={data.campusId} date={data.date} onClose={()=>setEditing(undefined)}
       onSaved={()=>{setEditing(undefined);setMessage('Attendance saved.');resource.reload()}}

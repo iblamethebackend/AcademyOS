@@ -7,7 +7,7 @@ import {
 } from '@/features/facilities/lib/facilities-safety';
 import {dateLabel} from '@/features/teacher/lib/model';
 import {FacilitiesError} from './facilities';
-import {SportsPagination} from '@/features/sports/components/sports-pe';
+import {Pagination} from '@/shared/ui/pagination';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {AppLoading,AppToast} from '@/shared/ui/workspace-data';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
@@ -117,7 +117,7 @@ export function FacilitiesSafetyAudits({workspaceId}:{workspaceId:string}) {
       :view==='schedule'?'No audits scheduled for these campuses.'
       :view==='followups'?'No open corrective actions for these campuses.'
       :'No completed or cancelled audits for these campuses.'}</p>}
-    <SportsPagination page={page} hasMore={data?.hasMore} loading={resource.loading} onChange={setPage}/>
+    <Pagination page={page} hasMore={data?.hasMore} loading={resource.loading} onChange={setPage}/>
     {editor&&data&&<AuditEditor workspaceId={workspaceId} editor={editor} data={data} campusId={campus}
       onClose={()=>{setEditor(undefined);resource.reload()}} onSaved={()=>saved(editor.action)}/>}
   </section>;

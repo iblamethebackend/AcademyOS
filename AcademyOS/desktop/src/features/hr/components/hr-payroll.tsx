@@ -10,7 +10,7 @@ import {
 } from '@/features/hr/lib/hr-payroll';
 import {dateLabel} from '@/features/teacher/lib/model';
 import {download} from '@/features/school-setup/lib/model';
-import {SportsPagination} from '@/features/sports/components/sports-pe';
+import {Pagination} from '@/shared/ui/pagination';
 import {PayrollPayoutEditor,PayoutStatus} from './hr-payroll-payout';
 import {Badge,Field,Modal} from '@/shared/ui/primitives';
 import {academicRequest,useAcademicResource} from '@/shared/hooks/use-academic-resource';
@@ -191,7 +191,7 @@ export function HrPayroll({workspaceId}:{workspaceId:string}) {
         </div>
       </li>)}
     </ul>}
-    <SportsPagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
+    <Pagination page={page} hasMore={data?.hasMore} loading={loading} onChange={setPage}/>
     {confirming&&data?.hasDraft&&<Modal title="Submit payroll for approval" className="arts-asset-editor"
       onClose={()=>{if(!submitting)setConfirming(false)}} closeOnBackdrop={!submitting}>
       <div className="modal-body">
