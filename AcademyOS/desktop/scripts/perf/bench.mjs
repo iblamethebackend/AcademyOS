@@ -1,4 +1,4 @@
-// DEV-only RPC micro-benchmark. Usage: node scripts/perf/bench.mjs scripts/perf/calls.txt [runs=5] [filter]
+// DEV-only RPC micro-benchmark. Usage: node scripts/perf/bench.mjs scripts/perf/calls-all.txt [runs=5] [filter] [--chunk=15] [--noseq]
 // calls.txt: one "label<TAB>sql expression" per line. Placeholders: :W workspace, :REV revision, :LINK guardian link,
 // :PUSER/:PEMAIL guardian user/email, @member-id -> accepted user id for that QA member.
 import {readFileSync, writeFileSync} from 'node:fs';
