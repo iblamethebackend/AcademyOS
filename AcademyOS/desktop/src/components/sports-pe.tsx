@@ -8,7 +8,7 @@ import {sportsCalendarChanged,type SportsAction,type SportsBookingAction,type Sp
 import {Badge,Field,Modal} from './ui';
 import {AppError,AppLoading,AppToast} from './ui/workspace-data';
 import {Card,DataTable} from './ui/workspace-surface';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {academicRequest,useAcademicRequest,useAcademicResource,type AcademicRequest} from './use-academic-resource';
 import './performing-arts-assets.css';
 import './sports-pe.css';
 
@@ -33,8 +33,8 @@ export function sportsUrl(workspaceId:string,view:string,params:Record<string,st
   return endpoint+'?'+new URLSearchParams({workspaceId,view,...params});
 }
 
-export function saveSports(workspaceId:string,action:SportsAction|SportsBookingAction,id:string,values:Record<string,unknown>) {
-  return academicRequest(endpoint,{
+export function saveSports(workspaceId:string,action:SportsAction|SportsBookingAction,id:string,values:Record<string,unknown>,request:AcademicRequest=academicRequest) {
+  return request(endpoint,{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...values,workspaceId,action,id}),
   });
 }
@@ -163,6 +163,7 @@ function SportsEditor({workspaceId,editor,campuses,campus,today,onSaved,onClose}
   workspaceId:string;editor:Editor;campuses:SportsPage<never>['campuses'];campus:string;today:string;
   onSaved:(action:Editor['action'])=>void;onClose:()=>void;
 }) {
+  const request=useAcademicRequest();
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const {action,id}=editor;
@@ -182,7 +183,7 @@ function SportsEditor({workspaceId,editor,campuses,campus,today,onSaved,onClose}
     const fields=Object.fromEntries(new FormData(event.currentTarget));
     setError('');setBusy(true);
     try {
-      await saveSports(workspaceId,action,id,{...fields,teamId:team?.id,revision:fixture?.revision??team?.revision});
+      await saveSports(workspaceId,action,id,{...fields,teamId:team?.id,revision:fixture?.revision??team?.revision},request);
       onSaved(action);
     } catch (caught) {
       setError(caught instanceof Error?caught.message:'The change could not be saved.');
@@ -233,6 +234,7 @@ function SportsEditor({workspaceId,editor,campuses,campus,today,onSaved,onClose}
 function SportsRoster({workspaceId,team,onChanged,onClose}:{
   workspaceId:string;team:SportsTeam;onChanged:()=>void;onClose:()=>void;
 }) {
+  const request=useAcademicRequest();
   const [page,setPage]=useState(0);
   const [query,setQuery]=useState('');
   const [student,setStudent]=useState('');
@@ -251,7 +253,7 @@ function SportsRoster({workspaceId,team,onChanged,onClose}:{
     if (busy) return;
     setBusy(true);setError('');setMessage('');
     try {
-      await saveSports(workspaceId,action,id,{teamId:team.id,studentId:student});
+      await saveSports(workspaceId,action,id,{teamId:team.id,studentId:student},request);
       if (action==='add_member') {setStudent('');setQuery('');}
       else if (page>0 && roster.data?.records.length===1) setPage(page-1);
       setMessage(action==='add_member'?'Student added to roster.':'Student removed from roster.');

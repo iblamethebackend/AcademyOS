@@ -7,14 +7,14 @@ import {
 } from '@/lib/it-password-reset-requests';
 import {TransportPagination as Pagination} from './transport-pagination';
 import {Badge,Field,Modal} from './ui';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {academicRequest,useAcademicRequest,useAcademicResource,type AcademicRequest} from './use-academic-resource';
 import './performing-arts-assets.css';
 import './it-password-reset-requests.css';
 
 const endpoint='/api/staff/it/password-reset-requests';
 
-function saveRequest(workspaceId:string,values:Record<string,unknown>) {
-  return academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+function saveRequest(workspaceId:string,values:Record<string,unknown>,request:AcademicRequest=academicRequest) {
+  return request(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({workspaceId,...values})});
 }
 
@@ -167,6 +167,7 @@ function ReviewRequest({workspaceId,action,onClose,onRefresh,onSaved}:{
   workspaceId:string;action:{kind:'review'|'resolve';record:PasswordResetReview};
   onClose:()=>void;onRefresh:()=>void;onSaved:()=>void;
 }) {
+  const request=useAcademicRequest();
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const {kind,record}=action;
@@ -177,7 +178,7 @@ function ReviewRequest({workspaceId,action,onClose,onRefresh,onSaved}:{
     const outcome=new FormData(event.currentTarget).get('outcome');
     setBusy(true);setError('');
     try {
-      await saveRequest(workspaceId,{id:record.id,action:kind,outcome});
+      await saveRequest(workspaceId,{id:record.id,action:kind,outcome},request);
       onSaved();
     } catch (caught) {
       setError(caught instanceof Error?caught.message:'The request could not be updated.');

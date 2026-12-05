@@ -9,7 +9,7 @@ import { Modal } from './ui';
 import { WorkspaceRoleSwitcher } from './workspace-role-switcher';
 import { PasswordResetHelp } from './it-password-reset-requests';
 
-export function StaffWorkspaceFrame({ workspaceId, school, session, name, role, children, anchors, overviewLabel = 'Overview' }: {
+export function StaffWorkspaceFrame({ workspaceId, school, session, name, role, children, anchors, overviewLabel = 'Overview', previewActions }: {
   workspaceId: string;
   school: string;
   session: string;
@@ -18,6 +18,7 @@ export function StaffWorkspaceFrame({ workspaceId, school, session, name, role, 
   children: ReactNode;
   anchors: WorkspaceLink[];
   overviewLabel?: string;
+  previewActions?: ReactNode;
 }) {
   const [active, setActive] = useState('overview');
   const [dialog, setDialog] = useState<'search' | 'account' | null>(null);
@@ -30,7 +31,8 @@ export function StaffWorkspaceFrame({ workspaceId, school, session, name, role, 
   }
   const links = [{ id: 'overview', label: overviewLabel, icon: 'home', href: '#staff-overview' }, ...anchors];
   const results = links.filter(link => link.label.toLowerCase().includes(query.trim().toLowerCase()));
-  return <ApplicationShell className="staff-workspace" label={role + ' workspace'} institution={school} session={session} activeId={active}
+  return <ApplicationShell className={previewActions?'staff-workspace staff-role-preview':'staff-workspace'} label={role + ' workspace'} institution={school} session={session} activeId={active}
+    status={previewActions?'Sample data':undefined} brandHref={previewActions?'/platform/try-now':'/'}
     sections={[
       { id: 'overview', label: 'Overview', icon: 'home', links: [{ ...links[0], onSelect: () => navigate(links[0]) }] },
       { id: 'work', label: 'School work', icon: 'file', links: anchors.map(anchor => ({ ...anchor, onSelect: () => navigate(anchor) })) },
@@ -39,9 +41,9 @@ export function StaffWorkspaceFrame({ workspaceId, school, session, name, role, 
     actions={<button className="app-icon-button app-avatar" type="button" title="Account" aria-label="Your account" aria-haspopup="dialog" onClick={() => setDialog('account')}>{initials}</button>}
     overlays={<>
       {dialog === 'account' && <Modal title="Your account" eyebrow="" onClose={() => setDialog(null)}><div className="modal-body"><p>{name} · {role}</p><p>{school}</p>
-        <WorkspaceRoleSwitcher workspaceId={workspaceId} currentRole={role}/>
+        {previewActions ?? <><WorkspaceRoleSwitcher workspaceId={workspaceId} currentRole={role}/>
         <PasswordResetHelp workspaceId={workspaceId}/>
-        <DemoSignOut/></div></Modal>}
+        <DemoSignOut/></>}</div></Modal>}
       {dialog === 'search' && <Modal title="Search school pages" eyebrow="" className="app-search-dialog" onClose={() => setDialog(null)}>
         <div className="modal-body"><GooeySearch aria-label="Find a page" placeholder="Find a page" value={query} onChange={event => setQuery(event.target.value)}/>
           <div className="app-switcher-links">{results.map(result => <a key={result.id} href={result.href} onClick={event => { event.preventDefault(); navigate(result); }}>{result.label}<Icon name="arrow" size={14}/></a>)}</div>

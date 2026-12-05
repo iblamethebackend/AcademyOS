@@ -8,7 +8,7 @@ import {facilitiesFilters,facilitiesPhotoLimit,facilitiesPriorities,facilitiesSt
 import {dateLabel} from '@/lib/teacher/model';
 import {Badge,Field,Modal} from './ui';
 import {AppError,AppLoading,AppToast} from './ui/workspace-data';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {useAcademicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 import './facilities.css';
 
@@ -136,6 +136,7 @@ function FacilitiesEditor({workspaceId,editor,data,campusId,onClose,onSaved}:{
   workspaceId:string;editor:Editor;data:FacilitiesPage<FacilitiesOrder>;campusId?:string;
   onClose:()=>void;onSaved:(campusId?:string)=>void;
 }) {
+  const request=useAcademicRequest();
   const {action,id,requestId}=editor;
   const order='order' in editor?editor.order:undefined;
   const staff=data.staff.filter(item=>item.campusId===order?.campusId);
@@ -159,9 +160,9 @@ function FacilitiesEditor({workspaceId,editor,data,campusId,onClose,onSaved}:{
       const values={workspaceId,id,action,requestId,revision:order?.revision};
       if (action==='resolve') {
         for (const [key,value] of Object.entries(values)) form.set(key,String(value));
-        await academicRequest(endpoint,{method:'POST',body:form});
+        await request(endpoint,{method:'POST',body:form});
       } else {
-        await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...fields,...values})});
+        await request(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...fields,...values})});
       }
       onSaved(typeof fields.campusId==='string'?fields.campusId:undefined);
     } catch (caught) {

@@ -6,7 +6,7 @@ import {
   type VisitorChange,type VisitorLog,type VisitorView,type VisitorVisit,
 } from '@/lib/office-visitors';
 import {Badge,Field,Modal} from './ui';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {useAcademicRequest,useAcademicResource,useSampleAcademicData} from './use-academic-resource';
 import './office-visitor-log.css';
 import {AppEmpty,AppError,AppLoading} from './ui/workspace-data';
 
@@ -15,6 +15,8 @@ type Editor={campus:string;campusName:string;visit?:VisitorVisit};
 type Result={text:string;passId?:string};
 
 export function OfficeVisitorLog({workspaceId}:{workspaceId:string}) {
+  const request=useAcademicRequest();
+  const sample=useSampleAcademicData();
   const [campus,setCampus]=useState('');
   const [campuses,setCampuses]=useState<VisitorLog['campuses']>([]);
   const [view,setView]=useState<VisitorView>('active');
@@ -58,7 +60,7 @@ export function OfficeVisitorLog({workspaceId}:{workspaceId:string}) {
     if(!isCheckout&&submission.current?.key!==key)submission.current={key,id:crypto.randomUUID()};
     setBusy(true);setError('');setResult(undefined);
     try{
-      const saved=await academicRequest<VisitorChange>(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+      const saved=await request<VisitorChange>(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
         signal:AbortSignal.timeout(12000),body:JSON.stringify({
           workspaceId,campus:editor.campus,id:editor.visit?.id??submission.current?.id,
           action:isCheckout?'check_out':'check_in',name,host,reason,
@@ -104,7 +106,7 @@ export function OfficeVisitorLog({workspaceId}:{workspaceId:string}) {
     </div>}
     {result&&<div className="visitor-result">
       <p role="status">{result.text}</p>
-      {result.passId&&<a className="button" href={passUrl(result.passId)} target="_blank" rel="noreferrer">Open gate pass</a>}
+      {!sample&&result.passId&&<a className="button" href={passUrl(result.passId)} target="_blank" rel="noreferrer">Open gate pass</a>}
     </div>}
     {resource.loading&&<AppLoading label="Loading visitor log…"/>}
     {resource.error&&<AppError message={resource.error}
@@ -123,8 +125,8 @@ export function OfficeVisitorLog({workspaceId}:{workspaceId:string}) {
               {visitTimestamp(visit.checkedOutAt,data.timezone)}</time></dd></div>}
           </dl>
           {!visit.checkedOutAt&&<div className="visitor-actions">
-            <a className="button" href={passUrl(visit.id)} target="_blank" rel="noreferrer"
-              aria-label={'Open gate pass '+gatePassNumber(visit.passNumber)}>Gate pass</a>
+            {!sample&&<a className="button" href={passUrl(visit.id)} target="_blank" rel="noreferrer"
+              aria-label={'Open gate pass '+gatePassNumber(visit.passNumber)}>Gate pass</a>}
             <button className="button" type="button" disabled={resource.loading} aria-label={'Check out '+visit.name}
               onClick={event=>open(event.currentTarget,visit)}>Check out</button>
           </div>}

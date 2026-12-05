@@ -23,7 +23,7 @@ const known = new Map();
 const failures = [];
 let checks = 0;
 let current = '';
-function fail(message) { failures.push(`${current} :: ${message}`); console.log(`  ✗ ${message}`); }
+function fail(message) { failures.push(`${current} :: ${message}`); console.log(`  ✗ ${current} · ${message}`); }
 function ok(condition, message) { checks++; if (!condition) fail(message); return condition; }
 
 const browser = await chromium.launch({channel: 'msedge'});
@@ -348,129 +348,119 @@ async function teacherNarrow(kind) {
 }
 
 /* ---------------- Role previews ---------------- */
-async function previewsDesktop() {
-  current = `previews desktop ${theme}`;
-  console.log(`\n${current}`);
-  const {context, page} = await newPage(viewports.desktop);
+const previewContent = [
+  'Set up your school', 'Setup and access', 'Director Today', 'Approvals inbox', 'Visitor log',
+  'School timetable', 'Campus operations', 'My day', 'My day', 'Student Today', 'Parent Home',
+  'Enquiry pipeline', 'School timetable', 'Exam datesheets', 'Fee ledger', 'Staff register', 'Circulation desk',
+  'Fleet and routes', 'Maintenance work orders', 'Department notices', 'Science labs', 'Rehearsal schedule',
+  'Sports & PE', 'Counselling', 'Visit log', 'IT and Systems', 'Institutional overview',
+];
+
+async function openRole(page, slug) {
+  const response = await page.goto(base + '/platform/preview/' + slug, {waitUntil:'domcontentloaded',timeout:90000});
+  ok(response?.status() === 200, 'preview returns HTTP 200');
+  await page.waitForFunction(()=>{
+    const root=document.querySelector('.mac-window, .mac-entry-window');
+    return root && Object.keys(root).some(key=>key.startsWith('__react'));
+  },null,{timeout:20000});
+  await page.getByRole('heading', {name:previewContent[slugs.indexOf(slug)],exact:true}).first().waitFor({state:'visible',timeout:10000});
+  ok(await page.locator('.mac-window, .mac-entry-window').count() === 1, 'uses the macOS workspace');
+  const errors = await page.getByText('This workflow is outside the sample workspace.', {exact: true}).all();
+  ok(!errors.length, 'all visible registers load');
+  await noOverflow(page, slug);
+}
+
+async function previewActions(page) {
+  current = 'preview workflow checks';
+  await step('register a sample school', async () => {
+    await openRole(page, 'access');
+    await page.getByRole('button', {name: 'Continue', exact: true}).click();
+    await page.getByRole('textbox', {name: 'Verification code'}).fill('123456');
+    await page.getByRole('button', {name: 'Verify sample email'}).click();
+    await page.getByRole('link', {name: 'Open sample workspace'}).click();
+    await page.getByRole('heading', {name: 'Setup and access'}).waitFor();
+    await page.getByRole('button', {name: 'Your account'}).click();
+    const selector = page.getByLabel('Switch dashboard preview');
+    ok(await selector.locator('option').count() === slugs.length, 'account switcher lists all roles');
+    await selector.selectOption('director');
+    await page.waitForURL('**/platform/preview/director');
+  });
+  await step('navigate Director sections', async () => {
+    await page.locator('.app-sidebar').getByRole('link', {name: 'Classes today', exact: true}).click();
+    await page.waitForURL(url=>url.hash==='#director-preview-classes-today');
+    ok(await page.locator('.wn-link[aria-current="page"]').getAttribute('aria-label') === 'Classes today', 'Director navigation changes the view');
+  });
+  await step('check a visitor out', async () => {
+    await openRole(page, 'school-office');
+    await page.getByRole('button', {name: 'Check out Priya Sen'}).click();
+    await page.getByRole('dialog').getByRole('button', {name: 'Check out', exact: true}).click();
+    await page.getByRole('button', {name: 'Visit history', exact: true}).click();
+    await page.getByRole('heading', {name: 'Priya Sen', exact: true}).waitFor();
+    await page.getByRole('button', {name: /^On campus/}).click();
+    ok(!(await page.getByRole('heading', {name: 'Priya Sen', exact: true}).count()), 'checking out moves the visitor to history');
+  });
+  await step('publish a sample datesheet', async () => {
+    await openRole(page, 'exams');
+    await page.getByRole('button', {name: 'Publish Mathematics term assessment'}).click();
+    await page.getByRole('dialog').getByRole('button', {name: 'Publish to calendar', exact: true}).click();
+    await page.getByText('Exam published.', {exact: false}).waitFor();
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.getByRole('button', {name: 'Publish Mathematics term assessment'}).waitFor();
+  });
+  await step('switch students and acknowledge a notice', async () => {
+    await openRole(page,'guardian');
+    await page.getByLabel('Switch student').selectOption('s2');
+    await page.getByText('Algebra practice', {exact:true}).click();
+    await page.getByText('Solve questions 1–6', {exact:false}).waitFor();
+    await page.getByText('Winter concert arrangements', {exact:true}).click();
+    await page.getByRole('button', {name:'Acknowledge notice', exact:true}).click();
+    await page.getByText('Acknowledged', {exact:false}).first().waitFor();
+  });
+  await step('open teacher attendance without leaving the preview', async () => {
+    await openRole(page,'subject-teacher');
+    await page.getByRole('link',{name:'Attendance',exact:true}).first().click();
+    await page.waitForURL(url=>url.hash==='#sample-attendance');
+    await page.getByRole('heading',{name:'Attendance',exact:true}).waitFor();
+    await page.getByRole('link',{name:'Open register',exact:true}).first().click();
+    await page.getByRole('combobox',{name:'Attendance for Aarav Mehta'}).selectOption('Present');
+    await page.getByRole('button',{name:'Review attendance',exact:true}).click();
+    await page.getByRole('button',{name:'Finalize attendance',exact:true}).click();
+    await page.getByText('Finalized',{exact:true}).first().waitFor();
+  });
+}
+
+async function previews(kind) {
+  const {context,page} = await newPage(viewports[kind]);
+  await page.route('**/api/**', route=>{
+    const pathname=new URL(route.request().url()).pathname;
+    if (['staff','workspace','teacher','family','account','invitations'].includes(pathname.split('/')[2])) {
+      fail('preview attempted a signed-in request: '+pathname);
+      return route.abort();
+    }
+    return route.continue();
+  });
   for (const slug of slugs) {
-    current = `preview ${slug} desktop ${theme}`;
-    await step('load', async () => {
-      await open(page, '/platform/preview/' + slug);
-      await noOverflow(page, slug);
-      ok(await page.locator('.app-content table tbody tr').evaluateAll(rows => rows.every(row => {
-        const fill = getComputedStyle(row).backgroundColor;
-        const text = getComputedStyle(row.querySelector('td') || row).color;
-        return fill !== 'rgb(255, 255, 255)' || text !== 'rgb(245, 245, 247)';
-      })), 'table rows keep contrast');
-    });
-
-    await step('primary action', async () => {
-      const cta = page.locator('.app-page-actions .button.primary');
-      const label = (await cta.textContent()).trim();
-      await cta.click();
-      await expectDialog(page, `CTA "${label}" gives feedback`);
-      const form = page.locator('dialog[open] .rd-dialog form');
-      if (await form.count()) {
-        await form.locator('input').first().fill('QA follow-up ' + slug);
-        await form.getByRole('button', {name: 'Add preview draft'}).click();
-        await expectToast(page, '.rd-toast', 'draft toast');
-        ok(await page.locator('#role-attention').getByText('QA follow-up ' + slug).count() === 1, 'draft listed in attention');
-      } else await closeDialogs(page, 'escape');
-    });
-
-    await step('sidebar, bell, switcher, search', async () => {
-      await page.locator('.app-sidebar .app-sidebar-links a').nth(1).click();
-      await expectDialog(page, 'sidebar section opens a sheet');
-      await closeDialogs(page, 'backdrop');
-      await page.locator('.app-sidebar .app-sidebar-links a').first().click();
-      ok(await page.locator('.app-sidebar a[aria-current="page"]').count() === 1, 'sidebar selection');
-      await page.locator('.app-top-actions button[title="View items needing attention"]').click();
-      await page.waitForTimeout(150);
-      ok(await page.locator('#role-attention button').first().evaluate(element => element === document.activeElement), 'bell focuses attention list');
-      await page.locator('.app-avatar').click();
-      await expectDialog(page, 'switcher opens');
-      ok(await page.locator('dialog[open] .rd-dialog nav a').count() === slugs.length, 'switcher lists every role');
-      await closeDialogs(page, 'button');
-      await page.keyboard.press('Control+k');
-      await expectDialog(page, 'Ctrl+K search');
-      await page.keyboard.type('zzzz');
-      ok(await page.locator('dialog[open] .rd-empty').count() === 1, 'search empty state');
-      await page.keyboard.press('Control+a');
-      await page.keyboard.press('Backspace');
-      const result = page.locator('dialog[open] .rd-dialog > button').first();
-      if (await result.count()) { await result.click(); ok(await openDialogs(page).count() === 1, 'search result opens record'); }
-      await closeDialogs(page, 'escape');
-    });
-
-    await step('panel interactions', async () => {
-      const panel = page.locator('#dashboard-work');
-      if (await panel.locator('.rd-tools').count()) {
-        await panel.locator('.rd-tools input').fill('zzzz');
-        ok(await panel.getByText('No matching records.', {exact: false}).count() === 1, 'record search empty state');
-        await panel.locator('.rd-tools input').fill('');
-        await panel.getByRole('button', {name: /^Filters/}).click();
-        const select = panel.locator('.rd-tools select');
-        const value = await select.locator('option').nth(1).getAttribute('value') ?? await select.locator('option').nth(1).textContent();
-        await select.selectOption({index: 1});
-        ok(await panel.getByRole('button', {name: 'Filters · 1'}).count() === 1, `filter applied (${value})`);
-        await select.selectOption({index: 0});
-        const download = page.waitForEvent('download', {timeout: 5000});
-        await panel.getByRole('button', {name: 'Export'}).click();
-        ok(!!await download, 'export downloads CSV');
-        await expectToast(page, '.rd-toast', 'export toast');
-      }
-      const actionable = panel.locator('td button, .rd-ticket, .rd-schedule > button, .rd-lanes .rd-link, header .rd-link').first();
-      if (await actionable.count()) {
-        await actionable.click();
-        await expectDialog(page, 'panel record opens');
-        await closeDialogs(page, 'escape');
-      }
-      const barcode = panel.locator('.rd-barcode');
-      if (await barcode.count()) {
-        await barcode.locator('input').fill('bk-0821');
-        await barcode.getByRole('button', {name: 'Search copy'}).click();
-        await expectDialog(page, 'barcode lookup');
-        ok(await page.locator('dialog[open] h2').textContent() === 'BK-0821', 'barcode title normalised');
-        await closeDialogs(page, 'escape');
-      }
-      const related = page.locator('.rd-related .rd-link').first();
-      if (await related.count()) { await related.click(); await expectDialog(page, 'related action'); await closeDialogs(page, 'escape'); }
+    current = 'preview '+slug+' '+kind+' '+theme;
+    await step('load',()=>openRole(page,slug));
+  }
+  if(kind==='desktop') await previewActions(page);
+  if(kind==='mobile') {
+    current='preview drawer on mobile';
+    await step('navigate with the Director drawer',async ()=>{
+      await openRole(page,'director');
+      await page.getByRole('button',{name:'Open sidebar'}).click();
+      const shell=page.locator('.workspace-navigation-shell');
+      ok(await shell.getAttribute('data-sidebar-open')==='true','drawer opens');
+      await page.locator('.app-sidebar').getByRole('link',{name:'Classes today',exact:true}).click();
+      ok(await shell.getAttribute('data-sidebar-open')==='false','drawer closes after selecting a view');
+      await noOverflow(page,'after drawer navigation');
     });
   }
   await context.close();
 }
-
-async function previewsNarrow(kind) {
-  current = `previews ${kind} ${theme}`;
-  console.log(`\n${current}`);
-  const {context, page} = await newPage(viewports[kind]);
-  for (const slug of slugs) {
-    current = `preview ${slug} ${kind} ${theme}`;
-    await step('load', async () => { await open(page, '/platform/preview/' + slug); await noOverflow(page, slug); });
-  }
-  if (kind === 'mobile') {
-    current = `previews mobile drawer ${theme}`;
-    await step('drawer and sheets', async () => {
-      await open(page, '/platform/preview/director');
-      const shell = page.locator('.app-shell');
-      await page.locator('.app-nav-toggle').click();
-      ok(await shell.getAttribute('data-sidebar-open') === 'true', 'drawer opens');
-      await page.locator('.app-sidebar .app-sidebar-links a').nth(2).click();
-      await expectDialog(page, 'drawer link opens sheet');
-      ok(await shell.getAttribute('data-sidebar-open') === 'false', 'drawer closes');
-      await closeDialogs(page, 'escape');
-      await page.locator('.app-page-actions .button.primary').click();
-      await expectDialog(page, 'phone CTA');
-      await noOverflow(page, 'sheet open');
-      await closeDialogs(page, 'escape');
-    });
-  }
-  await context.close();
-}
-
 const started = Date.now();
 if (only !== 'previews') { await teacherDesktop(); await teacherNarrow('tablet'); await teacherNarrow('mobile'); }
-if (only !== 'teacher') { await previewsDesktop(); await previewsNarrow('tablet'); await previewsNarrow('mobile'); }
+if (only !== 'teacher') { await previews('desktop'); await previews('tablet'); await previews('mobile'); }
 await browser.close();
 
 console.log(`\n${checks} checks · ${failures.length} failures · ${Math.round((Date.now() - started) / 1000)}s`);

@@ -5,18 +5,21 @@ import {useSearchParams} from 'next/navigation';
 import {attendanceMarks,type AttendanceMark,type AttendanceRegister,type RegisterStatus} from '@/lib/academic-timetable';
 import {dateLabel} from '@/lib/teacher/model';
 import {Modal} from '../ui';
-import {academicRequest,useAcademicResource} from '../use-academic-resource';
+import {useAcademicRequest,useAcademicResource} from '../use-academic-resource';
 import {useTeacher} from './teacher-context';
 import {ConnectedAcademicTimetable} from './connected-academic-timetable';
 import {TeacherBadge,TeacherEmpty,TeacherPanel} from './teacher-ui';
-import Link from 'next/link';
+import {TeacherTabLink as Link} from './teacher-tab-link';
 import '../academic-loop.css';
 import {AppLoading} from '../ui/workspace-data';
 
 const endpoint = '/api/teacher/attendance';
 
 export function ConnectedAttendance({workspaceId}:{workspaceId:string}){
-  const periodId = useSearchParams().get('period');
+  return <AttendanceView workspaceId={workspaceId} periodId={useSearchParams().get('period')}/>;
+}
+
+export function AttendanceView({workspaceId,periodId}:{workspaceId:string;periodId:string|null}){
   const params = new URLSearchParams({workspaceId,periodId:periodId??''});
   const resource = useAcademicResource<AttendanceRegister>(periodId ? endpoint+'?'+params : undefined);
   if (!periodId) return <ConnectedAcademicTimetable workspaceId={workspaceId} attendance/>;
@@ -30,6 +33,7 @@ export function ConnectedAttendance({workspaceId}:{workspaceId:string}){
 }
 
 function RegisterEditor({register,workspaceId,onSaved}:{register:AttendanceRegister;workspaceId:string;onSaved:()=>void}){
+  const request=useAcademicRequest();
   const {online,notify} = useTeacher();
   const initial = new Map(register.entries.map(entry=>[entry.studentId,entry.status]));
   const [marks,setMarks] = useState<Record<string,AttendanceMark>>(()=>Object.fromEntries(
@@ -54,7 +58,7 @@ function RegisterEditor({register,workspaceId,onSaved}:{register:AttendanceRegis
     setBusy(true);
     setError('');
     try {
-      await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      await request(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         workspaceId,periodId:period.id,periodRevision:period.revision,revision:register.revision,status,
         entries:students.map(student=>({studentId:student.id,status:marks[student.id]})),
       })});

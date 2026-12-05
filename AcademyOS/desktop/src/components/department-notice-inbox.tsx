@@ -4,13 +4,14 @@ import {useState} from 'react';
 import type {DepartmentNotice,FamilyNoticeArchivePage,FamilyNoticeReceipt} from '@/lib/family-portals';
 import {NoticeItem} from './family-notice-item';
 import {NoticeArchivePagination} from './notice-archive-pagination';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {useAcademicRequest,useAcademicResource} from './use-academic-resource';
 import './family-portal.css';
 import {AppEmpty,AppError,AppLoading,AppSection} from './ui/workspace-data';
 
 const endpoint='/api/staff/department-notices';
 
 export function DepartmentNoticeInbox({workspaceId}:{workspaceId:string}) {
+  const request=useAcademicRequest();
   const [page,setPage]=useState(0);
   const [receipts,setReceipts]=useState<Record<string,FamilyNoticeReceipt>>({});
   const resource=useAcademicResource<FamilyNoticeArchivePage<DepartmentNotice>>(
@@ -27,7 +28,7 @@ export function DepartmentNoticeInbox({workspaceId}:{workspaceId:string}) {
       return <NoticeItem key={notice.id} notice={{
         ...notice,readAt:notice.readAt??receipt?.readAt??null,
         acknowledgedAt:notice.acknowledgedAt??receipt?.acknowledgedAt??null,
-      }} showYear recordReceipt={action=>academicRequest<FamilyNoticeReceipt>(endpoint,{
+      }} showYear recordReceipt={action=>request<FamilyNoticeReceipt>(endpoint,{
         method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(8000),
         body:JSON.stringify({workspaceId,id:notice.id,action}),
       })} onReceipt={value=>setReceipts(previous=>({...previous,[notice.id]:value}))}/>;

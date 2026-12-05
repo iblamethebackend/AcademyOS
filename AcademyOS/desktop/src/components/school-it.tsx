@@ -13,7 +13,7 @@ import {SportsPagination} from './sports-pe';
 import {Badge,Field,Modal} from './ui';
 import {WorkspaceHeader} from './ui/application-shell';
 import {Metrics} from './ui/workspace-data';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {useAcademicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 import './school-it.css';
 
@@ -158,6 +158,7 @@ function DeviceRow({record,campus,onEdit}:{record:ItDevice;campus?:string;onEdit
 function ItEditor({workspaceId,editor,campuses,selectedCampus,onClose,onSaved}:{
   workspaceId:string;editor:Editor;campuses:ItCampus[];selectedCampus?:string;onClose:()=>void;onSaved:(campus:ItCampus|undefined,status:FormDataEntryValue|null)=>void;
 }) {
+  const request=useAcademicRequest();
   const record=editor.record;
   const [campusId,setCampusId]=useState(record?.campusId??selectedCampus??(campuses.length===1?campuses[0].id:''));
   const [status,setStatus]=useState(record?.status??(editor.kind==='ticket'?'open':'in_service'));
@@ -172,7 +173,7 @@ function ItEditor({workspaceId,editor,campuses,selectedCampus,onClose,onSaved}:{
     const values=Object.fromEntries(new FormData(event.currentTarget));
     setBusy(true);setError('');
     try {
-      await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+      await request(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({...values,workspaceId,id:editor.id,kind:editor.kind,revision:record?.revision})});
       onSaved(campus,values.status??null);
     } catch (caught) {

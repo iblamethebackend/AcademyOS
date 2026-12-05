@@ -5,8 +5,12 @@ import {connectedTeacherPages} from '@/lib/teacher/model';
 import {useTeacher} from './teacher-context';
 
 export function TeacherTabLink(props:ComponentProps<typeof Link>){
- const {account}=useTeacher();
+ const {account,sample}=useTeacher();
  const href=props.href;
+ if(sample&&typeof href==='string'&&(href==='/teacher'||href.startsWith('/teacher/'))){
+  const target='#sample-'+(href.slice('/teacher'.length).replace(/^\//,'')||'today');
+  return <Link {...props} href={target} prefetch={false} onNavigate={event=>{event.preventDefault();window.location.hash=target}}/>;
+ }
  if(!account||typeof href!=='string'||!connectedTeacherPages.some(page=>page.path===href))return <Link {...props}/>;
  // Connected tabs are views of the account already loaded by the teacher layout.
  return <Link {...props} prefetch={false} onNavigate={event=>{

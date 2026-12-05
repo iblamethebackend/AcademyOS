@@ -6,7 +6,7 @@ import {dateLabel} from '@/lib/teacher/model';
 import type {Student} from '@/lib/model';
 import {RazorpayTestButton} from './razorpay-test-button';
 import {Field,Modal} from './ui';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {academicRequest,useAcademicResource,useSampleAcademicData} from './use-academic-resource';
 import './fee-ledger.css';
 import {AppEmpty,AppLoading,AppError,AppSection,AppToast,SummaryStrip} from './ui/workspace-data';
 
@@ -32,10 +32,11 @@ export function DirectorFeeOverview({workspaceId}:{workspaceId:string}) {
 }
 
 export function FinanceLedger({workspaceId}:{workspaceId:string}) {
+  const sample=useSampleAcademicData();
   const [student,setStudent] = useState('');
   const roster = useAcademicResource<{today:string;students:Student[]}>(endpoint+'?'+new URLSearchParams({workspaceId}));
   return <AppSection id="staff-fees" className="fee-panel" title="Fee ledger"
-    description="Open a student's statement to issue charges, record payments and reverse receipts.">
+    description={sample?"Open a student's sample statement to review charges and receipts.":"Open a student's statement to issue charges, record payments and reverse receipts."}>
     {roster.loading && <AppLoading label="Loading student records…"/>}
     {roster.error && <AppError message={roster.error} onRetry={roster.reload}/>}
     {roster.data && (roster.data.students.length ? <div className="app-toolbar fee-toolbar"><Field label="Student">
@@ -47,7 +48,7 @@ export function FinanceLedger({workspaceId}:{workspaceId:string}) {
     </Field></div> : <AppEmpty compact title="No students yet">Add students to the school roster before issuing charges.</AppEmpty>)}
     {!student && !!roster.data?.students.length && <AppEmpty compact title="No statement open">Choose a student to see their charges, receipts and balance.</AppEmpty>}
     {student && roster.data && <StudentStatement key={student} url={endpoint+'?'+new URLSearchParams({workspaceId,studentId:student})}
-      finance={{workspaceId,student,today:roster.data.today}}/>}
+      finance={sample?undefined:{workspaceId,student,today:roster.data.today}}/>}
   </AppSection>;
 }
 

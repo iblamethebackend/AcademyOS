@@ -7,7 +7,7 @@ import {
 } from '@/lib/student-leave';
 import { dateLabel } from '@/lib/teacher/model';
 import { Badge, Field, Modal } from './ui';
-import { academicRequest, useAcademicResource } from './use-academic-resource';
+import { useAcademicRequest, useAcademicResource } from './use-academic-resource';
 import './student-leave-requests.css';
 
 type Viewer = { link: string; child: string; workspaceId?: never; classId?: never } |
@@ -119,6 +119,7 @@ function LeaveForm({ endpoint, identity, child, review, returnFocus, onClose, on
   const [endsOn, setEndsOn] = useState('');
   const [detail, setDetail] = useState('');
   const [error, setError] = useState('');
+  const request=useAcademicRequest();
   const [busy, setBusy] = useState(false);
   const submission = useRef<{ key: string; id: string }>(null);
 
@@ -139,7 +140,7 @@ function LeaveForm({ endpoint, identity, child, review, returnFocus, onClose, on
     setError('');
     setBusy(true);
     try {
-      await academicRequest(endpoint, {
+      await request(endpoint, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...identity, id: submission.current?.id, ...payload }),
       });

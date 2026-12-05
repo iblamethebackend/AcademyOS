@@ -8,7 +8,7 @@ import {validTaskDate} from '@/lib/staff-tasks';
 import {DashIcon as Icon} from './dashboard-icons';
 import {useSetup} from './setup-context';
 import {Empty,Field,Modal} from './ui';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {useAcademicRequest,useAcademicResource,useSampleAcademicData} from './use-academic-resource';
 import './academic-loop.css';
 import {AppLoading} from './ui/workspace-data';
 
@@ -16,6 +16,8 @@ const endpoint = '/api/workspace/timetable';
 const emptyPeriod = (date:string):PeriodDetails=>({date,classId:'',teacherId:'',subject:'',startsAt:'',endsAt:'',room:''});
 
 export function WorkspaceTimetable(){
+  const request=useAcademicRequest();
+  const sample=useSampleAcademicData();
   const {workspaceId,cloud,state,saving,storageError,notify} = useSetup();
   const [date,setDate] = useState('');
   const [editor,setEditor] = useState<{period?:TimetablePeriod;date:string}>();
@@ -40,7 +42,7 @@ export function WorkspaceTimetable(){
     setRemoving(true);
     setRemoveError('');
     try {
-      await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+      await request(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({workspaceId,periodId:remove.id,revision:remove.revision,operation:'delete'})});
       saved('Period removed.');
     } catch (error) {
@@ -49,7 +51,7 @@ export function WorkspaceTimetable(){
       setRemoving(false);
     }
   }
-  if (!cloud) return <Empty title="Connect a school workspace" body="A connected school can schedule periods for its classes and teachers."/>;
+  if (!cloud&&!sample) return <Empty title="Connect a school workspace" body="A connected school can schedule periods for its classes and teachers."/>;
   return <section className="ws-panel academic-loop-panel" aria-label="School timetable">
     <div className="academic-loop-toolbar">
       <label><span>Timetable date</span><input type="date" value={selectedDate} onChange={event=>{
@@ -89,6 +91,7 @@ export function WorkspaceTimetable(){
 function PeriodEditor({state,workspaceId,period,date,onClose,onSaved}:{
   state:State;workspaceId:string;period?:TimetablePeriod;date:string;onClose:()=>void;onSaved:(date:string)=>void;
 }){
+  const request=useAcademicRequest();
   const [draft,setDraft] = useState<PeriodDetails>(period ?? emptyPeriod(date));
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
@@ -109,7 +112,7 @@ function PeriodEditor({state,workspaceId,period,date,onClose,onSaved}:{
     setBusy(true);
     setError('');
     try{
-      await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      await request(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         workspaceId,periodId:period?.id??null,revision:period?.revision??0,operation:'save',details,
       })});
       onSaved(details.date);

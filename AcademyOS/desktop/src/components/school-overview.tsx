@@ -43,10 +43,10 @@ const quickActions = [
   { href: '/register-school', label: 'Register a school', icon: 'plus' },
 ];
 
-export function SchoolOverviewTabs({ current }: { current: 0 | 1 | 2 }) {
+export function SchoolOverviewTabs({ current, hrefFor }: { current: 0 | 1 | 2; hrefFor?: (href:string)=>string }) {
   const { cloud } = useSetup();
-  const available = cloud ? tabs.slice(0, 2) : tabs;
-  return <WorkspaceTabs label={cloud ? 'School setup views' : 'School overview views'} panelId={overviewPanel} items={available.map((tab, index) => ({ ...tab, current: index === current }))}/>;
+  const available = cloud || hrefFor ? tabs.slice(0, 2) : tabs;
+  return <WorkspaceTabs label={cloud || hrefFor ? 'School setup views' : 'School overview views'} panelId={overviewPanel} items={available.map((tab, index) => ({ ...tab, href:hrefFor?.(tab.href)??tab.href, current: index === current }))}/>;
 }
 
 export function SchoolOverviewPanel({ current, className, children }: { current: 0 | 1 | 2; className?: string; children: ReactNode }) {
@@ -54,18 +54,21 @@ export function SchoolOverviewPanel({ current, className, children }: { current:
 }
 
 
-export function SchoolOverview({ administration = false }: { administration?: boolean }) {
-  const { state, cloud } = useSetup();
+export function SchoolOverview({ administration = false, hrefFor }: { administration?: boolean; hrefFor?: (href:string)=>string }) {
+  const { state, cloud: connected } = useSetup();
+  const preview = Boolean(hrefFor);
+  const cloud = connected || preview;
+  const to = (href:string) => hrefFor?.(href) ?? href;
   const metricsTitle = useId();
   const emailConfirmed = useContext(OwnerEmailStatus);
   const [campusId, setCampusId] = useState('');
   const [firstSummary] = useState(() =>
-    !administration && (typeof document === 'undefined' || document.documentElement.dataset.workspaceSummaryEntered !== 'true')
+    !preview && !administration && (typeof document === 'undefined' || document.documentElement.dataset.workspaceSummaryEntered !== 'true')
   );
   const reduced = useReducedMotion();
   useEffect(() => {
-    if (!administration) document.documentElement.dataset.workspaceSummaryEntered = 'true';
-  }, [administration]);
+    if (!administration&&!preview) document.documentElement.dataset.workspaceSummaryEntered = 'true';
+  }, [administration,preview]);
   const campus = state.campuses.find(item => item.id === campusId);
   const students = campus ? state.students.filter(student => campus.studentIds?.includes(student.id)) : state.students;
   const active = state.members.filter(member => member.status === 'Active' && (!campus || campus.staffIds?.includes(member.id)));
@@ -104,7 +107,7 @@ export function SchoolOverview({ administration = false }: { administration?: bo
             { label: 'Pending invitations', value: number.format(state.members.filter(member => member.status === 'Invited').length), icon: 'mail' },
           ]}/>
           <DataPanel title="School configuration"><div className="app-activity-feed">
-            {setupSteps.map(step => <Link key={step.id} href={workspaceHref(step.id)}><Icon name={step.icon} size={16}/><strong>{step.label}</strong><span>{state.completed.includes(step.id) ? 'Complete' : 'To review'}</span><Icon name="chevron" size={15}/></Link>)}
+            {setupSteps.map(step => <Link key={step.id} href={to(workspaceHref(step.id))}><Icon name={step.icon} size={16}/><strong>{step.label}</strong><span>{state.completed.includes(step.id) ? 'Complete' : 'To review'}</span><Icon name="chevron" size={15}/></Link>)}
           </div></DataPanel>
         </> : <>
           <AnimatedGroup className="summary-first-sections" initial={firstSummary} variants={{
@@ -117,16 +120,16 @@ export function SchoolOverview({ administration = false }: { administration?: bo
               <option value="">All campuses</option>{state.campuses.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select></div>}
             <SummaryStrip entries={[
-              { label: 'Students', value: <AnimatedCount value={students.length} fromZero={firstSummary}/>, note: grades.length ? `Across ${grades.length} ${grades.length === 1 ? 'grade' : 'grades'}` : 'No enrollment yet', href: '/workspace/people?view=students' },
-              { label: 'Active staff', value: <AnimatedCount value={active.length} fromZero={firstSummary}/>, note: `${number.format(invited)} ${invited === 1 ? 'invitation' : 'invitations'} pending`, href: '/workspace/people' },
-              { label: 'Classes', value: <AnimatedCount value={(state.classes || []).filter(group => !campus || group.campusId === campus.id).length} fromZero={firstSummary}/>, note: campus ? campus.name : 'All campuses', href: '/workspace/people#school-classes' },
+              { label: 'Students', value: <AnimatedCount value={students.length} fromZero={firstSummary}/>, note: grades.length ? `Across ${grades.length} ${grades.length === 1 ? 'grade' : 'grades'}` : 'No enrollment yet', href: to('/workspace/people?view=students') },
+              { label: 'Active staff', value: <AnimatedCount value={active.length} fromZero={firstSummary}/>, note: `${number.format(invited)} ${invited === 1 ? 'invitation' : 'invitations'} pending`, href: to('/workspace/people') },
+              { label: 'Classes', value: <AnimatedCount value={(state.classes || []).filter(group => !campus || group.campusId === campus.id).length} fromZero={firstSummary}/>, note: campus ? campus.name : 'All campuses', href: to('/workspace/people#school-classes') },
             ]}/>
           </section>
           {cloud ? <AppSection variant="plain" title="Needs attention" description={openGaps ? 'Assignments still incomplete across the school.' : 'Every teacher and class is assigned.'}
-            actions={<Link className="summary-ghost-link" href="/workspace/people#school-classes">Review assignments <Icon name="arrow" size={14}/></Link>}>
-            <InsetList label="Assignment gaps">{gaps.map(gap => <InsetRow key={gap.label} title={gap.label} href="/workspace/people#school-classes"
+            actions={<Link className="summary-ghost-link" href={to('/workspace/people#school-classes')}>Review assignments <Icon name="arrow" size={14}/></Link>}>
+            <InsetList label="Assignment gaps">{gaps.map(gap => <InsetRow key={gap.label} title={gap.label} href={to('/workspace/people#school-classes')}
               value={<span className="summary-gap-value" data-open={gap.value > 0 || undefined}>{number.format(gap.value)}</span>}/>)}</InsetList>
-          </AppSection> : <AppSection variant="plain" title="Staff workload" actions={<Link className="summary-ghost-link" href="/workspace/staff-activity">View tasks <Icon name="arrow" size={14}/></Link>}>
+          </AppSection> : <AppSection variant="plain" title="Staff workload" actions={<Link className="summary-ghost-link" href={to('/workspace/staff-activity')}>View tasks <Icon name="arrow" size={14}/></Link>}>
             <div className="summary-workload">
               <dl className="app-workload">{status.map(item => <div key={item.id}><dt><i data-state={item.id}/>{item.label}</dt><dd><AnimatedCount value={item.value} fromZero={firstSummary}/></dd></div>)}</dl>
               <div className="summary-workload-track" data-enter={firstSummary} aria-hidden="true">
@@ -139,9 +142,9 @@ export function SchoolOverview({ administration = false }: { administration?: bo
           <div className="summary-pair">
             <AppSection variant="plain" title="Enrollment by grade" description={grades.length ? `${number.format(students.length)} students${campus ? ' at ' + campus.name : ''}` : undefined}>
               {grades.length ? <ul className="app-bar-chart" aria-label="Students by grade">{grades.map(([grade, count]) => <li key={grade}><span>{grade}</span><span className="app-bar-track" aria-hidden="true"><i style={{ width: (count / maxGroup * 100) + '%' }}/></span><strong>{number.format(count)}</strong></li>)}</ul>
-                : <AppEmpty icon={GraduationCap} title={campus ? 'No enrollment at this campus yet' : 'No enrollment yet'} action={<Link className="button" href="/workspace/people?view=students">Add students</Link>}>Students you add appear here, grouped by grade.</AppEmpty>}
+                : <AppEmpty icon={GraduationCap} title={campus ? 'No enrollment at this campus yet' : 'No enrollment yet'} action={<Link className="button" href={to('/workspace/people?view=students')}>Add students</Link>}>Students you add appear here, grouped by grade.</AppEmpty>}
             </AppSection>
-            {cloud ? <AppSection variant="plain" title="Staff invitations" actions={<Link className="summary-ghost-link" href="/workspace/people">Manage <Icon name="arrow" size={14}/></Link>}>
+            {cloud ? <AppSection variant="plain" title="Staff invitations" actions={<Link className="summary-ghost-link" href={to('/workspace/people')}>Manage <Icon name="arrow" size={14}/></Link>}>
               <InsetList label="Invitation status">
                 <InsetRow title="Invited" detail="Waiting to accept" value={number.format(invited)}/>
                 <InsetRow title="Revoked" detail="Access withdrawn" value={number.format(state.members.filter(member => member.status === 'Revoked').length)}/>
@@ -150,7 +153,7 @@ export function SchoolOverview({ administration = false }: { administration?: bo
               {tasks.length ? <div className="app-donut-layout">
                 <div className="app-donut" aria-hidden="true" style={{ '--closed': closedShare + 'turn', '--submitted': closedShare + submittedShare + 'turn' } as CSSProperties}><strong>{number.format(tasks.length)}</strong><small>Total tasks</small></div>
                 <dl className="app-chart-legend">{status.map(item => <div key={item.id}><dt><i data-state={item.id}/>{item.label}</dt><dd>{number.format(item.value)}</dd></div>)}</dl>
-              </div> : <AppEmpty icon={ListChecks} title="No tasks yet" action={<Link className="button" href="/workspace/staff-activity">Assign work</Link>}>Work you assign to staff is tracked here.</AppEmpty>}
+              </div> : <AppEmpty icon={ListChecks} title="No tasks yet" action={<Link className="button" href={to('/workspace/staff-activity')}>Assign work</Link>}>Work you assign to staff is tracked here.</AppEmpty>}
             </AppSection>}
           </div>
           </InView>
@@ -183,15 +186,15 @@ export function SchoolOverview({ administration = false }: { administration?: bo
             <div><dt>Owner email</dt><dd>{ownerEmail}</dd></div>
           </dl>
           <div className="app-context-links">
-            {next && <Link href={workspaceHref(next.id)}>Continue school setup</Link>}
-            {quickActions.map(action => <Link href={action.href} key={action.href}>{action.label}</Link>)}
+            {next && <Link href={to(workspaceHref(next.id))}>Continue school setup</Link>}
+            {quickActions.map(action => <Link href={to(action.href)} key={action.href}>{action.label}</Link>)}
           </div>
         </ContextPanel> : <>
         {(next || cloud) && <section className="summary-setup" aria-label="School setup">
           <strong>{next ? 'School setup' : 'School setup complete'}</strong>
           <small>{setupProgress} of {setupSteps.length} steps complete</small>
           <progress value={setupProgress} max={setupSteps.length} aria-label="School setup progress"/>
-          {next && <Link className="button primary" href={workspaceHref(next.id)}>Continue school setup</Link>}
+          {next && <Link className="button primary" href={to(workspaceHref(next.id))}>Continue school setup</Link>}
         </section>}
         <AppSection variant="plain" title={campus ? campus.name : 'School details'}>
           <dl className="summary-facts">
@@ -202,7 +205,7 @@ export function SchoolOverview({ administration = false }: { administration?: bo
           </dl>
         </AppSection>
         <AppSection variant="plain" title="Quick actions">
-          <InsetList label="Quick actions">{quickActions.map(action => <InsetRow key={action.href} href={action.href} icon={<Icon name={action.icon} size={17}/>} title={action.label}/>)}</InsetList>
+          <InsetList label="Quick actions">{quickActions.map(action => <InsetRow key={action.href} href={to(action.href)} icon={<Icon name={action.icon} size={17}/>} title={action.label}/>)}</InsetList>
         </AppSection>
         </>}
         </InView>

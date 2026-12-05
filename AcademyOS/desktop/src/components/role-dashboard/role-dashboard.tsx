@@ -1,136 +1,138 @@
 'use client';
 
-import {GooeySearch,SearchTrigger} from '../ui/gooey-search';
+import {useState,type ComponentType,type ReactNode} from 'react';
 import Link from 'next/link';
-import {useEffect,useRef,useState} from 'react';
-import {Modal} from '../ui';
-import {DashIcon as Icon} from '../dashboard-icons';
-import {ApplicationShell,ContextPanel,WorkspaceHeader,type NavigationSection} from '../ui/application-shell';
-import {Metrics} from '../ui/workspace-data';
-import {dashboardScreens, previewHref, type DashboardScreen} from './model';
-import {DashboardWorkPanel} from './work-panel';
+import dynamic from 'next/dynamic';
+import {ApprovalsInbox} from '../approvals-inbox';
+import {CounsellingDashboard} from '../counselling-dashboard';
+import {CounsellingLeadershipTrends} from '../counselling-leadership-trends';
+import {DepartmentNoticeInbox} from '../department-notice-inbox';
+import {ExamDatesheets} from '../exam-datesheets';
+import {FinanceLedger} from '../fee-ledger';
+import {ProductPreview} from '../landing/product-preview';
+import {LibraryCirculation} from '../library-circulation';
+import {OfficeVisitorLog} from '../office-visitor-log';
+import {PerformingArtsRehearsals} from '../performing-arts-rehearsals';
+import {SchoolCalendar} from '../school-calendar';
+import {SchoolIt} from '../school-it';
+import {ScienceLabs} from '../science-labs';
+import {SportsBoard} from '../sports-pe';
+import {StaffWorkspaceFrame} from '../staff-workspace-frame';
+import {TransportRegister} from '../transport-register';
+import {WorkspaceTimetable} from '../workspace-timetable';
+import {SampleAcademicContext} from '../use-academic-resource';
+import {AppSection,InsetList,InsetRow} from '../ui/workspace-data';
+import {type DashboardScreen,previewHref} from './model';
+import {PreviewRolePicker} from './preview-navigation';
+import {createSampleAcademicSource} from './sample-registers';
+import {sampleCampuses,sampleSchool,sampleWorkspace} from './sample-school';
+import {AccessPreview,FamilyPreview,SampleSetupProvider,SchoolAdminPreview,TeacherPreview} from './special-previews';
+import {WorkspaceSummary} from './workspace-summary';
 import './role-dashboard.css';
 
-const icons = ['grid','people','book','calendar','file','chart','lock','help'];
+const AdmissionsBoard=dynamic(()=>import('../admissions-board').then(module=>module.AdmissionsBoard));
+const AdmissionsOverview=dynamic(()=>import('../admissions-board').then(module=>module.AdmissionsOverview));
+const DirectorFacilities=dynamic(()=>import('../facilities').then(module=>module.DirectorFacilities));
+const FacilitiesOrders=dynamic(()=>import('../facilities').then(module=>module.FacilitiesOrders));
+const MedicalRoom=dynamic(()=>import('../medical-room').then(module=>module.MedicalRoom));
+const MedicalRoomSummary=dynamic(()=>import('../medical-room').then(module=>module.MedicalRoomSummary));
+const HrRegister=dynamic(()=>import('../staff-hr').then(module=>module.HrRegister));
+const StaffLeave=dynamic(()=>import('../staff-hr').then(module=>module.StaffLeave));
 
-function CollectionChart({chart}: {chart: NonNullable<DashboardScreen['chart']>}) {
-  return <section className="rd-collections"><div><h2>{chart.title}</h2><p>{chart.subtitle}</p>
-    <div className="rd-bars" aria-hidden="true">{chart.values.map((height,i)=><i key={i} style={{height}}/>)}</div>
-    <div className="rd-axis">{chart.ticks.map(tick=><small key={tick}>{tick}</small>)}</div></div>
-    <div><h3>{chart.agingTitle}</h3>{chart.aging.map(([label,val])=><p key={label}>{label} <strong>{val}</strong></p>)}</div></section>;
+type Register = {id:string;label:string;icon:string;Panel:ComponentType<{workspaceId:string}>};
+type StaffPreview = {role:string;title?:string;description:string;registers:Register[];overviewInRegister?:boolean;leadership?:boolean};
+
+const register = (id:string,label:string,icon:string,Panel:Register['Panel']):Register => ({id,label,icon,Panel});
+const workspaceTimetable=register('staff-timetable','School timetable','calendar',()=> <div id="staff-timetable">
+  <AppSection title="School timetable" variant="plain"><SampleSetupProvider><WorkspaceTimetable/></SampleSetupProvider></AppSection>
+</div>);
+const approvals=register('approvals-inbox','Approvals inbox','check',({workspaceId})=><ApprovalsInbox workspaceId={workspaceId} view="principal"/>);
+const admissions=register('staff-admissions','Admissions','addperson',AdmissionsBoard);
+const visits=register('medical-room-summary','Medical Room activity','shield',({workspaceId})=><MedicalRoomSummary workspaceId={workspaceId} audience="principal"/>);
+const counselling=register('counselling-leadership-trends','Counselling trends','chat',({workspaceId})=><CounsellingLeadershipTrends workspaceId={workspaceId} audience="principal"/>);
+const exams=register('exam-datesheets','Exam datesheets','calendar',ExamDatesheets);
+const calendar=register('school-calendar','School calendar','calendar',SchoolCalendar);
+const facilities=register('facilities-orders','Maintenance work orders','building',({workspaceId})=><FacilitiesOrders workspaceId={workspaceId} view="facilities"/>);
+const departmentNotices=register('department-notices','Department notices','file',DepartmentNoticeInbox);
+
+const staffPreviews: Record<string,StaffPreview> = {
+  principal:{role:'Principal',title:'Principal workspace',description:'Review campus approvals, activity and student support.',registers:[approvals,visits,counselling,calendar]},
+  'school-office':{role:'Front office',title:'Front Office workspace',description:'Manage visitors and campus services.',registers:[
+    register('staff-visitors','Visitor log','people',OfficeVisitorLog),departmentNotices,calendar]},
+  'academic-head':{role:'Academics',title:'Academic overview',description:'Review the timetable, datesheets and academic calendar.',registers:[workspaceTimetable,exams,calendar]},
+  'operations-head':{role:'Operations',title:'Campus operations',description:'Review maintenance across campuses and follow up on assigned work.',registers:[
+    register('sample-facilities-summary','Facilities activity','building',({workspaceId})=><div id="sample-facilities-summary"><DirectorFacilities workspaceId={workspaceId}/></div>),facilities,calendar]},
+  admissions:{role:'Admissions',description:'Follow new enquiries and applications through enrolment.',registers:[admissions,departmentNotices]},
+  timetable:{role:'Academics',title:'School timetable',description:'Schedule periods for classes and their assigned teachers.',registers:[workspaceTimetable,calendar]},
+  exams:{role:'Examinations',description:'Schedule and publish exam datesheets for assigned campuses.',registers:[exams,calendar]},
+  finance:{role:'Finance',description:'Review student fee statements, receipts and balances.',registers:[register('staff-fees','Fee ledger','coins',FinanceLedger),departmentNotices]},
+  hr:{role:'HR',title:'HR workspace',description:'Maintain staff records and track leave requests.',registers:[
+    register('hr-register','Staff register','people',HrRegister),
+    register('hr-leave','Staff leave','calendar',({workspaceId})=><StaffLeave workspaceId={workspaceId} view="hr_history"/>)]},
+  library:{role:'Library',description:'Find titles, track loans and manage copies.',registers:[register('library-circulation','Library circulation','book',LibraryCirculation),departmentNotices]},
+  transport:{role:'Transport',description:'Manage the vehicle, driver and route registers at assigned campuses.',registers:[
+    register('transport-register','Transport registers','building',TransportRegister),departmentNotices]},
+  facilities:{role:'Facilities & Stores',description:'Track and assign maintenance work at your campuses.',registers:[facilities,departmentNotices]},
+  communications:{role:'Communications',description:'Read and acknowledge assigned notices and review the school calendar.',registers:[departmentNotices,calendar]},
+  laboratories:{role:'Science Labs',description:'Review practical bookings and equipment at assigned campuses.',registers:[register('science-labs','Science labs','flask',ScienceLabs),calendar]},
+  arts:{role:'Performing Arts',description:'Manage rehearsal rooms and book time for student groups.',registers:[
+    register('performing-arts-rehearsals','Rehearsal schedule','calendar',PerformingArtsRehearsals),calendar]},
+  sports:{role:'Sports & Physical Education',description:'Organise campus teams, fixtures and results.',registers:[register('sports-pe','Teams & fixtures','cap',SportsBoard),calendar]},
+  counseling:{role:'Counselling',description:'Review today’s sessions and follow-ups for the sample caseload.',overviewInRegister:true,registers:[register('counselling','Counselling','chat',CounsellingDashboard)]},
+  medical:{role:'Medical Room',description:'Review infirmary visits and pending parent callbacks.',overviewInRegister:true,registers:[
+    register('medical-room','Medical Room','shield',MedicalRoom),
+    register('medical-camps','Vaccination & health camps','calendar',()=>null),
+    register('medical-medicine-stock','Medicine stock','grid',()=>null)]},
+  it:{role:'IT and Systems',description:'Review helpdesk tickets and device status at assigned campuses.',overviewInRegister:true,registers:[
+    register('it-register','Helpdesk, devices & licences','settings',SchoolIt),
+    register('it-network-backups','Network and backups','shield',()=>null),
+    register('it-computer-labs','Computer-lab bookings','calendar',()=>null),
+    register('it-password-reset-requests','Password reset requests','shield',()=>null)]},
+  board:{role:'Board',title:'Institutional overview',description:'Explore the aggregate school reports available in leadership workspaces.',leadership:true,registers:[
+    register('sample-admissions-overview','Admissions pipeline','chart',({workspaceId})=><div id="sample-admissions-overview"><AdmissionsOverview workspaceId={workspaceId}/></div>),visits,counselling]},
+};
+
+function StaffRolePreview({screen,config,actions}:{screen:DashboardScreen;config:StaffPreview;actions:ReactNode}) {
+  const anchors=config.registers.map(({id,label,icon})=>({id,label,icon,href:'#'+id}));
+  const assignedWork=!config.leadership&&!config.overviewInRegister&&screen.attention.items.length>0;
+  if(assignedWork) anchors.push({id:'sample-assigned-work',label:'Assigned work',icon:'file',href:'#sample-assigned-work'});
+  return <StaffWorkspaceFrame workspaceId={sampleWorkspace} school={sampleSchool} session="2026–27" name={screen.account} role={config.role}
+    previewActions={actions} anchors={anchors}>
+    {!config.overviewInRegister&&<WorkspaceSummary context={sampleSchool} title={config.title??config.role+' workspace'} description={config.description}
+      action={<a className="button" href={anchors[0].href}>{anchors[0].label}</a>} stats={config.leadership?
+        [{label:'Campuses',value:2,note:'School-wide reporting'},{label:'Academic year',value:'2026–27',note:'Term 2'}]:
+        [{label:'Assigned campuses',value:sampleCampuses.length,note:sampleCampuses.map(campus=>campus.name).join(', ')},
+          {label:'Assigned classes',value:0,note:config.role},{label:'Open tasks',value:screen.attention.items.length,note:'Work awaiting completion',href:assignedWork?'#sample-assigned-work':undefined}]}/>}
+    {config.registers.map(({id,Panel})=><Panel key={id} workspaceId={sampleWorkspace}/>)}
+    {assignedWork&&<AssignedWork items={screen.attention.items}/>}
+    {config.leadership&&<AppSection title="Explore the leadership workspace">
+      <Link className="button" href={previewHref('director')}>Open the Director dashboard preview</Link>
+    </AppSection>}
+  </StaffWorkspaceFrame>;
 }
 
-const accessLinks: Record<string,string> = {
-  'Register school':'/register-school', 'Start school registration':'/register-school',
-  'Enter invitation details':'/signup/join', 'Join a school':'/signup/join', 'Accept invitation':'/signup/join',
-  'Recovery options':'/reset-password', 'Account recovery':'/reset-password', 'Continue setup':'/register-school',
-};
-export function RoleDashboard({screen}: {screen: DashboardScreen}) {
-  const [dialog,setDialog] = useState<'roles'|'search'|'record'|'draft'|null>(null);
-  const [detail,setDetail] = useState({title:'',lines:[] as string[]});
-  const [query,setQuery] = useState('');
-  const [active,setActive] = useState('0');
-  const [draftTitle,setDraftTitle] = useState('');
-  const [draftNote,setDraftNote] = useState('');
-  const [drafts,setDrafts] = useState<string[][]>([]);
-  const [toast,setToast] = useState('');
-  const toastRef = useRef<HTMLDivElement>(null);
-  const notify = (message: string) => setToast(message);
-  useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(''), 3800);
-    return () => clearTimeout(timer);
-  }, [toast]);
-  // Keep the toast in the top layer so it also shows above an open sheet.
-  useEffect(() => {
-    const element = toastRef.current;
-    if (!element?.showPopover) return;
-    try { if (element.matches(':popover-open')) element.hidePopover(); if (toast) element.showPopover(); } catch { /* Fixed toast fallback. */ }
-  }, [toast]);
-  function showAttention() {
-    const target = document.getElementById('role-attention');
-    const panel = target?.closest('details');
-    if (panel) panel.open = true;
-    target?.scrollIntoView({block:'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
-    panel?.classList.remove('rd-flash');
-    requestAnimationFrame(() => panel?.classList.add('rd-flash'));
-    target?.querySelector<HTMLElement>('button, a')?.focus({preventScroll: true});
-  }
-  const {panel,attention,related} = screen;
-  const entries = [...drafts,...panel.rows,...attention.items,...(related?.items || [])];
-  const matches = entries.filter(row => row.join(' ').toLowerCase().includes(query.trim().toLowerCase()));
-  const inspect = (title: string,lines: string[]) => {
-    setDetail({title:title.replace(/\s*[↗→]\s*$/,''), lines}); setDialog('record');
-  };
-  function showSection(label: string) {
-    const words = label.toLowerCase().split(/\W+/).filter(w=>w.length>3);
-    const rows = entries.filter(row=>words.some(word=>row.join(' ').toLowerCase().includes(word.replace(/s$/,''))));
-    inspect(label,rows.length ? rows.map(row=>row.join(' · ')) : [screen.role + ' · Illustrative workspace', 'No additional sample records for this view.']);
-  }
-  function showSearch() {setQuery('');setDialog('search');}
-  function primaryAction() {
-    if (/^(create|draft|book|schedule|log|record|invite|add|assign|issue)\b/i.test(screen.cta)) {
-      setDraftTitle(''); setDraftNote(''); setDialog('draft');
-    } else if (screen.slug === 'access') {
-      inspect(screen.cta, [panel.title, panel.note]);
-    } else {
-      inspect(screen.cta, [panel.title, ...panel.rows.map(row=>row.join(' · '))]);
-    }
-  }
-  const accessHref = screen.slug === 'access' ? accessLinks[detail.title] : undefined;
-  const links = screen.nav.map((label,index)=>({
-    id:String(index),label,icon:icons[index]||'file',href:index===0?'#role-overview':'#dashboard-work',
-    onSelect:()=>{setActive(String(index));if(index===0)document.getElementById('role-overview')?.scrollIntoView();else showSection(label);},
-  }));
-  const split=Math.max(2,links.length-2);
-  const navigation:NavigationSection[]=[
-    {id:'overview',label:'Overview',icon:'grid',links:links.slice(0,split)},
-    {id:'resources',label:'Workspace resources',icon:'file',links:links.slice(split)},
-  ].filter(group=>group.links.length);
-  return <ApplicationShell
-    className="role-preview-workspace"
-    label="Illustrative data"
-    institution="Greenfield School"
-    session="2026–27 · Term 2"
-    activeId={active}
-    sections={navigation}
-    contentId="role-overview"
-    status="Illustrative workspace"
-    switcher={()=>setDialog('roles')}
-    search={<SearchTrigger commandKey onClick={showSearch} aria-label="Search your workspace" aria-haspopup="dialog">Search preview</SearchTrigger>}
-    actions={<>
-      <button className="app-icon-button" type="button" title="View items needing attention" aria-label={'View items needing attention, '+(attention.items.length+drafts.length)+' items'} onClick={showAttention}><Icon name="bell" size={18}/><i/></button>
-      <button className="app-icon-button app-avatar" type="button" aria-label="Switch dashboard preview" title="Switch dashboard preview" aria-haspopup="dialog" onClick={()=>setDialog('roles')}>{screen.account.split(/\s+/).slice(0,2).map(word=>word[0]).join('')}</button>
-    </>}
-    overlays={<>
-    {dialog && <Modal title={dialog==='roles'?'Switch workspace':dialog==='search'?'Search your workspace':dialog==='draft'?screen.cta:detail.title} eyebrow="ACADEMYOS · ILLUSTRATIVE DATA" onClose={()=>setDialog(null)}>
-      <div className="rd-dialog">{dialog==='roles' ? <nav aria-label="Dashboard previews">{dashboardScreens.map(s=><Link key={s.slug} href={previewHref(s.slug)} aria-current={screen.slug===s.slug?'page':undefined} onClick={()=>setDialog(null)}>{s.role}</Link>)}</nav> :
-        dialog==='search' ? <><GooeySearch aria-label="Search sample records" placeholder="Find records or actions…" value={query} onChange={e=>setQuery(e.target.value)}/>{matches.map((row,i)=><button type="button" key={i} onClick={()=>inspect(row[0],row.slice(1))}>{row[0]}</button>)}{!matches.length && <p className="rd-empty" role="status">No matching records.</p>}</> :
-        dialog==='draft' ? <form onSubmit={event=>{
-          event.preventDefault();
-          if(!draftTitle.trim())return;
-          setDrafts([[draftTitle.trim(),'Preview draft · '+(draftNote.trim() || screen.role)],...drafts]);setDialog(null);
-          notify('“'+draftTitle.trim()+'” added to '+attention.title.toLowerCase()+'. Nothing was sent.');
-        }}><p>This sample draft stays in the current preview. Nothing is saved or sent.</p><label>Title<input required maxLength={100} value={draftTitle} onChange={e=>setDraftTitle(e.target.value)}/></label>
-        <label>Notes<input maxLength={300} value={draftNote} onChange={e=>setDraftNote(e.target.value)}/></label>
-        <div className="rd-form-actions"><button className="button" type="button" onClick={()=>setDialog(null)}>Cancel</button><button className="button primary" type="submit">Add preview draft</button></div></form> :
-        <>{detail.lines.map((line,i)=><p key={i}>{line}</p>)}{accessHref && <Link className="rd-primary" href={accessHref}>{detail.title}</Link>}</>}</div>
-    </Modal>}
-    <div ref={toastRef} popover="manual" className={'rd-toast'+(toast?' is-visible':'')} role="status" aria-live="polite">{toast&&<><Icon name="check" size={17}/>{toast}</>}</div>
-    </>}>
-    <WorkspaceHeader title={screen.title} description={screen.intro}
-      actions={<button type="button" className="button primary" onClick={primaryAction}>{screen.cta}</button>}/>
-    <p className="app-preview-label">{screen.role} · Illustrative data</p>
-    <Metrics entries={screen.stats.map(([label,value,note],index)=>({label,value,note,icon:icons[index]}))}/>
-    <div className="app-page-columns app-preview-columns">
-      <div className="app-data-stack"><DashboardWorkPanel panel={panel} inspect={inspect} notify={notify}/>
-        {screen.chart && <CollectionChart chart={screen.chart}/>}
-        {related && <section className="rd-related"><h2>{related.title}</h2><div>{related.items.map(([title,body,action])=><article key={title}><h3>{title}</h3><p>{body}</p><button type="button" className="rd-link" onClick={()=>inspect(action,[title,body])}>{action}</button></article>)}</div></section>}
-      </div>
-      <ContextPanel title={attention.title}>
-        <div className="rd-attention" id="role-attention"><div>{[...drafts,...attention.items].map(([label,note],index)=><button type="button" className={index<drafts.length?'rd-draft':undefined} onClick={()=>inspect(label,[note,attention.note])} key={index}><strong>{label}</strong><small>{note}</small></button>)}</div><small>{attention.note}</small></div>
-        <p className="app-preview-scope">{screen.scope}</p>
-      </ContextPanel>
-    </div>
-  </ApplicationShell>;
+function AssignedWork({items}:{items:string[][]}) {
+  const [done,setDone]=useState<string[]>([]);
+  return <AppSection id="sample-assigned-work" title="Assigned work">
+    <InsetList label="Sample assigned work">{items.map(([title,note])=>
+      <InsetRow key={title} title={title} detail={note} value={<label className="preview-task-check">
+        <input type="checkbox" checked={done.includes(title)} aria-label={'Complete '+title} onChange={event=>{
+          const checked=event.target.checked;
+          setDone(current=>checked?[...current,title]:current.filter(item=>item!==title));
+        }}/><span>{done.includes(title)?'Complete':'Open'}</span>
+      </label>}/>)}</InsetList>
+  </AppSection>;
+}
+
+export function RoleDashboard({screen}:{screen:DashboardScreen}) {
+  const [sample]=useState(createSampleAcademicSource);
+  const actions=<PreviewRolePicker current={screen.slug}/>;
+  if (screen.slug==='director') return <main className="role-director-preview"><ProductPreview previewActions={actions}/></main>;
+  if (screen.slug==='access') return <AccessPreview actions={actions}/>;
+  return <SampleAcademicContext.Provider value={sample}>
+    {screen.slug==='school-admin'?<SchoolAdminPreview actions={actions}/>:
+      screen.slug==='student'||screen.slug==='guardian'?<FamilyPreview actions={actions} student={screen.slug==='student'}/>:
+      screen.slug==='class-teacher'||screen.slug==='subject-teacher'?<TeacherPreview actions={actions} classTeacher={screen.slug==='class-teacher'}/>:
+      <StaffRolePreview screen={screen} config={staffPreviews[screen.slug]} actions={actions}/>}
+  </SampleAcademicContext.Provider>;
 }

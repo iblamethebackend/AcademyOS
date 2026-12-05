@@ -12,7 +12,7 @@ import {CounsellingWellbeingTrends} from './counselling-wellbeing-trends';
 import {CounsellingParentSummaries} from './counselling-parent-summaries';
 import {CounsellingCaseThemes} from './counselling-case-themes';
 import {Modal} from './ui';
-import {useAcademicResource} from './use-academic-resource';
+import {useAcademicRequest,useAcademicResource,useSampleAcademicData} from './use-academic-resource';
 import {AppEmpty,AppLoading,SummaryStrip} from './ui/workspace-data';
 import {WorkspaceHeader} from './ui/application-shell';
 
@@ -30,6 +30,7 @@ const statusLabels = {scheduled:'Scheduled',completed:'Completed',cancelled:'Can
 type RecordSelection = {kind:'session'|'referral';id:string};
 
 export function CounsellingDashboard({workspaceId}:{workspaceId:string}) {
+  const sample=useSampleAcademicData();
   const [view,setView] = useState<keyof typeof views>('today');
   const [page,setPage] = useState(0);
   const [editor,setEditor] = useState<string>();
@@ -71,14 +72,14 @@ export function CounsellingDashboard({workspaceId}:{workspaceId:string}) {
         <h3 id="counselling-group-caseload">Caseload</h3>
         {(['today','followups','referrals','upcoming','past'] as const).map(viewButton)}
       </div>
-      <div role="group" aria-labelledby="counselling-group-care">
+      {!sample&&<><div role="group" aria-labelledby="counselling-group-care">
         <h3 id="counselling-group-care">Safeguarding and care</h3>
         {(['safeguarding','wellbeing','case-themes'] as const).map(viewButton)}
       </div>
       <div role="group" aria-labelledby="counselling-group-guidance">
         <h3 id="counselling-group-guidance">Guidance</h3>
         {(['career','parent-summaries'] as const).map(viewButton)}
-      </div>
+      </div></>}
     </nav>
     <div className="counselling-pane">
     <header className="counselling-heading">
@@ -130,6 +131,7 @@ export function CounsellingDashboard({workspaceId}:{workspaceId:string}) {
 }
 
 function Schedule({workspaceId,id,today,onSaved}:{workspaceId:string;id:string;today:string;onSaved:()=>void}) {
+  const request=useAcademicRequest();
   const [page,setPage] = useState(0);
   const studentFieldId = useId();
   const [studentId,setStudent] = useState('');
@@ -144,7 +146,7 @@ function Schedule({workspaceId,id,today,onSaved}:{workspaceId:string;id:string;t
     setBusy(true);
     setError('');
     try {
-      await saveCounselling(endpoint,{workspaceId,id,action:'schedule',studentId,sessionOn:form.get('sessionOn'),startsAt:form.get('startsAt')});
+      await saveCounselling(endpoint,{workspaceId,id,action:'schedule',studentId,sessionOn:form.get('sessionOn'),startsAt:form.get('startsAt')},request);
       onSaved();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'The session could not be scheduled.');
@@ -176,6 +178,7 @@ function Schedule({workspaceId,id,today,onSaved}:{workspaceId:string;id:string;t
 }
 
 function RecordDetails({url,workspaceId,today,onSaved}:{url:string;workspaceId:string;today:string;onSaved:(message:string)=>void}) {
+  const request=useAcademicRequest();
   const resource = useAcademicResource<CounsellingReferralDetail|CounsellingSessionDetail>(url);
   const data = resource.data;
   const [busy,setBusy] = useState(false);
@@ -187,7 +190,7 @@ function RecordDetails({url,workspaceId,today,onSaved}:{url:string;workspaceId:s
     setError('');
     try {
       const revision = 'revision' in data ? data.revision : undefined;
-      await saveCounselling(endpoint,{workspaceId,id:data.id,action,revision,...values});
+      await saveCounselling(endpoint,{workspaceId,id:data.id,action,revision,...values},request);
       onSaved(message);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'The record could not be updated.');

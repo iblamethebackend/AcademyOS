@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { shiftSchoolDate } from '@/lib/academic-timetable';
 import type { ClassTeacherOverview, DailyClassMark } from '@/lib/class-teacher';
 import { DashIcon as Icon } from '../dashboard-icons';
 import { ParentTeacherMessaging } from '../parent-teacher-messaging';
 import { StudentLeaveRequests } from '../student-leave-requests';
 import { ClassCertificateRequests } from './class-certificate-requests';
+import { useAcademicResource } from '../use-academic-resource';
 import type { TeacherAccount } from './teacher-context';
 import { TeacherBadge, TeacherEmpty, TeacherPanel } from './teacher-ui';
 import './connected-my-class.css';
@@ -43,7 +44,7 @@ export function ConnectedMyClass({ account }: { account: TeacherAccount }) {
   </div>;
 }
 
-function ClassOverview({ assignment, workspaceId }: { assignment: ClassAssignment; workspaceId: string }) {
+export function ClassOverview({ assignment, workspaceId }: { assignment: Pick<ClassAssignment,'id'|'name'|'campus'>; workspaceId: string }) {
   const [month, setMonth] = useState('');
   return <TeacherPanel title={assignment.name} description={assignment.campus}>
     <MonthOverview key={month} classId={assignment.id} workspaceId={workspaceId} month={month} onMonthChange={setMonth}/>
@@ -56,36 +57,20 @@ function MonthOverview({ classId, workspaceId, month, onMonthChange }: {
   month: string;
   onMonthChange: (month: string) => void;
 }) {
-  const [result, setResult] = useState<ClassTeacherOverview | { error: string }>();
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const query = new URLSearchParams({ workspaceId, classId });
-    if (month) query.set('month', month);
-    async function load() {
-      try {
-        const response = await fetch('/api/teacher/my-class?' + query, { signal: controller.signal });
-        const data = await response.json();
-        if (!controller.signal.aborted) {
-          setResult(response.ok ? data : { error: data.error || 'My Class could not be loaded.' });
-        }
-      } catch {
-        if (!controller.signal.aborted) setResult({ error: 'My Class could not be loaded. Check your connection and try again.' });
-      }
-    }
-    void load();
-    return () => controller.abort();
-  }, [classId, workspaceId, month, attempt]);
+  const query = new URLSearchParams({ workspaceId, classId });
+  if (month) query.set('month', month);
+  const {data,error,loading,reload}=useAcademicResource<ClassTeacherOverview>('/api/teacher/my-class?'+query);
 
   return <div className="tr-panel-body my-class-body">
-    {!result ? <p role="status">Loading class roster and attendance…</p> : 'error' in result ? <>
-      <p role="alert">{result.error}</p>
+    {loading && <p role="status">Loading class roster and attendance…</p>}
+    {error && <>
+      <p role="alert">{error}</p>
       <div className="my-class-actions">
-        <button className="button" type="button" onClick={() => { setResult(undefined); setAttempt(value => value + 1); }}>Try again</button>
+        <button className="button" type="button" onClick={reload}>Try again</button>
         {month && <button className="button" type="button" onClick={() => onMonthChange('')}>Back to this month</button>}
       </div>
-    </> : <ClassRoster data={result} onMonthChange={onMonthChange}/>}
+    </>}
+    {data&&<ClassRoster data={data} onMonthChange={onMonthChange}/>}
   </div>;
 }
 

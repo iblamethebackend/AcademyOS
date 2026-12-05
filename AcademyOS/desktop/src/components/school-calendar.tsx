@@ -10,7 +10,7 @@ import {firstCalendarMonth,lastCalendarMonth,parseCalendarEvent,schoolCalendarKi
   type CalendarEventInput,type SchoolCalendarData,type SchoolCalendarEvent} from '@/lib/school-calendar';
 import {dateLabel} from '@/lib/teacher/model';
 import {Badge,Field,Modal} from './ui';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {useAcademicRequest,useAcademicResource} from './use-academic-resource';
 import './school-calendar.css';
 
 const staffEndpoint='/api/staff/school-calendar';
@@ -61,6 +61,7 @@ function monthAgenda(data:SchoolCalendarData) {
 }
 
 export function SchoolCalendar({workspaceId,manage,link,refresh}:CalendarProps) {
+  const request=useAcademicRequest();
   const heading=useId();
   const [month,setMonth]=useState<string>();
   const [selectedDate,setSelectedDate]=useState<string>();
@@ -108,7 +109,7 @@ export function SchoolCalendar({workspaceId,manage,link,refresh}:CalendarProps) 
     setBusy(true);
     setFormError('');
     try {
-      await academicRequest(staffEndpoint,{
+      await request(staffEndpoint,{
         method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(12000),
         body:JSON.stringify({workspaceId,id:editor.id,action,expectedRevision:editor.revision,event}),
       });

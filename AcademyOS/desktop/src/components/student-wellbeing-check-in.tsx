@@ -3,7 +3,7 @@
 import {useState,type FormEvent} from 'react';
 import {studentCheckInEndpoint as endpoint,wellbeingRatings,type WellbeingReceipt} from '@/lib/wellbeing';
 import {CounsellingError,counsellingDateLabel,saveCounselling} from './counselling-controls';
-import {useAcademicResource} from './use-academic-resource';
+import {useAcademicRequest,useAcademicResource} from './use-academic-resource';
 import './wellbeing-check-in.css';
 import {AppLoading} from './ui/workspace-data';
 
@@ -30,6 +30,7 @@ export function StudentWellbeingCheckIn({link}:{link:string}) {
 }
 
 function CheckInForm({weekOf,link,onSaved,refresh}:{weekOf:string;link:string;onSaved:(receipt:WellbeingReceipt)=>void;refresh:()=>void}) {
+  const request=useAcademicRequest();
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
   async function submit(event:FormEvent<HTMLFormElement>) {
@@ -41,7 +42,7 @@ function CheckInForm({weekOf,link,onSaved,refresh}:{weekOf:string;link:string;on
     try {
       onSaved(await saveCounselling<WellbeingReceipt>(endpoint,{
         link,weekOf,mood:Number(form.get('mood')),schoolwork:Number(form.get('schoolwork')),
-      }));
+      },request));
     } catch (caught) {
       setError(caught instanceof Error?caught.message:'Your check-in could not be sent.');
     } finally {

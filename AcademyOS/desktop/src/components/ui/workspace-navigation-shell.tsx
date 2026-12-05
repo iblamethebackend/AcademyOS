@@ -28,7 +28,7 @@ function subscribeViewport(update:()=>void) {
 }
 
 /** Path-routed macOS window used by the director workspace. Shares its chrome with ApplicationShell. */
-export function WorkspaceNavigationShell({label,school,year,groups,avatar,account,theme,children,embeddedHref}:{
+export function WorkspaceNavigationShell({label,school,year,groups,avatar,account,theme,children,embeddedHref,closeHref}:{
   label:string;
   school:string;
   year:string;
@@ -38,6 +38,7 @@ export function WorkspaceNavigationShell({label,school,year,groups,avatar,accoun
   theme:'light'|'dark';
   children:ReactNode;
   embeddedHref?:string;
+  closeHref?:string;
 }) {
   const pathname = usePathname();
   const embedded = embeddedHref !== undefined;
@@ -100,7 +101,7 @@ export function WorkspaceNavigationShell({label,school,year,groups,avatar,accoun
     else setCollapsed(value=>!value);
   }
 
-  const lights = <TrafficLights onClose={embedded?undefined:()=>router.push('/')} closeLabel="Close workspace"
+  const lights = <TrafficLights onClose={embedded&&!closeHref?undefined:()=>router.push(closeHref??'/')} closeLabel="Close workspace"
     onMinimize={toggleSidebar} minimizeLabel={mobile?'Close sidebar':collapsed?'Show sidebar':'Hide sidebar'}/>;
 
   return <div ref={root} className="app-shell workspace-navigation-shell workspace-ui" data-theme={theme} data-sidebar-collapsed={collapsed} data-sidebar-open={open}>

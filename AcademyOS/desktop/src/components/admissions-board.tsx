@@ -19,7 +19,7 @@ import {AdmissionsStudentIdCard} from './admissions-student-id-card';
 import {AdmissionsSiblingPriority} from './admissions-sibling-priority';
 import {SiblingPriorityBadge} from './sibling-priority-badge';
 import {AdmissionsSeatMatrix} from './admissions-seat-matrix';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {useAcademicRequest,useAcademicResource} from './use-academic-resource';
 import './admissions-board.css';
 import {AppError,AppLoading,AppSection,AppToast,SummaryStrip} from './ui/workspace-data';
 
@@ -78,6 +78,7 @@ function AdmissionsCounts({summary,responseMetrics,stage,onStage}:{
 }
 
 export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
+  const request=useAcademicRequest();
   const [stage,setStage] = useState('');
   const [page,setPage] = useState(0);
   const [appointmentPeriod,setAppointmentPeriod] = useState<AppointmentPeriod>('upcoming');
@@ -117,7 +118,7 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
     try {
       const offerAction = isOfferEdit(edit);
       const action = edit.action==='issue_offer'?'issue':edit.action==='request_offer_exception'?'request_exception':edit.action;
-      await academicRequest(offerAction?admissionOffersPath:path,{
+      await request(offerAction?admissionOffersPath:path,{
         method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
           workspaceId,action,id:creating?edit.id:edit.record.id,revision:creating?0:edit.record.revision,values,
         }),

@@ -4,10 +4,11 @@ import {useState,type FormEvent} from 'react';
 import {familyNoticeSearchLimit,type FamilyNoticeArchivePage,type FamilyNoticeReceipt,type FamilyPortalNotice} from '@/lib/family-portals';
 import {NoticeItem} from './family-notice-item';
 import {NoticeArchivePagination} from './notice-archive-pagination';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {useAcademicRequest,useAcademicResource} from './use-academic-resource';
 import {AppLoading} from './ui/workspace-data';
 
 export function FamilySchoolNotices({link,recent}:{link:string;recent:FamilyPortalNotice[]}) {
+  const request=useAcademicRequest();
   const [archive,setArchive] = useState(false);
   const [search,setSearch] = useState('');
   const [query,setQuery] = useState('');
@@ -58,7 +59,7 @@ export function FamilySchoolNotices({link,recent}:{link:string;recent:FamilyPort
       return <NoticeItem key={notice.id} notice={{
         ...notice,readAt:notice.readAt??receipt?.readAt??null,
         acknowledgedAt:notice.acknowledgedAt??receipt?.acknowledgedAt??null,
-      }} showYear={archive} recordReceipt={action=>academicRequest<FamilyNoticeReceipt>('/api/family',{
+      }} showYear={archive} recordReceipt={action=>request<FamilyNoticeReceipt>('/api/family',{
         method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(8000),
         body:JSON.stringify({link,notice:notice.id,action}),
       })} onReceipt={value=>setReceipts(previous=>({...previous,[notice.id]:value}))}/>;

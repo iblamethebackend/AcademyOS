@@ -118,13 +118,36 @@ function StudentDay({link,guardian,child,review}:{link:string;guardian:boolean;c
   if (resource.loading) return <AppLoading variant="skeleton" rows={4} label="Loading this school day…"/>;
   if (resource.error) return <AppError title="This school day could not load" message={resource.error} onRetry={resource.reload}/>;
   if (!day) return null;
-  const attendance = day.attendance;
   return <>
-    <p className="family-date"><Icon name="calendar" size={16}/>{dateLabel(day.date,{weekday:'long',day:'numeric',month:'long'})}</p>
+    <FamilyDayDate date={day.date}/>
     {guardian && <><FamilyVaccinationAlert link={link} onView={camp=>{
       setCampHistory({open:true,camp});
       requestAnimationFrame(()=>document.getElementById('family-camp-history-title')?.focus());
     }}/><FamilyTransportAlerts link={link}/></>}
+    <FamilyDayOverview day={day} notices={<FamilySchoolNotices link={link} recent={day.notices}/>}/>
+    {guardian && <StudentLeaveRequests link={link} child={child}/>}
+    {guardian && <ParentTeacherMessaging link={link}/>}
+    {guardian ? <GuardianCounsellingSummaries link={link}/> : <StudentWellbeingCheckIn link={link}/>}
+    {guardian&&<ParentTeacherMeetings link={link} onChanged={()=>setCalendarRefresh(value=>value+1)}/>}
+    <SchoolCalendar link={link} refresh={calendarRefresh}/>
+    {guardian&&<FamilyPermissionSlips link={link} child={child}/>}
+    {guardian&&<FamilyAuthorisedPickup link={link} child={child}/>}
+    {guardian && <><FamilyTransport link={link}/><FamilyHostelBoarding link={link}/><FamilyMedicalVisits key={link} link={link}/><FamilyCampConsent key={review?.attempt??0} target={review?.camp} link={link} child={child}/><FamilyCampHistory link={link} open={campHistory.open} camp={campHistory.camp}
+      onToggle={open=>setCampHistory({open,camp:''})}/><FamilyHealthProfile link={link}/></>}
+    <FamilyReportCards link={link}/>
+    {!guardian && <StudentDocuments link={link}/>}
+    <FamilyLibrary link={link} guardian={guardian}/>
+    {guardian && <><GuardianFeeStatement link={link}/><GuardianCertificates link={link}/></>}
+  </>;
+}
+
+export function FamilyDayDate({date}:{date:string}) {
+  return <p className="family-date"><Icon name="calendar" size={16}/>{dateLabel(date,{weekday:'long',day:'numeric',month:'long'})}</p>;
+}
+
+export function FamilyDayOverview({day,notices}:{day:FamilyDay;notices:React.ReactNode}) {
+  const attendance = day.attendance;
+  return <>
     <section className="family-today" id="family-attendance" aria-labelledby="family-attendance-title">
       <h2 id="family-attendance-title" className="app-sr-only">Attendance</h2>
       <SummaryStrip entries={[
@@ -154,20 +177,7 @@ function StudentDay({link,guardian,child,review}:{link:string;guardian:boolean;c
           </details>
         </li>)}</ul> : <p>No current homework from your class.</p>}
       </section>
-      <FamilySchoolNotices link={link} recent={day.notices}/>
+      {notices}
     </div>
-    {guardian && <StudentLeaveRequests link={link} child={child}/>}
-    {guardian && <ParentTeacherMessaging link={link}/>}
-    {guardian ? <GuardianCounsellingSummaries link={link}/> : <StudentWellbeingCheckIn link={link}/>}
-    {guardian&&<ParentTeacherMeetings link={link} onChanged={()=>setCalendarRefresh(value=>value+1)}/>}
-    <SchoolCalendar link={link} refresh={calendarRefresh}/>
-    {guardian&&<FamilyPermissionSlips link={link} child={child}/>}
-    {guardian&&<FamilyAuthorisedPickup link={link} child={child}/>}
-    {guardian && <><FamilyTransport link={link}/><FamilyHostelBoarding link={link}/><FamilyMedicalVisits key={link} link={link}/><FamilyCampConsent key={review?.attempt??0} target={review?.camp} link={link} child={child}/><FamilyCampHistory link={link} open={campHistory.open} camp={campHistory.camp}
-      onToggle={open=>setCampHistory({open,camp:''})}/><FamilyHealthProfile link={link}/></>}
-    <FamilyReportCards link={link}/>
-    {!guardian && <StudentDocuments link={link}/>}
-    <FamilyLibrary link={link} guardian={guardian}/>
-    {guardian && <><GuardianFeeStatement link={link}/><GuardianCertificates link={link}/></>}
   </>;
 }

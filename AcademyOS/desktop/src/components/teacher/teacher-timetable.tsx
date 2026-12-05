@@ -1,6 +1,6 @@
 'use client';
 import {Fragment,useState} from 'react';
-import Link from 'next/link';
+import {TeacherTabLink as Link} from './teacher-tab-link';
 import {addDays,classById,dateLabel,monday,schedule} from '@/lib/teacher/model';
 import {DashIcon as Icon} from '../dashboard-icons';
 import {useTeacher} from './teacher-context';

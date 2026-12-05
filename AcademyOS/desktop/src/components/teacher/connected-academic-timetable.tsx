@@ -1,7 +1,7 @@
 'use client';
 
 import {useState} from 'react';
-import Link from 'next/link';
+import {TeacherTabLink as Link} from './teacher-tab-link';
 import {shiftSchoolDate,type Timetable} from '@/lib/academic-timetable';
 import {validTaskDate} from '@/lib/staff-tasks';
 import {dateLabel} from '@/lib/teacher/model';

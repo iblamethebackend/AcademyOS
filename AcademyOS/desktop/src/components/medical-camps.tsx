@@ -9,7 +9,7 @@ import {MedicalCampConsentRegister} from './medical-camp-consent-register';
 import {MedicalConsentDownloadLog} from './medical-consent-download-log';
 import {MedicalConsentExportHistory} from './medical-consent-export-history';
 import {MedicalCampAttendance} from './medical-camp-attendance';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {useAcademicRequest,useAcademicResource,useSampleAcademicData,type AcademicRequest} from './use-academic-resource';
 import './medical-camps.css';
 
 const endpoint='/api/staff/medical-room/camps';
@@ -20,13 +20,14 @@ type CampAction=
   | {kind:'schedule';id:string}
   | {kind:'reschedule'|'cancel';record:MedicalCamp};
 
-function saveCamp(values:Record<string,unknown>) {
-  return academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)});
+function saveCamp(request:AcademicRequest,values:Record<string,unknown>) {
+  return request(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)});
 }
 
 export function MedicalCamps({workspaceId,campuses,loading,error,onRetry}:{
   workspaceId:string;campuses:MedicalCampus[];loading:boolean;error?:string;onRetry:()=>void;
 }) {
+  const sample=useSampleAcademicData();
   const [campus,setCampus]=useState('');
   const [view,setView]=useState<MedicalCampView>('upcoming');
   const [page,setPage]=useState(0);
@@ -107,7 +108,7 @@ export function MedicalCamps({workspaceId,campuses,loading,error,onRetry}:{
           <p>{medicalCampKinds[camp.kind]} · {campuses.find(item=>item.id===camp.campusId)?.name} · {camp.venue}</p>
         </div>
         <div className="arts-asset-controls">
-          <button type="button" className="button" disabled={controlsDisabled}
+          {!sample&&<><button type="button" className="button" disabled={controlsDisabled}
             aria-expanded={register===camp.id} aria-controls={register===camp.id?'camp-attendance-'+camp.id:undefined}
             aria-label={(register===camp.id?'Hide attendance for ':'View attendance for ')+camp.title}
             onClick={()=>setRegister(register===camp.id?'':camp.id)}>
@@ -133,7 +134,7 @@ export function MedicalCamps({workspaceId,campuses,loading,error,onRetry}:{
             onClick={()=>setRegister(register==='downloads-'+camp.id?'':'downloads-'+camp.id)}>
             {register==='downloads-'+camp.id?'Hide CSV download log':'CSV download log'}
           </button>}
-          {view==='history'?<Badge tone={camp.status==='cancelled'?'rose':'neutral'}>
+          </>}{view==='history'?<Badge tone={camp.status==='cancelled'?'rose':'neutral'}>
             {camp.status==='cancelled'?'Cancelled':'Past'}
           </Badge>:<>
             <button type="button" className="button" disabled={controlsDisabled} aria-label={'Reschedule '+camp.title} onClick={event=>{
@@ -176,6 +177,7 @@ function CampEditor({workspaceId,id,record,campuses,campus,today,onClose,onSaved
   workspaceId:string;id:string;record?:MedicalCamp;campuses:MedicalCampus[];campus:string;today:string;
   onClose:()=>void;onSaved:()=>void;
 }) {
+  const request=useAcademicRequest();
   const nameField=useRef<HTMLInputElement>(null);
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState('');
@@ -187,7 +189,7 @@ function CampEditor({workspaceId,id,record,campuses,campus,today,onClose,onSaved
     const form=new FormData(event.currentTarget);
     setSaving(true);setError('');
     try {
-      await saveCamp({workspaceId,id,campus:record?.campusId??form.get('campus'),action:record?'reschedule':'schedule',
+      await saveCamp(request,{workspaceId,id,campus:record?.campusId??form.get('campus'),action:record?'reschedule':'schedule',
         revision:record?.revision,kind:form.get('kind'),title:form.get('title'),venue:form.get('venue'),
         date:form.get('date'),startsAt:form.get('startsAt'),endsAt:form.get('endsAt')});
       onSaved();
@@ -229,6 +231,7 @@ function CampEditor({workspaceId,id,record,campuses,campus,today,onClose,onSaved
 function CancelCamp({workspaceId,record,onClose,onSaved}:{
   workspaceId:string;record:MedicalCamp;onClose:()=>void;onSaved:()=>void;
 }) {
+  const request=useAcademicRequest();
   const keepButton=useRef<HTMLButtonElement>(null);
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState('');
@@ -238,7 +241,7 @@ function CancelCamp({workspaceId,record,onClose,onSaved}:{
     if(saving)return;
     setSaving(true);setError('');
     try {
-      await saveCamp({workspaceId,id:record.id,campus:record.campusId,revision:record.revision,action:'cancel'});
+      await saveCamp(request,{workspaceId,id:record.id,campus:record.campusId,revision:record.revision,action:'cancel'});
       onSaved();
     } catch(caught) {
       setError(caught instanceof Error?caught.message:'The camp could not be cancelled.');setSaving(false);

@@ -1,6 +1,6 @@
 'use client';
 
-import {useSyncExternalStore} from 'react';
+import {useSyncExternalStore,type ReactNode} from 'react';
 import {DirectorDayView, type DirectorDaySection} from '../director-today';
 import {directorGroups} from '../director/navigation';
 import {WorkspaceNavigationShell, type NavigationGroup} from '../ui/workspace-navigation-shell';
@@ -39,7 +39,7 @@ function subscribeToLocation(update:()=>void) {
   return ()=>window.removeEventListener('hashchange',update);
 }
 
-export function ProductPreview() {
+export function ProductPreview({previewActions}:{previewActions?:ReactNode}) {
   const {theme} = useTheme();
   const hash = useSyncExternalStore(subscribeToLocation,()=>window.location.hash,()=>'');
   const [sectionName,search] = hash.startsWith(previewPrefix)?hash.slice(previewPrefix.length).split('?'):[];
@@ -47,8 +47,8 @@ export function ProductPreview() {
   const query = new URLSearchParams(search);
 
   return <WorkspaceNavigationShell label="Director workspace preview" school="Greenfield School" year="2026–27 · Term 2"
-    groups={groups} avatar="RS" theme={theme} embeddedHref={sectionHref(section)} account={
-      <div className="modal-body director-account"><strong>Riya Shah</strong><p>Sample Director account · Greenfield School</p></div>
+    groups={groups} avatar="RS" theme={theme} embeddedHref={sectionHref(section)} closeHref={previewActions?'/platform/try-now#workspace':undefined} account={
+      <div className="modal-body director-account"><strong>Riya Shah</strong><p>Sample Director account · Greenfield School</p>{previewActions}</div>
     }>
     <div className="director-page">
       <DirectorDayView key={hash} day={previewDirectorDay} section={section} campus={query.get('campus')??undefined}

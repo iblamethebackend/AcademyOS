@@ -7,7 +7,7 @@ type Props = {
   title: string;
   description: string;
   action?: ReactNode;
-  stats: {label: string; value: string | number; note: string; href?: string; tone?: MetricTone}[];
+  stats: {label: string; value: ReactNode; note: string; href?: string; tone?: MetricTone}[];
 };
 
 export function WorkspaceSummary({context,title,description,action,stats}: Props) {

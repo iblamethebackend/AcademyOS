@@ -9,7 +9,7 @@ import {
 } from '@/lib/medicine-stock';
 import {dateLabel} from '@/lib/teacher/model';
 import {Badge,Field} from './ui';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {useAcademicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 import './medical-room.css';
 import './medicine-stock.css';
@@ -201,6 +201,7 @@ function StockEditor({workspaceId,draft,campuses=[],campusFilter='',onClose,onSa
 }) {
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
+  const request=useAcademicRequest();
   const catalog=draft.kind==='medicine';
   const editing=!!draft.record;
   const label=(editing?'Edit ':'Add ')+draft.kind;
@@ -220,7 +221,7 @@ function StockEditor({workspaceId,draft,campuses=[],campusFilter='',onClose,onSa
     const action=(editing?'edit_':'add_')+draft.kind;
     setBusy(true);setError('');
     try {
-      await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      await request(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         ...fields,workspaceId,campus,action,id:draft.id,revision:draft.record?.revision,
         ...(catalog?{minimum:Number(fields.minimum)}:{medicine:draft.medicine.id,quantity:Number(fields.quantity)}),
       })});

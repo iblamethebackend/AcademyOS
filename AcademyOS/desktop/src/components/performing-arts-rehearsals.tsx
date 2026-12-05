@@ -9,7 +9,7 @@ import {DashIcon as Icon} from './dashboard-icons';
 import {Badge,Field,Modal} from './ui';
 import {AppError,AppLoading,AppToast} from './ui/workspace-data';
 import {RehearsalEnsembleFields} from './performing-arts-ensembles';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {useAcademicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 
 const endpoint='/api/staff/performing-arts/rehearsals';
@@ -23,6 +23,7 @@ const dayLabel=(day:string)=>dateLabel(day,{weekday:'long',day:'numeric',month:'
 type Editor = {id:string;action:RehearsalAction;record?:Rehearsal};
 
 export function PerformingArtsRehearsals({workspaceId}:{workspaceId:string}) {
+  const request=useAcademicRequest();
   const [date,setDate]=useState('');
   const [campus,setCampus]=useState('');
   const [page,setPage]=useState(0);
@@ -56,7 +57,7 @@ export function PerformingArtsRehearsals({workspaceId}:{workspaceId:string}) {
     const fields=Object.fromEntries(new FormData(event.currentTarget));
     setBusy(true);setMessage('');setError('');
     try {
-      await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      await request(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         ...fields,workspaceId,id:editor.id,action:editor.action,revision:editor.record?.revision,
       })});
       if (typeof fields.date==='string') {

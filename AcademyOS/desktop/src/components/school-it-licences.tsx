@@ -6,7 +6,7 @@ import type {ItCampus} from '@/lib/school-it';
 import {dateLabel} from '@/lib/teacher/model';
 import {SportsPagination} from './sports-pe';
 import {Badge,Field,Modal} from './ui';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {useAcademicRequest,useAcademicResource} from './use-academic-resource';
 
 const endpoint='/api/staff/it/licences';
 type LicenceEditor = {id:string;record?:SoftwareLicence};
@@ -108,6 +108,7 @@ export function SchoolItLicences({workspaceId,campuses,campusId,active,onReview}
 function EditLicence({workspaceId,editor,campuses,onClose,onSaved}:{
   workspaceId:string;editor:LicenceEditor;campuses:ItCampus[];onClose:()=>void;onSaved:(archived:boolean)=>void;
 }) {
+  const request=useAcademicRequest();
   const {record}=editor;
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
@@ -120,7 +121,7 @@ function EditLicence({workspaceId,editor,campuses,onClose,onSaved}:{
     const archived=fields.has('archived');
     setBusy(true);setError('');
     try {
-      await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      await request(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         workspaceId,id:editor.id,revision:record?.revision,campusId:fields.get('campusId'),
         software:fields.get('software'),vendor:fields.get('vendor'),seats:seats?Number(seats):null,
         expiresOn:fields.get('expiresOn'),archived,

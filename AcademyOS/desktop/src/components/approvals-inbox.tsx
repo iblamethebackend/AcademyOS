@@ -5,7 +5,7 @@ import {approvalActionLabels,approvalHistoryLabels,approvalReasonRequired,approv
   type ApprovalAction,type ApprovalItem,type ApprovalQueue,type ApprovalTab,type ApprovalView} from '@/lib/approvals';
 import {StaffPreview} from './report-cards';
 import {Badge,Field,Modal} from './ui';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {useAcademicRequest,useAcademicResource} from './use-academic-resource';
 import {SiblingPriorityBadge} from './sibling-priority-badge';
 import './approvals.css';
 
@@ -35,6 +35,7 @@ export function ApprovalsInbox({workspaceId,view,pendingPage}:{
   const [message,setMessage] = useState('');
   const query = new URLSearchParams({workspaceId,view});
   const shared = tab==='pending' && page===0 ? pendingPage : undefined;
+  const request=useAcademicRequest();
   const requested = useAcademicResource<ApprovalQueue>(shared?undefined:endpoint+'?'+query+'&'+new URLSearchParams({tab,page:String(page)}),true);
   const resource = shared??requested;
   const inbox = resource.data;
@@ -54,7 +55,7 @@ export function ApprovalsInbox({workspaceId,view,pendingPage}:{
     try {
       const {item,action} = editor;
       const note = new FormData(event.currentTarget).get('note');
-      await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      await request(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         workspaceId,view,id:item.targetId ?? item.id,workflow:item.workflow,revision:item.revision,action,note,
       })});
       setEditor(undefined);setPreview('');

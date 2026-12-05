@@ -1,21 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import {ArrowRight} from 'lucide-react';
+import {ArrowUpRight} from 'lucide-react';
 import {CampusExplorer} from './campus-3d/explorer';
 import {MarketingShell} from './marketing-shell';
 import {ProductPreview} from './product-preview';
 import {ActionLink, PageIntro, Wallpaper} from '../site/primitives';
+import {dashboardScreens,previewHref} from '../role-dashboard/model';
 import '../site/pages.css';
-
-const roles = [
-  ['School owner', 'Review campus setup, team invitations and the academic year before opening the school workspace.', 'workspaces/director'],
-  ['Campus lead', 'Keep a campus profile with the person in charge, the staff roster and the students assigned there.', 'product/school'],
-  ['Teacher', 'Join through a verified invitation and open the teacher dashboard for your school membership.', 'workspaces/teacher'],
-  ['Department head', 'Choose a department template and track each item through the stages that fit the team.', 'blog/department-handoffs'],
-  ['School office', 'Review student records, campus assignments and staff invitations before the school year begins.', 'product/students'],
-  ['Support staff', 'Open the staff dashboard for your assigned campuses, school role and outstanding work.', 'workspaces/staff'],
-];
 
 export function WorkspaceDemoPage() {
   return <MarketingShell layout="demo">
@@ -24,16 +16,16 @@ export function WorkspaceDemoPage() {
         <Wallpaper/>
         <div className="mh-wrap">
           <PageIntro title={<span id="ac-demo-title">Take a look inside.</span>} lede="Switch campuses and explore today’s classes, attendance and teacher activity in a sample Director workspace.">
-            <div className="mh-actions"><ActionLink href="/platform/preview/access" tone="glass" size="md" arrow>Explore the 27 role dashboards</ActionLink></div>
+            <div className="mh-actions"><ActionLink href="#workspace" tone="glass" size="md" arrow>Explore the 27 role dashboards</ActionLink></div>
           </PageIntro>
           <div className="sp-demo-frame"><ProductPreview/></div>
         </div>
       </section>
       <section id="workspace" className="mh-section" aria-labelledby="ac-roles-title">
         <div className="mh-wrap sp-demo-roles">
-          <div><h2 id="ac-roles-title" className="sp-h2">One school. Different working days.</h2><p className="mh-lede" style={{marginTop: 14}}>Pick a role to see what each team can do in its school workspace.</p></div>
-          <ul className="mh-group">{roles.map(([label, body, href]) => <li key={label}>
-            <Link href={'/' + href} className="mh-group-row mh-group-link"><span><strong>{label}</strong><small>{body}</small></span><ArrowRight size={16} aria-hidden="true"/></Link>
+          <div><h2 id="ac-roles-title" className="sp-h2">Role dashboards</h2><p className="mh-lede" style={{marginTop: 14}}>Pick a role to explore its workspace with sample data.</p></div>
+          <ul className="sp-preview-roles">{dashboardScreens.map(({slug,role}) => <li key={slug}>
+            <Link href={previewHref(slug)} prefetch={false} className="mh-role-pill">{role}<ArrowUpRight size={13} aria-hidden="true"/></Link>
           </li>)}</ul>
         </div>
       </section>

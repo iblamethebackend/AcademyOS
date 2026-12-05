@@ -7,7 +7,7 @@ import {
 import {SportsPagination} from './sports-pe';
 import {Badge,Field,Modal} from './ui';
 import {Metrics} from './ui/workspace-data';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {useAcademicRequest,useAcademicResource} from './use-academic-resource';
 
 const endpoint='/api/staff/it/network-backups';
 type View='outages'|'backups'|'runs';
@@ -160,6 +160,7 @@ function InfrastructureEditor({workspaceId,editor,campuses,onClose,onSaved}:{
 }) {
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
+  const request=useAcademicRequest();
   const creating=editor.kind==='report' || editor.kind==='add_job';
   const job='job' in editor?editor.job:undefined;
   const outage='outage' in editor?editor.outage:undefined;
@@ -174,7 +175,7 @@ function InfrastructureEditor({workspaceId,editor,campuses,onClose,onSaved}:{
     const interval=form.get('intervalHours');
     setBusy(true);setError('');
     try {
-      await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      await request(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         ...Object.fromEntries(form),
         workspaceId,id:editor.id,action:editor.kind,jobId:job?.id,expectedRevision:job?.revision,
         actualAt:date?new Date(String(date)).toISOString():undefined,

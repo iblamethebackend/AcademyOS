@@ -52,18 +52,20 @@ function familyNavigation(role: FamilyFrameRole): {id: string; label: string; ic
   ];
 }
 
-export function FamilyPortalFrame({school, student, role, account, children}: {
+export function FamilyPortalFrame({school, student, role, account, children, preview}: {
   school: string;
   student?: string;
   role: FamilyFrameRole;
   account: {name: string; email: string};
   children: ReactNode;
+  preview?: {targets:readonly string[]; actions:ReactNode};
 }) {
   const [active, setActive] = useState('overview');
   const [dialog, setDialog] = useState<'search' | 'account' | null>(null);
   const [query, setQuery] = useState('');
   const scroller = useRef<HTMLDivElement>(null);
-  const groups = familyNavigation(role);
+  const groups = familyNavigation(role).map(group=>preview?{...group,links:group.links.filter(item=>preview.targets.includes(item.target))}:group)
+    .filter(group=>group.links.length);
   const links = groups.flatMap(group => group.links);
   const targets = links.map(item => item.target).join(' ');
 
@@ -111,9 +113,9 @@ export function FamilyPortalFrame({school, student, role, account, children}: {
   const label = role === 'student' ? 'Student portal' : 'Family portal';
 
   return <ApplicationShell className="family-workspace" label={label} institution={school || 'Family portal'} activeId={active}
-    sections={sections} brandHref="/family" contentId="family-main" scrollRef={scroller} hideBreadcrumb
+    sections={sections} brandHref={preview?'/platform/try-now':'/family'} contentId="family-main" scrollRef={scroller} hideBreadcrumb
     search={role ? <SearchTrigger commandKey aria-label="Search portal sections" aria-haspopup="dialog" onClick={() => { setQuery(''); setDialog('search'); }}>Search sections</SearchTrigger> : undefined}
-    status={student}
+    status={preview?'Sample data':student}
     actions={<button className="app-icon-button app-avatar" type="button" title="Account" aria-label="Your account" aria-haspopup="dialog" onClick={() => setDialog('account')}>{initials || '·'}</button>}
     overlays={<>
       {dialog === 'account' && <Modal title="Your account" eyebrow="" onClose={() => setDialog(null)}>
@@ -121,7 +123,7 @@ export function FamilyPortalFrame({school, student, role, account, children}: {
           {account.name && <p><strong>{account.name}</strong></p>}
           <p>{account.email}</p>
           {school && <p>{[student, school].filter(Boolean).join(' · ')}</p>}
-          <DemoSignOut/>
+          {preview ? preview.actions : <DemoSignOut/>}
         </div>
       </Modal>}
       {dialog === 'search' && <Modal title="Search portal sections" eyebrow="" className="app-search-dialog" onClose={() => setDialog(null)}>

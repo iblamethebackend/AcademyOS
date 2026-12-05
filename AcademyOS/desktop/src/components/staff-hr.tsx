@@ -9,7 +9,7 @@ import {HrDocuments} from './hr-documents';
 import {HrStaffExits} from './hr-staff-exits';
 import {SportsPagination} from './sports-pe';
 import {Badge,Field,Modal} from './ui';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {useAcademicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 
 const endpoint='/api/staff/hr';
@@ -169,6 +169,7 @@ export function StaffLeave({workspaceId,view='mine'}:{workspaceId:string;view?:V
 }
 
 function HrEditor({workspaceId,editor,onClose,onSaved}:{workspaceId:string;editor:Editor;onClose:()=>void;onSaved:()=>void}) {
+  const request=useAcademicRequest();
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const {action}=editor;
@@ -183,7 +184,7 @@ function HrEditor({workspaceId,editor,onClose,onSaved}:{workspaceId:string;edito
       :editor.action==='request'?{id:editor.id}
       :{id:editor.request.id,revision:editor.request.revision,reviewer:editor.request.reviewer};
     try {
-      await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+      await request(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({...fields,...context,action,workspaceId})});
       onSaved();
     } catch(caught) {

@@ -6,7 +6,7 @@ import {examStatuses,parseExam,type ExamDatesheet as Datesheet,type ExamInput,ty
 import {firstCalendarMonth,lastCalendarMonth} from '@/lib/school-calendar';
 import {dateLabel} from '@/lib/teacher/model';
 import {Badge,Field,Modal} from './ui';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {useAcademicRequest,useAcademicResource} from './use-academic-resource';
 import './exam-datesheets.css';
 import {AppError,AppLoading,AppSection,AppToast} from './ui/workspace-data';
 
@@ -16,6 +16,7 @@ type Editor={id:string;revision:number;initial:ExamInput;published:boolean};
 type Decision={action:'publish'|'cancel';exam:ExamSession};
 
 export function ExamDatesheets({workspaceId}:{workspaceId:string}) {
+  const request=useAcademicRequest();
   const [period,setPeriod]=useState<ExamPeriod>('upcoming');
   const [campus,setCampus]=useState('');
   const [page,setPage]=useState(0);
@@ -59,7 +60,7 @@ export function ExamDatesheets({workspaceId}:{workspaceId:string}) {
     setBusy(true);
     setError('');
     try {
-      await academicRequest(endpoint,{
+      await request(endpoint,{
         method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(12000),
         body:JSON.stringify({workspaceId,id,action,expectedRevision,exam}),
       });

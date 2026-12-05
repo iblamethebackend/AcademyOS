@@ -7,7 +7,7 @@ import {shiftSchoolDate} from '@/lib/academic-timetable';
 import {libraryTabs,type LibraryAction,type LibraryCopy,type LibraryLoan,type LibraryPage,type LibraryStudent,type LibraryTab,type LibraryTitle} from '@/lib/library';
 import {dateLabel} from '@/lib/teacher/model';
 import {Field,Modal} from './ui';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {useAcademicRequest,useAcademicResource} from './use-academic-resource';
 import './library-circulation.css';
 
 const endpoint='/api/staff/library';
@@ -27,6 +27,7 @@ const empties:Record<LibraryTab,string> = {
 };
 
 export function LibraryCirculation({workspaceId}:{workspaceId:string}) {
+  const request=useAcademicRequest();
   const [tab,setTab] = useState<LibraryTab>('catalogue');
   const [page,setPage] = useState(0);
   const [query,setQuery] = useState('');
@@ -62,7 +63,7 @@ export function LibraryCirculation({workspaceId}:{workspaceId:string}) {
     setBusy(true);setError('');setMessage('');
     try {
       const {action,id,book,copy}=editor;
-      await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      await request(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         ...Object.fromEntries(new FormData(event.currentTarget)),workspaceId,id,action,
         bookId:book?.id,copyId:copy?.id,revision:book?.revision,
       })});

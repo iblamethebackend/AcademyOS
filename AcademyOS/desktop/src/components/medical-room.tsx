@@ -13,7 +13,7 @@ import {StaffHealthProfiles} from './medical-health-profile';
 import {MedicineStock} from './medicine-stock';
 import {MedicalCamps} from './medical-camps';
 import {MedicalStudentSearch} from './medical-student-search';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {useAcademicRequest,useAcademicResource,useSampleAcademicData,type AcademicRequest} from './use-academic-resource';
 import './performing-arts-assets.css';
 import './medical-room.css';
 import {AppLoading,SummaryStrip} from './ui/workspace-data';
@@ -81,6 +81,8 @@ function VisitNotes({visit,timezone}:{visit:MedicalVisit;timezone:string}) {
 }
 
 export function MedicalRoom({workspaceId}:{workspaceId:string}) {
+  const request=useAcademicRequest();
+  const sample=useSampleAcademicData();
   const [campus,setCampus]=useState('');
   const [view,setView]=useState<View>('log');
   const [on,setOn]=useState('');
@@ -111,7 +113,7 @@ export function MedicalRoom({workspaceId}:{workspaceId:string}) {
     setMessage('');
     setError('');
     try {
-      await saveVisit({workspaceId,id,action:'complete_callback'});
+      await saveVisit(request,{workspaceId,id,action:'complete_callback'});
       if(view==='callbacks'&&page>0&&data?.records.length===1)setPage(page-1);
       resource.reload();
       setMessage('Parent contact recorded.');
@@ -175,21 +177,22 @@ export function MedicalRoom({workspaceId}:{workspaceId:string}) {
     <VisitPages page={page} hasMore={data?.hasMore} loading={resource.loading||!!callback} onChange={setPage}/>
   </section>
     <div className="dept-columns">
-      <StaffHealthProfiles workspaceId={workspaceId} campuses={campuses} loading={context.loading&&!data}
-        error={context.error} onRetry={context.reload} onStudentHealthChanged={studentHealth.reload}/>
+      {!sample&&<StaffHealthProfiles workspaceId={workspaceId} campuses={campuses} loading={context.loading&&!data}
+        error={context.error} onRetry={context.reload} onStudentHealthChanged={studentHealth.reload}/>}
       <MedicalCamps workspaceId={workspaceId} campuses={campuses} loading={context.loading&&!data} error={context.error} onRetry={context.reload}/>
     </div>
     <MedicineStock workspaceId={workspaceId} campuses={campuses} loading={context.loading&&!data} error={context.error} onRetry={context.reload}/>
   </>;
 }
 
-function saveVisit(values:Record<string,unknown>) {
-  return academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)});
+function saveVisit(request:AcademicRequest,values:Record<string,unknown>) {
+  return request(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)});
 }
 
 function VisitEditor({workspaceId,id,campuses,campusFilter,onClose,onSaved}:{
   workspaceId:string;id:string;campuses:MedicalCampus[];campusFilter:string;onClose:()=>void;onSaved:(campus:string)=>void;
 }) {
+  const request=useAcademicRequest();
   const [campus,setCampus]=useState(campusFilter||(campuses.length===1?campuses[0].id:''));
 
   const [student,setStudent]=useState<MedicalStudent>();
@@ -207,7 +210,7 @@ function VisitEditor({workspaceId,id,campuses,campusFilter,onClose,onSaved}:{
     setSaving(true);
     setError('');
     try {
-      await saveVisit({workspaceId,id,action:'record',campusId:campus,studentId:student.id,reason:form.get('reason'),
+      await saveVisit(request,{workspaceId,id,action:'record',campusId:campus,studentId:student.id,reason:form.get('reason'),
         careGiven:form.get('careGiven'),sentHome:form.get('sentHome')==='on',callback:form.get('callback')});
       onSaved(campus);
     } catch(caught) {

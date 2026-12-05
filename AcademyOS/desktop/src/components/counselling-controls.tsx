@@ -1,6 +1,6 @@
 'use client';
 
-import {academicRequest} from './use-academic-resource';
+import {academicRequest,type AcademicRequest} from './use-academic-resource';
 import './counselling.css';
 
 export const counsellingDateLabel = (date: string) =>
@@ -10,8 +10,8 @@ export function counsellingUrl(endpoint: string, workspaceId: string, params: Re
   return endpoint+'?'+new URLSearchParams({workspaceId,...params});
 }
 
-export function saveCounselling<T={ok:true}>(endpoint: string, values: Record<string,unknown>) {
-  return academicRequest<T>(endpoint,{
+export function saveCounselling<T={ok:true}>(endpoint: string, values: Record<string,unknown>, request:AcademicRequest=academicRequest) {
+  return request<T>(endpoint,{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values),
   });
 }

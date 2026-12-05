@@ -376,3 +376,13 @@
 .sp-table thead th { font-size: 14px; font-weight: 650; letter-spacing: -.005em; }
 .sp-table tbody td:last-child { color: var(--mh-muted); }
 .sp-table[data-ours="true"] tbody td:nth-of-type(1) { background: var(--mh-accent-soft); }
+.sp-preview-roles {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sp-preview-roles .mh-role-pill { white-space: normal; }

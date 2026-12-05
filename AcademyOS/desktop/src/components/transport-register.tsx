@@ -12,7 +12,7 @@ import {TransportCompliance} from './transport-compliance';
 import {TransportTrips} from './transport-trips';
 import {TransportPagination} from './transport-pagination';
 import {Badge,Field,Modal} from './ui';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {useAcademicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 import './transport-register.css';
 
@@ -142,6 +142,7 @@ function TransportEditor({workspaceId,view,campuses,id,record,campusFilter,onClo
   workspaceId:string;view:TransportView;campuses:TransportCampus[];id:string;record?:TransportRecord;campusFilter:string;
   onClose:()=>void;onSaved:(campus:string)=>void;
 }) {
+  const request=useAcademicRequest();
   const vehicle=record&&'registration' in record?record:undefined;
   const driver=record&&'licence' in record?record:undefined;
   const route=record&&'stops' in record?record:undefined;
@@ -162,7 +163,7 @@ function TransportEditor({workspaceId,view,campuses,id,record,campusFilter,onClo
       ...(view==='vehicles'?{capacity:Number(values.capacity)}:{}),...(view==='routes'?{stops}:{}),
     };
     try {
-      await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      await request(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
       onSaved(campus);
     } catch(caught) {setError(caught instanceof Error?caught.message:'Could not save this Transport record.')}
     finally {setBusy(false)}

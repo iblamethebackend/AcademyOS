@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import {TeacherTabLink as Link} from './teacher-tab-link';
 import {useState} from 'react';
 import {classes,classById,students,roster,type ClassId,type Student} from '@/lib/teacher/model';
 import {DashIcon as Icon} from '../dashboard-icons';

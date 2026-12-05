@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import {TeacherTabLink as Link} from './teacher-tab-link';
 import {useState,type FormEvent} from 'react';
 import {personalTasks,dateLabel,type LeaveRequest} from '@/lib/teacher/model';
 import {DashIcon as Icon} from '../dashboard-icons';

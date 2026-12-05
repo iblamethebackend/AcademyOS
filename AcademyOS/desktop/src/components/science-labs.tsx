@@ -7,7 +7,7 @@ import {dateLabel} from '@/lib/teacher/model';
 import {DashIcon as Icon} from './dashboard-icons';
 import {Badge,Field,Modal} from './ui';
 import {LabEquipmentPlan,LabPracticalChoice,LabPracticalFields,SessionTitle} from './lab-practicals';
-import {academicRequest,useAcademicResource} from './use-academic-resource';
+import {useAcademicRequest,useAcademicResource} from './use-academic-resource';
 import './science-labs.css';
 import {AppError,AppLoading,AppToast} from './ui/workspace-data';
 
@@ -32,6 +32,7 @@ type Editor = {id:string;action:LabAction;booking?:LabBooking;equipment?:LabEqui
 export function ScienceLabs({workspaceId,teacher=false,computer=false,campusId}:{
   workspaceId:string;teacher?:boolean;computer?:boolean;campusId?:string;
 }) {
+  const request=useAcademicRequest();
   const endpoint=computer
     ? teacher?'/api/teacher/computer-labs':'/api/staff/it/computer-labs'
     : teacher?'/api/teacher/labs':'/api/staff/labs';
@@ -81,7 +82,7 @@ export function ScienceLabs({workspaceId,teacher=false,computer=false,campusId}:
       active:fields.availability!=='archived',equipment:form.getAll('kitId').map((id,index)=>({id,quantity:quantities[index]})),
     }:{};
     try {
-      await academicRequest(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      await request(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         ...fields,...practicalFields,workspaceId,id:editor.id,action:editor.action,bookingId:editor.action==='issue'?editor.booking?.id:undefined,
         equipmentId:editor.equipment?.id ?? fields.equipmentId,
       })});
