@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 import { preregistrationEmailConfig } from '@/lib/preregistration-email';
-import { schoolInquiryRecipient } from '@/lib/school-inquiry-contact';
+import { demoInquiryRecipient, schoolInquiryRecipient } from '@/lib/school-inquiry-contact';
 const reply = (body: unknown, status = 200) => NextResponse.json(body, { status });
 
 function field(value: unknown) {
@@ -23,7 +23,10 @@ export async function submitSchoolInquiry(request: NextRequest, kind: 'preregist
   }
 
   const config = preregistrationEmailConfig();
-  if (!config) return reply({ error: unavailable }, 503);
+  if (!config) {
+    console.error('School inquiry email is not configured', { kind });
+    return reply({ error: unavailable }, 503);
+  }
 
   let data: Record<string, unknown>;
   try {
@@ -64,7 +67,7 @@ export async function submitSchoolInquiry(request: NextRequest, kind: 'preregist
       },
       body: JSON.stringify({
         from: `AcademyOS <${config.from}>`,
-        to: [schoolInquiryRecipient],
+        to: [demo ? demoInquiryRecipient : schoolInquiryRecipient],
         reply_to: email,
         subject,
         text,
@@ -75,8 +78,14 @@ export async function submitSchoolInquiry(request: NextRequest, kind: 'preregist
       console.error('School inquiry email rejected', { kind, status: response.status });
       return reply({ error: unavailable }, 503);
     }
+    const receipt: unknown = await response.json();
+    if (!receipt || typeof receipt !== 'object' || !('id' in receipt) || typeof receipt.id !== 'string' || !receipt.id) {
+      console.error('School inquiry email returned no receipt', { kind });
+      return reply({ error: unavailable }, 503);
+    }
     return reply({ ok: true });
   } catch {
+    console.error('School inquiry email could not be sent', { kind });
     return reply({ error: unavailable }, 503);
   }
 }

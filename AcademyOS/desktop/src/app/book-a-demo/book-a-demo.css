@@ -133,29 +133,42 @@
 }
 
 /* The window -------------------------------------------------------------- */
-.app-entry.demo-request-window-scope { grid-area: form; align-self: center; min-width: 0; min-height: 0; background: none; }
+.app-entry.demo-request-window-scope {
+  --field-height: 44px;
+  --field-text-size: 16px;
+  --button-height: 46px;
+  grid-area: form;
+  align-self: center;
+  min-width: 0;
+  min-height: 0;
+  background: none;
+}
 .demo-request-window-scope .mac-entry-window { width: 100%; }
 .demo-request-window-scope .mac-entry-content { padding: 24px clamp(18px, 4vw, 32px) 26px; }
 
-.demo-request-card { display: grid; min-width: 0; }
+.demo-request-card { display: grid; min-width: 0; container-type: inline-size; }
 .demo-request-card > * { grid-area: 1 / 1; min-width: 0; }
 .demo-request-content[data-complete="true"] { visibility: hidden; }
 .demo-request-card h2 {
   margin: 0;
   color: var(--app-text);
   font-family: var(--mac-font-display);
-  font-size: 22px;
+  font-size: clamp(22px, 5cqi, 26px);
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -.02em;
 }
-.demo-request-card form { display: grid; gap: 14px; margin-top: 18px; }
-.demo-request-field { position: relative; display: grid; gap: 5px; }
-.demo-request-field label { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--app-text); font-size: 12.5px; font-weight: 600; }
-.demo-request-field label span { color: var(--app-tertiary); font-size: 12px; font-weight: 500; }
+.demo-request-card form { display: grid; gap: 16px; margin-top: 20px; }
+.demo-request-contact-fields { display: grid; gap: 16px; align-items: start; }
+@container (min-width: 400px) {
+  .demo-request-contact-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
+.demo-request-field { position: relative; display: grid; min-width: 0; gap: 6px; }
+.demo-request-field label { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; color: var(--app-text); font-size: 14px; font-weight: 600; }
+.demo-request-field label span { color: var(--app-muted); font-size: 12px; font-weight: 500; }
 
 .demo-request-control,
-.demo-request-notes > textarea {
+.demo-request-notes {
   width: 100%;
   border: var(--control-border-width) solid var(--field-border);
   border-radius: var(--radius-control);
@@ -178,37 +191,31 @@
   font: inherit;
   font-size: var(--field-text-size);
 }
-.demo-request-control input::placeholder { color: var(--app-tertiary); opacity: 1; }
+.demo-request-control input::placeholder, .demo-request-notes::placeholder { color: var(--app-muted); opacity: 1; }
 .demo-request-control .demo-request-email { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
-.demo-request-control .demo-request-email > svg { position: static; flex: none; width: 15px; height: 15px; color: inherit; }
+.demo-request-control .demo-request-email > svg { position: static; flex: none; width: 18px; height: 18px; color: inherit; }
 .demo-request-control .demo-request-email.demo-request-email > input { padding-inline: 0 26px; }
 .demo-request-control > .demo-request-email-check { position: absolute; inset-inline-end: 10px; color: var(--app-success); }
 .demo-request-control:hover:not(:focus-within, :has(input:disabled)),
-.demo-request-notes > textarea:hover:not(:focus, :disabled) { border-color: var(--field-border-hover); }
+.demo-request-notes:hover:not(:focus, :disabled) { border-color: var(--field-border-hover); }
 .demo-request-window .demo-request-control input:focus-visible,
-.demo-request-window .demo-request-notes > textarea:focus-visible { outline: none; }
-.demo-request-control:focus-within, .demo-request-notes > textarea:focus { border-color: var(--app-accent); box-shadow: var(--focus-glow); }
+.demo-request-window .demo-request-notes:focus-visible { outline: none; }
+.demo-request-control:focus-within, .demo-request-notes:focus { border-color: var(--app-accent); box-shadow: var(--focus-glow); }
 .demo-request-control:focus-within { color: var(--app-accent); }
 .demo-request-control:has(input[aria-invalid="true"]) { border-color: var(--app-danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-danger) 20%, transparent); }
-.demo-request-control:has(input:disabled), .demo-request-notes > textarea:disabled { opacity: .6; }
+.demo-request-control:has(input:disabled), .demo-request-notes:disabled { opacity: .6; }
 
-.demo-request-notes { position: relative; display: grid; min-width: 0; }
-.demo-request-notes::after,
-.demo-request-notes > textarea {
-  grid-area: 1 / 1;
+.demo-request-notes {
   box-sizing: border-box;
   min-width: 0;
   min-height: 88px;
-  max-height: 200px;
-  padding: 8px 10px;
+  padding: 10px 12px;
   font: inherit;
   font-size: var(--field-text-size);
   line-height: 1.45;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  color: var(--app-text);
+  resize: vertical;
 }
-.demo-request-notes::after { overflow: hidden; visibility: hidden; border: 1px solid transparent; content: attr(data-value) ' '; pointer-events: none; }
-.demo-request-notes > textarea { position: absolute; inset: 0; height: 100%; resize: none; overflow: auto; color: var(--app-text); scrollbar-width: thin; }
 .demo-request-field-error { margin: 0; color: var(--app-danger); font-size: 12px; line-height: 1.4; }
 .demo-request-field-error:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .demo-request-error {
@@ -225,6 +232,7 @@
   line-height: 1.45;
 }
 .demo-request-error svg { flex: none; width: 16px; height: 16px; }
+.demo-request-error a { color: inherit; overflow-wrap: anywhere; text-underline-offset: .15em; }
 .demo-request-window .demo-request-submit.public-primary {
   display: flex;
   align-items: center;
@@ -286,5 +294,5 @@
 @keyframes demo-request-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes demo-request-shake { 30% { transform: translateX(-3px); } 65% { transform: translateX(3px); } }
 @media (forced-colors: active) {
-  .demo-request-control:has(input:focus-visible), .demo-request-notes > textarea:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  .demo-request-control:has(input:focus-visible), .demo-request-notes:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
 }
