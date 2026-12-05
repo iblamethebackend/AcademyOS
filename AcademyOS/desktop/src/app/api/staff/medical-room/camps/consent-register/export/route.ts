@@ -1,5 +1,5 @@
 import type {NextRequest} from 'next/server';
-import {quoteCsvText} from '@/shared/lib/csv';
+import {csvDocument} from '@/shared/lib/csv';
 import {medicalRecordKey} from '@/features/medical/lib/medical-room';
 import {registerConsentLabels,consentCsvFilename,type ConsentStatus} from '@/features/medical/lib/medical-camps';
 import {isSameOrigin} from '@/server/http/request-origin';
@@ -27,7 +27,7 @@ export async function POST(request:NextRequest) {
     if(error||!Array.isArray(data))throw new Error('Consent export unavailable');
     const rows=[['Student name','Admission number','Consent status'],
       ...data.map((r:ExportRow)=>[r.name,r.reference,registerConsentLabels[r.status]])];
-    const csv='\ufeff'+rows.map(row=>row.map(quoteCsvText).join(',')).join('\r\n')+'\r\n';
+    const csv=csvDocument(rows);
     return new Response(csv,{headers:{
       'Content-Type':'text/csv; charset=utf-8',
       'Content-Disposition':'attachment; filename="'+consentCsvFilename(camp)+'"',

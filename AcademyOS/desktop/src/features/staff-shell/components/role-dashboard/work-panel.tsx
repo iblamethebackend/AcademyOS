@@ -1,6 +1,7 @@
 'use client';
 
 import {GooeySearch} from '@/shared/ui/gooey-search';
+import {csvDocument} from '@/shared/lib/csv';
 import {useState} from 'react';
 import type {WorkPanel} from './model';
 
@@ -20,8 +21,8 @@ function Status({value}: {value?:string}) {
 }
 
 function exportRows(columns: string[], rows: string[][]) {
-  const csv = [columns, ...rows].map(row => row.map(cell => '"' + cell.replaceAll('"', '""') + '"').join(',')).join('\r\n');
-  const url = URL.createObjectURL(new Blob(['\ufeff', csv], {type: 'text/csv;charset=utf-8'}));
+  const csv = csvDocument([columns, ...rows], {guardFormulas: false, trailingNewline: false});
+  const url = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
   const link = document.createElement('a');
   link.href = url;
   link.download = 'academyos-illustrative-records.csv';

@@ -1,4 +1,4 @@
-import {quoteCsvText} from '@/shared/lib/csv';
+import {csvDocument} from '@/shared/lib/csv';
 
 export const medicalCampKinds={vaccination:'Vaccination camp',health:'Health camp'} as const;
 export const medicalCampViews={upcoming:'Upcoming',history:'Past & cancelled'} as const;
@@ -48,7 +48,7 @@ export const consentHistoryCsvFilename=(camp:string)=>'vaccination-consent-expor
 export function consentHistoryCsv(records:ConsentExportRecord[]) {
   const rows=[['Exported by','Exported at (UTC)','Students included'],
     ...records.map(record=>[record.exporter,new Date(record.exportedAt).toISOString(),String(record.students)])];
-  return '\ufeff'+rows.map(row=>row.map(quoteCsvText).join(',')).join('\r\n')+'\r\n';
+  return csvDocument(rows);
 }
 
 export type ConsentDownloadRecord = {
@@ -66,7 +66,7 @@ export function consentDownloadLogCsv(records:ConsentDownloadRecord[]) {
       record.exporter ?? 'All exporters', String(record.exports),
     ]),
   ];
-  return '\ufeff'+rows.map(row=>row.map(quoteCsvText).join(',')).join('\r\n')+'\r\n';
+  return csvDocument(rows);
 }
 
 export type ConsentDownloadLogExport = {
@@ -83,7 +83,7 @@ export function consentDownloadLogExportCsv(records:ConsentDownloadLogExport[]) 
       record.downloader ?? 'All downloaders', String(record.entries),
     ]),
   ];
-  return '\ufeff'+rows.map(row=>row.map(quoteCsvText).join(',')).join('\r\n')+'\r\n';
+  return csvDocument(rows);
 }
 
 export type ConsentHistoryCsvDownload = {
@@ -100,7 +100,7 @@ export function consentHistoryCsvDownloadsCsv(records:ConsentHistoryCsvDownload[
       record.exporter ?? 'All exporters', String(record.rows),
     ]),
   ];
-  return '\ufeff'+rows.map(row=>row.map(quoteCsvText).join(',')).join('\r\n')+'\r\n';
+  return csvDocument(rows);
 }
 
 export type ConsentDecision=Exclude<ConsentStatus,'pending'>;

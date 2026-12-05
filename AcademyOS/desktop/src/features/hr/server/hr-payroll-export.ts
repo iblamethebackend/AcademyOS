@@ -1,5 +1,5 @@
 import 'server-only';
-import {quoteCsvText as quote} from '@/shared/lib/csv';
+import {csvLines,csvRow,quoteCsvText as quote} from '@/shared/lib/csv';
 
 export type PayrollExport={
   campus:string;
@@ -19,5 +19,5 @@ export function formatPayrollCsv(month:string,{campus,records}:PayrollExport) {
     quote(record.paidOn?'Paid':record.netPaise===0?'No payout due':'Unpaid'),
     quote(record.paidOn??''),quote(record.reference??''),
   ].join(','));
-  return '\ufeff'+[columns.map(quote).join(','),...rows].join('\r\n')+'\r\n';
+  return csvLines([csvRow(columns),...rows]);
 }
