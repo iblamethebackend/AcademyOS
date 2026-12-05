@@ -499,3 +499,16 @@ html .workspace-ui .app-content .adm-diff td { padding: 6px 10px; vertical-align
   .adm-badge, .adm-plan, .adm-sheet-inner, .adm-palette-inner { border: 1px solid CanvasText; }
   .adm-meter-track i, .adm-bar-track i, .adm-chart-bar { background: Highlight; fill: Highlight; }
 }
+
+/* Invoice paper on phones: stack header and parties, let item names wrap, keep amounts inside the card. */
+@media (max-width: 767px) {
+  .adm-paper { padding: 18px 16px; overflow-x: auto; }
+  .adm-paper > header { flex-direction: column; gap: 12px; }
+  .adm-paper > header dl { text-align: left; }
+  .adm-paper > header dl div { justify-content: space-between; }
+  .adm-paper-parties { grid-template-columns: minmax(0, 1fr); }
+  html .workspace-ui .app-content .adm-paper-lines { table-layout: fixed; }
+  html .workspace-ui .app-content .adm-paper-lines td:first-child { overflow-wrap: anywhere; }
+  .adm-paper-lines [data-align="end"] { padding-left: 8px !important; font-size: 12.5px; }
+  .adm-paper-totals { width: 100%; }
+}
