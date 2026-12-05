@@ -1,0 +1,8 @@
+find_canteen_order_students	public.academyos_find_canteen_order_students(:W,:REV,@qa-canteen,'qa-canteen','qa-main','')
+find_canteen_order_students_q	public.academyos_find_canteen_order_students(:W,:REV,@qa-canteen,'qa-canteen','qa-main','stu')
+search_office_pickup	public.academyos_search_office_pickup(:W,:REV,@qa-front-office,'qa-front-office','Student 12')
+find_uniform_items	public.academyos_find_uniform_book_store_order_items(:W,:REV,@qa-store,'qa-store','qa-main','')
+read_canteen_orders	public.academyos_read_canteen_orders(:W,:REV,@qa-canteen,'qa-canteen','qa-main','open',0)
+read_alumni_mentoring	public.academyos_read_alumni_mentoring(:W,:REV,@qa-alumni,'qa-alumni','qa-main','all',0)
+find_alumni_mentors	public.academyos_find_alumni_mentors(:W,:REV,@qa-alumni,'qa-alumni','qa-main','',0)
+uniform_store_orders	public.academyos_read_uniform_book_store_orders(:W,:REV,@qa-store,'qa-store','qa-main','pending',0)

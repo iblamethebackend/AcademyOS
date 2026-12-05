@@ -20,7 +20,7 @@ function compatible(sample:unknown,value:unknown):boolean{
  if(sample&&typeof sample==='object')return !!value&&typeof value==='object'&&Object.entries(sample).every(([k,v])=>compatible(v,(value as Record<string,unknown>)[k]));
  return typeof sample===typeof value;
 }
-export function SetupProvider({children}:{children:ReactNode}){return liveSupabase?<LiveSetupProvider>{children}</LiveSetupProvider>:<DemoSetupProvider>{children}</DemoSetupProvider>}
+export function SetupProvider({children,initialWorkspace}:{children:ReactNode;initialWorkspace?:import('@/lib/supabase/workspace').CloudWorkspace|null}){return liveSupabase?<LiveSetupProvider initialWorkspace={initialWorkspace}>{children}</LiveSetupProvider>:<DemoSetupProvider>{children}</DemoSetupProvider>}
 function DemoSetupProvider({children}:{children:ReactNode}){
  const [storageKey,setStorageKey]=useState(key);
  const [state,setState]=useState<State>(initialState),[ready,setReady]=useState(false),[storageError,setStorageError]=useState(false),[toast,notify]=useState('');

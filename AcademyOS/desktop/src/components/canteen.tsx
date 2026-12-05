@@ -15,7 +15,7 @@ import './canteen.css';
 const endpoint='/api/staff/canteen';
 const meals=Object.entries(canteenMeals) as [CanteenMeal,string][];
 const allergens=Object.entries(canteenAllergens) as [CanteenAllergen,string][];
-const dateFormat={weekday:'short',day:'numeric',month:'short',year:'numeric'} as const;
+const dateFormat={weekday:'long',day:'numeric',month:'short',year:'numeric'} as const;
 const quantityFormat=new Intl.NumberFormat('en-IN',{maximumFractionDigits:3});
 
 type Editor = {campusId: string; campusName: string; id: string; revision: number} & (

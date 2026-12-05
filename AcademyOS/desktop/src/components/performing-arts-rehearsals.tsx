@@ -187,7 +187,7 @@ function RehearsalEditor({workspaceId,editor,week,date,campus,busy,error,onSave,
       </fieldset>
       {error && <p role="alert" className="error">{error}</p>}
       <div className="arts-asset-form-actions">
-        <button className="button" type="button" disabled={busy} onClick={onClose}>Back</button>
+        <button className="button" type="button" disabled={busy} onClick={onClose}>Cancel</button>
         <button className="button primary" type="submit" disabled={busy}>{busy?'Saving…':submit}</button>
       </div>
     </form>

@@ -13,7 +13,7 @@ import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 
 const equipment = {
-  arts: {endpoint:'/api/staff/performing-arts',id:'performing-arts-assets',title:'Performing Arts assets',
+  arts: {endpoint:'/api/staff/performing-arts',id:'performing-arts-assets',title:'Performing arts assets',
     description:'Track instruments, costumes, props, and stage equipment across your assigned campuses.',
     categories:assetCategories,example:'e.g. Student violin',empty:'Register an instrument, costume, prop, or piece of stage equipment.'},
   sports: {endpoint:'/api/staff/sports/equipment',id:'sports-equipment',title:'Sports equipment',

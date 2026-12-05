@@ -1,6 +1,7 @@
 import type {NextRequest} from 'next/server';
 import {careerGuidanceParticipantLimit} from '@/lib/counselling';
 import {medicalPage,medicalRecordKey} from '@/lib/medical-room';
+import {isSameOrigin} from '@/lib/request-origin';
 import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
 import {counsellingBody,counsellingDate,counsellingError,counsellingTime} from '@/lib/supabase/counselling';
 import {workspaceIdPattern} from '@/lib/workspace-roles';
@@ -35,6 +36,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,id,action,classId,topic,sessionOn,startsAt,students} = await counsellingBody(request);
   if (typeof workspaceId !== 'string' || !workspaceIdPattern.test(workspaceId)
     || typeof id !== 'string' || !workspaceIdPattern.test(id)

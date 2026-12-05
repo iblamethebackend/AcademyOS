@@ -57,7 +57,7 @@
 .account-workspace-list li:first-child :is(button, a) { border-radius: 10px 10px 0 0; }
 .account-workspace-list li:last-child :is(button, a) { border-radius: 0 0 10px 10px; }
 .account-workspace-list li:only-child :is(button, a) { border-radius: 10px; }
-.account-workspace-mark {
+.account-choice-list .account-workspace-mark {
   display: grid;
   place-items: center;
   flex: none;

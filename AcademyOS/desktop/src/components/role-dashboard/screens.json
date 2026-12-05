@@ -125,7 +125,7 @@
         ["Senior campus", "94.2%", "71%", "4 actions"],
         ["School-wide", "96.4%", "78%", "6 actions"]
       ],
-      "note": "Showing 4 records    ·    Authorized view",
+      "note": "Showing 4 records    ·    Authorised view",
       "context": "",
       "badge": ""
     },
@@ -194,7 +194,7 @@
       "items": [
         ["Teaching progress", "38 of 46 completed lessons confirmed.\n5 plans need a progress update.", "Review delivery evidence  ↗"],
         ["This afternoon", "13:30 · Academic team check-in\n15:00 · Parent meeting window", "Open campus calendar  ↗"],
-        ["Student support", "Only authorized referral statuses are shown here. Counseling notes stay restricted.", "Review approved follow-ups  ↗"]
+        ["Student support", "Only authorised referral statuses are shown here. Counseling notes stay restricted.", "Review approved follow-ups  ↗"]
       ]
     },
     "chart": null,
@@ -228,7 +228,7 @@
         ["REQ-0204", "ID card reprint", "Reception", "In progress"],
         ["REQ-0201", "Transfer record", "Registrar", "Awaiting sign"]
       ],
-      "note": "Showing 5 records    ·    Authorized view",
+      "note": "Showing 5 records    ·    Authorised view",
       "context": "",
       "badge": ""
     },
@@ -450,7 +450,7 @@
       "title": "Connected work",
       "items": [
         ["Class notice", "Term calendar update\n24 of 28 families acknowledged.", "Send an approved reminder  ↗"],
-        ["Whole-child coordination", "2 follow-ups due this week.\nSensitive notes remain with the authorized support team.", "View permitted follow-ups  ↗"],
+        ["Whole-child coordination", "2 follow-ups due this week.\nSensitive notes remain with the authorised support team.", "View permitted follow-ups  ↗"],
         ["Friday PTMs", "4 appointments booked\n6 slots available · 14:00–16:00", "Open meeting schedule  ↗"]
       ]
     },
@@ -569,7 +569,7 @@
     "cta": "Review applications",
     "stats": [
       ["Applications", "42", "Main campus · 2027–28 intake"],
-      ["Missing documents", "8", "Authorized application queue"],
+      ["Missing documents", "8", "Authorised application queue"],
       ["Seats available", "12", "Configured grade-intake capacity"]
     ],
     "wide": true,
@@ -633,7 +633,7 @@
         ["10:40", "English\nRoom 201", "History\nRoom 202", "Cover needed\nApproval pending", "Mathematics\nRoom 204", "Science\nRoom 205"],
         ["12:10", "History\nRoom 201", "Arts\nRoom 202", "Mathematics\nRoom 203", "Science\nRoom 204", "English\nRoom 205"]
       ],
-      "note": "Conflict changes stay in draft until an authorized publisher approves.",
+      "note": "Conflict changes stay in draft until an authorised publisher approves.",
       "context": "Grade 8A  ⌄      Published v12      All rooms  ⌄",
       "badge": ""
     },
@@ -737,7 +737,7 @@
         ["REF-012", "Approved refund", "₹2,000", "2nd review"],
         ["LED-7421", "Adjustment", "₹1,200", "Approval"]
       ],
-      "note": "Showing 5 records · Authorized view",
+      "note": "Showing 5 records · Authorised view",
       "context": "",
       "badge": ""
     },
@@ -754,7 +754,7 @@
     "chart": {
       "title": "Collection rhythm · November",
       "subtitle": "Receipts posted to the Main campus ledger · ₹8.42L month to date",
-      "ticks": ["01 NOV", "09 NOV", "18 NOV"],
+      "ticks": ["1 Nov", "9 Nov", "18 Nov"],
       "agingTitle": "Receivables aging",
       "aging": [
         ["Not due", "₹72,000"],
@@ -778,7 +778,7 @@
     "cta": "Review leave requests",
     "stats": [
       ["Active staff", "88", "Main campus · active employees"],
-      ["Leave requests", "4 pending", "Authorized HR approval queue"],
+      ["Leave requests", "4 pending", "Authorised HR approval queue"],
       ["Credentials to review", "3", "Restricted expiry / verification queue"]
     ],
     "wide": true,
@@ -793,7 +793,7 @@
         ["STF-056", "Credential", "Due this month", "Review record"],
         ["STF-063", "Payroll input", "Approval", "Check audit"]
       ],
-      "note": "Showing 5 records · Authorized view",
+      "note": "Showing 5 records · Authorised view",
       "context": "",
       "badge": ""
     },
@@ -830,7 +830,7 @@
     "cta": "Issue a book",
     "stats": [
       ["Loans due today", "24", "Main library · by closing time"],
-      ["Overdue loans", "8", "Authorized borrower records"],
+      ["Overdue loans", "8", "Authorised borrower records"],
       ["Ready reservations", "12", "Pickup window · next 3 working days"]
     ],
     "wide": false,
@@ -929,7 +929,7 @@
     "intro": "Give every asset, request and repair a clear owner and an accountable next step.",
     "cta": "Create a work order",
     "stats": [
-      ["Open work orders", "7", "Main campus · authorized queue"],
+      ["Open work orders", "7", "Main campus · authorised queue"],
       ["Awaiting approval", "3", "Purchase requests · department review"],
       ["Below reorder level", "5 items", "Store stock · configured thresholds"]
     ],
@@ -1028,7 +1028,7 @@
     "cta": "Book a practical",
     "stats": [
       ["Practicals scheduled", "5", "Science department · today"],
-      ["Lab bookings", "2 rooms", "Main campus · authorized bookings"],
+      ["Lab bookings", "2 rooms", "Main campus · authorised bookings"],
       ["Safety check due", "1", "Lab 01 · weekly inspection"]
     ],
     "wide": false,
@@ -1127,7 +1127,7 @@
     "cta": "Schedule a fixture",
     "stats": [
       ["PE sessions today", "3", "Main campus · class timetable"],
-      ["Upcoming fixtures", "2", "Authorized school teams"],
+      ["Upcoming fixtures", "2", "Authorised school teams"],
       ["Facility confirmation", "1", "Court booking · review required"]
     ],
     "wide": false,
@@ -1173,10 +1173,10 @@
     "school": "Greenfield School  /  Main campus",
     "eyebrow": "RESTRICTED WORKSPACE · ACCESS IS AUDITED",
     "title": "Support, with the right boundaries.",
-    "intro": "Triage referrals, coordinate follow-ups and keep confidential records with the authorized team.",
+    "intro": "Triage referrals, coordinate follow-ups and keep confidential records with the authorised team.",
     "cta": "Review secure inbox",
     "stats": [
-      ["Awaiting triage", "4 cases", "Authorized counselor queue · today"],
+      ["Awaiting triage", "4 cases", "Authorised counselor queue · today"],
       ["Follow-ups due", "3", "Assigned cases · next 7 days"],
       ["Restricted escalation", "1", "Designated lead access only"]
     ],
@@ -1190,7 +1190,7 @@
         ["Case W-199", "Follow-up", "Counselor", "Due today"],
         ["Case W-193", "Referral", "Restricted team", "Consent check"],
         ["Case W-187", "Support plan", "Case owner", "22 November"],
-        ["Case W-172", "Escalation", "Authorized lead", "In progress"]
+        ["Case W-172", "Escalation", "Authorised lead", "In progress"]
       ],
       "note": "No personal case details in this overview · Minimum-necessary access",
       "context": "◌  Case references only · opening a record is audited",
@@ -1201,7 +1201,7 @@
       "note": "Case access and record opening are audited. No identifiable care details in this home view.",
       "items": [
         ["Triage case W-204", "Assigned team · priority review"],
-        ["Complete follow-up W-199", "Today · authorized counselor"],
+        ["Complete follow-up W-199", "Today · authorised counselor"],
         ["Review escalation access scope", "Minimum-necessary disclosure"]
       ]
     },
@@ -1241,7 +1241,7 @@
         ["Visit C-051", "09:10", "Clinic visit", "Closed"],
         ["Visit C-052", "09:35", "Clinic visit", "In care"],
         ["Care plan H-018", "21 November", "Restricted plan", "Review due"],
-        ["Medication M-024", "Scheduled", "Authorized log", "Confirm"],
+        ["Medication M-024", "Scheduled", "Authorised log", "Confirm"],
         ["Consent C-044", "Today", "Guardian consent", "Verify"]
       ],
       "note": "No personal case details in this overview · Minimum-necessary access",
@@ -1252,7 +1252,7 @@
       "title": "Restricted follow-ups",
       "note": "Case access and record opening are audited. No identifiable care details in this home view.",
       "items": [
-        ["Complete visit C-052 record", "Authorized clinical staff only"],
+        ["Complete visit C-052 record", "Authorised clinical staff only"],
         ["Review care plan H-018", "Due 21 November · restricted"],
         ["Verify guardian consent C-044", "Before the scheduled care action"]
       ]
@@ -1260,7 +1260,7 @@
     "related": {
       "title": "Care, with clear safeguards",
       "items": [
-        ["Authorized medication log", "M-024 · Administration check due\nPermission and staff confirmation required.", "Open restricted log  ↗"],
+        ["Authorised medication log", "M-024 · Administration check due\nPermission and staff confirmation required.", "Open restricted log  ↗"],
         ["Emergency contact readiness", "Verified guardian contacts only.\nPickup authorization and escalation recorded.", "Open permitted contacts  ↗"],
         ["Clinical privacy", "Detailed diagnoses do not appear in ordinary parent notices, teacher tasks or leadership dashboards.", "Review access safeguards  ↗"]
       ]
@@ -1280,7 +1280,7 @@
     "intro": "Service requests, delegated access and integration health. Resolve issues without crossing data boundaries.",
     "cta": "Create service ticket",
     "stats": [
-      ["Open support tickets", "8", "Main campus · authorized IT queue"],
+      ["Open support tickets", "8", "Main campus · authorised IT queue"],
       ["Access requests", "2 pending", "Identity check and delegated approval"],
       ["Integration issue", "1", "Email delivery · retry pending"]
     ],
@@ -1296,7 +1296,7 @@
         ["IT-287 · Laptop", "Device", "Normal", "22 November"],
         ["SEC-041 · Sign-in", "Security", "Restricted", "Review audit"]
       ],
-      "note": "Showing 5 records · Authorized view",
+      "note": "Showing 5 records · Authorised view",
       "context": "",
       "badge": ""
     },

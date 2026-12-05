@@ -29,13 +29,14 @@ import {FamilyHealthProfile} from './medical-health-profile';
 import {StudentWellbeingCheckIn} from './student-wellbeing-check-in';
 import {GuardianCounsellingSummaries} from './guardian-counselling-summaries';
 import {FamilyPortalFrame} from './family-portal-frame';
+import {ChangeFeedProvider} from './change-feed-provider';
 import {AppEmpty,AppError,AppLoading,SummaryStrip} from './ui/workspace-data';
 
 const endpoint = '/api/family';
 const homeworkStatus = {not_received:'Not received',received:'Received',graded:'Graded'};
 
 export function FamilyPortal({account}:{account:{name:string;email:string}}) {
-  const access = useAcademicResource<{choices:FamilyChoice[]}>(endpoint);
+  const access = useAcademicResource<{choices:FamilyChoice[]}>(endpoint,false,['family_links','workspaces']);
   const [selected,setSelected] = useState('');
   const [review,setReview]=useState<{link:string;camp:string;attempt:number}>();
   const active = access.data?.choices.filter(choice=>choice.student) ?? [];
@@ -43,6 +44,7 @@ export function FamilyPortal({account}:{account:{name:string;email:string}}) {
   const current = active.find(choice=>choice.id===selected) ?? active[0];
   return <FamilyPortalFrame account={account} school={current?.school ?? pending[0]?.school ?? ''} student={current?.student?.name}
     role={current ? current.role==='student' ? 'student' : 'guardian' : null}>
+    {current && <ChangeFeedProvider key={current.id} link={current.id} refreshOn={[]}/>}
     <div className="family-heading">
       <div>
         <h1>{current?.role==='student' ? 'Student Today' : current ? 'Parent Home' : 'Family portal'}</h1>
@@ -107,7 +109,7 @@ function AcceptAccess({choice,onAccepted}:{choice:FamilyChoice;onAccepted:()=>vo
 }
 
 function ratio(present:number,total:number) {
-  return total ? Math.round(100*present/total)+'%' : '—';
+  return total ? Math.round(100*present/total)+'%' : 'Not yet';
 }
 
 function StudentDay({link,guardian,child,review}:{link:string;guardian:boolean;child:string;review?:{camp:string;attempt:number}}) {
@@ -129,10 +131,10 @@ function StudentDay({link,guardian,child,review}:{link:string;guardian:boolean;c
       <h2 id="family-attendance-title" className="app-sr-only">Attendance</h2>
       <SummaryStrip entries={[
         {label:'Attendance today',value:attendance.today ?? 'Awaiting register'},
-        {label:'Attendance this month',value:ratio(attendance.monthOnSite,attendance.monthRecorded)},
-        ...(day.yearLabel?[{label:'Academic year',value:ratio(attendance.yearOnSite,attendance.yearRecorded),note:day.yearLabel}]:[]),
+        {label:'Attendance this month',value:ratio(attendance.monthOnSite,attendance.monthRecorded),note:attendance.monthRecorded?`${attendance.monthOnSite} of ${attendance.monthRecorded} school days present`:'No registers finalized this month'},
+        ...(day.yearLabel?[{label:'Attendance this year',value:ratio(attendance.yearOnSite,attendance.yearRecorded),note:attendance.yearRecorded?`${day.yearLabel} · ${attendance.yearOnSite} of ${attendance.yearRecorded} days`:day.yearLabel+' · no registers yet'}]:[]),
         {label:'Periods today',value:day.periods.length,note:day.periods.length?`${day.periods[0].startsAt} to ${day.periods[day.periods.length-1].endsAt}`:'No periods scheduled'},
-        {label:'Homework',value:day.homework.length,note:'Current from your class'},
+        {label:'Homework',value:day.homework.length,note:day.homework.length?'Open assignments from your class':'Nothing set right now'},
       ]}/>
       <p className="family-footnote">Attendance uses the latest finalized mark each day. Late counts as present and excused days are excluded from percentages.</p>
     </section>

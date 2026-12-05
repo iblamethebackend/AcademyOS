@@ -5,6 +5,7 @@ import {storesCategories,storesMovementLabels,type StoresAction,type StoresItem,
 import {FacilitiesError} from './facilities';
 import {SportsPagination} from './sports-pe';
 import {Field,Modal,Badge} from './ui';
+import {dateLabel} from '@/lib/teacher/model';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './performing-arts-assets.css';
 import './facilities.css';
@@ -48,15 +49,15 @@ export function FacilitiesStores({workspaceId}:{workspaceId:string}) {
     {resource.loading&&!data&&<AppLoading label="Loading stock…"/>}
     {data&&<ul className="arts-assets-list">{data.records.map(record=><li className="arts-asset-row" key={record.id}>
       <div className="arts-asset-main"><h3>{record.name} <small>{record.code}</small></h3><p>{data.campuses.find(c=>c.id===record.campusId)?.name}</p>
-        {'kind' in record?<><p>{storesMovementLabels[record.kind]} · {record.occurredOn} · {record.delta>0?'+':''}{record.delta} {record.unit}</p>
-          <p>Balance after posting {record.balanceAfter} {record.unit}</p><p>{record.note} · {record.recordedBy}</p></>
+        {'kind' in record?<><p>{storesMovementLabels[record.kind]} · {dateLabel(record.occurredOn,{day:'numeric',month:'short',year:'numeric'})} · {record.delta>0?'+':''}{record.delta} {record.unit}</p>
+          <p>Balance after posting {record.balanceAfter} {record.unit}</p><p>{record.note?record.note+' · ':''}Recorded by {record.recordedBy}</p></>
           :<p>{record.quantity} {record.unit} on hand · Minimum {record.minimum}</p>}</div>
       {!('kind' in record)&&<div className="arts-asset-controls">
         <PurchaseRequestButton workspaceId={workspaceId} item={record}/><Badge tone={record.quantity<record.minimum||record.quantity===0?'sand':'sage'}>{record.quantity===0?'Out of stock':record.quantity<record.minimum?'Below minimum':'In stock'}</Badge>
         {(['receive','issue','count','edit'] as const).map(action=><button key={action} className="text-button" onClick={()=>open(action,record)}>{labels[action]}</button>)}
         <button className="text-button" onClick={()=>{setItem(record.id);setView('history');setPage(0)}}>View history</button></div>}
     </li>)}</ul>}
-    {data&&!data.records.length&&<p className="arts-assets-message">{data.campuses.length?'No stock records in this view.':'Ask School Admin to assign your campus.'}</p>}
+    {data&&!data.records.length&&<p className="arts-assets-message">{data.campuses.length?view==='stock'?(filter==='all'?'No stock items yet. Use Add item to start the stores ledger.':'No items at this stock level.'):'No stock movements recorded yet.':'Ask School Admin to assign your campus.'}</p>}
     <SportsPagination loading={resource.loading} page={page} hasMore={data?.hasMore} onChange={setPage}/>
     {editor&&data&&<StockEditor workspaceId={workspaceId} editor={editor} data={data} onClose={()=>setEditor(undefined)}
       onSaved={()=>{setEditor(undefined);setMessage('Stock ledger updated.');resource.reload()}}/>}
@@ -95,7 +96,7 @@ function StockEditor({workspaceId,editor,data,onClose,onSaved}:{workspaceId:stri
           <Field label="Reason or recipient"><input name="note" required maxLength={240}/></Field>
           {action==='count'&&<p>This sets today's balance to the count entered and records the difference in history.</p>}</>}
     </fieldset>{error&&<p role="alert" className="error">{error}</p>}<div className="arts-asset-form-actions">
-      <button type="button" className="button" disabled={busy} onClick={onClose}>Back</button>
+      <button type="button" className="button" disabled={busy} onClick={onClose}>Cancel</button>
       <button className="button primary" disabled={busy}>{busy?'Saving…':labels[action]}</button></div></form>
   </Modal>;
 }

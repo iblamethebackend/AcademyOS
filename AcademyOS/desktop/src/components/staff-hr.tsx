@@ -125,11 +125,16 @@ export function StaffLeave({workspaceId,view='mine'}:{workspaceId:string;view?:V
         })}>Request leave</button>}
     </header>
     {mine&&data&&<div className="arts-assets-message">
-      {data.periodStart&&data.periodEnd?<p>{dateText(data.periodStart)} – {dateText(data.periodEnd)}</p>
+      {data.periodStart&&data.periodEnd?<p>Leave year {dateText(data.periodStart)} – {dateText(data.periodEnd)}</p>
         :<p>Ask your School Admin to set the academic year.</p>}
       {!data.campuses.length&&<p>Ask your School Admin to assign you to a campus before requesting leave.</p>}
-      {data.balances.map(balance=><p key={balance.kind}><strong>{leaveKinds[balance.kind]}</strong>{' '}
-        {available(balance)} available · {balance.used} used · {balance.pending} pending</p>)}
+      {!!data.balances.length&&<dl className="leave-balance-strip" aria-label="Leave balance">
+        {data.balances.map(balance=><div key={balance.kind}>
+          <dt>{leaveKinds[balance.kind]}</dt>
+          <dd>{available(balance)} <span>{available(balance)===1?'day':'days'} left</span></dd>
+          <dd><small>of {balance.entitled} · {balance.used} used · {balance.pending} pending</small></dd>
+        </div>)}
+      </dl>}
       {data.periodStart&&data.periodEnd&&data.campuses.length>0&&!balances.length&&
         <p>Contact HR if your leave entitlement needs to be added or updated.</p>}
     </div>}

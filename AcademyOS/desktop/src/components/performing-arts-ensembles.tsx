@@ -155,7 +155,7 @@ function EnsembleEditor({workspaceId,editor,campuses,campusName,busy,error,onSav
       </fieldset>
       {error && <p role="alert" className="error">{error}</p>}
       <div className="arts-asset-form-actions">
-        <button type="button" className="button" onClick={onClose} disabled={busy}>Back</button>
+        <button type="button" className="button" onClick={onClose} disabled={busy}>Cancel</button>
         <button type="submit" className="button primary" disabled={busy}>{busy?'Saving…':submit}</button>
       </div>
     </form>

@@ -12,7 +12,7 @@ export const workspacePages=[
  {id:'staff-activity',label:'Staff activity',icon:'check',title:'Every task. Every contribution.',description:'Assigned work, recorded submissions and your team’s progress.'},
  {id:'departments',label:'Departments',icon:'grid',title:'Your teams. Your way.',description:'Create the departments that make sense for your school.'},
  {id:'branding',label:'School appearance & settings',icon:'palette',title:'School appearance & settings',description:'Choose your school colours, monogram and document formats.'},
- {id:'settings',label:'Workspace settings',icon:'settings',title:'Your workspace, on your terms.',description:'Exports, availability and the lifecycle of your local workspace.'},
+ {id:'settings',label:'Workspace settings',icon:'settings',title:'Your workspace, on your terms.',description:'Approval routing, data exports and who can pause or close this workspace.'},
 ];
 export const workspaceHref=(id:string)=>'/workspace'+(id==='overview'?'':'/'+id);
 export const departmentInfo:Record<string,{icon:string;description:string}>={

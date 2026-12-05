@@ -96,7 +96,7 @@ export function UniformBookStore({workspaceId}:{workspaceId:string}) {
   }
 
   return <div className="app-data-stack uniform-book-store">
-    <WorkspaceSummary context="Uniform and Book Store overview" title="Uniform and Book Store"
+    <WorkspaceSummary context="Uniform and book store overview" title="Uniform and book store"
       description="Track campus orders, book stock, and uniform stock by size."
       action={campuses.length>0 && <Field label="Campus">
         <select value={selected?.id??''} onChange={event=>changeCampus(event.target.value)}>
@@ -106,9 +106,9 @@ export function UniformBookStore({workspaceId}:{workspaceId:string}) {
       stats={[
         {label:'Low stock',value:data?.counts.lowStock??'—',note:'Books and uniform sizes below their reorder level',
           href:'#store-stock-alerts',tone:data?.counts.lowStock?'warning':'neutral'},
-        {label:'Catalogue items',value:data?.counts.items??'—',note:'',href:'#uniform-book-store-catalogue'},
-        {label:'Uniforms',value:data?.counts.uniforms??'—',note:''},
-        {label:'Books',value:data?.counts.books??'—',note:''},
+        {label:'Catalogue items',value:data?.counts.items??'—',note:'Uniforms and books for sale',href:'#uniform-book-store-catalogue'},
+        {label:'Uniforms',value:data?.counts.uniforms??'—',note:'Uniform items in the catalogue'},
+        {label:'Books',value:data?.counts.books??'—',note:'Book titles in the catalogue'},
       ]}/>
 
     {selected && <div className="uniform-book-desk">

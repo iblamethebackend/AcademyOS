@@ -1,3 +1,4 @@
+import {TenantGate} from '@/features/admin/components/tenant-gate';
 import {redirect} from 'next/navigation';
 import {serverSupabase} from '@/lib/supabase/server';
 import {selectedStaffWorkspace} from '@/lib/supabase/account-access';
@@ -18,9 +19,9 @@ export default async function Page(){
   if(!account)redirect('/dashboard');
   const back=staffDestination(account.member.role);
   if(!account.hasCustomDepartment||back==='/staff')redirect(back);
-  return <StaffWorkspaceFrame workspaceId={account.workspaceId} school={account.school} session={account.academicYear}
+  return <TenantGate workspaceId={account.workspaceId} audience="staff"><StaffWorkspaceFrame workspaceId={account.workspaceId} school={account.school} session={account.academicYear}
     name={account.member.name} role={account.member.role} anchors={[]} overviewLabel="Department tools">
     <a className="button" href={back}>Back to my dashboard</a>
     <CustomDepartmentWorkspace workspaceId={account.workspaceId}/>
-  </StaffWorkspaceFrame>;
+  </StaffWorkspaceFrame></TenantGate>;
 }

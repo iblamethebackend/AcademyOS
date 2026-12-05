@@ -9,7 +9,7 @@
   color: var(--app-text);
   font: inherit;
 }
-.director-filter select { min-width: 0; padding: 6px 10px; }
+.director-filter select { min-width: 0; padding: 6px 30px 6px 10px; }
 .director-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 6px 12px; font-weight: 600; cursor: pointer; }
 .director-button:hover { background: var(--app-subtle); }
 .director-button:disabled { cursor: wait; opacity: .7; }
@@ -119,3 +119,9 @@ button.director-text-link { border: 0; padding: 0; background: transparent; curs
   .director-page .director-mobile-distribution td { padding-block: 4px 10px; }
   .director-stacked { width: 100%; }
 }
+
+/* Director pages use the app title scale (26px / 23px phone) like every other workspace. */
+.workspace-navigation-shell .director-page .surface-page-header h1 { font-size: clamp(23px, 2.2vw, 26px); font-weight: 700; letter-spacing: -.025em; text-wrap: balance; }
+.workspace-navigation-shell .director-page .surface-page-header p { max-width: 68ch; font-size: 14px; text-wrap: pretty; }
+/* Selected period filter: accent ink on the accent tint fell to 3.8:1 in dark mode. */
+.workspace-ui[data-theme="dark"] .director-filters button[aria-pressed="true"] { color: var(--app-text); }

@@ -1,5 +1,6 @@
 'use client';
 
+import {timeZoneName} from '@/lib/time-zone-name';
 import {useRef,useState,type FormEvent} from 'react';
 import {Plus} from 'lucide-react';
 import {examStatuses,parseExam,type ExamDatesheet as Datesheet,type ExamInput,type ExamPeriod,type ExamSession} from '@/lib/exam-datesheets';
@@ -106,7 +107,7 @@ export function ExamDatesheets({workspaceId}:{workspaceId:string}) {
           <p>Set up classes at your assigned campuses and add school subjects before scheduling exams.</p>}
         <p className="exam-datesheet-range">{period==='upcoming'&&<>
           <time dateTime={data.today}>{dateLabel(data.today,longDate)}</time> to <time dateTime={data.through}>{dateLabel(data.through,longDate)}</time>{' · '}
-        </>}Times shown in {data.timezone.replaceAll('_',' ')}.</p>
+        </>}Times shown in {timeZoneName(data.timezone)}.</p>
         {data.exams.length?<ul className="exam-datesheet-list">{data.exams.map(exam=><li key={exam.id}>
           <div className="exam-datesheet-slot">
             <time dateTime={exam.date}>{dateLabel(exam.date,longDate)}</time>
@@ -124,7 +125,7 @@ export function ExamDatesheets({workspaceId}:{workspaceId:string}) {
             <button type="button" className="button" aria-haspopup="dialog" aria-label={'Cancel '+exam.title}
               onClick={event=>{begin(event.currentTarget);setDecision({action:'cancel',exam})}}>Cancel</button>
           </div>}
-        </li>)}</ul>:<p>{period==='upcoming'?'No exams scheduled for the next 14 days.':'No exams in this view.'}</p>}
+        </li>)}</ul>:<p className="exam-datesheet-empty">{period==='upcoming'?'No exams in the next 14 days. Use Schedule exam to add a paper, or switch to All exams.':'No exams scheduled yet. Use Schedule exam to add the first paper.'}</p>}
       </>)}
     {(page>0||data?.hasMore)&&<nav className="exam-datesheet-actions" aria-label="Datesheet pages">
       <button className="button" type="button" disabled={resource.loading||page===0} onClick={()=>setPage(page-1)}>Previous</button>
@@ -148,7 +149,7 @@ export function ExamDatesheets({workspaceId}:{workspaceId:string}) {
           decision.exam.status==='published'?'This exam will be removed from the shared calendar.':'This draft will be marked cancelled.'}</p>
         {error&&<p className="error" role="alert">{error}</p>}
         <div className="form-actions">
-          <button className="button" type="button" disabled={busy} onClick={close}>Close</button>
+          <button className="button" type="button" disabled={busy} onClick={close}>Cancel</button>
           <button className={'button '+(decision.action==='publish'?'primary':'danger')} type="button" disabled={busy}
             onClick={()=>void save(decision.action,decision.exam.id,decision.exam.revision)}>
             {busy?'Saving…':decision.action==='publish'?'Publish to calendar':'Confirm cancellation'}
@@ -202,7 +203,7 @@ function ExamForm({data,editor,busy,error,onClose,onSave,onInvalid}:{
     {editor.published&&<p>Saving changes updates the published datesheet and calendars.</p>}
     {error&&<p role="alert" className="error">{error}</p>}
     <div className="form-actions">
-      <button className="button" type="button" disabled={busy} onClick={onClose}>Close</button>
+      <button className="button" type="button" disabled={busy} onClick={onClose}>Cancel</button>
       <button className="button primary" type="submit" disabled={busy}>
         {busy?'Saving…':editor.published?'Save changes':'Save draft'}
       </button>

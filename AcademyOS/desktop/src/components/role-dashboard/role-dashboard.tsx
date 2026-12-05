@@ -103,7 +103,7 @@ export function RoleDashboard({screen}: {screen: DashboardScreen}) {
       <button className="app-icon-button app-avatar" type="button" aria-label="Switch dashboard preview" title="Switch dashboard preview" aria-haspopup="dialog" onClick={()=>setDialog('roles')}>{screen.account.split(/\s+/).slice(0,2).map(word=>word[0]).join('')}</button>
     </>}
     overlays={<>
-    {dialog && <Modal title={dialog==='roles'?'Switch workspace':dialog==='search'?'Search your workspace':dialog==='draft'?screen.cta:detail.title} eyebrow="ACADEMYOS · ILLUSTRATIVE DATA" onClose={()=>setDialog(null)}>
+    {dialog && <Modal title={dialog==='roles'?'Switch workspace':dialog==='search'?'Search your workspace':dialog==='draft'?screen.cta:detail.title} eyebrow="AcademyOS · Illustrative data" onClose={()=>setDialog(null)}>
       <div className="rd-dialog">{dialog==='roles' ? <nav aria-label="Dashboard previews">{dashboardScreens.map(s=><Link key={s.slug} href={previewHref(s.slug)} aria-current={screen.slug===s.slug?'page':undefined} onClick={()=>setDialog(null)}>{s.role}</Link>)}</nav> :
         dialog==='search' ? <><GooeySearch aria-label="Search sample records" placeholder="Find records or actions…" value={query} onChange={e=>setQuery(e.target.value)}/>{matches.map((row,i)=><button type="button" key={i} onClick={()=>inspect(row[0],row.slice(1))}>{row[0]}</button>)}{!matches.length && <p className="rd-empty" role="status">No matching records.</p>}</> :
         dialog==='draft' ? <form onSubmit={event=>{

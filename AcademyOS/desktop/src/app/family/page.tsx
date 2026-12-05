@@ -4,6 +4,8 @@ import {FamilyPortal} from '@/components/family-portal';
 import {familyEmail} from '@/lib/family-portals';
 import {liveSupabase} from '@/lib/supabase/config';
 import {serverSupabase} from '@/lib/supabase/server';
+import {readFamilyLinks} from '@/lib/supabase/family-access';
+import {FamilyTenantGate} from '@/features/admin/components/tenant-gate';
 import '../workspace/workspace.css';
 import '../workspace/workspace-theme.css';
 import '@/components/family-portal.css';
@@ -18,5 +20,8 @@ export default async function Page() {
   if (!user?.email_confirmed_at || !familyEmail(user.email)) redirect('/login?next=/family');
   const profile = user.user_metadata as {full_name?:unknown;name?:unknown} | undefined;
   const name = [profile?.full_name,profile?.name].find((value):value is string=>typeof value==='string'&&!!value.trim()) ?? '';
-  return <FamilyPortal account={{name,email:user.email ?? ''}}/>;
+  // Platform lifecycle: the portal locks only when every linked school is suspended.
+  const links = await readFamilyLinks(user).catch(() => []);
+  const schools = links.filter(item => item.link.accepted_at).map(item => item.link.workspace_id);
+  return <FamilyTenantGate workspaceIds={schools}><FamilyPortal account={{name,email:user.email ?? ''}}/></FamilyTenantGate>;
 }

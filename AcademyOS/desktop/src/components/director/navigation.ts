@@ -30,9 +30,9 @@ export const directorGroups = [
     {id:'admissions-pipeline',label:'Admissions pipeline',href:'/director/admissions-pipeline',icon:UserRoundPlus,legacy:['director-admissions','admissions']},
     {id:'fee-collection',label:'Fee collection',href:'/director/fee-collection',icon:WalletCards,legacy:['director-fees']},
     {id:'sports',label:'Sports & PE',href:'/director/sports',icon:Trophy,legacy:[]},
-    {id:'facilities',label:'Facilities & Stores',href:'/director/facilities',icon:Wrench,legacy:[]},
+    {id:'facilities',label:'Facilities & stores',href:'/director/facilities',icon:Wrench,legacy:[]},
     {id:'transport-incidents',label:'Transport incidents',href:'/director/transport-incidents',icon:TriangleAlert,legacy:[]},
-    {id:'medical-room',label:'Medical Room',href:'/director/medical-room',icon:Activity,legacy:[]},
+    {id:'medical-room',label:'Medical room',href:'/director/medical-room',icon:Activity,legacy:[]},
     {id:'counselling-trends',label:'Counselling trends',href:'/director/counselling-trends',icon:MessageCircle,legacy:[]},
   ]},
   {items:[

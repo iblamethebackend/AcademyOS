@@ -81,8 +81,8 @@ export function AlumniOutreach({workspaceId}:{workspaceId:string}) {
         </select>
       </Field>}
       stats={[
-        {label:'Alumni in directory',value:data?.counts.alumni??'—',note:''},
-        {label:'Upcoming events',value:data?.counts.upcoming??'—',note:''},
+        {label:'Alumni in directory',value:data?.counts.alumni??'—',note:'Former students you can contact'},
+        {label:'Upcoming events',value:data?.counts.upcoming??'—',note:'Reunions, talks and meet-ups ahead'},
       ]}/>
     {loading&&!data&&<AppLoading label="Loading Alumni &amp; Outreach…"/>}
     {error&&<div role="alert" className="arts-assets-message">

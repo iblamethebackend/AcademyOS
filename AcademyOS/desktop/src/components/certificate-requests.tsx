@@ -15,6 +15,9 @@ import {AppLoading,AppError} from './ui/workspace-data';
 const guardianEndpoint = '/api/family/certificates';
 const queueTitles = {office:'Certificate register',finance:'Finance clearance',library:'Library clearance',
   principal:'Campus certificates',guardian:'Certificate requests'};
+const queueIntros = {office:'Transfer, bonafide and character certificates and ID cards, from request to issue.',
+  finance:'Confirm fees are clear before a certificate can be issued.',library:'Confirm books are returned before a certificate can be issued.',
+  principal:'Approve certificates for your campuses once clearances are done.',guardian:'Track the certificates you have asked the school for.'};
 const actions = {
   request:{label:'Request certificate',success:'Certificate request saved.'},
   clear_finance:{label:'Confirm fee clearance',success:'Finance clearance recorded.'},
@@ -115,7 +118,8 @@ function CertificateRequests({endpoint,filters,view}:{endpoint:string;filters:Re
 
   return <section className={(view==='guardian'?'family-panel':'staff-card')+' certificate-panel'} id={id} aria-labelledby={id+'-title'}>
     <div className="certificate-heading">
-      <h2 id={id+'-title'}>{queueTitles[view]}</h2>
+      <div><h2 id={id+'-title'}>{queueTitles[view]}</h2>
+        <p className="certificate-intro">{queueIntros[view]}</p></div>
       {canRequest && data && <button className="button primary" type="button" disabled={view==='office'&&!data.students?.length}
         onClick={()=>open('request')}>Request certificate</button>}
     </div>
@@ -152,7 +156,7 @@ function CertificateRequests({endpoint,filters,view}:{endpoint:string;filters:Re
             Open {record.serial} for printing
           </a>}
         </div>
-      </li>)}</ul> : <p>{data.campusMissing?'Ask School Admin to assign you to a campus.':'No certificate requests in this view.'}</p>}
+      </li>)}</ul> : <p>{data.campusMissing?'Ask School Admin to assign you to a campus.':view==='office'?'No certificate requests yet. Use Request certificate when a family or student asks for one.':view==='principal'?'No certificates are waiting for your approval.':view==='finance'?'No certificates are waiting for fee clearance.':view==='library'?'No certificates are waiting for library clearance.':'No certificate requests yet.'}</p>}
       {(page>0 || data.hasMore) && <div className="certificate-actions">
         <button className="button" type="button" disabled={page===0||resource.loading} onClick={()=>setPage(page-1)}>Previous</button>
         <span>Page {page+1}</span>
@@ -198,7 +202,7 @@ function CertificateEditor({editor,data,view,busy,error,onSave,onClose}:{
       </fieldset>
       {error && <p role="alert" className="error">{error}</p>}
       <div className="form-actions">
-        <button type="button" className="button" disabled={busy} onClick={onClose}>Close</button>
+        <button type="button" className="button" disabled={busy} onClick={onClose}>Cancel</button>
         <button type="submit" className="button primary" disabled={busy}>{busy?'Saving…':title}</button>
       </div>
     </form>

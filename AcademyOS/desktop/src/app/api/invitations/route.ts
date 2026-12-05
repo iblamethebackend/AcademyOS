@@ -11,6 +11,7 @@ import {isSameOrigin} from '@/lib/request-origin';
 import {hashInviteCode,newInviteCode} from '@/lib/supabase/invite-codes';
 import {clerkAccountMode} from '@/lib/clerk-account';
 import {memberPhotoObjectPath} from '@/lib/member-photos';
+import {tenantWriteCheck} from '@/features/admin/server/tenant-access';
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 // Read-only diagnostics for verified owners. Never return credentials or roster data.
 export async function GET(){
@@ -55,6 +56,9 @@ export async function POST(request:NextRequest){
   try{assignment=invitationDepartment(state.departments||[],body.departmentId)}catch{return reply({error:'Choose an available school department and try again.'},400)}
   const existing=state.members.find(member=>member.email.toLowerCase()===email);
   if(existing?.status==='Active')return reply({error:'This person is already active.'},409);
+  // A new teammate takes a staff seat on the school's plan.
+  const blocked=await tenantWriteCheck(w.id,{staff:state.members.length},{staff:state.members.length+(existing?0:1)});
+  if(blocked)return reply({error:blocked.error,code:blocked.code},blocked.status);
   if(body.memberId!==undefined&&(typeof body.memberId!=='string'||
     (!existing&&!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(body.memberId))))return reply({error:'Check the invited member and try again.'},400);
   const memberId=existing?.id??body.memberId??crypto.randomUUID();

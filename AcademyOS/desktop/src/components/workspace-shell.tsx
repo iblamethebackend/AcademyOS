@@ -200,7 +200,7 @@ export function WorkspaceShell({ children, ownerAccount }: { children: ReactNode
     {storageError && <p className="ws-storage-warning" role="alert">Some changes could not be saved. Keep this page open and check the connection.</p>}
     {summary && saving && !storageError && <span className="summary-sr-only" role="status">Saving…</span>}
     {ready && overviewTab !== undefined && <>
-      <WorkspaceHeader {...(cloud && summary ? {title:'Setup and access',description:'Manage school structure, accounts and assignments.'} : overviewHeaders[overviewTab])} actions={overviewTab !== 2 &&
+      <WorkspaceHeader {...(cloud && summary ? {title:'School overview',description:'Students, staff and classes at a glance, plus the setup work still open.'} : overviewHeaders[overviewTab])} actions={overviewTab !== 2 &&
         <button type="button" className={summary ? 'button primary summary-invite' : 'button primary'} aria-haspopup="dialog" aria-controls={panel === 'invite' ? 'workspace-invite-panel' : undefined} onClick={openInvite}>
           <Icon name="plus" size={15}/>Invite staff
         </button>}/>

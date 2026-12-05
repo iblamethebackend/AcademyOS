@@ -59,6 +59,7 @@ export function StudentMasterRegister({workspaceId,campuses}:{
   return <section className="staff-card student-register" id="student-master-register" aria-labelledby="student-register-title"
     data-ph-no-capture data-ph-no-record>
     <h2 id="student-register-title">Student Master Register</h2>
+    <p>Every enrolled student with their admission and SR numbers. Open a record to see or update their details.</p>
     <div className="student-register-controls">
       <RegisterSearch label="Search enrolled students" onSearch={query=>{
         if (query===term && !page) result.reload();

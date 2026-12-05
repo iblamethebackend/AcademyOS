@@ -1,5 +1,7 @@
 'use client';
 
+import {timeZoneName} from '@/lib/time-zone-name';
+
 import {useDeferredValue,useState,type FormEvent} from 'react';
 import type {HostelCampus} from '@/lib/hostel';
 import {
@@ -65,7 +67,8 @@ export function HostelIncidents({workspaceId,campus}:{workspaceId:string;campus:
 
   return <section id="hostel-incidents" className="arts-assets" aria-labelledby="hostel-incidents-title">
     <header className="arts-assets-heading">
-      <h2 id="hostel-incidents-title">Boarding incidents</h2>
+      <div><h2 id="hostel-incidents-title">Boarding incidents</h2>
+        <p>Injuries, illness and behaviour in the boarding house, with follow-up and parent contact.</p></div>
       {!!data?.campuses.length && <button type="button" className="button primary"
         onClick={()=>setEditor({action:'report',id:crypto.randomUUID()})}>Log incident</button>}
     </header>
@@ -145,7 +148,7 @@ function ReportIncident({workspaceId,id,campuses,timezone,onClose,onSaved}:{
             <option value="">Select campus</option>
             {campuses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
           </select></Field>}
-        <Field label="When it happened" hint={'School time ('+timezone+')'}>
+        <Field label="When it happened" hint={'School time · '+timeZoneName(timezone)}>
           <input type="datetime-local" name="occurredAt" defaultValue={initialTime} required/>
         </Field>
         <Field label="Incident title"><input name="title" maxLength={120} required/></Field>

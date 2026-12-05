@@ -210,7 +210,7 @@ function AssetEditor({workspaceId,editor,campusId,data,onSaved,onClose}:{
       </fieldset>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="arts-asset-form-actions">
-        <button type="button" className="button" disabled={busy} onClick={onClose}>Back</button>
+        <button type="button" className="button" disabled={busy} onClick={onClose}>Cancel</button>
         <button type="submit" className="button primary" disabled={busy}>
           {busy?'Saving…':action==='edit_asset'||action==='edit_service'?'Save changes':labels[action]}
         </button>

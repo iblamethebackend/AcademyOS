@@ -4,7 +4,10 @@
 .workspace-navigation-shell h2.app-sidebar-group { margin: 0; }
 .wn-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .wn-main:focus { outline: none; }
-.wn-content { max-width: 1440px; }
+/* globals.css styles every <main> (padding 35px 40px, max-width 1600px, margin auto). In this column flex
+   window that shrink-wrapped and centred every director page; the scroll pane must fill the window. */
+.workspace-navigation-shell .wn-main { align-self: stretch; width: auto; max-width: none; margin: 0; padding: 0; }
+.wn-content { max-width: 1320px; }
 
 .wn-search {
   display: flex;
@@ -25,7 +28,7 @@
 }
 .wn-search:hover { background: var(--mac-pressed); }
 .wn-search > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.wn-search kbd { margin-inline-start: auto; padding: 1px 6px; border-radius: 5px; background: var(--mac-control-track); color: var(--app-tertiary); font: inherit; font-size: 11px; }
+.wn-search kbd { margin-inline-start: auto; padding: 1px 6px; border-radius: 5px; background: var(--mac-control-track); color: var(--app-muted); font: inherit; font-size: 11px; }
 
 .wn-search-dialog .wn-input { width: 100%; }
 .wn-search-results { display: grid; gap: 1px; max-height: 50dvh; margin-top: 8px; overflow-y: auto; }

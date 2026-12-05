@@ -49,9 +49,9 @@ export function SchoolIt({workspaceId}:{workspaceId:string}) {
     setLicencesOpen(false);setView(next);setStatus(defaultFilter[next]);setQuery('');setPage(0);setNotice('');
   }
 
-  return <section className="app-data-stack school-it" aria-label="IT and Systems">
+  return <section className="app-data-stack school-it" aria-label="IT and systems">
     <div className="app-summary">
-      <WorkspaceHeader title="IT and Systems" description="Track tech support, devices, software, network outages and backups at your campuses." actions={
+      <WorkspaceHeader title="IT and systems" description="Track tech support, devices, software, network outages and backups at your campuses." actions={
         <Field label="Campus">
           <select value={campus?.id??''} onChange={event=>{
             setCampus(campuses.find(item=>item.id===event.target.value));setPage(0);setNotice('');
@@ -63,9 +63,9 @@ export function SchoolIt({workspaceId}:{workspaceId:string}) {
       }/>
       <Metrics entries={[
         {label:'Open tickets',value:counts?.openTickets??'—',note:counts?counts.urgentTickets+' urgent':'Includes tickets in progress'},
-        {label:'Devices in service',value:counts?.inService??'—'},
-        {label:'Needs repair',value:counts?.needsRepair??'—'},
-        {label:'Out of service',value:counts?.outOfService??'—',note:counts?.retired?counts.retired+' retired':undefined},
+        {label:'Devices in service',value:counts?.inService??'—',note:'Working devices on the register'},
+        {label:'Needs repair',value:counts?.needsRepair??'—',note:'Reported faulty, not yet fixed'},
+        {label:'Out of service',value:counts?.outOfService??'—',note:counts?.retired?counts.retired+' retired':'Not available for use'},
       ]}/>
     </div>
     <section className="arts-assets" id="it-register" aria-label="IT registers">

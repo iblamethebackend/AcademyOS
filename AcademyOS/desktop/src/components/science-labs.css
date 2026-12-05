@@ -41,7 +41,7 @@
 }
 
 .science-lab-date { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--app-muted); font-size: 13px; }
-.science-lab-date input { font-variant-numeric: tabular-nums; }
+.science-lab-date input { min-height: var(--app-control); }
 .science-lab-search input { width: min(100%, 21rem); }
 .science-lab-toolbar [data-direction=previous] svg { transform: rotate(180deg); }
 

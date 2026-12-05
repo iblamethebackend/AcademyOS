@@ -180,7 +180,7 @@ function BookingEditor({editor,workspaceId,data,campusId,facilities,onClose,onSa
       </fieldset>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="arts-asset-form-actions">
-        <button type="button" className="button" disabled={busy} onClick={onClose}>Back</button>
+        <button type="button" className="button" disabled={busy} onClick={onClose}>Cancel</button>
         <button type="submit" className="button primary" disabled={busy}>
           {busy?'Saving…':action==='edit_booking'?'Save changes':title}
         </button>

@@ -182,7 +182,7 @@ function AwardEditor({editor,workspaceId,data,campusId,onSaved,onClose}:{
       </fieldset>
       {error && <p role="alert" className="error">{error}</p>}
       <div className="arts-asset-form-actions">
-        <button type="button" className="button" disabled={busy} onClick={onClose}>Back</button>
+        <button type="button" className="button" disabled={busy} onClick={onClose}>Cancel</button>
         <button type="submit" className="button primary" disabled={busy||(creating&&(!recipient||lookup.loading||deferred))}>
           {busy?'Saving…':voiding?'Void award':creating?'Record award':'Save changes'}
         </button>

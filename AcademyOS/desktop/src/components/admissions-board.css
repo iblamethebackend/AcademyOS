@@ -94,7 +94,9 @@
   background: color-mix(in srgb, var(--app-warning) 10%, var(--app-surface));
 }
 .admissions-document-warning ul { margin: 6px 0 0; padding-inline-start: 20px; }
-.admissions-form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.admissions-form fieldset { display: grid; gap: 14px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.admissions-form fieldset .field { margin: 0; min-width: 0; }
+.admissions-form fieldset .field :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { width: 100%; }
 .admissions-panel :is(a,button,select,summary):focus-visible { outline: 2px solid var(--app-accent); outline-offset: 3px; }
 @media (max-width: 580px) {
   :is(.admissions-panel,.admissions-form) :is(select,button) { min-height: 44px; }

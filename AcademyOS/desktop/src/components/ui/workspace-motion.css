@@ -48,7 +48,9 @@
   animation: workspace-disclose var(--workspace-base) var(--workspace-ease) both;
 }
 
-.owner-workspace .app-content { font-size: 14px; font-variant-numeric: tabular-nums; }
+.owner-workspace .app-content { font-size: 14px; }
+/* Tabular figures only where numbers line up; on running text they widen hyphens ("qa - test - school"). */
+.owner-workspace .app-content :is(dd, td, .app-inset-value, progress, time) { font-variant-numeric: tabular-nums; }
 .owner-workspace .app-content .app-page-header h1 { font-size: clamp(25px, 2.5vw, 28px); }
 .owner-workspace :is(.app-topbar .app-icon-button, .summary-invite, .summary-ghost-link, .workspace-profile-manage, .workspace-profile-signout) {
   transition: transform var(--workspace-fast) var(--workspace-ease), background-color var(--workspace-fast) var(--workspace-ease);
@@ -141,3 +143,8 @@
   .workspace-tab-content:not([data-direction="0"]) { animation-name: workspace-disclose; }
   .workspace-inline-skeleton > div { animation: none; }
 }
+
+/* Pop-up buttons: macos-controls.css gives every .app-content field `padding: 5px 10px` with a
+   higher specificity (0,4,2) than its own select chevron rule (0,3,2), so the chevron sat on top of
+   long labels ("All assigned classes"). Restore the chevron gutter. */
+html .workspace-ui .app-content select:not([multiple]):not([data-input-frame] *):not(.gooey-search *):not(.staff-filters *) { padding-inline-end: 30px; }

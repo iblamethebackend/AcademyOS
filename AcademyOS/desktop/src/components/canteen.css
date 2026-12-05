@@ -16,7 +16,7 @@
   justify-content: space-between;
   gap: 8px 16px;
 }
-.canteen-meal h3 { margin: 0; color: var(--app-muted); font-size: 12.5px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
+.canteen-meal h3 { margin: 0; color: var(--app-text); font-size: 14px; font-weight: 650; letter-spacing: -.006em; }
 .canteen-meal > p { margin: 12px 0 2px; }
 .canteen-dishes, .canteen-stock { list-style: none; margin: 0; padding: 0; }
 .canteen-dishes { margin-top: 4px; }

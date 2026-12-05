@@ -99,9 +99,9 @@ export function SchoolOverview({ administration = false }: { administration?: bo
       <div className="app-data-stack">
         {administration ? <>
           <Metrics entries={[
-            { label: 'Campuses', value: number.format(state.campuses.length), icon: 'building' },
-            { label: 'Departments', value: number.format(state.departments?.length ?? 0), icon: 'grid' },
-            { label: 'Pending invitations', value: number.format(state.members.filter(member => member.status === 'Invited').length), icon: 'mail' },
+            { label: 'Campuses', value: number.format(state.campuses.length), note: state.campuses.length ? state.campuses.map(item => item.name).slice(0, 2).join(', ') + (state.campuses.length > 2 ? ` +${state.campuses.length - 2} more` : '') : 'Add your first campus', href: '/workspace/campuses' },
+            { label: 'Departments', value: number.format(state.departments?.length ?? 0), note: state.departments?.length ? 'Teams with their own workspace' : 'None yet · create your first team', href: '/workspace/departments' },
+            { label: 'Pending invitations', value: number.format(invited), note: invited ? 'Waiting for staff to accept' : 'Every invitation has been answered', href: '/workspace/people', tone: invited ? 'warning' : undefined },
           ]}/>
           <DataPanel title="School configuration"><div className="app-activity-feed">
             {setupSteps.map(step => <Link key={step.id} href={workspaceHref(step.id)}><Icon name={step.icon} size={16}/><strong>{step.label}</strong><span>{state.completed.includes(step.id) ? 'Complete' : 'To review'}</span><Icon name="chevron" size={15}/></Link>)}
@@ -162,14 +162,14 @@ export function SchoolOverview({ administration = false }: { administration?: bo
               <ActivityRow key={item.id} text={item.text} reduced={Boolean(reduced)}/>
             ))}
           </AnimatePresence></ul>
-            : <p className="app-empty-copy">{cloud ? 'New setup changes will appear here.' : 'Updates will appear here as people make changes to the workspace.'}</p>}
+            : <AppEmpty compact icon={History} title={cloud ? 'No setup changes yet' : 'No activity yet'}>{cloud ? 'Edits to your school profile, classes, people and settings will be listed here.' : 'Updates will appear here as people make changes to the workspace.'}</AppEmpty>}
         </DataPanel> : <AppSection variant="plain" title={cloud ? 'Recent setup changes' : 'Recent activity'}>
           {state.activity.length ? <ul className="app-activity-feed summary-activity"><AnimatePresence initial={false}>
             {state.activity.slice(0, 6).map(item => (
               <ActivityRow key={item.id} text={item.text} reduced={Boolean(reduced)}/>
             ))}
           </AnimatePresence></ul>
-            : <AppEmpty compact icon={History} title={cloud ? 'No setup changes yet' : 'No activity yet'}>{cloud ? 'New setup changes will appear here.' : 'Changes people make will appear here.'}</AppEmpty>}
+            : <AppEmpty compact icon={History} title={cloud ? 'No setup changes yet' : 'No activity yet'}>{cloud ? 'Edits to your school profile, classes, people and settings will be listed here.' : 'Changes people make will appear here.'}</AppEmpty>}
         </AppSection>}
         </InView>
       </div>

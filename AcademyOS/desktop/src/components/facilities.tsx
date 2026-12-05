@@ -200,7 +200,7 @@ function FacilitiesEditor({workspaceId,editor,data,campusId,onClose,onSaved}:{
       </fieldset>
       {error && <p role="alert" className="error">{error}</p>}
       <div className="arts-asset-form-actions">
-        <button type="button" className="button" disabled={busy} onClick={onClose}>Back</button>
+        <button type="button" className="button" disabled={busy} onClick={onClose}>Cancel</button>
         <button type="submit" className="button primary" disabled={busy||(action==='assign'&&!staff.length)}>{busy?'Saving…':titles[action]}</button>
       </div>
     </form>

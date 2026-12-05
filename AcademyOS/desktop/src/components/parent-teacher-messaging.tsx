@@ -10,6 +10,7 @@ import { DashIcon as Icon } from './dashboard-icons';
 import { ParentTeacherMessageText } from './parent-teacher-message-text';
 import { academicRequest, useAcademicResource } from './use-academic-resource';
 import './parent-teacher-messaging.css';
+import { AppLoading } from './ui/workspace-data';
 
 type Viewer = { workspaceId: string; link?: never } | { link: string; workspaceId?: never };
 type PanelProps = Viewer & { classId?: string };
@@ -111,14 +112,14 @@ export function ParentTeacherMessaging({ classId, ...viewer }: PanelProps) {
         }}>
           <label>
             <span>Find a student or guardian</span>
-            <input type="search" value={draftSearch} onChange={event => setDraftSearch(event.target.value)} maxLength={100}/>
+            <input type="search" value={draftSearch} onChange={event => setDraftSearch(event.target.value)} maxLength={100} placeholder="Student name, guardian name or email"/>
           </label>
           <button type="submit" className="button">Search</button>
         </form>}
         {inbox.error && <p role="alert" className="error">{inbox.error}{' '}
           <button type="button" className="text-button" onClick={inbox.reload}>Try again</button>
         </p>}
-        {inbox.loading && !inbox.data && <p role="status">Loading conversations…</p>}
+        {inbox.loading && !inbox.data && <AppLoading label="Loading conversations…"/>}
         {inbox.data && <>{inbox.data.contacts.length ? <ul className="ptm-message-contacts" aria-label="Conversations">
           {inbox.data.contacts.map(contact => {
             const selected = active?.linkId===contact.linkId && active.classId===contact.classId;
@@ -128,7 +129,7 @@ export function ParentTeacherMessaging({ classId, ...viewer }: PanelProps) {
                 <span>
                   <strong>{guardian ? contact.participant || 'Class teacher' : contact.studentName}</strong>
                   <span>{guardian ? contact.className : contact.participant}{!guardian && !classId ? ' · '+contact.className : ''}</span>
-                  <small>{contact.lastMessageAt ? timestamp.format(new Date(contact.lastMessageAt)) : 'Start a conversation'}</small>
+                  <small data-new={!contact.lastMessageAt || undefined}>{contact.lastMessageAt ? 'Last message '+timestamp.format(new Date(contact.lastMessageAt)) : 'No messages yet · Start a conversation'}</small>
                 </span>
                 {contact.unread>0 && <span className="ptm-message-count has-unread">{contact.unread} unread</span>}
               </button>

@@ -30,18 +30,21 @@ function dateTime(timezone:string,instant:string) {
   return new Intl.DateTimeFormat('en-IN',{timeZone:timezone,dateStyle:'medium',timeStyle:'short'}).format(new Date(instant));
 }
 
-function MedicalCounts({data,studentHealth}:{data?:MedicalSummary;studentHealth?:MedicalStudentHealthSummary}) {
+function MedicalCounts({data,studentHealth,leadership=false}:{data?:MedicalSummary;studentHealth?:MedicalStudentHealthSummary;leadership?:boolean}) {
   const percentage=studentHealth?.studentCount
     ?new Intl.NumberFormat('en-IN',{style:'percent',maximumFractionDigits:1}).format(studentHealth.verifiedCount/studentHealth.studentCount)
     :null;
   const callbacks=data?.counts.callbacks;
   const alerts=studentHealth?.activeCareStudentCount;
+  // Leadership summaries carry visit counts only; student health figures stay with the Medical Room.
   return <SummaryStrip label="Medical Room today" entries={[
-    {label:'Visits today',value:data?data.counts.today:'—',note:'Logged in the infirmary'},
-    {label:'Pending parent callbacks',value:callbacks??'—',tone:callbacks?'warning':undefined,note:callbacks?'Parents still to be contacted':'Every parent contacted'},
-    {label:'Students with active care alerts',value:typeof alerts==='number'?alerts:'—',note:'Shared with their teachers'},
-    {label:'Verified emergency contact',value:studentHealth?percentage??'No students':'—',
-      note:studentHealth&&percentage?studentHealth.verifiedCount+' of '+studentHealth.studentCount+' students':undefined},
+    {label:'Visits today',value:data?data.counts.today:'—',note:data?'Logged in the infirmary':'Loading visits…'},
+    {label:'Pending parent callbacks',value:callbacks??'—',tone:callbacks?'warning':undefined,note:callbacks?'Parents still to be contacted':data?'Every parent contacted':'Loading callbacks…'},
+    ...(leadership?[]:[
+      {label:'Students with active care alerts',value:typeof alerts==='number'?alerts:'—',note:typeof alerts==='number'?'Shared with their teachers':'Loading health profiles…'},
+      {label:'Verified emergency contact',value:studentHealth?percentage??'No students':'—',
+        note:studentHealth?percentage?studentHealth.verifiedCount+' of '+studentHealth.studentCount+' students':'No current students at your campuses':'Loading health profiles…'},
+    ]),
   ]}/>;
 }
 
@@ -303,7 +306,7 @@ export function MedicalRoomSummary({workspaceId,audience}:{workspaceId:string;au
     {resource.loading&&<p className="arts-assets-message" role="status">Loading Medical Room activity…</p>}
     {resource.data&&(resource.data.campuses.length
       ?<>
-        <MedicalCounts data={resource.data}/>
+        <MedicalCounts data={resource.data} leadership/>
         {!!resource.data.campusMetrics?.length&&<LeadershipCampusMetrics campuses={resource.data.campusMetrics}/>}
       </>
       :<p className="arts-assets-message">No campuses are assigned to this view.</p>)}

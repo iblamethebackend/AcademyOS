@@ -7,6 +7,7 @@ import {adminSupabase} from './admin';
 import {readFamilyLinks} from './family-access';
 import {inviteCodeValid} from '@/lib/invite-code-format';
 import {hashInviteCode} from './invite-codes';
+import {lookupPlatformAdmin} from '@/features/admin/server/admin-lookup';
 
 export function hasGoogleIdentity(user:User) {
  return user.app_metadata.provider==='google'||user.identities?.some(identity=>identity.provider==='google')===true;
@@ -54,7 +55,12 @@ export async function getVerifiedAccountRoute(client:SupabaseClient,user:User|nu
    options.push({workspaceId:item.link.workspace_id,school:item.choice.school,role,destination:'/family',kind:'family'});
   }
  }
- if(options.length)return accountRouting(true,options,[],code);
+ // AcademyOS operators also get the platform console; one account can be both staff and operator.
+ // A console outage must never block school sign-in, so lookup failures simply omit the option.
+ const platform=await lookupPlatformAdmin(user.id,email).catch(()=>null);
+ const operator:WorkspaceOption|null=platform?{workspaceId:'platform-console',school:'AcademyOS Console',role:'Platform admin',destination:'/admin',kind:'platform'}:null;
+ if(options.length)return accountRouting(true,operator?[...options,operator]:options,[],code);
+ if(operator&&!code)return accountRouting(true,[operator],[]);
  const {data,error:inviteError}=await admin.rpc('academyos_open_invites',{p_email:email,p_id:null});
  if(inviteError)throw inviteError;
  const invites:PendingSchoolInvite[]=(data as InviteRow[]).map(row=>({

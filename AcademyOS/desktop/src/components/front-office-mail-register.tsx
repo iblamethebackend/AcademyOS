@@ -175,7 +175,7 @@ export function FrontOfficeMailRegister({workspaceId}:{workspaceId:string}) {
               onClick={event=>open(event.currentTarget,record)}>{record.followUpDueOn?'Manage follow-up':'Set follow-up'}</button>
           </div>
         </li>;
-      })}</ul>:!loading&&<p>No correspondence matches this view.</p>}
+      })}</ul>:!loading&&<p>No correspondence matches these filters. Change the filters or use Log correspondence to add a letter or parcel.</p>}
       {(page>0||data.hasMore)&&<div className="mail-register-actions">
         <button className="button" type="button" disabled={!page||loading} onClick={()=>setPage(page-1)}>Previous</button>
         <span>Page {page+1}</span>
@@ -209,6 +209,7 @@ export function FrontOfficeMailRegister({workspaceId}:{workspaceId:string}) {
           defaultValue={editor.record?.followUpNote??''} disabled={busy}/></Field>
         {error&&<p className="error" role="alert">{error}</p>}
         <div className="form-actions">
+          <button className="button" type="button" disabled={busy} onClick={()=>{setEditor(undefined);if(error)setAttempt(previous=>previous+1)}}>Cancel</button>
           {editor.record?.followUpDueOn&&!editor.record.completedAt&&<button className="button" type="submit" value="complete"
             formNoValidate disabled={busy}>Mark complete</button>}
           <button className="button primary" type="submit" value="save" disabled={busy}>

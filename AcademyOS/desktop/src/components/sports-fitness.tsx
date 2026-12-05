@@ -158,7 +158,7 @@ function FitnessTestEditor({workspaceId,data,editor,campusId,onClose,onSaved}:{
       </fieldset>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="arts-asset-form-actions">
-        <button className="button" type="button" disabled={busy} onClick={onClose}>Back</button>
+        <button className="button" type="button" disabled={busy} onClick={onClose}>Cancel</button>
         <button className="button primary" type="submit" disabled={busy}>{busy?'Saving…':test?'Save changes':'Create test'}</button>
       </div>
     </form>

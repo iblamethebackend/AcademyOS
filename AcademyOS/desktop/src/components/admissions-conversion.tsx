@@ -64,7 +64,9 @@ export function AdmissionsConversion({workspaceId,audience}:{workspaceId:string;
       <div className="conversion-summary" aria-label="Conversion for the selected enquiries">
         <div>
           <h3>Enquiry-to-enrolment rate</h3>
-          <strong className="conversion-rate">{rate(data.totals.enrolled,data.totals.enquiries)}</strong>
+          {data.totals.enquiries
+            ? <strong className="conversion-rate">{rate(data.totals.enrolled,data.totals.enquiries)}</strong>
+            : <strong className="conversion-rate conversion-rate-empty">No enquiries yet</strong>}
           <span>{countFormat.format(data.totals.enrolled)} enrolled from {enquiryCount(data.totals.enquiries)}</span>
           <p>{period}</p>
         </div>
@@ -77,13 +79,13 @@ export function AdmissionsConversion({workspaceId,audience}:{workspaceId:string;
               <dd>
                 <span className="conversion-track" aria-hidden="true"><span style={{inlineSize:width+'%'}}/></span>
                 <span>{countFormat.format(value)}</span>
-                {key!=='enquiries' && <small>{rate(value,data.totals.enquiries)}</small>}
+                {key!=='enquiries' && <small>{data.totals.enquiries ? rate(value,data.totals.enquiries) : ''}</small>}
               </dd>
             </div>;
           })}
         </dl>
       </div>
-      {data.totals.enquiries===0 && <p role="status">No enquiries match these filters.</p>}
+      {data.totals.enquiries===0 && <p role="status">No enquiries were opened in these dates. Widen the date range or choose another grade or campus.</p>}
       {data.campusRows.length>0 && <div className="conversion-breakdown">
         <h3>Conversion by campus and grade</h3>
         <ConversionTable rows={data.campusRows} campus label="Conversion by campus and grade"/>

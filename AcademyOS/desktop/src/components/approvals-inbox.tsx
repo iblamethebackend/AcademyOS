@@ -71,6 +71,7 @@ export function ApprovalsInbox({workspaceId,view,pendingPage}:{
 
   return <section className="staff-card approvals-panel" id="approvals-inbox" aria-labelledby="approvals-inbox-title">
     <h2 id="approvals-inbox-title">{view==='director'?'Items for review':'Approvals inbox'}</h2>
+    {view!=='director'&&<p>Requests that need your decision. Overdue items have waited more than two days.</p>}
     <nav className="approvals-tabs" aria-label="Approval views">
       {(Object.keys(approvalTabs) as ApprovalTab[]).map(key=><button key={key} className="button" type="button" aria-pressed={key===tab}
         onClick={()=>change(key,0)}>
@@ -114,7 +115,7 @@ export function ApprovalsInbox({workspaceId,view,pendingPage}:{
         })}
       </ul> : <p>{inbox.campusMissing?'Ask School Admin to assign you to a campus.'
         : tab==='overdue'?'No approvals have been waiting for two days.'
-        : tab==='history'?'No approval history in this view.':'No approvals assigned to you.'}</p>}
+        : tab==='history'?'No decisions recorded yet. Approvals you complete are listed here.':'Nothing is waiting for your approval. New requests appear here as soon as they are sent to you.'}</p>}
       {(page>0||inbox.hasMore) && <div className="approval-actions">
         <button type="button" className="button" disabled={!page||resource.loading} onClick={()=>change(tab,page-1)}>Previous</button>
         <span>Page {page+1}</span>
@@ -139,7 +140,7 @@ export function ApprovalsInbox({workspaceId,view,pendingPage}:{
         </fieldset>
         {error && <p className="error" role="alert">{error}</p>}
         <div className="form-actions">
-          <button className="button" type="button" onClick={()=>setEditor(undefined)} disabled={busy}>Close</button>
+          <button className="button" type="button" onClick={()=>setEditor(undefined)} disabled={busy}>Cancel</button>
           <button className="button primary" type="submit" disabled={busy}>{busy?'Saving…':decisionLabel(editor.item,editor.action)}</button>
         </div>
       </form>

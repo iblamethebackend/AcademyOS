@@ -156,7 +156,7 @@ export function CustomDepartmentRequestApprovals({workspaceId,campusId,readOnly,
           </>}
           {error&&<p className="error" role="alert">{error}</p>}
           <div className="arts-asset-form-actions">
-            <button type="button" className="button" onClick={()=>setEditor(undefined)}>Close</button>
+            <button type="button" className="button" onClick={()=>setEditor(undefined)}>Cancel</button>
             <button type="submit" className="button primary" disabled={readOnly}>
               {saving?'Saving…':editor.action==='submit'?'Submit request':'Save decision'}
             </button>

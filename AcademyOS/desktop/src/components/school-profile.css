@@ -32,3 +32,9 @@
   .owner-workspace .school-detail-section { padding: 14px; }
   .school-identity dl { grid-template-columns: minmax(0, 1fr); gap: 14px; }
 }
+
+/* Sentence-case eyebrows (the legacy .eyebrow is 10px with 1.9px tracking for ALL-CAPS labels). */
+.owner-workspace :is(.school-preview, .preview-card, .paper, .right-rail) .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.owner-workspace .paper .eyebrow { font-size: 10.5px; }
+/* Logo upload hint ran straight into the monogram label. */
+.owner-workspace .form-card .subsection + .field { margin-block-start: 18px; }

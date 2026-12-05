@@ -150,7 +150,7 @@ export function HrPayroll({workspaceId}:{workspaceId:string}) {
       }}>Reload payroll</button></p>}
     {loading&&!data&&<AppLoading label="Loading payroll…"/>}
     {data&&!data.campusId&&<p className="arts-assets-message">Ask your School Admin to assign you to a campus.</p>}
-    {data?.campusId&&!data.hasDraft&&<p className="arts-assets-message">This campus has no draft for the selected month.</p>}
+    {data?.campusId&&!data.hasDraft&&<p className="arts-assets-message">No payroll draft for this campus and month yet. Create the monthly draft to start entering pay.</p>}
     {data?.hasDraft&&<div className="hr-payroll-summary">
       <div><Badge tone={data.status==='approved'?'sage':'sand'}>{payrollStatusLabels[data.status??'draft']}</Badge><strong>{money(data.totalPaise)}</strong>
         <span>{locked?'Payroll total':'Draft total'} for {data.entries} {data.entries===1?'staff member':'staff members'}</span></div>

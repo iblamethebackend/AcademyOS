@@ -17,7 +17,7 @@ import {DirectorSyllabusCoverage} from './director/syllabus-coverage';
 
 const endpoint = '/api/staff/director-today';
 const sections = {
-  today:'Director Today',
+  today:'Today',
   'classes-today':'Classes today',
   'attendance-by-campus':'Attendance by campus',
   'teacher-activity':'Teacher activity',

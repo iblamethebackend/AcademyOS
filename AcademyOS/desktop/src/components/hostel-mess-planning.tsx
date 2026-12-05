@@ -113,7 +113,7 @@ function MenuEditor({workspaceId,editor,onClose,onSaved}:{
     <form className="modal-body" onSubmit={save}>
       <fieldset disabled={busy}>
         <p className="arts-asset-context"><strong>{editor.campus.name}</strong>{' · '}
-          <time dateTime={editor.date}>{dateLabel(editor.date,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</time>
+          <time dateTime={editor.date}>{dateLabel(editor.date,{weekday:'long',day:'numeric',month:'short',year:'numeric'})}</time>
         </p>
         <Field label={mealName+' dishes'} hint="Put each dish on a new line.">
           <textarea name="menu" rows={6} maxLength={1000} required defaultValue={editor.menu}/>

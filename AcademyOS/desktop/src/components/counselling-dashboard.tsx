@@ -22,9 +22,12 @@ const views: Record<Exclude<CounsellingView,'caseload'>|ExtraView,string> = {
   today:'Today’s sessions',followups:'Pending follow-ups',referrals:'Teacher referrals',
   upcoming:'Upcoming sessions',past:'Session history',career:'Career guidance',safeguarding:'Safeguarding',wellbeing:'Wellbeing','parent-summaries':'Parent summaries','case-themes':'Case themes',
 };
-const empty: Record<Exclude<keyof typeof views,ExtraView>,string> = {
-  today:'No sessions today.',followups:'No follow-ups are pending.',referrals:'No teacher referrals in your caseload.',
-  upcoming:'No upcoming sessions.',past:'No past or cancelled sessions.',
+const empty: Record<Exclude<keyof typeof views,ExtraView>,[string,string]> = {
+  today:['No sessions today','Use Schedule a session to book private time with a student.'],
+  followups:['No follow-ups pending','Follow-ups you agree after a completed session appear here.'],
+  referrals:['No teacher referrals','Referrals from teachers land here for your review.'],
+  upcoming:['No upcoming sessions','Use Schedule a session to book the next one.'],
+  past:['No session history yet','Completed and cancelled sessions are kept here.'],
 };
 const statusLabels = {scheduled:'Scheduled',completed:'Completed',cancelled:'Cancelled',pending:'Pending review',accepted:'Accepted',closed:'Closed'};
 type RecordSelection = {kind:'session'|'referral';id:string};
@@ -93,7 +96,7 @@ export function CounsellingDashboard({workspaceId}:{workspaceId:string}) {
     <CounsellingError error={resource.error} retry={resource.reload}/>
     {message&&<p role="status" className="counselling-message">{message}</p>}
     {resource.loading&&<AppLoading label="Loading your caseload…"/>}
-    {data?.records.length===0&&<AppEmpty compact title={empty[view]}/>}
+    {data?.records.length===0&&<AppEmpty compact title={empty[view][0]}>{empty[view][1]}</AppEmpty>}
     {!!data?.records.length&&<ul className="counselling-rows" aria-label={views[view]}>
       {data.records.map(item=>{
         const session = 'sessionOn' in item;

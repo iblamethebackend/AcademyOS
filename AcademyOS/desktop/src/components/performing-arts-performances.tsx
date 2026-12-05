@@ -228,7 +228,7 @@ function PerformanceEditor({editor,workspaceId,campuses,today,busy,error,onSave,
       </fieldset>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="arts-asset-form-actions">
-        <button className="button" type="button" disabled={busy} onClick={onClose}>Back</button>
+        <button className="button" type="button" disabled={busy} onClick={onClose}>Cancel</button>
         <button className="button primary" type="submit" disabled={busy}>{busy?'Saving…':button}</button>
       </div>
     </form>

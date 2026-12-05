@@ -23,9 +23,12 @@ type StaffSelection = { email?: string; allowedRoles?: readonly string[]; requir
 
 export async function staffMembership(userId: string, slug?: string, workspaceId?: string, selection: StaffSelection = {}) {
   const admin = adminSupabase();
-  let invitationsQuery = admin.from('academyos_invitations').select('workspace_id,member_id,email')
+  // One round trip: accepted invitations with their school (inner join keeps only existing schools).
+  let invitationsQuery = admin.from('academyos_invitations')
+    .select(`workspace_id,member_id,email,workspace:academyos_workspaces!inner(${workspaceFields})`)
     .eq('user_id', userId).eq('status', 'accepted').order('accepted_at', { ascending: false });
   if (workspaceId) invitationsQuery = invitationsQuery.eq('workspace_id', workspaceId);
+  if (slug) invitationsQuery = invitationsQuery.eq('workspace.slug', slug);
   const { data: invitations, error } = await invitationsQuery;
   if (error) throw new Error('Unable to load school membership.');
 
@@ -39,14 +42,10 @@ export async function staffMembership(userId: string, slug?: string, workspaceId
   }
 
   if (invitations?.length) {
-    const ids = [...new Set(invitations.map(invite => invite.workspace_id))];
-    let query = admin.from('academyos_workspaces').select(workspaceFields).in('id', ids);
-    if (slug) query = query.eq('slug', slug);
-    const { data: workspaces, error: workspaceError } = await query;
-    if (workspaceError) throw new Error('Unable to load your school.');
     for (const invite of invitations) {
-      const workspace = workspaces?.find(item => item.id === invite.workspace_id);
-      if (!workspace) continue;
+      const embedded = invite.workspace as unknown;
+      const workspace = (Array.isArray(embedded) ? embedded[0] : embedded) as { id: string; owner_id: string; slug: string; school_name: string; configuration: unknown; revision: number } | null;
+      if (!workspace || workspace.id !== invite.workspace_id) continue;
       const state = workspace.configuration as WorkspaceRoleConfiguration;
       const member = state.members.find(person => person.id === invite.member_id && person.email.toLowerCase() === invite.email);
       if (!member) continue;

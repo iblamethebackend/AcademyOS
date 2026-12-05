@@ -32,10 +32,10 @@ export function HostelMessAttendance({workspaceId,campus}:{workspaceId:string;ca
 
   return <section id="hostel-mess-attendance" className="arts-assets hostel-mess" aria-labelledby="hostel-mess-title">
     <header className="arts-assets-heading">
-      <h2 id="hostel-mess-title">Mess attendance</h2>
-      {data && <p>Today <time dateTime={data.date}>
-        {dateLabel(data.date,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}
-      </time></p>}
+      <div><h2 id="hostel-mess-title">Mess attendance</h2>
+        {data && <p>Today · <time dateTime={data.date}>
+          {dateLabel(data.date,{weekday:'long',day:'numeric',month:'short',year:'numeric'})}
+        </time></p>}</div>
     </header>
     <nav className="arts-assets-tabs" aria-label="Meals">
       {(Object.entries(hostelMeals) as [HostelMeal,string][]).map(([key,label])=>

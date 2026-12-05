@@ -65,7 +65,8 @@ export function StaffReportCards({workspaceId,view}:{workspaceId:string;view:Exc
   }
   return <section className="staff-card report-panel" id="staff-report-cards" aria-labelledby="staff-report-cards-title">
     <div className="report-heading">
-      <h2 id="staff-report-cards-title">{view==='exams'?'Report cards':'Campus report cards'}</h2>
+      <div><h2 id="staff-report-cards-title">{view==='exams'?'Report cards':'Campus report cards'}</h2>
+        <p className="report-intro">{view==='exams'?'Prepare report cards by class and send them to the principal to publish.':'Review report cards from Examinations and publish them to families.'}</p></div>
       {view==='exams' && queue && <button className="button primary" type="button" disabled={!queue.classes?.length}
         onClick={()=>open('draft')}>Prepare report cards</button>}
     </div>
@@ -88,7 +89,8 @@ export function StaffReportCards({workspaceId,view}:{workspaceId:string;view:Exc
         {preview===run.id && previewQuery && <StaffPreview key={run.id} url={previewQuery}/>}
       </li>)}</ul> : <p>{queue.campusMissing?'Ask School Admin to assign you to a campus.'
         : view==='exams'&&!queue.classes?.length?'Assign students and a campus to a class before preparing report cards.'
-        :'No class reports in this view.'}</p>}
+        :view==='exams'?'No report cards prepared yet. Prepare a draft for a class to send it to the principal.'
+        :'No report cards are waiting for you. Drafts from Examinations appear here for approval.'}</p>}
       <ReportPaging page={page} hasMore={queue.hasMore} busy={resource.loading} change={value=>{setPreview('');setPage(value)}}/>
     </>}
     {editor && queue && <ReportEditor key={editor.id} editor={editor} queue={queue} query={query} busy={busy} error={error}
@@ -136,7 +138,7 @@ function ReportEditor({editor,queue,query,busy,error,save,close}:{
       </fieldset>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="form-actions">
-        <button className="button" type="button" disabled={busy} onClick={close}>Close</button>
+        <button className="button" type="button" disabled={busy} onClick={close}>Cancel</button>
         <button className="button primary" type="submit" disabled={busy||drafting&&(!classId||!windows.length)}>{busy?'Saving…':titles[action]}</button>
       </div>
     </form>

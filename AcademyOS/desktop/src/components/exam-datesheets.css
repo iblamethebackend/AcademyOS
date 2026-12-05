@@ -35,3 +35,5 @@
   .exam-datesheet-list li { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .exam-datesheet-slot { display: flex; flex-wrap: wrap; gap: 4px 10px; }
 }
+.exam-datesheet-range { margin: 14px 0 0; color: var(--app-muted); font-size: 13px; }
+.exam-datesheet-empty { margin: 6px 0 0; color: var(--app-muted); font-size: 13px; }

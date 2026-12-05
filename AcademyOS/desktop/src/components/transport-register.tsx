@@ -21,7 +21,7 @@ const names={vehicles:'vehicle',drivers:'driver',routes:'route'} as const;
 const registerTabs={...transportViews,compliance:'Compliance'} as const;
 type RegisterTab=keyof typeof registerTabs;
 const headings={vehicles:'Vehicle register',drivers:'Driver register',routes:'Routes & stops'} as const;
-const searchLabels={vehicles:'Registration',drivers:'Driver name',routes:'Route name or code'} as const;
+const searchLabels={vehicles:'Registration number',drivers:'Driver name',routes:'Route name or code'} as const;
 const emptyStop=():TransportStop=>({id:crypto.randomUUID(),name:'',landmark:'',pickup:'',dropoff:''});
 const formatDate=(date:string)=>dateLabel(date)+' '+date.slice(0,4);
 
@@ -196,7 +196,7 @@ function TransportEditor({workspaceId,view,campuses,id,record,campusFilter,onClo
       </fieldset>
       {error&&<p className="error" role="alert">{error}</p>}
       <div className="arts-asset-form-actions">
-        <button type="button" className="button" disabled={busy} onClick={onClose}>Back</button>
+        <button type="button" className="button" disabled={busy} onClick={onClose}>Cancel</button>
         <button type="submit" className="button primary" disabled={busy||(view==='routes'&&!!campus&&!options.data)}>
           {busy?'Saving…':'Save '+names[view]}
         </button>

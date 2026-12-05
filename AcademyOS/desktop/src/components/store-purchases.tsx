@@ -38,14 +38,14 @@ export function StorePurchases({workspaceId,view}:{workspaceId:string;view:'faci
  return <section id="store-purchases" className="arts-assets" aria-labelledby="purchases-title"><header className="arts-assets-heading"><div>
  <h2 id="purchases-title">Store purchases</h2><p>{view==='facilities'?'Request purchases from an item in the stock ledger. Record orders and receive approved goods here.':view==='principal'?'Review requests before they go to Finance.':'Review campus purchasing and receiving progress.'}</p></div></header>
  <FacilitiesError error={resource.error} onRetry={resource.reload}/>{resource.loading&&!data&&<AppLoading label="Loading purchases…"/>}
- <ul className="arts-assets-list">{data?.records.map(purchase=><li key={purchase.id} className="arts-asset-row"><div className="arts-asset-main">
+ {!!data?.records.length&&<ul className="arts-assets-list">{data.records.map(purchase=><li key={purchase.id} className="arts-asset-row"><div className="arts-asset-main">
  <h3>{purchase.name}</h3><p>{data.campuses.find(c=>c.id===purchase.campusId)?.name} · {purchase.quantity} {purchase.unit} · Estimated {money(purchase.estimatedPaise)}</p>
  <p>{purchase.supplier} · {purchase.reason}</p>{purchase.orderReference&&<p>Order reference {purchase.orderReference}</p>}{purchase.decisionNote&&<p>{purchase.decisionNote}</p>}
- <details><summary>Purchase history</summary><ul>{purchase.history.map((event,index)=><li key={index}>{historyLabels[event.action]??event.action} · {new Date(event.at).toLocaleString()}{event.note&&<> · {event.note}</>}</li>)}</ul></details></div>
+ <details><summary>Purchase history</summary><ul>{purchase.history.map((event,index)=><li key={index}>{historyLabels[event.action]??event.action} · {new Date(event.at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}{event.note&&<> · {event.note}</>}</li>)}</ul></details></div>
  <div className="arts-asset-controls"><Badge>{statuses[purchase.status]??purchase.status}</Badge>
  {(view==='principal'&&purchase.status==='requested'?['principal_approve','principal_decline']:view==='finance'&&purchase.status==='principal_approved'?['approve','decline']:view==='facilities'&&purchase.status==='approved'?['order']:view==='facilities'&&purchase.status==='ordered'?['receive']:[]).map(action=><button key={action} className="button"
- onClick={()=>setEditor({action:action as Action,id:purchase.id,requestId:crypto.randomUUID(),purchase})}>{labels[action as Action]}</button>)}</div></li>)}</ul>
- {data&&!data.records.length&&<p className="arts-assets-message">No purchases at your assigned campuses.</p>}
+ onClick={()=>setEditor({action:action as Action,id:purchase.id,requestId:crypto.randomUUID(),purchase})}>{labels[action as Action]}</button>)}</div></li>)}</ul>}
+ {data&&!data.records.length&&<p className="arts-assets-message">{view==='facilities'?'No purchase requests yet. Request one from an item in the stores stock ledger.':view==='principal'?'No purchase requests are waiting for you. Facilities requests appear here for your review first.':view==='finance'?'No purchase requests are waiting for Finance. Requests arrive here after the Principal approves them.':'No purchase requests at your assigned campuses yet.'}</p>}
  <SportsPagination page={page} hasMore={data?.hasMore} loading={resource.loading} onChange={setPage}/>
  {editor&&<PurchaseEditor workspaceId={workspaceId} editor={editor} onClose={()=>setEditor(undefined)} onSaved={()=>{setEditor(undefined);resource.reload();window.dispatchEvent(new Event('academyos-stock-updated'))}}/>}</section>;
 }
@@ -67,6 +67,6 @@ function PurchaseEditor({workspaceId,editor,onClose,onSaved}:{workspaceId:string
  <Field label="Reason"><input name="reason" maxLength={300} required/></Field></>
  :action==='receive'?<p>Confirm receipt of all {purchase?.quantity} {purchase?.unit}. This adds them to the stock ledger today.</p>
  :<Field label={action==='order'?'Order reference':'Decision note'}><input name="note" maxLength={160} required={action!=='approve'&&action!=='principal_approve'}/></Field>}</fieldset>
- {error&&<p className="error" role="alert">{error}</p>}<div className="arts-asset-form-actions"><button className="button" type="button" disabled={busy} onClick={onClose}>Back</button>
+ {error&&<p className="error" role="alert">{error}</p>}<div className="arts-asset-form-actions"><button className="button" type="button" disabled={busy} onClick={onClose}>Cancel</button>
  <button className="button primary" disabled={busy}>{busy?'Saving…':labels[action]}</button></div></form></Modal>;
 }

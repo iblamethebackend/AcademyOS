@@ -75,7 +75,7 @@ export function HostelBoard({workspaceId}:{workspaceId:string}) {
 
   return <div className="app-data-stack hostel-workspace">
     <section className="app-summary">
-      <WorkspaceHeader title="Hostel and Boarding" description="Manage room capacity and student bed assignments." actions={
+      <WorkspaceHeader title="Hostel and boarding" description="Manage room capacity and student bed assignments." actions={
         <Field label="Campus">
           <select value={campus} onChange={event=>{
             setCampus(event.target.value);setPage(0);visitRoom(undefined,false);
@@ -86,10 +86,10 @@ export function HostelBoard({workspaceId}:{workspaceId:string}) {
         </Field>
       }/>
       <Metrics entries={[
-        {label:'Rooms',value:counts?.rooms??'—'},
-        {label:'Total beds',value:counts?.beds??'—'},
-        {label:'Occupied',value:counts?.occupied??'—'},
-        {label:'Free',value:counts?.free??'—'},
+        {label:'Rooms',value:counts?.rooms??'—',note:'On the boarding register'},
+        {label:'Total beds',value:counts?.beds??'—',note:'Across all rooms'},
+        {label:'Occupied beds',value:counts?.occupied??'—',note:'Allocated to boarders'},
+        {label:'Free beds',value:counts?.free??'—',note:'Ready to allocate'},
       ]}/>
     </section>
     <section id="hostel-rooms" className="arts-assets" aria-labelledby="hostel-register-title">
@@ -99,7 +99,8 @@ export function HostelBoard({workspaceId}:{workspaceId:string}) {
           <h2 ref={heading} id="hostel-register-title" tabIndex={-1}>
             {room?.name??'Room and bed register'}
           </h2>
-          {room && <p>{campuses?.find(item=>item.id===room.campusId)?.name} · {room.occupied} occupied · {room.free} free</p>}
+          {room ? <p>{campuses?.find(item=>item.id===room.campusId)?.name} · {room.occupied} occupied · {room.free} free</p>
+            : <p>Rooms, their beds and which boarder sleeps where.</p>}
         </div>
         {room ? (canManageRoom && <button type="button" className="button primary"
           onClick={()=>setEditor({action:'add_bed',id:crypto.randomUUID(),room})}>Add bed</button>)

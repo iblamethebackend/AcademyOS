@@ -5,7 +5,7 @@ export type WorkspaceOption = {
  school:string;
  destination:string;
  role:string;
- kind:'owner'|'staff'|'family';
+ kind:'owner'|'staff'|'family'|'platform';
 };
 
 export type PendingSchoolInvite = {

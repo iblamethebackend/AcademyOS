@@ -1,3 +1,4 @@
+import {timeZoneName} from '@/lib/time-zone-name';
 import { AppLoading } from './ui/workspace-data';
 import type {FormEvent} from 'react';
 import {
@@ -30,7 +31,7 @@ export function AdmissionsAppointments({queue,timezone,period,page,onPeriod,onPa
     <div className="admissions-heading">
       <div>
         <h3 id="admissions-appointments-title">Appointments</h3>
-        <small>Interviews and entrance tests · {timezone}</small>
+        <small>Interviews and entrance tests · times in {timeZoneName(timezone)}</small>
       </div>
       <Field label="Appointment view">
         <select value={period} onChange={event=>onPeriod(event.target.value as AppointmentPeriod)}>
@@ -82,7 +83,7 @@ export function AdmissionAppointmentForm({edit,timezone,busy,error,save,close,re
             </select>
           </Field>}
         {(scheduling || !appointment) && <>
-          <Field label="Appointment date and time" hint={`School timezone · ${timezone}`}>
+          <Field label="Appointment date and time" hint={`School time zone · ${timeZoneName(timezone)}`}>
             <input type="datetime-local" name="startsAt" defaultValue={appointment?.starts_at.slice(0,16)} required/>
           </Field>
           <Field label="Location or meeting details (optional)"><input name="location" maxLength={160} defaultValue={appointment?.location}/></Field>

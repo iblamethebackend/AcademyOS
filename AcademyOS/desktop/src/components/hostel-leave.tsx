@@ -1,5 +1,7 @@
 'use client';
 
+import {timeZoneName} from '@/lib/time-zone-name';
+
 import {useDeferredValue,useEffect,useState,type FormEvent} from 'react';
 import {hostelLeaveViews,type HostelLeaveAction,type HostelLeavePage,type HostelLeaveRecord,type HostelLeaveStudent,type HostelLeaveView} from '@/lib/hostel-leave';
 import {TransportPagination} from './transport-pagination';
@@ -72,7 +74,8 @@ export function HostelLeave({workspaceId,campus}:{workspaceId:string;campus:stri
 
   return <section id="hostel-leave" className="arts-assets" aria-labelledby="hostel-leave-title">
     <header className="arts-assets-heading">
-      <h2 id="hostel-leave-title">Leave approvals</h2>
+      <div><h2 id="hostel-leave-title">Leave approvals</h2>
+        <p>Boarders’ requests to leave campus, who is out now and who returns tonight.</p></div>
       {Boolean(data?.campuses.length) && <button className="button primary" type="button" onClick={()=>{
         setNotice('');setEditor({action:'request',id:crypto.randomUUID()});
       }}>{labels.request}</button>}
@@ -178,10 +181,10 @@ function LeaveEditor({workspaceId,campus,editor,timezone,onClose,onSaved}:{
               </li>)}
             </ul>:<p>No students with active bed assignments match your search.</p>)}
           </>}
-          <Field label="Planned departure" hint={'School time ('+timezone+')'}>
+          <Field label="Planned departure" hint={'School time · '+timeZoneName(timezone)}>
             <input type="datetime-local" name="startsAt" required/>
           </Field>
-          <Field label="Expected return" hint={'School time ('+timezone+')'}>
+          <Field label="Expected return" hint={'School time · '+timeZoneName(timezone)}>
             <input type="datetime-local" name="expectedReturnAt" required/>
           </Field>
           <Field label="Reason for leave"><input name="reason" maxLength={300} required/></Field>

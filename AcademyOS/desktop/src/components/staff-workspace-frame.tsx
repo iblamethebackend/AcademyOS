@@ -8,6 +8,11 @@ import { GooeySearch, SearchTrigger } from './ui/gooey-search';
 import { Modal } from './ui';
 import { WorkspaceRoleSwitcher } from './workspace-role-switcher';
 import { PasswordResetHelp } from './it-password-reset-requests';
+import { ChangeFeedProvider } from './change-feed-provider';
+import { configChange } from '@/lib/change-feed';
+
+// Server-rendered parts of the staff page (school details, tasks, department summary numbers) read these tables.
+const staffRefreshSources = [configChange, 'invitations', 'hr_', 'library', 'report_runs', 'admission', 'fee_', 'exam_', 'front_office_mail', 'visitor_log'];
 
 export function StaffWorkspaceFrame({ workspaceId, school, session, name, role, children, anchors, overviewLabel = 'Overview' }: {
   workspaceId: string;
@@ -49,5 +54,5 @@ export function StaffWorkspaceFrame({ workspaceId, school, session, name, role, 
         </div>
       </Modal>}
     </>}
-  ><div id="staff-overview" className="app-data-stack">{children}</div></ApplicationShell>;
+  ><div id="staff-overview" className="app-data-stack"><ChangeFeedProvider workspaceId={workspaceId} refreshOn={staffRefreshSources}>{children}</ChangeFeedProvider></div></ApplicationShell>;
 }

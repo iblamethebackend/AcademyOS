@@ -39,6 +39,28 @@ type Props = {
   searchParams:Promise<{campus?:string;teacher?:string;view?:string}>;
 };
 
+// One sentence under each title saying what the page is for.
+const descriptions:Record<string,string> = {
+  'school-calendar':'Term dates, holidays, exams and events for every campus.',
+  'marks-windows':'When teachers can enter marks for each assessment, by class.',
+  'report-cards':'Class reports waiting for your approval, and the ones already published.',
+  'assigned-work':'Work assigned to each teacher and where it stands.',
+  substitutions:'Cover arranged for absent teachers, period by period.',
+  'family-notices':'Announcements to families, including the ones waiting for your approval.',
+  certificates:'Certificate requests from families and how far each has got.',
+  'admissions-pipeline':'Enquiries and applications, from first contact to admission.',
+  'fee-collection':'Fees billed, collected and still due across the school.',
+  sports:'Teams, bookings, fitness records, awards and house points.',
+  facilities:'Maintenance, safety audits, assets and stores across campuses.',
+  'transport-incidents':'Incidents reported on school transport and how they were handled.',
+  'medical-room':'Medical room visits and follow-ups, without private health details.',
+  'counselling-trends':'Anonymous counselling themes across the school, with no student names.',
+  'approvals-inbox':'Everything waiting for your decision in one place.',
+  'department-notices':'Notices sent to you by school departments.',
+  'my-leave':'Your leave balance and the requests you have made.',
+  'my-payslips':'Your payslips, available once payroll is approved.',
+};
+
 export async function generateMetadata({params}:Props) {
   const {section} = await params;
   const page = directorPages.find(item=>item.id===section);
@@ -83,7 +105,7 @@ export default async function Page({params,searchParams}:Props) {
     'school-calendar': <SchoolCalendar key={workspaceId} workspaceId={workspaceId} manage/>,
   };
   return <div className="director-page">
-    <PageHeader title={page.label}/>
+    <PageHeader title={page.label} description={descriptions[section]}/>
     {section==='assigned-work' ? <Card title="Assigned work by teacher">
       {!teachers.length && <EmptyState icon={UsersRound} title="No teachers have joined yet">
         Teachers appear here after they accept their school invitations.

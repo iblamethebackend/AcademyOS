@@ -1,0 +1,192 @@
+director_today | 5.93 | 1.68 | 1.71 |  | 
+director_absent_students |  |  |  | School setup changed. Reload Director Today. | 
+family_day | 11.58 | 2.13 | 2.21 |  | 
+admissions_summary | 6.76 | 0.19 | 0.21 |  | 
+fee_totals | 11.16 | 0.38 | 0.39 |  | 
+fee_statement | 1.87 | 0.95 | 0.95 |  | 
+guardian_fees | 1.58 | 1.32 | 1.35 |  | 
+certificate_campus | 0.45 | 0.29 | 0.31 |  | 
+family_report_cards | 10.06 | 1.12 | 1.16 |  | 
+approvals_inbox | 22.42 | 1.53 | 1.55 |  | 
+library_records | 22.91 | 0.69 | 0.7 |  | 
+read_labs_with_practicals | 30.48 | 0.21 | 0.35 |  | 
+read_department_assets |  |  |  | School setup changed. Reload the asset register. | 
+read_arts_ensembles |  |  |  | Choose an ensemble at a campus assigned to you. | 
+read_rehearsals_with_ensembles | 7.53 | 0.83 | 0.88 |  | 
+read_arts_performances_with_reservations |  |  |  | Choose a valid performance view. | 
+read_department_assets_with_reservations | 17.92 | 1.01 | 1.04 |  | 
+read_arts_participation |  |  |  | Choose a performance at a campus assigned to you. | 
+read_teacher_arts_participation |  |  |  | Choose a class teacher assignment. | 
+open_invites | 1.91 | 0.55 | 0.6 |  | academyos_invitationsx1
+read_lesson_planner | 7.25 | 0.51 | 0.51 |  | 
+syllabus_coverage | 0.78 | 0.36 | 0.37 |  | 
+class_teacher_overview | 3.31 | 1.13 | 1.14 |  | 
+family_library | 6.62 | 2.18 | 2.2 |  | 
+read_sports | 3.68 | 0.69 | 0.72 |  | 
+read_fitness | 8.90 | 0.96 | 0.98 |  | 
+read_sports_awards |  |  |  | Choose a valid sports awards view. | 
+read_house_points |  |  |  | Choose a valid house points view. | 
+read_facilities | 10.68 | 0.85 | 0.88 |  | 
+read_facilities_assets | 8.13 | 0.91 | 0.93 |  | 
+read_stores | 7.87 | 0.81 | 0.86 |  | 
+read_purchases | 6.29 | 0.94 | 1 |  | 
+read_sports_bookings | 4.75 | 1.28 | 1.29 |  | 
+read_safety_audits | 8.92 | 0.83 | 0.9 |  | 
+read_transport | 3.19 | 0.83 | 0.83 |  | 
+read_transport_allocations |  |  |  | Choose a route at a campus assigned to you. | 
+read_transport_trips |  |  |  | Choose a route at a campus assigned to you. | 
+family_transport | 19.79 | 4.11 | 4.15 |  | 
+read_transport_alerts | 5.86 | 1.58 | 1.62 |  | 
+read_transport_incidents |  |  |  | Choose a valid incident view. | 
+read_transport_compliance | 4.70 | 0.71 | 0.76 |  | 
+read_hr | 15.34 | 3.36 | 3.4 |  | 
+read_hr_coverage | 0.77 | 0.36 | 0.37 |  | 
+read_hr_attendance | 5.71 | 2.13 | 2.23 |  | 
+read_hr_documents | 5.21 | 0.85 | 0.91 |  | 
+read_hr_recruitment |  |  |  | Choose a valid recruitment view. | 
+read_hr_onboarding | 19.00 | 1.36 | 1.43 |  | 
+read_hr_probation | 5.45 | 1.59 | 1.59 |  | 
+read_hr_appraisals | 6.45 | 0.74 | 0.75 |  | 
+read_hr_staff_exits | 5.39 | 0.82 | 0.82 |  | 
+read_hr_payroll_approvals |  |  |  | Choose a valid payroll approval view. | 
+read_hr_payslips | 6.58 | 0.71 | 0.75 |  | 
+read_hr_payroll_payouts |  |  |  | Choose the current month or an earlier payroll month. | 
+read_hr_payroll_payout_detail |  |  |  | Choose one of your assigned campuses. | 
+medical_staff | 35.26 | 1.43 | 1.8 |  | 
+medical_guardian | 3.05 | 0.75 | 0.79 |  | 
+guardian_read_health_profile | 11.56 | 0.64 | 0.67 |  | 
+staff_read_health_profile |  |  |  | This health profile is outside your assigned access. | 
+read_medical_care_alerts |  |  |  | Choose a student at one of your assigned campuses. | 
+read_teacher_care_alerts |  |  |  | An active Teacher assignment is required. | 
+read_medicine_stock | 13.98 | 1.02 | 1.03 |  | 
+read_medical_camps | 5.72 | 0.66 | 0.73 |  | 
+read_medical_camp_attendance |  |  |  | Choose one of your assigned campuses. | 
+guardian_medical_camp_history | 10.70 | 0.83 | 0.86 |  | 
+read_guardian_vaccination_alert | 6.15 | 0.51 | 0.53 |  | 
+guardian_medical_camp_history | 0.76 | 0.28 | 0.3 |  | 
+guardian_camp_consents | 7.63 | 1.15 | 1.18 |  | 
+medical_student_consent |  |  |  | Choose one of your assigned campuses. | 
+medical_camp_consent_register |  |  |  | Choose one of your assigned campuses. | 
+medical_camp_export_history |  |  |  | Choose one of your assigned campuses. | 
+medical_camp_download_log |  |  |  | Choose one of your assigned campuses. | 
+medical_camp_download_log_exports |  |  |  | Choose one of your assigned campuses. | 
+medical_camp_log_export_csv_downloads |  |  |  | Choose one of your assigned campuses. | 
+medical_emergency_contact_summary | 12.12 | 1.39 | 1.56 |  | 
+read_counselling_dashboard | 43.36 | 2.95 | 4.73 |  | academyos_invitationsx1
+read_counselling_record |  |  |  | Choose a valid Counselling record. | 
+read_teacher_referrals |  |  |  | An active school role is required. | 
+read_career_guidance |  |  |  | Choose a valid career guidance view. | 
+list_safeguarding |  |  |  | Choose a valid safeguarding view. | 
+list_safeguarding_leads |  |  |  | An active school role is required. | 
+read_safeguarding |  |  |  | Choose a valid safeguarding escalation. | 
+student_wellbeing |  |  |  | Choose one answer for each check-in question. | 
+wellbeing_trends | 11.44 | 1.49 | 1.63 |  | academyos_invitationsx1
+list_counselling_summary_recipients |  |  |  | Choose a student in your current caseload. | 
+read_staff_parent_summaries |  |  |  | An active school role is required. | 
+read_guardian_parent_summaries | 9.68 | 0.89 | 1.01 |  | 
+counselling_case_themes | 5.16 | 2.09 | 2.25 |  | academyos_invitationsx1
+counselling_leadership_trends |  |  |  | Leadership access is required. | 
+read_it_dashboard | 14.84 | 2.93 | 2.94 |  | academyos_invitationsx2
+read_it_software_licences | 8.16 | 1.01 | 1.08 |  | academyos_invitationsx1
+read_it_password_reset_requests | 11.13 | 1.23 | 1.25 |  | 
+read_it_network_backups | 17.04 | 2.03 | 2.05 |  | academyos_invitationsx1
+read_computer_labs |  |  |  | An active School IT assignment is required. | 
+read_hostel_register | 15.76 | 1.20 | 1.26 |  | 
+read_hostel_leave | 14.52 | 1.33 | 1.36 |  | 
+read_hostel_mess_attendance | 4.17 | 1.49 | 1.5 |  | 
+read_hostel_mess_menus | 4.08 | 0.53 | 0.54 |  | 
+read_hostel_incidents | 6.26 | 0.83 | 0.83 |  | 
+read_hostel_roll_call | 7.43 | 1.34 | 1.36 |  | 
+family_hostel_boarding | 7.48 | 2.39 | 2.44 |  | 
+read_canteen | 7.41 | 1.04 | 1.13 |  | 
+read_canteen_orders |  |  |  | Choose a campus assigned to you. | 
+classify_care_alert_allergens |  |  |  | Choose a student at one of your assigned campuses. | 
+find_canteen_order_students |  |  |  | Choose a campus assigned to you. | 
+read_uniform_book_store | 6.80 | 1.10 | 1.15 |  | 
+read_uniform_book_store_orders |  |  |  | Choose a campus assigned to you. | 
+find_uniform_book_store_order_items |  |  |  | Choose a campus assigned to you. | 
+read_store_stock_alerts |  |  |  | An active Uniform & Book Store assignment is required. | 
+read_alumni | 14.26 | 0.99 | 1.05 |  | 
+read_alumni_mentoring |  |  |  | Choose a campus assigned to you. | 
+find_alumni_mentors |  |  |  | Choose a campus assigned to you. | 
+read_custom_department |  |  |  | Ask School Admin to assign you to a custom department with tools enabled. | 
+custom_department_locks | 24.36 | 0.29 | 0.3 |  | 
+read_custom_department_request_approvals |  |  |  | Ask School Admin to assign you to a custom department with tools enabled. | 
+read_custom_department_compliance_history |  |  |  | Ask School Admin to assign you to a custom department with tools enabled. | 
+read_custom_department_group |  |  |  | Ask School Admin to assign you to a custom department with tools enabled. | 
+read_family_notices | 7.37 | 2.07 | 2.14 |  | 
+read_family_notice_receipts |  |  |  | Choose a notice from this school. | 
+read_family_notice_approvals | 5.49 | 0.53 | 0.55 |  | 
+family_notice_archive | 3.48 | 0.74 | 0.77 |  | 
+read_family_notice_archive | 11.12 | 2.34 | 2.4 |  | 
+read_department_notices | 1.12 | 0.48 | 0.49 |  | 
+read_staff_school_calendar | 25.71 | 2.37 | 2.43 |  | 
+read_family_school_calendar | 3.50 | 0.78 | 0.86 |  | 
+read_exam_datesheet | 3.00 | 1.50 | 1.55 |  | 
+read_teacher_ptm_slots | 3.95 | 0.85 | 0.92 |  | 
+read_family_ptm_slots | 2.21 | 1.13 | 1.18 |  | 
+read_parent_teacher_inbox | 7.22 | 2.89 | 3.02 |  | academyos_parent_teacher_threadsx1
+read_parent_teacher_thread |  |  |  | Choose a conversation. | 
+read_student_leave | 7.33 | 0.75 | 0.76 |  | 
+attendance_approved_leave |  |  |  | The school roster or period changed. Refresh the register. | 
+read_class_certificates |  |  |  | Choose a class assigned to you as class teacher. | 
+read_calendar_permission_register |  |  |  | Choose an active school event from this calendar. | 
+read_family_calendar_permission_slips | 9.98 | 1.22 | 1.29 |  | 
+read_family_pickup | 4.78 | 0.70 | 0.77 |  | 
+search_office_pickup |  |  |  | Enter at least two characters of the student’s name or admission number. | 
+read_visitor_log | 3.65 | 1.30 | 1.37 |  | 
+read_visitor_pass |  |  |  | This gate pass is unavailable. Check the campus and whether the visit is still active. | 
+read_front_office_mail | 2.69 | 1.18 | 1.23 |  | 
+read_student_id_card | 1.40 | 0.38 | 0.41 |  | 
+admissions_response_metrics | 2.22 | 0.27 | 0.31 |  | 
+read_admissions_family_onboarding | 1.94 | 0.47 | 0.47 |  | 
+read_student_access_consent | 1.78 | 0.60 | 0.61 |  | 
+admissions_id_card | 3.19 | 0.57 | 0.59 |  | 
+read_student_register | 35.01 | 2.12 | 2.38 |  | 
+admission_sibling_flags | 0.75 | 0.38 | 0.39 |  | 
+read_admission_sibling | 0.92 | 0.36 | 0.39 |  | 
+admissions_conversion |  |  |  | An active Principal or Director assignment is required. | 
+read_student_identifiers |  |  |  | This student is unavailable at your assigned campuses. | 
+tenant_features | 2.88 | 0.34 | 0.34 |  | academyos_feature_flagsx1
+tenant_access | 2.38 | 0.44 | 0.47 |  | 
+front_office_mail | 6.03 | 1.47 | 1.49 |  | 
+front_office_mail_pending | 1.64 | 0.88 | 0.96 |  | 
+medical_staff_today | 4.86 | 1.27 | 1.36 |  | 
+medical_staff_principal |  |  |  | Choose a valid Medical Room view. | 
+counselling_leadership | 10.46 | 2.69 | 2.72 |  | academyos_invitationsx1
+counselling_dashboard | 4.23 | 2.41 | 2.5 |  | academyos_invitationsx1
+student_wellbeing | 2.51 | 0.64 | 0.65 |  | 
+family_ptm_slots | 3.16 | 0.98 | 0.99 |  | 
+guardian_camp_consents | 3.13 | 1.29 | 1.36 |  | 
+family_notice_archive | 8.38 | 2.31 | 2.41 |  | 
+family_permission_slips | 6.01 | 1.20 | 1.21 |  | 
+family_pickup | 1.89 | 0.72 | 0.74 |  | 
+hostel_leave | 4.77 | 1.51 | 1.53 |  | 
+hostel_incidents | 2.31 | 0.81 | 0.81 |  | 
+hostel_roll_call | 2.99 | 1.54 | 1.56 |  | 
+hostel_register | 2.27 | 1.00 | 1.02 |  | 
+hostel_mess_attendance | 2.98 | 1.50 | 1.51 |  | 
+medical_camps | 2.56 | 0.84 | 0.85 |  | 
+medicine_stock | 2.65 | 0.90 | 0.92 |  | 
+facilities | 9.16 | 2.78 | 2.79 |  | 
+exam_datesheet | 5.05 | 1.39 | 1.44 |  | 
+alumni | 3.25 | 1.03 | 1.03 |  | 
+student_register | 10.99 | 2.22 | 2.34 |  | 
+staff_school_calendar | 12.16 | 2.01 | 2.11 |  | 
+read_hr | 5.57 | 3.35 | 3.46 |  | 
+department_notices | 1.82 | 0.49 | 0.54 |  | 
+hr_payslips | 1.98 | 0.70 | 0.7 |  | 
+approvals_inbox | 6.27 | 1.88 | 1.9 |  | 
+family_day | 6.72 | 2.42 | 2.53 |  | 
+purchases | 4.45 | 0.89 | 0.96 |  | 
+it_network_backups | 5.42 | 1.94 | 1.95 |  | academyos_invitationsx1
+emergency_contact_summary | 3.91 | 1.58 | 1.73 |  | 
+uniform_store | 3.07 | 0.99 | 1.03 |  | 
+uniform_store_orders | 2.92 | 1.00 | 1.06 |  | 
+visitor_log | 3.66 | 1.43 | 1.44 |  | 
+transport | 4.24 | 0.99 | 1 |  | 
+sports_bookings | 4.44 | 1.20 | 1.22 |  | 
+parent_teacher_inbox | 7.25 | 2.20 | 2.31 |  | academyos_parent_teacher_threadsx1
+director_today | 6.87 | 1.62 | 1.68 |  | 
+tenant_features | 2.16 | 0.33 | 0.36 |  | academyos_feature_flagsx1
+tenant_access | 1.23 | 0.46 | 0.48 |  | 

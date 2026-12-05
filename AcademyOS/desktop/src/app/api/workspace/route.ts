@@ -18,6 +18,7 @@ import {makeRegisteredState,schoolRegistrationErrors,type Registration} from '@/
 import {hasOperationalChanges,preservesDepartmentRecords,schoolAdminConfiguration,schoolAdminWorkspace,validSetupFileChanges,type StoredWorkspaceConfiguration} from '@/lib/school-admin';
 import {isSameOrigin} from '@/lib/request-origin';
 import {selectAccountWorkspace} from '@/lib/supabase/account-access';
+import {tenantWriteCheck} from '@/features/admin/server/tenant-access';
 const selectedCookie='academyos-workspace';
 function databaseFailure(code?:string){const {status,...body}=workspaceDatabaseError(code);return reply(body,status)}
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
@@ -82,6 +83,13 @@ export async function PATCH(request:NextRequest){
   if(!value)return reply({error:'Sign in to continue.'},401);
   const {user}=value;
   if(!user.email_confirmed_at)return reply({error:'Verify your email before saving school changes.'},403);
+  // Suspended, cancelled and trial-expired schools are read-only (platform lifecycle).
+  // Only for a school this account owns: the answer must never describe another school's status.
+  const lifecycleWorkspace=(await cookies()).get(selectedCookie)?.value;
+  const ownedLifecycle=lifecycleWorkspace?(await adminSupabase().from('academyos_workspaces').select('id')
+   .eq('id',lifecycleWorkspace).eq('owner_id',user.id).maybeSingle()).data:null;
+  const lifecycle=ownedLifecycle?await tenantWriteCheck(ownedLifecycle.id as string):null;
+  if(lifecycle)return reply({error:lifecycle.error,code:lifecycle.code},lifecycle.status);
   const body=await request.json().catch(()=>null);
   const state=body?.state as State | undefined;
   if(!state||!compatible(initialState,state)||!Number.isInteger(body?.revision)||JSON.stringify(state).length>1500000)
@@ -107,6 +115,11 @@ export async function PATCH(request:NextRequest){
   const stale=()=>reply({error:'This workspace changed in another tab. Reload before saving further changes.'},409);
   if(!row)return stale();
   const current=row.configuration as StoredWorkspaceConfiguration;
+  // Plan limits: growth past the school's plan is refused.
+  const blocked=await tenantWriteCheck(selected,
+   {students:current.students?.length??0,staff:current.members?.length??0,campuses:current.campuses?.length??0},
+   {students:state.students.length,staff:state.members.length,campuses:state.campuses.length});
+  if(blocked)return reply({error:blocked.error,code:blocked.code},blocked.status);
   const existingIds=new Set(current.campuses.map(campus=>campus.id));
   if(state.campuses.some(campus=>!existingIds.has(campus.id)&&(campus.address?.trim().length??0)<5))
    return reply({error:'Enter the full address for each new campus.'},400);

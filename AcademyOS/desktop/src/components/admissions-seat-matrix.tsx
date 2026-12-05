@@ -34,7 +34,7 @@ export function AdmissionsSeatMatrix({sections}:{sections:AdmissionSection[]}) {
             <th scope="row">{section.grade} {section.section}{section.stream && <small>{section.stream}</small>}</th>
             <td>{section.capacity ?? 'Not set'}</td>
             <td>{section.occupied}</td>
-            <td>{section.full ? <Badge tone="sand">Full</Badge> : section.available ?? '—'}
+            <td>{section.full ? <Badge tone="sand">Full</Badge> : section.available ?? <small>Set capacity to track</small>}
               {section.rteReserved>0 && !section.full && <small>{section.generalAvailable} general</small>}
             </td>
             <td>{section.rteReserved}{section.rteReserved>0 && <small>{section.rteAvailable} available</small>}</td>

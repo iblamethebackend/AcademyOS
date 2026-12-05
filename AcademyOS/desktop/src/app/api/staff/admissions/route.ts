@@ -1,3 +1,4 @@
+import { tenantWriteCheck } from '@/features/admin/server/tenant-access';
 import type {NextRequest} from 'next/server';
 import {academicToday,academicTimezone} from '@/lib/academic-timetable';
 import {
@@ -203,6 +204,10 @@ export async function POST(request:NextRequest) {
         return academicReply({error:'Choose a valid admission seat type.'},400);
       values = {receiptReference,classId,admissionNumber,seatCategory};
     }
+    // Admitting a student adds them to the register, which counts against the plan's student limit.
+    const students = scope.state.students?.length ?? 0;
+    const blocked = await tenantWriteCheck(workspaceId,{students},{students:students+(action==='advance'&&values.classId?1:0)});
+    if (blocked) return academicReply({error:blocked.error,code:blocked.code},blocked.status);
     const {error} = await scope.admin.rpc('academyos_update_admission',{
       p_workspace:workspaceId,p_setup_revision:scope.revision,p_id:id,p_revision:revision,p_actor:scope.userId,p_action:action,p_values:values,
     });

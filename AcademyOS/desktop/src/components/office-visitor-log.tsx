@@ -81,7 +81,8 @@ export function OfficeVisitorLog({workspaceId}:{workspaceId:string}) {
 
   return <section id="staff-visitors" className="staff-card visitor-log" aria-labelledby="visitor-log-title" data-ph-no-capture data-ph-no-record>
     <header className="visitor-row">
-      <h2 id="visitor-log-title" ref={heading} tabIndex={-1}>Visitor log</h2>
+      <div><h2 id="visitor-log-title" ref={heading} tabIndex={-1}>Visitor log</h2>
+        <p className="visitor-log-intro">Check visitors in with a gate pass and check them out when they leave.</p></div>
       <button className="button primary" type="button" disabled={!data?.campusId||resource.loading}
         onClick={event=>open(event.currentTarget)}>Check in visitor</button>
     </header>
@@ -113,8 +114,8 @@ export function OfficeVisitorLog({workspaceId}:{workspaceId:string}) {
       {!!data.visits.length?<ul className="visitor-list">
         {data.visits.map(visit=><li key={visit.id}>
           <div className="visitor-row">
-            <div><h3>{visit.name}</h3><p>Host {visit.host}</p></div>
-            <Badge tone={visit.checkedOutAt?'neutral':'lilac'}>{gatePassNumber(visit.passNumber)}</Badge>
+            <div><h3>{visit.name}</h3><p>Visiting {visit.host}</p></div>
+            <Badge tone={visit.checkedOutAt?'neutral':'lilac'}>Pass {gatePassNumber(visit.passNumber)}</Badge>
           </div>
           <p className="visitor-reason">{visit.reason}</p>
           <dl className="visitor-times">

@@ -31,18 +31,26 @@ export async function hasFamilyAccess(user:User) {
   return Boolean(data?.length);
 }
 
+type SchoolRow = {id:string;school_name:string;configuration:unknown;revision:number};
+
 export async function readFamilyLinks(user:User,id?:string) {
-  const query = availableLinks(user);
+  // One round trip: the links with their school (the view keeps the workspace foreign key).
+  const query = adminSupabase().from('academyos_visible_family_links')
+    .select(fields+',school:academyos_workspaces(id,school_name,configuration,revision)')
+    .eq('email',familyEmail(user.email)).is('revoked_at',null)
+    .or('accepted_at.is.null,user_id.eq.'+user.id);
   const {data,error} = await (id ? query.eq('id',id) : query.order('approved_at').order('id').limit(100));
   if (error) throw error;
-  const links = ((data ?? []) as FamilyLinkRow[]).filter(link=>
-    (link.accepted_at===null && link.user_id===null) || (link.accepted_at!==null && link.user_id===user.id));
+  const rows = (data ?? []) as unknown as (FamilyLinkRow & {school:SchoolRow|SchoolRow[]|null})[];
+  const byId = new Map<string,SchoolRow>();
+  const links: FamilyLinkRow[] = rows.filter(link=>
+    (link.accepted_at===null && link.user_id===null) || (link.accepted_at!==null && link.user_id===user.id))
+    .map(({school:embedded,...link})=>{
+      const school = Array.isArray(embedded) ? embedded[0] : embedded;
+      if (school && school.id===link.workspace_id) byId.set(school.id,school);
+      return link;
+    });
   if (!links.length) return [];
-  const ids = [...new Set(links.map(link=>link.workspace_id))];
-  const {data:schools,error:schoolError} = await adminSupabase().from('academyos_workspaces')
-    .select('id,school_name,configuration,revision').in('id',ids);
-  if (schoolError) throw schoolError;
-  const byId = new Map((schools ?? []).map(school=>[school.id,school]));
   return links.flatMap(link=>{
     const school = byId.get(link.workspace_id);
     if (!school) return [];

@@ -226,7 +226,7 @@ function LibraryEditor({editor,workspaceId,today,busy,error,onSave,onClose}:{
       </fieldset>
       {error && <p role="alert" className="error">{error}</p>}
       <div className="form-actions">
-        <button className="button" type="button" disabled={busy} onClick={onClose}>Close</button>
+        <button className="button" type="button" disabled={busy} onClick={onClose}>Cancel</button>
         <button className="button primary" type="submit" disabled={busy}>{busy?'Saving…':title}</button>
       </div>
     </form>

@@ -68,6 +68,7 @@ export function AccountHome({route,invitationCode}:{route:Route;invitationCode?:
  function open(option:WorkspaceOption){
   void run(async()=>{
    if(option.kind==='family'){location.assign('/family');return}
+   if(option.kind==='platform'){location.assign('/admin');return}
    const result=await post('/api/account/roles',{workspaceId:option.workspaceId,role:option.role});
    location.assign(result.destination);
   });

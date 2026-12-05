@@ -69,10 +69,11 @@ function AdmissionsCounts({summary,responseMetrics,stage,onStage}:{
         : <div><span>{admissionLabels[value]}</span><strong>{counts.get(value) ?? 0}</strong></div>}</li>)}
     </ol>
     <SummaryStrip label="Enquiry activity" entries={[
-      {label:'New enquiries today',value:newToday},
-      {label:'Follow-ups due',value:summary.reduce((total,item)=>total+item.due,0)},
-      {label:'Unanswered for 24 hours',value:overdueEnquiries,tone:overdueEnquiries?'warning':'neutral'},
-      {label:'Average first response today',value:averageResponseSeconds===null?'—':admissionResponseTime(averageResponseSeconds)},
+      {label:'New enquiries today',value:newToday,note:'Opened since midnight'},
+      {label:'Follow-ups due',value:summary.reduce((total,item)=>total+item.due,0),note:'Due today or earlier'},
+      {label:'Unanswered for 24 hours',value:overdueEnquiries,tone:overdueEnquiries?'warning':'neutral',note:overdueEnquiries?'Enquiries still waiting for a first reply':'None waiting over a day'},
+      {label:'Average first response today',value:averageResponseSeconds===null?'None yet':admissionResponseTime(averageResponseSeconds),
+        note:averageResponseSeconds===null?'No first responses logged today':'From enquiry to first reply'},
     ]}/>
   </>;
 }
@@ -158,7 +159,7 @@ export function AdmissionsBoard({workspaceId}:{workspaceId:string}) {
     reload:()=>{choose();resource.reload();queue.reload()},
   };
 
-  return <AppSection variant="plain" id="staff-admissions" className="admissions-panel" title="Enquiry pipeline"
+  return <AppSection id="staff-admissions" className="admissions-panel" title="Enquiry pipeline"
     description="Enquiries, interviews, offers and seats, from first contact to admission."
     actions={data && <button className="button primary" type="button" disabled={!data.grades.length}
       onClick={()=>choose({action:'create',id:crypto.randomUUID()})}>New enquiry</button>}>

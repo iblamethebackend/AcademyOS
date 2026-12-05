@@ -702,3 +702,21 @@ html .app-shell.teacher-workspace .tr-profile-actions .tr-profile-signout { padd
   html .app-shell.teacher-workspace .tr-mobile-timetable .tr-table-scroll { display: block !important; overflow: visible; }
   html .app-shell.teacher-workspace .tr-mobile-day-schedule { display: none !important; }
 }
+
+/* Class roster on My classes: the student's name leads, admission details follow. */
+html .app-shell.teacher-workspace .tr-class-roster { display: grid; margin: 0; padding: 0; border: 1px solid var(--app-line); border-radius: 10px; list-style: none; overflow: hidden; }
+html .app-shell.teacher-workspace .tr-class-roster li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; min-height: 48px; padding: 12px 14px; }
+html .app-shell.teacher-workspace .tr-class-roster li + li { border-top: 1px solid var(--app-line); }
+html .app-shell.teacher-workspace .tr-class-roster strong { min-width: 0; color: var(--app-text); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+html .app-shell.teacher-workspace .tr-class-roster small { color: var(--app-muted); font-size: 12.5px; }
+
+/* Week picker panels (Timetable, Attendance): teacher.css zeroes .tr-panel padding, so the
+   toolbar, date range and empty state sat flush against the card edge. */
+html .app-shell.teacher-workspace .academic-loop-panel.tr-panel > .tr-panel-heading { padding: 13px var(--tr-row-x) 12px; }
+html .app-shell.teacher-workspace .academic-loop-panel.tr-panel > :not(.tr-panel-heading) { margin-inline: var(--tr-row-x); }
+html .app-shell.teacher-workspace .academic-loop-panel.tr-panel > .tr-panel-heading + * { margin-block-start: 14px; }
+html .app-shell.teacher-workspace .academic-loop-panel.tr-panel > :last-child:not(.tr-panel-heading) { margin-block-end: 16px; }
+html .app-shell.teacher-workspace .academic-loop-panel .academic-week-range { color: var(--app-muted); font-size: 13px; }
+/* Certificate requests on the class teacher desk had no inner padding (same .tr-panel reset). */
+html .app-shell.teacher-workspace .class-certificate-panel.tr-panel { padding: 16px var(--tr-row-x) 18px; }
+html .app-shell.teacher-workspace .class-certificate-panel h2 { font-size: 17px; font-weight: 650; letter-spacing: -.014em; }

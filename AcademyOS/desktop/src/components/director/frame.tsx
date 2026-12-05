@@ -1,6 +1,7 @@
 'use client';
 
 import {usePathname,useRouter} from 'next/navigation';
+import {ChangeFeedProvider} from '../change-feed-provider';
 import {createContext,useContext,useEffect,type ReactNode} from 'react';
 import type {ApprovalQueue} from '@/lib/approvals';
 import {ApprovalsInbox} from '../approvals-inbox';
@@ -54,8 +55,10 @@ export function DirectorFrame({workspaceId,school,year,name,hasCustomDepartment,
         <button type="button" className="button" role="switch" aria-checked={theme==='dark'} onClick={toggleTheme}>Dark mode</button>
         <DemoSignOut showProgress/>
       </div>}>
+      <ChangeFeedProvider workspaceId={workspaceId}>
       <TransportIncidentAlerts workspaceId={workspaceId} audience="director"/>
       {children}
+      </ChangeFeedProvider>
     </WorkspaceNavigationShell>
   </PendingApprovals.Provider>;
 }

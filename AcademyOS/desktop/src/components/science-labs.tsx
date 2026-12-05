@@ -154,7 +154,7 @@ export function ScienceLabs({workspaceId,teacher=false,computer=false,campusId}:
           <div className="science-lab-time"><strong>{booking.startsAt}</strong><span>{booking.endsAt}</span></div>
           <div className="science-lab-record">
             <h3>{booking.title}</h3>
-            {pendingOnly && <p><time dateTime={booking.date}>{dateLabel(booking.date,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</time></p>}
+            {pendingOnly && <p><time dateTime={booking.date}>{dateLabel(booking.date,{weekday:'long',day:'numeric',month:'short',year:'numeric'})}</time></p>}
             <p>{booking.className} · {roomById.has(booking.roomId)?roomLabel(booking.roomId):booking.roomName}{!teacher && ' · '+booking.teacherName}</p>
             {booking.declineReason && <p>{booking.declineReason}</p>}
             {booking.practical && <details className="science-lab-booking-plan">
@@ -329,7 +329,7 @@ function LabEditor({editor,data,date,endpoint,workspaceId,computer,busy,error,on
         </fieldset>
         {error && <p className="error" role="alert">{error}</p>}
         <div className="science-lab-form-actions">
-          <button type="button" className="button" onClick={onClose} disabled={busy}>Back</button>
+          <button type="button" className="button" onClick={onClose} disabled={busy}>Cancel</button>
           <button type="submit" className="button primary" disabled={busy || (action==='issue' && !selectedEquipment)}
             >{busy?'Saving…':actionCopy[action][1]}</button>
         </div>

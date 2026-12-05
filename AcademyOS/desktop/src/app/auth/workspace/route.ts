@@ -12,6 +12,7 @@ export async function GET() {
   const route=await getVerifiedAccountRoute(client,user,await pendingInviteCode());
   if(route.kind==='sign-in')return reply('/login');
   if(route.kind!=='workspace')return reply('/dashboard');
+  if(route.option.kind==='platform')return reply('/admin');
   if(route.option.kind!=='family')await selectAccountWorkspace({...route.option,kind:route.option.kind});
   return reply(route.option.destination);
  }catch{return reply('/dashboard?retry=1')}

@@ -1,14 +1,14 @@
 'use client';
 
 import {useRef,useState,type FormEvent} from 'react';
-import {Plus} from 'lucide-react';
+import {CalendarClock,Plus} from 'lucide-react';
 import {parseMeetingSlot,type MeetingSlot,type MeetingSlotInput,type MeetingSlots,type TeacherMeetingSlots} from '@/lib/parent-teacher-meetings';
 import {lastCalendarMonth} from '@/lib/school-calendar';
 import {dateLabel} from '@/lib/teacher/model';
 import {Badge,Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './parent-teacher-meetings.css';
-import {AppLoading} from './ui/workspace-data';
+import {AppEmpty,AppLoading} from './ui/workspace-data';
 
 type MeetingProps={workspaceId:string;link?:never;onChanged?:never}|{link:string;workspaceId?:never;onChanged:()=>void};
 type Decision={action:'book'|'cancel'|'close';slot:MeetingSlot};
@@ -107,9 +107,11 @@ export function ParentTeacherMeetings({workspaceId,link,onChanged}:MeetingProps)
             onClick={event=>{begin(event.currentTarget);setDecision({action,slot})}}>{label}</button>
         </li>;
       })}</ul>
-    </>:<p>{page>0?'No meeting slots on this page.':teacherData?
-      (teacherData.classes.length?'No upcoming slots.':'Meeting slots are available to class teachers.'):
-      'No upcoming meeting slots are available for this child.'}</p>)}
+    </>:<AppEmpty compact icon={CalendarClock} title={page>0?'No meeting slots on this page':teacherData?
+      (teacherData.classes.length?'No meeting slots open':'Only class teachers open meeting slots'):'No meeting times open yet'}>
+      {page>0?'Go back a page to see earlier slots.':teacherData?
+      (teacherData.classes.length?'Open a slot and parents of your class can book it from their family portal.':'Slots open for the class you lead as class teacher.'):
+      'When the class teacher opens meeting times, you can book one here.'}</AppEmpty>)}
     {(page>0||data?.hasMore)&&<nav className="ptm-pages" aria-label="Meeting slot pages">
       <button className="button" type="button" disabled={resource.loading||page===0} onClick={()=>setPage(page-1)}>Previous</button>
       <span>Page {page+1}</span>

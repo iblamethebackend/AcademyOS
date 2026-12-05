@@ -40,3 +40,4 @@
   .conversion-filters :is(input,select,button) { min-height: 44px; }
   .conversion-filters :is(input,select) { font-size: 16px; }
 }
+.conversion-rate-empty { color: var(--app-muted); font-size: 1.25rem; font-weight: 650; letter-spacing: -.012em; }

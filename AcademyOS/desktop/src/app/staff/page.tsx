@@ -1,4 +1,5 @@
 import {StorePurchases} from '@/components/store-purchases';
+import {TenantGate} from '@/features/admin/components/tenant-gate';
 import {FacilitiesStores} from '@/components/facilities-stores';
 import {redirect} from 'next/navigation';
 import {serverSupabase} from '@/lib/supabase/server';
@@ -69,6 +70,7 @@ import {alumniRole} from '@/lib/alumni-outreach';
 import {UniformBookStore} from '@/components/uniform-book-store';
 import {uniformBookStoreRole} from '@/lib/uniform-book-store';
 import {AppEmpty,AppSection} from '@/components/ui/workspace-data';
+import {WorkspaceHeader} from '@/components/ui/application-shell';
 import {departmentSummary} from '@/lib/supabase/department-summary';
 import './staff.css';
 import './department.css';
@@ -89,6 +91,10 @@ const departmentHeadings:Record<string,{title:string;description:string}>={
  Principal:{title:'Principal',description:'Approvals, campus activity and staff across your school.'},
  Communications:{title:'Communications',description:'Department notices and the school calendar.'},
 };
+// Summary notes arrive with ISO dates ("Due back 2026-12-05"); show them the way people read dates.
+const isoDate=/\b(\d{4})-(\d{2})-(\d{2})\b/g;
+const readableNote=(note:string)=>note.replace(isoDate,(_,y,m,d)=>new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
+ .format(new Date(Date.UTC(+y,+m-1,+d))));
 export default async function Page(){
  const client=await serverSupabase(),{data:{user}}=await client.auth.getUser();if(!user)redirect('/login?next=/staff');
  const {workspaceId,role}=await selectedStaffWorkspace();
@@ -119,13 +125,13 @@ export default async function Page(){
  const alumni=account.member.role===alumniRole;
  const uniformBookStore=account.member.role===uniformBookStoreRole;
  const reports=account.member.role==='Examinations'?'exams':account.member.role==='Principal'?'principal':null;
- const heading=departmentHeadings[account.member.role]??{title:account.department&&account.department!=='Not assigned'?account.department:'Staff overview',description:account.member.role};
+ const heading=departmentHeadings[account.member.role]??{title:account.department&&account.department!=='Not assigned'?account.department:'Staff overview',description:'Your department notices, the school calendar, your leave and pay, and work assigned to you.'};
  const certificates=office?'office':finance?'finance':library?'library':account.member.role==='Principal'?'principal':null;
  // Department numbers replace the generic strip for department roles; null keeps the generic strip.
  const departmentStats=await departmentSummary(account.member.role,{workspaceId:account.workspaceId,memberId:account.member.id,
   userId:user.id,verified:!!user.email_confirmed_at});
  const ownPanels=office||admissions||finance||library||labs||arts||sports||facilities||transport||principal||medical||counsellor||safeguardingLead||it||hostel||canteen||alumni||uniformBookStore||account.member.role===hrRole||!!reports||!!certificates||account.hasCustomDepartment;
- return <StaffWorkspaceFrame workspaceId={account.workspaceId} school={account.school} session={account.academicYear} name={account.member.name} role={account.member.role} anchors={[
+ return <TenantGate workspaceId={account.workspaceId} audience="staff"><StaffWorkspaceFrame workspaceId={account.workspaceId} school={account.school} session={account.academicYear} name={account.member.name} role={account.member.role} anchors={[
   ...(reports==='exams'?[{id:'exam-datesheets',label:'Exam datesheets',href:'#exam-datesheets',icon:'calendar'}]:[]),
   ...(principal?[{id:'approvals',label:'Approvals inbox',href:'#approvals-inbox',icon:'check'},
     {id:'transport-incidents',label:'Transport incidents',href:'#transport-incident-inbox',icon:'shield'},
@@ -169,7 +175,7 @@ export default async function Page(){
   ...(arts?[{id:'performing-arts-rehearsals',label:'Rehearsal schedule',href:'#performing-arts-rehearsals',icon:'calendar'},
     {id:'performing-arts-performances',label:'Performances',href:'#performing-arts-performances',icon:'calendar'},
     {id:'performing-arts-ensembles',label:'Ensembles',href:'#performing-arts-ensembles',icon:'people'},
-    {id:'performing-arts',label:'Performing Arts assets',href:'#performing-arts-assets',icon:'palette'}]:[]),
+    {id:'performing-arts',label:'Performing arts assets',href:'#performing-arts-assets',icon:'palette'}]:[]),
   ...(sports?[{id:'sports',label:'Teams & fixtures',href:'#sports-pe',icon:'cap'},
     {id:'sports-bookings',label:'Venue bookings',href:'#sports-bookings',icon:'calendar'},
     {id:'sports-fitness',label:'Fitness tests',href:'#sports-fitness',icon:'chart'},
@@ -203,10 +209,12 @@ export default async function Page(){
   {id:'staff-payslips',label:'My payslips',href:'#staff-payslips',icon:'file'},
   {id:'work',label:'Assigned work',href:'#assigned-work',icon:'file'},
   {id:'directory',label:'School directory',href:'#school-directory',icon:'people'},
- ]}>{alumni?<AlumniOutreach key={account.workspaceId} workspaceId={account.workspaceId}/>:uniformBookStore?<UniformBookStore key={account.workspaceId} workspaceId={account.workspaceId}/>:canteen?<Canteen key={account.workspaceId} workspaceId={account.workspaceId}/>:hostel?<HostelBoard key={account.workspaceId} workspaceId={account.workspaceId}/>:it?<SchoolIt key={account.workspaceId} workspaceId={account.workspaceId}/>:medical?<MedicalRoom key={account.workspaceId} workspaceId={account.workspaceId}/>:counsellor?<CounsellingDashboard key={account.workspaceId} workspaceId={account.workspaceId}/>:safeguardingLead?<CounsellingSafeguarding key={account.workspaceId} workspaceId={account.workspaceId} audience="lead"/>:<WorkspaceSummary context={account.school+' · '+account.academicYear} title={heading.title} description={heading.description} action={<a className="button" href="#assigned-work">View assigned work</a>} stats={departmentStats??[
+ ]}>{alumni?<AlumniOutreach key={account.workspaceId} workspaceId={account.workspaceId}/>:uniformBookStore?<UniformBookStore key={account.workspaceId} workspaceId={account.workspaceId}/>:canteen?<Canteen key={account.workspaceId} workspaceId={account.workspaceId}/>:hostel?<HostelBoard key={account.workspaceId} workspaceId={account.workspaceId}/>:it?<SchoolIt key={account.workspaceId} workspaceId={account.workspaceId}/>:medical?<MedicalRoom key={account.workspaceId} workspaceId={account.workspaceId}/>:counsellor?<CounsellingDashboard key={account.workspaceId} workspaceId={account.workspaceId}/>:safeguardingLead?<><WorkspaceHeader title="Safeguarding" description="Escalated wellbeing and safety concerns that need a designated lead’s attention."/><CounsellingSafeguarding key={account.workspaceId} workspaceId={account.workspaceId} audience="lead"/></>:<WorkspaceSummary context={account.school+' · '+account.academicYear} title={heading.title} description={heading.description} action={<a className="button" href="#assigned-work">View assigned work</a>} stats={departmentStats?.map(stat=>({...stat,note:readableNote(stat.note)}))??[
  {label:'Assigned campuses',value:account.campuses.length,note:account.campuses.map(c=>c.name).join(', ')||'No campus assigned'},
- {label:'Assigned classes',value:account.classes.length,note:account.department},
- {label:'Open tasks',value:account.tasks.filter(t=>t.status!=='Completed').length,note:'Work awaiting completion'},
+ ...(account.classes.length?[{label:'Assigned classes',value:account.classes.length,note:account.department}]:[]),
+ {label:'Open tasks',value:account.tasks.filter(t=>t.status!=='Completed').length,note:'Work awaiting completion',href:'#assigned-work'},
+ {label:'Overdue tasks',value:account.tasks.filter(t=>t.status!=='Completed'&&t.dueDate&&t.dueDate<new Date().toISOString().slice(0,10)).length,
+  note:'Past their due date',href:'#assigned-work'},
  ]}/>}
   {reports==='exams'&&<ExamDatesheets key={account.workspaceId} workspaceId={account.workspaceId}/>}
   {account.hasCustomDepartment&&<CustomDepartmentWorkspace key={account.workspaceId} workspaceId={account.workspaceId}/>}
@@ -264,11 +272,11 @@ export default async function Page(){
    <AppSection id="assigned-work" className="staff-tasks" title="Your assigned work"
     description={account.tasks.length ? `${account.tasks.filter(t=>t.status!=='Completed').length} open of ${account.tasks.length}` : undefined}>
     {account.tasks.length ? account.tasks.map(task => <article key={task.id}>
-     <div><h3>{task.title}</h3>{task.description && <p>{task.description}</p>}<small>Due {task.dueDate}</small></div>
+     <div><h3>{task.title}</h3>{task.description && <p>{task.description}</p>}{task.dueDate&&<small>Due {readableNote(task.dueDate)}</small>}</div>
      <span data-task-status={task.status}>{task.status}</span>
     </article>) : <AppEmpty compact title="No tasks assigned yet">Work from your school will appear here.</AppEmpty>}
    </AppSection>
    <aside id="school-directory" aria-label="School directory"><SchoolDirectory school={account.slug}/></aside>
   </div>
- </StaffWorkspaceFrame>;
+ </StaffWorkspaceFrame></TenantGate>;
 }

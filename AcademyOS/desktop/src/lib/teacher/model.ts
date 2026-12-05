@@ -26,7 +26,7 @@ export const connectedTeacherPages = [
  {id:'school-calendar',path:'/teacher/school-calendar',label:'School calendar',icon:'calendar',group:'YOUR SCHOOL DAY'},
  {id:'messages',path:'/teacher/messages',label:'Parent messages',icon:'chat',group:'YOUR WORKSPACE'},
  {id:'ptm',path:'/teacher/ptm',label:'Parent–teacher meetings',icon:'calendar',group:'YOUR WORKSPACE'},
- {id:'my-class',path:'/teacher/my-class',label:'My Class',icon:'cap',group:'YOUR SCHOOL DAY'},
+ {id:'my-class',path:'/teacher/my-class',label:'Class teacher desk',icon:'cap',group:'YOUR SCHOOL DAY'},
  {id:'care-alerts',path:'/teacher/care-alerts',label:'Care alerts',icon:'shield',group:'YOUR SCHOOL DAY'},
  {id:'counselling-referrals',path:'/teacher/counselling-referrals',label:'Counselling referrals',icon:'chat',group:'YOUR SCHOOL DAY'},
  {id:'facilities',path:'/teacher/facilities',label:'Maintenance',icon:'building',group:'YOUR WORKSPACE'},

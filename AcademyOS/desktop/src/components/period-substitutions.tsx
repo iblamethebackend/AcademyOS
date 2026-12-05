@@ -59,13 +59,14 @@ export function PeriodSubstitutions({workspaceId,readonly=false}:{workspaceId:st
 
   return <section id="period-substitutions" className="staff-card academic-loop-panel" aria-labelledby="period-substitutions-title">
     <h2 id="period-substitutions-title">{readonly?'Substitution coverage':'Substitutions'}</h2>
+    <p>{readonly?'Periods that need a substitute teacher on the chosen day.':'Assign cover for periods whose teacher is away on the chosen day.'}</p>
     <div className="academic-loop-toolbar">
       <label><span>Timetable date</span><input type="date" value={date||resource.data?.from||''} onChange={event=>{
         if(validTaskDate(event.target.value)){setDate(event.target.value);setSaved('');}
       }}/></label>
       {resource.data?.coverageAvailable&&<label><span>Show periods</span>
         <select aria-label="Show periods" value={onlyNeedsCover?'needs':'all'} onChange={event=>setOnlyNeedsCover(event.target.value==='needs')}>
-          <option value="all">All shown periods</option><option value="needs">Needs cover ({missing.length})</option>
+          <option value="all">All periods</option><option value="needs">Needs cover ({missing.length})</option>
         </select>
       </label>}
       <button type="button" className="button" disabled={resource.loading} onClick={resource.reload}>Refresh</button>

@@ -1,5 +1,6 @@
 'use client';
 
+import {timeZoneName} from '@/lib/time-zone-name';
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {medicalCampKinds,medicalCampViews,type MedicalCamp,type MedicalCampPage,type MedicalCampView} from '@/lib/medical-camps';
 import type {MedicalCampus} from '@/lib/medical-room';
@@ -84,7 +85,7 @@ export function MedicalCamps({workspaceId,campuses,loading,error,onRetry}:{
           {campuses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
         </select></Field>}
         <button type="button" className="button" disabled={controlsDisabled} onClick={resource.reload}>Refresh schedule</button>
-        {data&&<p className="medical-visit-meta">School time zone · {data.timezone.replaceAll('_',' ')}</p>}
+        {data&&<p className="medical-visit-meta">Times in {timeZoneName(data.timezone)}</p>}
       </div>
     </>}
     {notice&&<p className="arts-assets-message" role="status">{notice}</p>}
@@ -99,7 +100,7 @@ export function MedicalCamps({workspaceId,campuses,loading,error,onRetry}:{
     {!!data?.records.length&&<ul className="arts-assets-list" aria-label={view==='upcoming'?'Upcoming camps':'Past and cancelled camps'}>
       {data.records.map(camp=><li key={camp.id} className="arts-asset-row medical-camp-row">
         <div className="medical-camp-date">
-          <time dateTime={camp.date}>{dateLabel(camp.date,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</time>
+          <time dateTime={camp.date}>{dateLabel(camp.date,{weekday:'long',day:'numeric',month:'short',year:'numeric'})}</time>
           <span>{formatTime(camp.startsAt)} – {formatTime(camp.endsAt)}</span>
         </div>
         <div className="arts-asset-main">
@@ -218,7 +219,7 @@ function CampEditor({workspaceId,id,record,campuses,campus,today,onClose,onSaved
     </fieldset>
     {error&&<p className="error" role="alert">{error}</p>}
     <div className="arts-asset-form-actions">
-      <button type="button" className="button" disabled={saving} onClick={onClose}>Close</button>
+      <button type="button" className="button" disabled={saving} onClick={onClose}>Cancel</button>
       <button type="submit" className="button primary" disabled={saving}>
         {saving?'Saving…':record?'Save changes':'Save camp'}
       </button>

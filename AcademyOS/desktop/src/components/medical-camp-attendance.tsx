@@ -168,7 +168,7 @@ function AttendanceEditor({scope,draft,vaccinationCamp,onClose,onSaved}:{
     {status==='voided'&&<p className="medical-visit-meta">The entry will be marked as voided in the register.</p>}
     {error&&<p className="error" role="alert">{error}</p>}
     <div className="arts-asset-form-actions">
-      <button type="button" className="button" disabled={saving} onClick={onClose}>Close</button>
+      <button type="button" className="button" disabled={saving} onClick={onClose}>Cancel</button>
       <button type="submit" className="button primary" disabled={saving||(status==='vaccinated'&&!canRecordVaccine)}>
         {saving?'Saving…':status==='voided'?'Void entry':'Save attendance'}
       </button>

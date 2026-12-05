@@ -159,3 +159,7 @@
 @media (pointer: coarse) {
   .ptm-message-history .ptm-translate-button { min-height: 44px; }
 }
+/* A contact with no thread yet reads as an action, not a muted timestamp. */
+.ptm-message-contact small[data-new] { color: var(--app-accent, var(--action)); font-weight: 550; }
+.ptm-message-contact { cursor: pointer; }
+.ptm-message-search input::placeholder { color: var(--app-tertiary, var(--muted)); }

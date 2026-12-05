@@ -1,0 +1,4 @@
+medical_staff	public.academyos_medical_staff(:W,:REV,@qa-medical,'qa-medical','Medical Room','log',null::text,current_date,'',0)
+medical_emergency_contact_summary	public.academyos_medical_emergency_contact_summary(:W,:REV,@qa-medical,'qa-medical',null::text)
+read_counselling_dashboard	public.academyos_read_counselling_dashboard(:W,:REV,@qa-counsellor,'qa-counsellor','past',0)
+read_family_notices	public.academyos_read_family_notices(:W,:REV,@qa-director,'qa-director')

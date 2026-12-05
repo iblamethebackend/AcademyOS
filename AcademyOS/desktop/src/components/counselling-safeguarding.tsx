@@ -37,14 +37,14 @@ export function CounsellingSafeguarding({workspaceId,audience}:{workspaceId:stri
     aria-labelledby="safeguarding-title" data-ph-no-capture data-ph-no-record>
     <header className="counselling-heading">
       <div>{counsellor?<h3 id="safeguarding-title">Safeguarding escalations</h3>:<h2 id="safeguarding-title">Safeguarding inbox</h2>}
-        <p>{counsellor?'Send a case from your caseload to a designated lead.':'Escalations assigned to you.'}</p></div>
+        <p>{counsellor?'Send a case from your caseload to a designated lead.':'Concerns that counsellors have escalated to you as a designated safeguarding lead.'}</p></div>
       {counsellor&&<button type="button" ref={newButton} className="button primary"
         onClick={()=>{setEditor(crypto.randomUUID());setMessage('')}}>Escalate a case</button>}
     </header>
     <CounsellingError error={inbox.error} retry={inbox.reload}/>
     {inbox.loading&&<p className="counselling-message" role="status">Loading safeguarding escalations…</p>}
     {message&&<p className="counselling-message" role="status">{message}</p>}
-    {inbox.data?.records.length===0&&<p className="counselling-message">No escalations to show.</p>}
+    {inbox.data?.records.length===0&&<p className="counselling-message">{counsellor?'No escalations sent yet. Escalate a case from a student’s session when it needs a designated lead.':'No escalations are waiting for you. New concerns from counsellors appear here.'}</p>}
     {!!inbox.data?.records.length&&<ul className="counselling-rows" aria-label="Escalations">
       {inbox.data.records.map(record=><li className="counselling-row" key={record.id}>
         <div><h3>{record.studentName??'Escalation '+reference(record.id)}</h3>

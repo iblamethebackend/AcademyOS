@@ -91,8 +91,8 @@ export function SchoolItNetworkBackups({workspaceId,campusId}:{workspaceId:strin
       </button>}
     </header>
     <Metrics entries={[
-      {label:'Open outages',value:counts?.openOutages??'—'},
-      {label:'Failed backups',value:counts?.failedBackups??'—',note:'Latest run failed'},
+      {label:'Open outages',value:counts?.openOutages??'—',note:'Reported and not yet resolved'},
+      {label:'Failed backups',value:counts?.failedBackups??'—',note:'Jobs whose latest run failed'},
       {label:'Overdue backups',value:counts?.overdueBackups??'—',note:'Past the next due time'},
     ]}/>
     <nav className="arts-assets-tabs" aria-label="Network and backup views">

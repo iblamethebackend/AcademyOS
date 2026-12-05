@@ -1,5 +1,6 @@
 'use client';
 
+import {timeZoneName} from '@/lib/time-zone-name';
 import {useEffect,useId,useRef,useState,type FormEvent} from 'react';
 import {ChevronLeft,ChevronRight,Plus} from 'lucide-react';
 import {shiftSchoolDate} from '@/lib/academic-timetable';
@@ -222,7 +223,7 @@ export function SchoolCalendar({workspaceId,manage,link,refresh}:CalendarProps) 
             </li>)}</ul>
           </li>)}
         </ol>:<p className="school-calendar-feedback">{selectedDate?'Nothing is scheduled for this day.':'No events or holidays this month.'}</p>}
-        {(data.events.some(event=>event.startsAt)||!!data.exams?.length||!!data.meetings?.length)&&<small className="school-calendar-zone">Times shown in {data.timezone.replaceAll('_',' ')}.</small>}
+        {(data.events.some(event=>event.startsAt)||!!data.exams?.length||!!data.meetings?.length)&&<small className="school-calendar-zone">Times shown in {timeZoneName(data.timezone)}.</small>}
       </div>
     </div>}
     {permissionEvent&&workspaceId&&manage&&<CalendarPermissionSlipDialog workspaceId={workspaceId} event={permissionEvent.id}
