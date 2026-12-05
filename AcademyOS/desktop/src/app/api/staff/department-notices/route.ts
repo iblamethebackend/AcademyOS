@@ -4,18 +4,17 @@ import {familyNoticeArchiveLastPage,type DepartmentNotice,type FamilyNoticeArchi
 import {isSameOrigin} from '@/server/http/request-origin';
 import {schoolDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicScope} from '@/server/tenancy/academic-scope';
-import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
 import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
 
 function failure(error:unknown) {
-  const {code,message}=(error??{}) as {code?:string;message?:string};
-  if (code==='42501') return academicReply({error:'This department notice is unavailable.'},403);
-  if (code==='40001' && message) return academicReply({error:message},409);
-  if (code==='22023') return academicReply({error:message||'Check the notice request.'},400);
-  if (familyStorageMissing(error)) return academicReply({error:'Department notices are waiting for the school database update.'},503);
-  return academicReply({error:'Department notices could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'42501',status:403,error:'This department notice is unavailable.'},
+    {code:'40001',status:409,db:'only'},
+    {code:'22023',status:400,error:'Check the notice request.',db:'prefer'},
+  ],{missing:'Department notices are waiting for the school database update.',unreachable:'Department notices could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {

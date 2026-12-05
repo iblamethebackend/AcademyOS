@@ -3,19 +3,18 @@ import {academicToday,academicTimezone} from '@/features/academics/lib/academic-
 import {parseExam,validExamTarget} from '@/features/exams/lib/exam-datesheets';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicScope} from '@/server/tenancy/academic-scope';
-import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
 import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
 
 function failure(error:unknown) {
-  const {code,message}=(error??{}) as {code?:string;message?:string};
-  if (code==='23P01') return academicReply({error:'This exam overlaps a published exam for the same class. Choose another time.'},409);
-  if (code==='40001') return academicReply({error:message||'The datesheet changed. Refresh and try again.'},409);
-  if (code==='42501') return academicReply({error:message||'This datesheet is outside your assigned campuses.'},403);
-  if (code==='22023') return academicReply({error:message||'Check the exam details.'},400);
-  if (familyStorageMissing(error)) return academicReply({error:'Exam datesheets are waiting for the school database update.'},503);
-  return academicReply({error:'The datesheet could not be reached. Try again.'},503);
+  return routeFailure(error,[
+    {code:'23P01',status:409,error:'This exam overlaps a published exam for the same class. Choose another time.'},
+    {code:'40001',status:409,error:'The datesheet changed. Refresh and try again.',db:'prefer'},
+    {code:'42501',status:403,error:'This datesheet is outside your assigned campuses.',db:'prefer'},
+    {code:'22023',status:400,error:'Check the exam details.',db:'prefer'},
+  ],{missing:'Exam datesheets are waiting for the school database update.',unreachable:'The datesheet could not be reached. Try again.'});
 }
 
 export async function GET(request:NextRequest) {

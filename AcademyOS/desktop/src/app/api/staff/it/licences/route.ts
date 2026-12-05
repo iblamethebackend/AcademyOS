@@ -4,9 +4,9 @@ import {licenceFilters} from '@/features/it/lib/it-software-licences';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicScope} from '@/server/tenancy/academic-scope';
-import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
 import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
 
 function cleanText(value:unknown,max:number) {
@@ -16,13 +16,12 @@ function cleanText(value:unknown,max:number) {
 }
 
 function failure(error:unknown) {
-  const {code,message}=(error??{}) as {code?:string;message?:string};
-  if (code==='42501') return academicReply({error:'You can only manage licences at your assigned campuses.'},403);
-  if (code==='40001') return academicReply({error:message||'This licence changed. Refresh and try again.'},409);
-  if (code==='23505') return academicReply({error:'This licence record already exists. Reload the register.'},409);
-  if (code==='22023' || code==='23502' || code==='23514') return academicReply({error:'Check the licence details.'},400);
-  if (familyStorageMissing(error)) return academicReply({error:'Software licences are waiting for the school database update.'},503);
-  return academicReply({error:'Software licences could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'42501',status:403,error:'You can only manage licences at your assigned campuses.'},
+    {code:'40001',status:409,error:'This licence changed. Refresh and try again.',db:'prefer'},
+    {code:'23505',status:409,error:'This licence record already exists. Reload the register.'},
+    {code:['22023','23502','23514'],status:400,error:'Check the licence details.'},
+  ],{missing:'Software licences are waiting for the school database update.',unreachable:'Software licences could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {

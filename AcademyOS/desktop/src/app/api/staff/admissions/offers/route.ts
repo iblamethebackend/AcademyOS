@@ -4,20 +4,18 @@ import {admissionOfferActions,admissionOfferNumber,type AdmissionOfferAction,typ
 import {buildAdmissionOfferPdf} from '@/features/admissions/server/admission-offer-pdf';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicScope} from '@/server/tenancy/academic-scope';
-import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
 export const runtime = 'nodejs';
 const pageSize = 20;
 
 function failure(error:unknown) {
-  const {code,message} = (error ?? {}) as {code?:string;message?:string};
-  if (code==='40001' && message) return academicReply({error:message},409);
-  if (code==='22023' && message) return academicReply({error:message},400);
-  if (familyStorageMissing(error))
-    return academicReply({error:'Offer letters are waiting for the school database update.'},503);
-  return academicReply({error:'Offer letters could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'40001',status:409,db:'only'},
+    {code:'22023',status:400,db:'only'},
+  ],{missing:'Offer letters are waiting for the school database update.',unreachable:'Offer letters could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {

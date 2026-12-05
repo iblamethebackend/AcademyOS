@@ -3,22 +3,21 @@ import {academicTimezone} from '@/features/academics/lib/academic-timetable';
 import {passwordResetFilters,passwordResetOutcomes,passwordResetReasons} from '@/features/it/lib/it-password-reset-requests';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicScope} from '@/server/tenancy/academic-scope';
-import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
 import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
 const isCampus=(value:unknown):value is string=>typeof value==='string'&&value.trim().length>0&&value.length<=64&&
   !/[\u0000-\u001f\u007f]/.test(value);
 const hasOption=(options:object,value:unknown)=>typeof value==='string'&&Object.hasOwn(options,value);
 
 function failure(error:unknown) {
-  const {code,message}=(error??{}) as {code?:string;message?:string};
-  if (code==='42501') return academicReply({error:'Choose a password reset request for an assigned campus.'},403);
-  if (code==='40001' && message) return academicReply({error:message},409);
-  if (code==='23505') return academicReply({error:'You already have an open password reset request. Check its status in your account.'},409);
-  if (code==='22023' || code==='23502' || code==='23514') return academicReply({error:'Check the password reset request details.'},400);
-  if (familyStorageMissing(error)) return academicReply({error:'Password reset requests are waiting for the school database update.'},503);
-  return academicReply({error:'Password reset requests could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'42501',status:403,error:'Choose a password reset request for an assigned campus.'},
+    {code:'40001',status:409,db:'only'},
+    {code:'23505',status:409,error:'You already have an open password reset request. Check its status in your account.'},
+    {code:['22023','23502','23514'],status:400,error:'Check the password reset request details.'},
+  ],{missing:'Password reset requests are waiting for the school database update.',unreachable:'Password reset requests could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {

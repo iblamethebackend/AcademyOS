@@ -3,19 +3,19 @@ import {familyEmail} from '@/features/family-portal/lib/family-portals';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {verifiedAccountEmail} from '@/features/account/server/account-onboarding';
 import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 import {adminSupabase} from '@/server/supabase/admin';
-import {familyStorageMissing,readFamilyLinks} from '@/server/tenancy/family-access';
+import {readFamilyLinks} from '@/server/tenancy/family-access';
 import {serverSupabase} from '@/server/supabase/server';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 const unavailable = () => academicReply({error:'This student access request is unavailable.'},404);
 
 function failure(error:unknown) {
-  const {code,message} = (error ?? {}) as {code?:string;message?:string};
-  if (code==='42501') return unavailable();
-  if (code==='40001' && message) return academicReply({error:message},409);
-  if (familyStorageMissing(error)) return academicReply({error:'Student access is waiting for the school database update.'},503);
-  return academicReply({error:'Student access could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'42501',reply:unavailable},
+    {code:'40001',status:409,db:'only'},
+  ],{missing:'Student access is waiting for the school database update.',unreachable:'Student access could not be reached. Try again shortly.'});
 }
 
 async function consentRequest(link:string,invite?:string) {

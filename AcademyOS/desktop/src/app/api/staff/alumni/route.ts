@@ -1,17 +1,17 @@
 import type {NextRequest} from 'next/server';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicScope} from '@/server/tenancy/academic-scope';
-import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {alumniCampus,alumniPayload,alumniText} from '@/features/alumni/lib/alumni-outreach';
 import {isUuid} from '@/shared/lib/ids';
 import {academicReply} from '@/server/http/reply';
-function failure(error:unknown){
- const {code}=(error??{}) as {code?:string};
- if(code==='42501')return academicReply({error:'An active Alumni & Outreach assignment for this campus is required.'},403);
- if(code==='40001')return academicReply({error:'The record or your assignments changed. Refresh before saving again.'},409);
- if(code==='23505')return academicReply({error:'This alumni email is already registered at this campus.'},409);
- if(['22023','23514','23502','22007','22008'].includes(code??''))return academicReply({error:'Check the record details and event dates.'},400);
- return academicReply({error:familyStorageMissing(error)?'Alumni & Outreach will be available after the database update.':'Alumni records could not be reached. Try again shortly.'},503);
+import {routeFailure} from '@/server/http/failure';
+function failure(error:unknown) {
+  return routeFailure(error,[
+    {code:'42501',status:403,error:'An active Alumni & Outreach assignment for this campus is required.'},
+    {code:'40001',status:409,error:'The record or your assignments changed. Refresh before saving again.'},
+    {code:'23505',status:409,error:'This alumni email is already registered at this campus.'},
+    {code:['22023','23514','23502','22007','22008'],status:400,error:'Check the record details and event dates.'},
+  ],{missing:'Alumni & Outreach will be available after the database update.',unreachable:'Alumni records could not be reached. Try again shortly.'});
 }
 export async function GET(request:NextRequest){
  const p=request.nextUrl.searchParams,workspaceId=p.get('workspaceId'),campus=p.get('campus'),view=p.get('view')??'directory',page=p.get('page')??'0';

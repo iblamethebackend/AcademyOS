@@ -3,9 +3,9 @@ import {academicTimezone} from '@/features/academics/lib/academic-timetable';
 import {backupOutcomes,outageFilters,type ItNetworkBackupPage} from '@/features/it/lib/it-network-backups';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicScope} from '@/server/tenancy/academic-scope';
-import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
 import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
 const invalidDetails=()=>academicReply({error:'Check the status details. Use a date and time in the past.'},400);
 
@@ -23,13 +23,12 @@ function validTimestamp(value:unknown):value is string {
 }
 
 function failure(error:unknown) {
-  const {code,message}=(error??{}) as {code?:string;message?:string};
-  if (code==='42501') return academicReply({error:'You can only manage status at your assigned campuses.'},403);
-  if (code==='40001') return academicReply({error:message||'The record changed. Refresh and try again.'},409);
-  if (code==='23505') return academicReply({error:'This record already exists. Refresh the register.'},409);
-  if (code==='22023' || code==='23502' || code==='23514') return invalidDetails();
-  if (familyStorageMissing(error)) return academicReply({error:'Network and backups are waiting for the school database update.'},503);
-  return academicReply({error:'Network and backup status could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'42501',status:403,error:'You can only manage status at your assigned campuses.'},
+    {code:'40001',status:409,error:'The record changed. Refresh and try again.',db:'prefer'},
+    {code:'23505',status:409,error:'This record already exists. Refresh the register.'},
+    {code:['22023','23502','23514'],reply:invalidDetails},
+  ],{missing:'Network and backups are waiting for the school database update.',unreachable:'Network and backup status could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {

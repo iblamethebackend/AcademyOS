@@ -4,21 +4,20 @@ import {isHostelMeal} from '@/features/hostel/lib/hostel';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicScope} from '@/server/tenancy/academic-scope';
-import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
 import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
 const validCampus=(value:unknown):value is string=>typeof value==='string' && !!value.trim()
   && value.length<=64 && !/[\u0000-\u001f\u007f]/.test(value);
 const validMenuDate=(value:unknown):value is string=>validTaskDate(value) && !value.startsWith('0000-');
 
 function failure(error:unknown) {
-  const {code,message}=(error??{}) as {code?:string;message?:string};
-  if (code==='42501') return academicReply({error:message||'Choose a campus assigned to you.'},403);
-  if (code==='40001' || code==='23505') return academicReply({error:message||'This menu changed. Refresh the meal planner.'},409);
-  if (code==='22023' || code==='23514' || code==='23502') return academicReply({error:'Check the menu details and date.'},400);
-  if (familyStorageMissing(error)) return academicReply({error:'Mess planning will be available after the database update.'},503);
-  return academicReply({error:'Mess menus could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'42501',status:403,error:'Choose a campus assigned to you.',db:'prefer'},
+    {code:['40001','23505'],status:409,error:'This menu changed. Refresh the meal planner.',db:'prefer'},
+    {code:['22023','23514','23502'],status:400,error:'Check the menu details and date.'},
+  ],{missing:'Mess planning will be available after the database update.',unreachable:'Mess menus could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {

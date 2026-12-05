@@ -4,18 +4,17 @@ import {hostelRollCallViews} from '@/features/hostel/lib/hostel-roll-call';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicScope} from '@/server/tenancy/academic-scope';
-import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
 import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
 
 function failure(error:unknown) {
-  const {code,message}=(error??{}) as {code?:string;message?:string};
-  if (code==='42501') return academicReply({error:message||'Choose a boarder at an assigned campus.'},403);
-  if (code==='40001' || code==='23505') return academicReply({error:message||'The roster changed. Refresh and try again.'},409);
-  if (code==='22023' || code==='23514' || code==='23502') return academicReply({error:'Check the roll call details.'},400);
-  if (familyStorageMissing(error)) return academicReply({error:'Night roll call will be available after the database update.'},503);
-  return academicReply({error:'Night roll call could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'42501',status:403,error:'Choose a boarder at an assigned campus.',db:'prefer'},
+    {code:['40001','23505'],status:409,error:'The roster changed. Refresh and try again.',db:'prefer'},
+    {code:['22023','23514','23502'],status:400,error:'Check the roll call details.'},
+  ],{missing:'Night roll call will be available after the database update.',unreachable:'Night roll call could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {

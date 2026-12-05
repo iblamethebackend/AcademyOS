@@ -2,9 +2,9 @@ import type {NextRequest} from 'next/server';
 import {hostelBedFilters} from '@/features/hostel/lib/hostel';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicScope} from '@/server/tenancy/academic-scope';
-import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
 import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
 const clean=(value:string)=>!/[\u0000-\u001f\u007f]/.test(value);
 function textValue(value:unknown,max:number) {
@@ -14,13 +14,12 @@ function textValue(value:unknown,max:number) {
 }
 
 function failure(error:unknown) {
-  const {code,message}=(error??{}) as {code?:string;message?:string};
-  if (code==='42501') return academicReply({error:message||'Choose a hostel room at an assigned campus.'},403);
-  if (code==='40001' || code==='23505') return academicReply({error:message||'This bed or room changed. Refresh the register.'},409);
-  if (code==='22023') return academicReply({error:message||'Check the hostel details.'},400);
-  if (code==='23514' || code==='23502') return academicReply({error:'Check the hostel details.'},400);
-  if (familyStorageMissing(error)) return academicReply({error:'The hostel register will be available after the database update.'},503);
-  return academicReply({error:'The hostel register could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'42501',status:403,error:'Choose a hostel room at an assigned campus.',db:'prefer'},
+    {code:['40001','23505'],status:409,error:'This bed or room changed. Refresh the register.',db:'prefer'},
+    {code:'22023',status:400,error:'Check the hostel details.',db:'prefer'},
+    {code:['23514','23502'],status:400,error:'Check the hostel details.'},
+  ],{missing:'The hostel register will be available after the database update.',unreachable:'The hostel register could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {

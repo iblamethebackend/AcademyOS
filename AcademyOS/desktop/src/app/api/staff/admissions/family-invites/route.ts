@@ -3,18 +3,17 @@ import {academicTimezone} from '@/features/academics/lib/academic-timetable';
 import {familyEmail,familyRole} from '@/features/family-portal/lib/family-portals';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicScope} from '@/server/tenancy/academic-scope';
-import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {hashInviteCode,newInviteCode} from '@/features/people/server/invite-codes';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
 function failure(error:unknown) {
-  const {code,message} = (error ?? {}) as {code?:string;message?:string};
-  if (code==='40001' && message) return academicReply({error:message},409);
-  if (code==='23505') return academicReply({error:'An active portal link already uses this email or student.'},409);
-  if (code==='22023' && message) return academicReply({error:message},400);
-  if (familyStorageMissing(error)) return academicReply({error:'Family onboarding is waiting for the school database update.'},503);
-  return academicReply({error:'Family onboarding could not be updated. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'40001',status:409,db:'only'},
+    {code:'23505',status:409,error:'An active portal link already uses this email or student.'},
+    {code:'22023',status:400,db:'only'},
+  ],{missing:'Family onboarding is waiting for the school database update.',unreachable:'Family onboarding could not be updated. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {

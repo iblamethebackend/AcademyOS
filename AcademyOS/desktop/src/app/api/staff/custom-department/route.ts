@@ -1,11 +1,11 @@
 import type {NextRequest} from 'next/server';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicScope} from '@/server/tenancy/academic-scope';
-import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {complianceKinds,customStatuses,inspectionResults,inventoryConditions,isCustomTool,loanRecipients,maxStockQuantity} from '@/features/custom-department/lib/custom-department';
 import {ticketPriorities,ticketStatuses} from '@/features/it/lib/school-it';
 import {isUuid} from '@/shared/lib/ids';
 import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
 function text(value:unknown,max:number,required=false){
   if(typeof value!=='string'||/[\u0000-\u001f\u007f]/.test(value))return null;
@@ -21,14 +21,12 @@ function dateValid(value:unknown){
     value>='1900-01-01'&&value<='2100-12-31'&&Number.isFinite(Date.parse(value))&&
     new Date(value).toISOString().slice(0,10)===value;
 }
-function failure(error:unknown){
-  const {code,message}=(error??{}) as {code?:string;message?:string};
-  if(code==='42501')return academicReply({error:message||'An active department and campus assignment is required.'},403);
-  if(code==='40001'||code==='23P01')return academicReply({error:message||'This record changed. Refresh and try again.'},409);
-  if(code==='22023')return academicReply({error:message||'Check the record details.'},400);
-  return academicReply({error:familyStorageMissing(error)
-    ?'Custom department tools will be available after the database update.'
-    :'Department records could not be reached. Try again shortly.'},503);
+function failure(error:unknown) {
+  return routeFailure(error,[
+    {code:'42501',status:403,error:'An active department and campus assignment is required.',db:'prefer'},
+    {code:['40001','23P01'],status:409,error:'This record changed. Refresh and try again.',db:'prefer'},
+    {code:'22023',status:400,error:'Check the record details.',db:'prefer'},
+  ],{missing:'Custom department tools will be available after the database update.',unreachable:'Department records could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest){

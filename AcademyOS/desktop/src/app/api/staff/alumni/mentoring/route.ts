@@ -1,21 +1,19 @@
 import type {NextRequest} from 'next/server';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicScope} from '@/server/tenancy/academic-scope';
-import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {alumniCampus,alumniText} from '@/features/alumni/lib/alumni-outreach';
 import {isMentoringStatus} from '@/features/alumni/lib/alumni-mentoring';
 import {isUuid} from '@/shared/lib/ids';
 import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
 
 function failure(error:unknown) {
-  const {code,message}=(error??{}) as {code?:string;message?:string};
-  if(code==='42501') return academicReply({error:'An active Alumni & Outreach assignment for this campus is required.'},403);
-  if(code==='40001') return academicReply({error:message||'The request changed. Refresh and try again.'},409);
-  if(code==='22023') return academicReply({error:message||'Check the mentoring details.'},400);
-  return academicReply({error:familyStorageMissing(error)
-    ?'Mentoring requests will be available after the database update.'
-    :'Mentoring records could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'42501',status:403,error:'An active Alumni & Outreach assignment for this campus is required.'},
+    {code:'40001',status:409,error:'The request changed. Refresh and try again.',db:'prefer'},
+    {code:'22023',status:400,error:'Check the mentoring details.',db:'prefer'},
+  ],{missing:'Mentoring requests will be available after the database update.',unreachable:'Mentoring records could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {

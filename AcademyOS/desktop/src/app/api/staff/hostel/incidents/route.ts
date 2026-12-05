@@ -4,9 +4,9 @@ import {hostelIncidentViews,maxHostelIncidentBoarders} from '@/features/hostel/l
 import {isSameOrigin} from '@/server/http/request-origin';
 import {validTaskDate} from '@/features/staff-shell/lib/staff-tasks';
 import {academicScope} from '@/server/tenancy/academic-scope';
-import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {isUuid} from '@/shared/lib/ids';
 import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
 const schoolDate=(value:unknown):value is string=>validTaskDate(value) && !value.startsWith('0000-');
 
@@ -23,14 +23,12 @@ function validSchoolTime(value:unknown):value is string {
 }
 
 function failure(error:unknown) {
-  const {code,message}=(error??{}) as {code?:string;message?:string};
-  if (code==='42501') return academicReply({error:message||'Choose an incident at an assigned campus.'},403);
-  if (code==='40001' || code==='23505') return academicReply({error:message||'This incident changed. Refresh and try again.'},409);
-  if (code==='22023') return academicReply({error:message||'Check the incident details.'},400);
-  if (code==='22008' || code==='22007' || code==='22P02' || code==='23502' || code==='23514')
-    return academicReply({error:'Check the dates and details before saving.'},400);
-  if (familyStorageMissing(error)) return academicReply({error:'Incident reporting will be available after the database update.'},503);
-  return academicReply({error:'The hostel incident register could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'42501',status:403,error:'Choose an incident at an assigned campus.',db:'prefer'},
+    {code:['40001','23505'],status:409,error:'This incident changed. Refresh and try again.',db:'prefer'},
+    {code:'22023',status:400,error:'Check the incident details.',db:'prefer'},
+    {code:['22008','22007','22P02','23502','23514'],status:400,error:'Check the dates and details before saving.'},
+  ],{missing:'Incident reporting will be available after the database update.',unreachable:'The hostel incident register could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {

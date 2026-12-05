@@ -14,19 +14,19 @@ import {academicScope} from '@/server/tenancy/academic-scope';
 import {admissionSiblingFlags} from '@/features/admissions/server/admission-sibling-priority';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 import { academicReply } from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
 const pageSize = 20;
 const appointmentFields = 'id,kind,starts_at,location';
 
 function failure(error:unknown) {
-  const {code,message} = (error ?? {}) as {code?:string;message?:string};
-  if (code==='40001' && message) return academicReply({error:message},409);
-  if (code==='23505') return academicReply({error:'This admission number is already in use.'},409);
-  if (code==='22023' && message) return academicReply({error:message},400);
-  if (code==='23514') return academicReply({error:'Check the admissions details.'},400);
-  if (code==='PGRST202' || code==='PGRST205' || code==='42P01' || code==='42703')
-    return academicReply({error:'Admissions is waiting for the school database update.'},503);
-  return academicReply({error:'Admissions could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'40001',status:409,db:'only'},
+    {code:'23505',status:409,error:'This admission number is already in use.'},
+    {code:'22023',status:400,db:'only'},
+    {code:'23514',status:400,error:'Check the admissions details.'},
+    {code:['PGRST202','PGRST205','42P01','42703'],status:503,error:'Admissions is waiting for the school database update.'},
+  ],{unreachable:'Admissions could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {

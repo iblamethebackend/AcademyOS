@@ -1,16 +1,16 @@
 import type {NextRequest} from 'next/server';
 import {isSameOrigin} from '@/server/http/request-origin';
 import {academicScope} from '@/server/tenancy/academic-scope';
-import {familyStorageMissing} from '@/server/tenancy/family-access';
 import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
 function failure(error:unknown) {
-  const {code,message} = (error ?? {}) as {code?:string;message?:string};
-  if (code==='40001' && message) return academicReply({error:message},409);
-  if ((code==='22023' || code==='42501') && message) return academicReply({error:message},code==='42501'?403:400);
-  if (familyStorageMissing(error)) return academicReply({error:'Sibling priority is waiting for the school database update.'},503);
-  return academicReply({error:'Sibling confirmation could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'40001',status:409,db:'only'},
+    {code:'22023',status:400,db:'only'},
+    {code:'42501',status:403,db:'only'},
+  ],{missing:'Sibling priority is waiting for the school database update.',unreachable:'Sibling confirmation could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {
