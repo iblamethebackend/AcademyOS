@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const ts=require('typescript');
 
-const source=ts.transpileModule(fs.readFileSync('src/lib/clerk-session-cookies.ts','utf8'),{
+const source=ts.transpileModule(fs.readFileSync('src/features/account/lib/clerk-session-cookies.ts','utf8'),{
  compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022},
 }).outputText;
 const writes=[];

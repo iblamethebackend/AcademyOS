@@ -1,9 +1,9 @@
 import {cache} from 'react';
 import {redirect} from 'next/navigation';
-import {serverSupabase} from '@/lib/supabase/server';
-import {directorOverview} from '@/lib/supabase/staff';
-import {selectedStaffWorkspace} from '@/lib/supabase/account-access';
-import {liveSupabase} from '@/lib/supabase/config';
+import {serverSupabase} from '@/server/supabase/server';
+import {directorOverview} from '@/server/tenancy/staff';
+import {selectedStaffWorkspace} from '@/server/auth/account-access';
+import {liveSupabase} from '@/shared/lib/supabase/config';
 
 export const directorWorkspace = cache(async ()=>{
   if (!liveSupabase) redirect('/login');

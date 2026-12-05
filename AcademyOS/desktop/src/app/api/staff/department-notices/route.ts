@@ -1,29 +1,26 @@
 import type {NextRequest} from 'next/server';
-import {academicTimezone} from '@/lib/academic-timetable';
-import {familyNoticeArchiveLastPage,type DepartmentNotice,type FamilyNoticeArchiveRows} from '@/lib/family-portals';
-import {isSameOrigin} from '@/lib/request-origin';
-import {schoolDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicTimezone} from '@/features/academics/lib/academic-timetable';
+import {familyNoticeArchiveLastPage,type DepartmentNotice,type FamilyNoticeArchiveRows} from '@/features/family-portal/lib/family-portals';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {schoolDate} from '@/shared/lib/dates';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
-function isId(value:unknown):value is string {
-  return typeof value==='string' && workspaceIdPattern.test(value);
-}
 
 function failure(error:unknown) {
-  const {code,message}=(error??{}) as {code?:string;message?:string};
-  if (code==='42501') return academicReply({error:'This department notice is unavailable.'},403);
-  if (code==='40001' && message) return academicReply({error:message},409);
-  if (code==='22023') return academicReply({error:message||'Check the notice request.'},400);
-  if (familyStorageMissing(error)) return academicReply({error:'Department notices are waiting for the school database update.'},503);
-  return academicReply({error:'Department notices could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'42501',status:403,error:'This department notice is unavailable.'},
+    {code:'40001',status:409,db:'only'},
+    {code:'22023',status:400,error:'Check the notice request.',db:'prefer'},
+  ],{missing:'Department notices are waiting for the school database update.',unreachable:'Department notices could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),page=params.get('page')??'0';
-  if (!isId(workspaceId) || !/^\d{1,5}$/.test(page) || Number(page)>familyNoticeArchiveLastPage)
+  if (!isUuid(workspaceId) || !/^\d{1,5}$/.test(page) || Number(page)>familyNoticeArchiveLastPage)
     return academicReply({error:'Choose a valid school and notice page.'},400);
   try {
     const scope=await academicScope(workspaceId,'staff');
@@ -46,7 +43,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const payload=await request.json().catch(()=>null);
   const {workspaceId,id,action}=payload??{};
-  if (!isId(workspaceId) || !isId(id) || (action!=='read' && action!=='acknowledge'))
+  if (!isUuid(workspaceId) || !isUuid(id) || (action!=='read' && action!=='acknowledge'))
     return academicReply({error:'Choose a valid notice response.'},400);
   try {
     const scope=await academicScope(workspaceId,'staff');

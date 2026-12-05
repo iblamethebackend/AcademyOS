@@ -1,17 +1,18 @@
 import type {NextRequest} from 'next/server';
-import {isSameOrigin} from '@/lib/request-origin';
-import {examSessionLimit,isStudentIdentifierKind,validIdentifierText,validStudentIdentifier} from '@/lib/student-identifiers';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {examSessionLimit,isStudentIdentifierKind,validIdentifierText,validStudentIdentifier} from '@/features/people/lib/student-identifiers';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
 function failure(error:unknown) {
-  const {code,message} = (error ?? {}) as {code?:string;message?:string};
-  if (code==='40001' && message) return academicReply({error:message},409);
-  if (code==='23505') return academicReply({error:'This identifier is already recorded at this school.'},409);
-  if ((code==='22023' || code==='42501') && message) return academicReply({error:message},code==='42501'?403:400);
-  if (familyStorageMissing(error)) return academicReply({error:'Student identifiers are waiting for the school database update.'},503);
-  return academicReply({error:'Student identifiers could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'40001',status:409,db:'only'},
+    {code:'23505',status:409,error:'This identifier is already recorded at this school.'},
+    {code:'22023',status:400,db:'only'},
+    {code:'42501',status:403,db:'only'},
+  ],{missing:'Student identifiers are waiting for the school database update.',unreachable:'Student identifiers could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {
@@ -35,11 +36,11 @@ export async function GET(request:NextRequest) {
 export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,studentId,kind,session,value,expected} = (await request.json().catch(()=>null)) ?? {};
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) || !validIdentifierText(studentId,64))
+  if (!isUuid(workspaceId) || !validIdentifierText(studentId,64))
     return academicReply({error:'Choose a valid student record.'},400);
   if (!isStudentIdentifierKind(kind) || typeof session!=='string' ||
       (kind==='board_roll' ? !validIdentifierText(session.trim(),examSessionLimit) : session!=='') ||
-      (expected!==null && (typeof expected!=='string' || !workspaceIdPattern.test(expected))) ||
+      (expected!==null && (!isUuid(expected))) ||
       (value===null ? expected===null : typeof value!=='string' || !validStudentIdentifier(kind,value.trim()))) {
     return academicReply({error:'Check the identifier and exam session.'},400);
   }

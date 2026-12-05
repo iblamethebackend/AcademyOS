@@ -1,10 +1,10 @@
-import {signupsPaused} from '@/lib/signup-availability';
-import {preregistrationEmailConfig} from '@/lib/preregistration-email';
-import {LoginScreen} from '@/components/login-screen';
+import {signupsPaused} from '@/features/account/lib/signup-availability';
+import {preregistrationEmailConfig} from '@/features/site/lib/preregistration-email';
+import {LoginScreen} from '@/features/account/components/login-screen';
 import {redirect} from 'next/navigation';
-import {liveSupabase} from '@/lib/supabase/config';
-import {serverSupabase} from '@/lib/supabase/server';
-import type {Registration} from '@/lib/school-registration';
+import {liveSupabase} from '@/shared/lib/supabase/config';
+import {serverSupabase} from '@/server/supabase/server';
+import type {Registration} from '@/features/account/lib/school-registration';
 import '../login/login.css';
 import './registration.css';
 export const metadata=signupsPaused

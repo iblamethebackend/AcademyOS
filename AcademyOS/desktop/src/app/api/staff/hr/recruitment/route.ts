@@ -1,12 +1,12 @@
 import type {NextRequest} from 'next/server';
-import {recruitmentActions,recruitmentStages,type RecruitmentAction} from '@/lib/hr-recruitment';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {recruitmentActions,recruitmentStages,type RecruitmentAction} from '@/features/hr/lib/hr-recruitment';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate} from '@/shared/lib/dates';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const views=['vacancies','candidates','offers'];
 
 function clean(value:unknown,max:number,min=1) {
@@ -32,7 +32,7 @@ export async function GET(request:NextRequest) {
   const vacancy=params.get('vacancyId');
   const stage=params.get('stage');
   const page=Number(params.get('page')??0);
-  if(!uuid(workspaceId)||!views.includes(view)||(view==='candidates'?!uuid(vacancy):vacancy!==null)
+  if(!isUuid(workspaceId)||!views.includes(view)||(view==='candidates'?!isUuid(vacancy):vacancy!==null)
     ||(stage!==null&&(view!=='candidates'||!Object.hasOwn(recruitmentStages,stage)))
     ||!Number.isInteger(page)||page<0||page>10000)
     return academicReply({error:'Choose a valid recruitment view.'},400);
@@ -72,8 +72,8 @@ export async function POST(request:NextRequest) {
   if(!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,id,vacancyId,revision,action}=body??{};
-  if(!uuid(workspaceId)||!uuid(id)||typeof action!=='string'||!Object.hasOwn(recruitmentActions,action)
-    ||(action!=='save_vacancy'&&!uuid(vacancyId))||!Number.isInteger(revision)||revision<0||revision>=2147483647)
+  if(!isUuid(workspaceId)||!isUuid(id)||typeof action!=='string'||!Object.hasOwn(recruitmentActions,action)
+    ||(action!=='save_vacancy'&&!isUuid(vacancyId))||!Number.isInteger(revision)||revision<0||revision>=2147483647)
     return academicReply({error:'Choose a valid recruitment action.'},400);
   const audience=action==='approve_offer'||action==='return_offer'?'director':'hr';
   try {

@@ -1,18 +1,19 @@
 import type {NextRequest} from 'next/server';
-import {quoteCsvText} from '@/lib/csv';
-import {medicalRecordKey} from '@/lib/medical-room';
-import {registerConsentLabels,consentCsvFilename,type ConsentStatus} from '@/lib/medical-camps';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {csvDocument} from '@/shared/lib/csv';
+import {medicalRecordKey} from '@/features/medical/lib/medical-room';
+import {registerConsentLabels,consentCsvFilename,type ConsentStatus} from '@/features/medical/lib/medical-camps';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 type ExportRow={name:string;reference:string;status:ConsentStatus};
 
 export async function POST(request:NextRequest) {
   if(!isSameOrigin(request))return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,campus,camp}=await request.json().catch(()=>null)??{};
-  if(typeof workspaceId!=='string'||!workspaceIdPattern.test(workspaceId)||!medicalRecordKey(campus)||
-    typeof camp!=='string'||!workspaceIdPattern.test(camp))
+  if(!isUuid(workspaceId)||!medicalRecordKey(campus)||
+    !isUuid(camp))
     return academicReply({error:'Choose a valid campus and vaccination camp.'},400);
   try {
     const scope=await academicScope(workspaceId,'medical');
@@ -26,7 +27,7 @@ export async function POST(request:NextRequest) {
     if(error||!Array.isArray(data))throw new Error('Consent export unavailable');
     const rows=[['Student name','Admission number','Consent status'],
       ...data.map((r:ExportRow)=>[r.name,r.reference,registerConsentLabels[r.status]])];
-    const csv='\ufeff'+rows.map(row=>row.map(quoteCsvText).join(',')).join('\r\n')+'\r\n';
+    const csv=csvDocument(rows);
     return new Response(csv,{headers:{
       'Content-Type':'text/csv; charset=utf-8',
       'Content-Disposition':'attachment; filename="'+consentCsvFilename(camp)+'"',

@@ -1,6 +1,6 @@
-import {academicReply} from '@/lib/supabase/academic-timetable';
-import {adminSupabase} from '@/lib/supabase/admin';
-import {razorpayTestSettings,testCapture,validTestWebhook} from '@/lib/supabase/razorpay-test';
+import {academicReply} from '@/server/http/reply';
+import {adminSupabase} from '@/server/supabase/admin';
+import {razorpayTestSettings,testCapture,validTestWebhook} from '@/features/finance/server/razorpay-test';
 
 export const runtime = 'nodejs';
 

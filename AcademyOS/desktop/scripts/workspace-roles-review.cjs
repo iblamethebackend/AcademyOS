@@ -8,11 +8,11 @@ require.extensions['.ts'] = (module, filename) => {
   }).outputText, filename);
 };
 
-const {initialState} = require('../src/lib/model.ts');
-const {schoolAdminConfiguration,schoolAdminWorkspace} = require('../src/lib/school-admin.ts');
+const {initialState} = require('../src/features/school-setup/lib/model.ts');
+const {schoolAdminConfiguration,schoolAdminWorkspace} = require('../src/features/school-setup/lib/school-admin.ts');
 const {
   assignedWorkspaceRoles, memberHasRole, operationalRoles, readAdditionalWorkspaceRoles, setWorkspaceRoles,
-} = require('../src/lib/workspace-roles.ts');
+} = require('../src/features/people/lib/workspace-roles.ts');
 
 const state = structuredClone(initialState);
 const owner = {id:'owner-member',email:'owner@example.com',name:'Sample owner',role:'School leader',status:'Active'};

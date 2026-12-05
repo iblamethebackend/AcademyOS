@@ -1,6 +1,6 @@
 import {NextResponse} from 'next/server';
-import {workspaceDatabaseError} from '@/lib/workspace-database-error';
-import {supabaseConfig} from '@/lib/supabase/config';
+import {workspaceDatabaseError} from '@/server/supabase/workspace-database-error';
+import {supabaseConfig} from '@/shared/lib/supabase/config';
 export async function GET(){
  const checks:{auth:boolean;workspaceTable:boolean;anonymousAccessBlocked:boolean}={auth:false,workspaceTable:false,anonymousAccessBlocked:false};
  try{

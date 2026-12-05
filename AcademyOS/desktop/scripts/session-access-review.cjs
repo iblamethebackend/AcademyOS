@@ -25,7 +25,7 @@ const {proxy}=load('src/proxy.ts',{'@supabase/ssr':{createServerClient:()=>clien
    maybeSingle:async()=>({data:owns&&filters.owner_id==='user'&&(!filters.slug||filters.slug==='rainbow')&&(!filters.id||filters.id==='owned-school')?{id:'owned-school'}:null})};
   return query;
  }};
- const {accountAccess}=load('src/lib/supabase/account-access.ts',{
+ const {accountAccess}=load('src/server/auth/account-access.ts',{
   'server-only':{},'next/headers':{cookies:async()=>({get:key=>selections.has(key)?{value:selections.get(key)}:undefined})},
   './staff':{staffAccount:async(id,slug,school)=>teaches&&id==='user'&&(!slug||slug==='sdps')&&(!school||school==='teacher-school')?{workspaceId:'teacher-school',member:{role:'Teacher'}}:null},
   '@/lib/account-routing':{staffDestination:()=>'/teacher'}

@@ -1,11 +1,12 @@
 import type {NextRequest} from 'next/server';
-import {academicToday,schoolWeek} from '@/lib/academic-timetable';
-import {cleanArtsText,rehearsalActions,type RehearsalAction} from '@/lib/performing-arts';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday,schoolWeek} from '@/features/academics/lib/academic-timetable';
+import {cleanArtsText,rehearsalActions,type RehearsalAction} from '@/features/arts/lib/performing-arts';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate} from '@/shared/lib/dates';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 function rehearsalError(error:unknown) {
   const {code,message}=(error ?? {}) as {code?:string;message?:string};
@@ -17,9 +18,6 @@ function rehearsalError(error:unknown) {
   return academicReply({error:'The rehearsal schedule could not be reached. Try again shortly.'},503);
 }
 
-function uuid(value:unknown):value is string {
-  return typeof value==='string' && workspaceIdPattern.test(value);
-}
 
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
@@ -27,7 +25,7 @@ export async function GET(request:NextRequest) {
   const date=params.get('date');
   const campus=params.get('campus');
   const page=Number(params.get('page') ?? '0');
-  if (!uuid(workspaceId) || (date!==null && !validTaskDate(date)) ||
+  if (!isUuid(workspaceId) || (date!==null && !validTaskDate(date)) ||
       (campus!==null && !cleanArtsText(campus,64)) || !Number.isInteger(page) || page<0 || page>10000)
     return academicReply({error:'Choose a valid campus and rehearsal week.'},400);
   try {
@@ -62,8 +60,8 @@ function rehearsalValues(action:RehearsalAction,body:Record<string,unknown>,toda
   const group=cleanArtsText(body.group ?? '',80,0);
   const {roomId,date,startsAt,endsAt}=body;
   const ensembleId=body.ensembleId===''?null:body.ensembleId;
-  if (ensembleId!==undefined && ensembleId!==null && !uuid(ensembleId)) throw new Error('Choose a valid ensemble.');
-  if (!title || group===undefined || !uuid(roomId) || !validTaskDate(date) || date<today ||
+  if (ensembleId!==undefined && ensembleId!==null && !isUuid(ensembleId)) throw new Error('Choose a valid ensemble.');
+  if (!title || group===undefined || !isUuid(roomId) || !validTaskDate(date) || date<today ||
       typeof startsAt!=='string' || !clockTime.test(startsAt) || typeof endsAt!=='string' || !clockTime.test(endsAt) || startsAt>=endsAt)
     throw new Error('Enter a rehearsal title, room, upcoming date, and an end time after the start time.');
   return {title,group,roomId,date,startsAt,endsAt,revision,ensembleId};
@@ -73,7 +71,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,id,action}=body ?? {};
-  if (!uuid(workspaceId) || !uuid(id) || !rehearsalActions.includes(action))
+  if (!isUuid(workspaceId) || !isUuid(id) || !rehearsalActions.includes(action))
     return academicReply({error:'Choose a valid rehearsal action.'},400);
   try {
     const scope=await academicScope(workspaceId,'performing_arts');

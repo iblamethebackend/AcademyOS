@@ -1,13 +1,13 @@
 
 import type {NextRequest} from 'next/server';
-import {familyEmail} from '@/lib/family-portals';
-import {healthProfileInput,type HealthProfileDetails} from '@/lib/medical-health-profile';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply} from '@/lib/supabase/academic-timetable';
-import {adminSupabase} from '@/lib/supabase/admin';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {serverSupabase} from '@/lib/supabase/server';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {familyEmail} from '@/features/family-portal/lib/family-portals';
+import {healthProfileInput,type HealthProfileDetails} from '@/features/medical/lib/medical-health-profile';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicReply} from '@/server/http/reply';
+import {adminSupabase} from '@/server/supabase/admin';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {serverSupabase} from '@/server/supabase/server';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 export async function GET(request:NextRequest) {
   const link=request.nextUrl.searchParams.get('link');
@@ -20,7 +20,7 @@ export async function PATCH(request:NextRequest) {
   const body=await request.json().catch(()=>null);
   const {link,revision}=body??{};
   const profile=healthProfileInput(body);
-  if(typeof link!=='string'||!workspaceIdPattern.test(link)||!Number.isInteger(revision)||revision<0||revision>=2147483647||!profile)
+  if(!isUuid(link)||!Number.isInteger(revision)||revision<0||revision>=2147483647||!profile)
     return academicReply({error:'Check the health details. Each emergency contact needs a name, relationship and valid phone number.'},400);
   return guardianProfile(link,{profile,revision});
 }

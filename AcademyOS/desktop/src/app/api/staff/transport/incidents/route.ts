@@ -1,12 +1,12 @@
 import type {NextRequest} from 'next/server';
-import {academicTimezone} from '@/lib/academic-timetable';
-import {incidentKinds,incidentSeverities} from '@/lib/transport-incidents';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicTimezone} from '@/features/academics/lib/academic-timetable';
+import {incidentKinds,incidentSeverities} from '@/features/transport/lib/transport-incidents';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const leadership=(value:unknown):value is 'director'|'principal'=>value==='director'||value==='principal';
 
 function field(value:unknown,max:number,required:boolean,multiline=false) {
@@ -32,9 +32,9 @@ export async function GET(request:NextRequest) {
   const workspaceId=params.get('workspaceId'),tripId=params.get('tripId');
   const view=params.get('view')??'trip',audience=params.get('audience')??'transport';
   const filter=params.get('filter')??'outstanding',page=Number(params.get('page')??0);
-  const allowedView=view==='trip'?audience==='transport'&&uuid(tripId)
+  const allowedView=view==='trip'?audience==='transport'&&isUuid(tripId)
     :(view==='inbox'||view==='banner')&&leadership(audience)&&tripId===null;
-  if (!uuid(workspaceId)||!allowedView||!['outstanding','all'].includes(filter)||!Number.isInteger(page)||page<0||page>10000)
+  if (!isUuid(workspaceId)||!allowedView||!['outstanding','all'].includes(filter)||!Number.isInteger(page)||page<0||page>10000)
     return academicReply({error:'Choose a valid incident view.'},400);
   try {
     const scope=await academicScope(workspaceId,leadership(audience)?audience:'transport');
@@ -51,7 +51,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,id,action}=body??{};
-  if (!uuid(workspaceId)||!uuid(id)||(action!=='report'&&action!=='acknowledge'))
+  if (!isUuid(workspaceId)||!isUuid(id)||(action!=='report'&&action!=='acknowledge'))
     return academicReply({error:'Choose a valid incident action.'},400);
   const audience=action==='report'?'transport':body.audience;
   if (action==='acknowledge'&&!leadership(audience)) return academicReply({error:'Choose a valid leadership role.'},400);
@@ -62,7 +62,7 @@ export async function POST(request:NextRequest) {
     const title=field(body.title,100,true),details=field(body.details,1200,true,true);
     const location=field(body.location??'',160,false);
     const {kind,severity}=body;
-    if (!uuid(body.tripId)||!title||!details||location===undefined||typeof kind!=='string'||!Object.hasOwn(incidentKinds,kind)
+    if (!isUuid(body.tripId)||!title||!details||location===undefined||typeof kind!=='string'||!Object.hasOwn(incidentKinds,kind)
       ||typeof severity!=='string'||!Object.hasOwn(incidentSeverities,severity))
       return academicReply({error:'Choose a type and urgency and enter a title and description.'},400);
     tripId=body.tripId;

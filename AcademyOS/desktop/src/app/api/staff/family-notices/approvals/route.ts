@@ -1,10 +1,11 @@
 import type {NextRequest} from 'next/server';
-import {academicTimezone} from '@/lib/academic-timetable';
-import {familyNoticeApprovalRoles,type FamilyNoticeApprovalView} from '@/lib/family-notice-approvals';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {approvalError} from '@/lib/supabase/approvals';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicTimezone} from '@/features/academics/lib/academic-timetable';
+import {familyNoticeApprovalRoles,type FamilyNoticeApprovalView} from '@/features/communications/lib/family-notice-approvals';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {approvalError} from '@/features/communications/server/approvals';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 function validView(view:unknown):view is FamilyNoticeApprovalView {
   return typeof view==='string' && Object.hasOwn(familyNoticeApprovalRoles,view);
@@ -34,8 +35,8 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const values=await request.json().catch(()=>null);
   const {workspaceId,view,id,action}=values??{};
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) ||
-      typeof id!=='string' || !workspaceIdPattern.test(id) || !validView(view) ||
+  if (!isUuid(workspaceId) ||
+      !isUuid(id) || !validView(view) ||
       (action!=='submit'&&action!=='approve'&&action!=='decline'))
     return academicReply({error:'Choose a valid announcement approval action.'},400);
 

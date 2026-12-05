@@ -1,9 +1,9 @@
 import {redirect} from 'next/navigation';
-import {googleAuthEnabled,liveSupabase} from '@/lib/supabase/config';
-import {serverSupabase} from '@/lib/supabase/server';
-import {LoginScreen} from '@/components/login-screen';
-import {ClerkLoginScreen} from '@/components/clerk-account-screen';
-import {clerkAccountMode} from '@/lib/clerk-account';
+import {googleAuthEnabled,liveSupabase} from '@/shared/lib/supabase/config';
+import {serverSupabase} from '@/server/supabase/server';
+import {LoginScreen} from '@/features/account/components/login-screen';
+import {ClerkLoginScreen} from '@/features/account/components/clerk-account-screen';
+import {clerkAccountMode} from '@/features/account/server/clerk-account';
 
 import './login.css';
 export const metadata={title:'Sign in · AcademyOS',description:'Your school day, beautifully connected. Sign in to your AcademyOS workspace.'};

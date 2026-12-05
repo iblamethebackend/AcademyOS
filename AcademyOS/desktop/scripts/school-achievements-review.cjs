@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),ts=require('typescript');
 require.extensions['.ts']=(module,filename)=>module._compile(ts.transpileModule(fs.readFileSync(filename,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText,filename);
-const {validAchievementConfiguration,validCertificateFile}=require('../src/lib/school-achievements.ts');
-const {initialState}=require('../src/lib/model.ts');
+const {validAchievementConfiguration,validCertificateFile}=require('../src/features/school-setup/lib/school-achievements.ts');
+const {initialState}=require('../src/features/school-setup/lib/model.ts');
 const achievement={id:'achievement-1',kind:'Achievement',title:'Science competition winner',issuedBy:'District Schools Board',awardedOn:'2026-11-13',description:'First place in the school science competition.',createdAt:'2026-11-13T10:00:00Z',updatedAt:'2026-11-13T10:00:00Z'};
 const certificate={id:'file-1',name:'certificate.pdf',type:'application/pdf',size:1024,path:'school/achievement-1/file-1.pdf',storage:'local'};
 assert.equal(validAchievementConfiguration(initialState),true,'Old workspaces do not need achievements');

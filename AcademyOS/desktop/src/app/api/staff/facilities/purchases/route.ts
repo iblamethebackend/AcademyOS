@@ -1,17 +1,17 @@
 import type {NextRequest} from 'next/server';
-import {academicScope,academicReply} from '@/lib/supabase/academic-timetable';
-import {academicToday} from '@/lib/academic-timetable';
-import {isSameOrigin} from '@/lib/request-origin';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
-import {approvalError} from '@/lib/supabase/approvals';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {academicToday} from '@/features/academics/lib/academic-timetable';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {isUuid} from '@/shared/lib/ids';
+import {approvalError} from '@/features/communications/server/approvals';
+import {academicReply} from '@/server/http/reply';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 function clean(value:unknown,max:number) {
  return typeof value==='string'&&value.trim().length<=max&&!/[\u0000-\u001f\u007f]/.test(value)?value.trim():undefined;
 }
 export async function GET(request:NextRequest) {
  const params=request.nextUrl.searchParams,workspaceId=params.get('workspaceId'),view=params.get('view'),page=Number(params.get('page')??0);
- if(!uuid(workspaceId)||!['facilities','principal','finance','director'].includes(view??'')||!Number.isInteger(page)||page<0||page>10000)
+ if(!isUuid(workspaceId)||!['facilities','principal','finance','director'].includes(view??'')||!Number.isInteger(page)||page<0||page>10000)
  return academicReply({error:'Choose a valid purchase view.'},400);
  try {
  const scope=await academicScope(workspaceId,view as 'facilities'|'principal'|'finance'|'director');
@@ -23,13 +23,13 @@ export async function GET(request:NextRequest) {
 export async function POST(request:NextRequest) {
  if(!isSameOrigin(request))return academicReply({error:'Invalid request origin.'},403);
  const body=await request.json().catch(()=>null);
- if(!body||!uuid(body.workspaceId)||!uuid(body.id)||!uuid(body.requestId)||!['request','principal_approve','principal_decline','approve','decline','order','receive'].includes(body.action))
+ if(!body||!isUuid(body.workspaceId)||!isUuid(body.id)||!isUuid(body.requestId)||!['request','principal_approve','principal_decline','approve','decline','order','receive'].includes(body.action))
  return academicReply({error:'Choose a valid purchase action.'},400);
  const {workspaceId,id,requestId,action}=body;
  let values:Record<string,unknown>;
  if(action==='request') {
  const supplier=clean(body.supplier,120),reason=clean(body.reason,300);
- if(!uuid(body.itemId)||!Number.isInteger(body.quantity)||body.quantity<1||body.quantity>1000000000||
+ if(!isUuid(body.itemId)||!Number.isInteger(body.quantity)||body.quantity<1||body.quantity>1000000000||
  !Number.isSafeInteger(body.estimatedPaise)||body.estimatedPaise<0||body.estimatedPaise>100000000000||!supplier||!reason)
  return academicReply({error:'Enter the item, quantity, estimated total, supplier, and reason.'},400);
  values={itemId:body.itemId,quantity:body.quantity,estimatedPaise:body.estimatedPaise,supplier,reason};

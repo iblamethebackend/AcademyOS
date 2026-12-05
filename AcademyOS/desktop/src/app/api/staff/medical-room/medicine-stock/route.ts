@@ -1,13 +1,13 @@
 import type {NextRequest} from 'next/server';
-import {medicineQuantityLimit,medicineStockActions,medicineStockFilters} from '@/lib/medicine-stock';
-import {medicalPage,medicalRecordKey} from '@/lib/medical-room';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {medicineQuantityLimit,medicineStockActions,medicineStockFilters} from '@/features/medical/lib/medicine-stock';
+import {medicalPage,medicalRecordKey} from '@/features/medical/lib/medical-room';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate} from '@/shared/lib/dates';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const quantity=(value:unknown):value is number=>typeof value==='number'&&Number.isInteger(value)&&value>=0&&value<=medicineQuantityLimit;
 function field(value:unknown,limit:number) {
   if(typeof value!=='string')return undefined;
@@ -31,7 +31,7 @@ export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),campus=params.get('campus'),medicine=params.get('medicine');
   const filter=params.get('filter')??'all',query=field(params.get('q')??'',100),page=medicalPage(params.get('page'));
-  if(!uuid(workspaceId)||(campus!==null&&!medicalRecordKey(campus))||(medicine!==null&&(!uuid(medicine)||!campus))
+  if(!isUuid(workspaceId)||(campus!==null&&!medicalRecordKey(campus))||(medicine!==null&&(!isUuid(medicine)||!campus))
     ||!Object.hasOwn(medicineStockFilters,filter)||query===undefined||page===null)
     return academicReply({error:'Choose a valid medicine stock view.'},400);
   try {
@@ -49,7 +49,7 @@ export async function POST(request:NextRequest) {
   if(!isSameOrigin(request))return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,campus,id,medicine,action,revision}=body??{};
-  if(!uuid(workspaceId)||!medicalRecordKey(campus)||!uuid(id)||!medicineStockActions.some(option=>option===action))
+  if(!isUuid(workspaceId)||!medicalRecordKey(campus)||!isUuid(id)||!medicineStockActions.some(option=>option===action))
     return academicReply({error:'Choose a valid medicine stock action.'},400);
   const editing=action==='edit_medicine'||action==='edit_batch';
   if(editing&&(!Number.isInteger(revision)||revision<1||revision>=2147483647))
@@ -63,7 +63,7 @@ export async function POST(request:NextRequest) {
     values={name,unit,minimum};
   } else {
     const code=field(body.code,64),{expiresOn,quantity:counted}=body;
-    if(!uuid(medicine)||!code||!quantity(counted)||!validTaskDate(expiresOn)||expiresOn.startsWith('0000'))
+    if(!isUuid(medicine)||!code||!quantity(counted)||!validTaskDate(expiresOn)||expiresOn.startsWith('0000'))
       return academicReply({error:'Choose a medicine and enter a batch number, whole-unit quantity and expiry date.'},400);
     values={code,expiresOn,quantity:counted};
   }

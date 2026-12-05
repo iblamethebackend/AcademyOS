@@ -1,0 +1,234 @@
+/*
+ * Role dashboard previews (/platform/preview/<role>), macOS edition.
+ * Colours come from the window tokens in ui/application-shell.css so light and dark match.
+ * The `html .app-shell.role-preview-workspace` prefix keeps these rules ahead of shared workspace layers.
+ */
+
+html .app-shell.role-preview-workspace { --rd-x: var(--app-card-padding, 20px); }
+html .app-shell.role-preview-workspace :is(.rd-panel, .rd-collections, .rd-related, .rd-dialog) :is(h2, h3, h4, p) { margin: 0; }
+html .app-shell.role-preview-workspace .app-preview-label { margin: -10px 0 16px; color: var(--app-muted); font-size: 12px; }
+html .app-shell.role-preview-workspace .app-preview-columns { margin-top: var(--app-gap); align-items: start; }
+html .app-shell.role-preview-workspace .app-data-stack { display: grid; gap: var(--app-gap); min-width: 0; }
+html .app-shell.role-preview-workspace .app-preview-scope { margin: 12px 0 0; color: var(--app-muted); font-size: 12px; }
+
+/* Cards. */
+html .app-shell.role-preview-workspace :is(.rd-panel, .rd-collections, .rd-related) {
+  min-width: 0; min-height: 0; margin: 0; overflow: clip; overflow-clip-margin: 3px;
+  border: 1px solid var(--app-line); border-radius: var(--app-radius); background: var(--app-surface-raised); color: var(--app-text); box-shadow: var(--app-card-shadow);
+}
+html .app-shell.role-preview-workspace .rd-panel > header {
+  position: static; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 0;
+  padding: 13px var(--rd-x) 12px; border-bottom: 1px solid var(--app-line); background: transparent;
+}
+html .app-shell.role-preview-workspace .rd-panel > header::before { display: none; }
+html .app-shell.role-preview-workspace :is(.rd-panel, .rd-collections, .rd-related) h2 { color: var(--app-text); font-size: 15px; font-weight: 650; letter-spacing: -.012em; line-height: 1.3; }
+html .app-shell.role-preview-workspace .rd-panel-body { display: flex; flex-direction: column; gap: 12px; min-height: 0; padding: 14px var(--rd-x) 16px; }
+html .app-shell.role-preview-workspace .rd-panel-body > small { margin-top: 2px; color: var(--app-tertiary); font-size: 12px; }
+html .app-shell.role-preview-workspace .rd-context {
+  margin: 0; padding: 8px 12px; border: 0; border-radius: 8px; background: var(--app-subtle); color: var(--app-muted); font-size: 12.5px; white-space: pre-line;
+}
+
+/* Status labels. */
+html .app-shell.role-preview-workspace :is(.rd-panel, .rd-access-status) em {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 0; padding: 2px 8px; border: 0; border-radius: 6px;
+  background: var(--mac-control-track); color: var(--app-text); font-size: 11.5px; font-style: normal; font-weight: 600; line-height: 1.5; white-space: nowrap;
+}
+html .app-shell.role-preview-workspace em[data-tone="success"] { background: color-mix(in srgb, var(--app-success) 13%, transparent); color: var(--app-success-ink); }
+html .app-shell.role-preview-workspace em[data-tone="warning"] { background: color-mix(in srgb, var(--app-warning) 15%, transparent); color: var(--app-warning-ink); }
+html .app-shell.role-preview-workspace em[data-tone="restricted"] { background: color-mix(in srgb, var(--app-danger) 11%, transparent); color: var(--app-danger); }
+
+/* Links and buttons inside cards. */
+html .app-shell.role-preview-workspace .rd-link.rd-link {
+  display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; width: auto; min-height: 0; padding: 2px 0; border: 0; border-radius: 0;
+  background: none; color: var(--app-accent); font: inherit; font-size: 13px; font-weight: 550; text-align: start; cursor: pointer; box-shadow: none;
+}
+html .app-shell.role-preview-workspace .rd-link.rd-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+html .app-shell.role-preview-workspace .rd-primary { display: inline-flex; align-items: center; justify-content: center; min-height: var(--app-control); padding: 5px 14px; border: 0; border-radius: var(--app-control-radius); font-size: 13px; font-weight: 550; text-decoration: none; cursor: pointer; }
+
+/* Record toolbar and tables. */
+html .app-shell.role-preview-workspace .rd-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+html .app-shell.role-preview-workspace .rd-tools > .gooey-search { flex: 0 1 260px; min-width: 180px; margin-inline-end: auto; }
+html .app-shell.role-preview-workspace .rd-tools select { width: auto; min-width: 150px; }
+html .app-shell.role-preview-workspace .rd-table-scroll { max-width: none; max-inline-size: none; min-width: 0; margin-inline: calc(var(--rd-x) * -1); overflow-x: auto; border: 0; background: transparent; }
+html .app-shell.role-preview-workspace .rd-table-scroll table { width: 100%; min-width: 520px; border: 0; border-collapse: separate; border-spacing: 0; font-size: 13px; font-variant-numeric: tabular-nums; text-align: start; }
+html .app-shell.role-preview-workspace .rd-table-scroll :is(th, td) { padding: 9px 12px; border: 0; border-bottom: 1px solid var(--app-line); background: transparent; color: var(--app-text); text-align: start; white-space: pre-line; vertical-align: middle; }
+html .app-shell.role-preview-workspace .rd-table-scroll :is(th, td):first-child { padding-inline-start: var(--rd-x); }
+html .app-shell.role-preview-workspace .rd-table-scroll :is(th, td):last-child { padding-inline-end: var(--rd-x); }
+html .app-shell.role-preview-workspace .rd-table-scroll thead th { padding-block: 7px; background: transparent; color: var(--app-muted); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+html .app-shell.role-preview-workspace .rd-table-scroll tbody tr { background: transparent; }
+html .app-shell.role-preview-workspace .rd-table-scroll tbody tr:nth-child(even) { background: color-mix(in srgb, var(--app-subtle) 60%, transparent); }
+html .app-shell.role-preview-workspace .rd-table-scroll tbody tr:hover { background: var(--mac-hover); }
+html .app-shell.role-preview-workspace .rd-table-scroll tbody tr:last-child td { border-bottom: 0; }
+html .app-shell.role-preview-workspace .rd-table-scroll tbody td { background: transparent; }
+html .app-shell.role-preview-workspace .rd-table-scroll td:first-child { font-weight: 600; }
+html .app-shell.role-preview-workspace .rd-table-scroll td button {
+  padding: 0; border: 0; background: none; color: var(--app-text); font: inherit; font-weight: 600; text-align: start; cursor: pointer;
+}
+html .app-shell.role-preview-workspace .rd-table-scroll td button:hover { color: var(--app-accent); text-decoration: underline; text-underline-offset: 3px; }
+html .app-shell.role-preview-workspace .rd-table-scroll table[data-kind="table"] td:last-child { color: var(--app-text); font-weight: 550; }
+html .app-shell.role-preview-workspace .rd-cell {
+  display: block; padding: 6px 8px; border-radius: 6px; background: color-mix(in srgb, var(--app-success) 13%, transparent); color: var(--app-success-ink);
+  font-weight: 600; text-align: center;
+}
+html .app-shell.role-preview-workspace .rd-cell[data-low="true"] { background: color-mix(in srgb, var(--app-warning) 15%, transparent); color: var(--app-warning-ink); }
+
+/* Boards and cards. */
+html .app-shell.role-preview-workspace .rd-lanes { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 12px; padding: 0; }
+html .app-shell.role-preview-workspace .rd-lanes section { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px; border: 0; border-radius: 10px; background: var(--app-subtle); color: var(--app-text); }
+html .app-shell.role-preview-workspace .rd-lanes h3 { padding: 2px 4px; color: var(--app-muted); font-size: 12px; font-weight: 600; }
+html .app-shell.role-preview-workspace .rd-ticket {
+  position: static; width: 100%; margin: 0; padding: 10px 12px; border: 0; border-radius: 8px; background: var(--app-surface-raised); color: var(--app-muted);
+  font: inherit; font-size: 12.5px; line-height: 1.45; text-align: start; white-space: pre-line; cursor: pointer;
+  box-shadow: 0 0 0 .5px var(--app-line), 0 1px 2px rgb(0 0 0 / 6%); transition: box-shadow 120ms ease;
+}
+html .app-shell.role-preview-workspace .rd-ticket::first-line { color: var(--app-text); font-weight: 600; }
+html .app-shell.role-preview-workspace .rd-ticket:hover { box-shadow: 0 0 0 1px var(--app-accent), 0 2px 6px rgb(0 0 0 / 8%); }
+html .app-shell.role-preview-workspace .rd-lanes[data-kind="cards"] section {
+  gap: 8px; padding: 16px; border: 1px solid var(--app-line); border-radius: 10px; background: transparent;
+}
+html .app-shell.role-preview-workspace .rd-lanes[data-kind="cards"] h3 { padding: 0; color: var(--app-accent); font-size: 12px; font-weight: 600; letter-spacing: 0; }
+html .app-shell.role-preview-workspace .rd-lanes h4 { color: var(--app-text); font-size: 16px; font-weight: 650; letter-spacing: -.012em; }
+html .app-shell.role-preview-workspace .rd-lanes p { color: var(--app-muted); font-size: 13px; line-height: 1.5; white-space: pre-line; }
+html .app-shell.role-preview-workspace .rd-lanes .rd-link { margin-top: auto; padding-top: 6px; }
+
+/* Message preview. */
+html .app-shell.role-preview-workspace .rd-message { display: grid; gap: 10px; padding: 14px 16px; border-radius: 10px; background: var(--app-subtle); color: var(--app-text); font-size: 13.5px; line-height: 1.55; white-space: pre-line; }
+html .app-shell.role-preview-workspace .rd-message > p:first-child { color: var(--app-muted); font-size: 12px; font-weight: 600; }
+html .app-shell.role-preview-workspace .rd-message > p:nth-child(2) { color: var(--app-muted); font-size: 12.5px; }
+html .app-shell.role-preview-workspace .rd-message h3 { padding-top: 10px; border-top: 1px solid var(--app-line); color: var(--app-text); font-size: 15px; font-weight: 650; }
+
+/* Schedules, routes and the library desk: grouped list rows. */
+html .app-shell.role-preview-workspace .rd-schedule { display: grid; gap: 0; margin-inline: calc(var(--rd-x) * -1); }
+html .app-shell.role-preview-workspace .rd-schedule > button {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 9px var(--rd-x); border: 0; border-top: 1px solid var(--app-line); border-radius: 0;
+  background: transparent; color: var(--app-text); font: inherit; font-size: 13px; text-align: start; cursor: pointer;
+}
+html .app-shell.role-preview-workspace .rd-schedule > button:first-child { border-top: 0; }
+html .app-shell.role-preview-workspace .rd-schedule > button:hover { background: var(--mac-hover); }
+html .app-shell.role-preview-workspace .rd-schedule > button > span:not(.rd-time, .rd-stops) { flex: 1 1 auto; min-width: 0; }
+html .app-shell.role-preview-workspace .rd-schedule strong { display: block; color: var(--app-text); font-size: 13.5px; font-weight: 600; white-space: pre-line; }
+html .app-shell.role-preview-workspace .rd-schedule small { display: block; margin-top: 2px; color: var(--app-muted); font-size: 12px; white-space: pre-line; }
+html .app-shell.role-preview-workspace .rd-schedule em { margin-inline-start: auto; }
+html .app-shell.role-preview-workspace .rd-time { flex: 0 0 64px; color: var(--app-muted); font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+html .app-shell.role-preview-workspace .rd-stops {
+  position: relative; display: flex; flex: 1 1 200px; align-items: center; justify-content: space-between; max-width: 420px; height: 2px; border-radius: 1px;
+  background: color-mix(in srgb, var(--app-accent) 45%, transparent);
+}
+html .app-shell.role-preview-workspace .rd-stops i { width: 8px; height: 8px; border-radius: 50%; background: var(--app-accent); box-shadow: 0 0 0 2px var(--app-surface-raised); }
+html .app-shell.role-preview-workspace .rd-schedule > button:has(.rd-stops) > span:first-child { flex: 0 1 200px; }
+html .app-shell.role-preview-workspace .rd-barcode { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding: 12px; border: 0; border-radius: 10px; background: var(--app-subtle); }
+html .app-shell.role-preview-workspace .rd-barcode label { display: grid; flex: 1 1 220px; gap: 5px; color: var(--app-text); font-size: 12.5px; font-weight: 550; }
+html .app-shell.role-preview-workspace .rd-barcode input { width: 100%; }
+html .app-shell.role-preview-workspace .rd-barcode button {
+  min-height: var(--app-control); padding: 5px 14px; border: 0; border-radius: var(--app-control-radius); background: var(--app-primary-bg); color: var(--app-primary-text);
+  font: inherit; font-size: 13px; font-weight: 550; cursor: pointer;
+}
+html .app-shell.role-preview-workspace .rd-barcode button:hover { filter: brightness(1.06); }
+html .app-shell.role-preview-workspace .rd-access-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--app-muted); font-size: 12.5px; }
+
+/* Collections chart. */
+html .app-shell.role-preview-workspace .rd-collections { display: grid; grid-template-columns: minmax(0, 2fr) minmax(200px, 1fr); gap: 28px; padding: 16px var(--rd-x) 18px; }
+html .app-shell.role-preview-workspace .rd-collections > div:first-child > p { margin-top: 2px; color: var(--app-muted); font-size: 12.5px; }
+html .app-shell.role-preview-workspace .rd-bars { display: flex; align-items: flex-end; gap: 2.5%; height: 130px; margin-top: 18px; padding-bottom: 1px; border-bottom: 1px solid var(--app-line); }
+html .app-shell.role-preview-workspace .rd-bars i { flex: 1; max-width: 30px; border-radius: 4px 4px 1px 1px; background: var(--app-accent); opacity: .85; }
+html .app-shell.role-preview-workspace .rd-bars i:last-child { opacity: 1; }
+html .app-shell.role-preview-workspace .rd-axis { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; }
+html .app-shell.role-preview-workspace .rd-axis small { color: var(--app-muted); font-size: 11px; }
+html .app-shell.role-preview-workspace .rd-collections h3 { margin-bottom: 8px; color: var(--app-text); font-size: 14px; font-weight: 650; }
+html .app-shell.role-preview-workspace .rd-collections > div:last-child > p { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--app-line); color: var(--app-muted); font-size: 13px; }
+html .app-shell.role-preview-workspace .rd-collections > div:last-child > p strong { color: var(--app-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Related work. */
+html .app-shell.role-preview-workspace .rd-related { padding: 0; }
+html .app-shell.role-preview-workspace .rd-related > h2 { margin: 0; padding: 13px var(--rd-x) 12px; border-bottom: 1px solid var(--app-line); }
+html .app-shell.role-preview-workspace .rd-related > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0; padding: 0; border: 0; }
+html .app-shell.role-preview-workspace .rd-related article {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; min-height: 0; padding: 14px var(--rd-x) 16px; border: 0; border-inline-start: 1px solid var(--app-line);
+}
+html .app-shell.role-preview-workspace .rd-related article:first-child { border-inline-start: 0; }
+html .app-shell.role-preview-workspace .rd-related h3 { color: var(--app-text); font-size: 14px; font-weight: 650; }
+html .app-shell.role-preview-workspace .rd-related p { color: var(--app-muted); font-size: 13px; line-height: 1.5; white-space: pre-line; }
+html .app-shell.role-preview-workspace .rd-related .rd-link { margin-top: auto; padding-top: 6px; }
+
+/* Needs attention: a source-list style group in the context panel. */
+html .app-shell.role-preview-workspace .rd-attention { padding: 0; border: 0; }
+html .app-shell.role-preview-workspace .rd-attention > div { display: grid; gap: 1px; margin: 0 -8px 10px; }
+html .app-shell.role-preview-workspace .rd-attention > div > :is(button, a) {
+  display: grid; gap: 2px; width: 100%; min-height: 0; padding: 8px; border: 0; border-radius: 8px; background: transparent; color: var(--app-text);
+  font: inherit; text-align: start; cursor: pointer;
+}
+html .app-shell.role-preview-workspace .rd-attention > div > :is(button, a):hover { background: var(--mac-hover); }
+html .app-shell.role-preview-workspace .rd-attention strong { color: var(--app-text); font-size: 13px; font-weight: 600; }
+html .app-shell.role-preview-workspace .rd-attention small { color: var(--app-muted); font-size: 12px; }
+html .app-shell.role-preview-workspace .rd-attention > small { display: block; padding-top: 10px; border-top: 1px solid var(--app-line); color: var(--app-muted); }
+html .app-shell.role-preview-workspace .rd-attention > div > .rd-draft strong::after { content: 'Draft'; margin-inline-start: 6px; padding: 0 6px; border-radius: 5px; background: var(--app-active); color: var(--app-accent); font-size: 11px; font-weight: 600; }
+
+/* Sheets. */
+html .app-shell.role-preview-workspace dialog.modal:has(.rd-dialog) { width: min(520px, calc(100% - 32px)); padding: 0; overflow: hidden; border: 0; border-radius: 14px; background: var(--app-surface-raised); }
+html .app-shell.role-preview-workspace dialog.modal:has(.rd-dialog)[open] { display: flex; flex-direction: column; max-height: min(82dvh, 720px); }
+html .app-shell.role-preview-workspace dialog.modal:has(.rd-dialog) > .modal-head { flex: none; margin: 0; padding: 14px 16px 12px 20px; border-bottom: 1px solid var(--app-line); }
+html .app-shell.role-preview-workspace dialog.modal:has(.rd-dialog) > .modal-head h2 { margin: 0; font-size: 16px; font-weight: 650; }
+html .app-shell.role-preview-workspace .rd-dialog { display: grid; gap: 4px; max-height: none; min-height: 0; padding: 14px 20px 20px; overflow: auto; overscroll-behavior: contain; }
+html .app-shell.role-preview-workspace .rd-dialog p { margin: 0; padding: 7px 0; border-top: 1px solid var(--app-line); color: var(--app-text); font-size: 13.5px; line-height: 1.5; white-space: pre-line; }
+html .app-shell.role-preview-workspace .rd-dialog p:first-child { border-top: 0; }
+html .app-shell.role-preview-workspace .rd-dialog nav { display: grid; gap: 1px; }
+html .app-shell.role-preview-workspace .rd-dialog :is(nav a, > button) {
+  display: flex; align-items: center; width: 100%; min-height: 34px; padding: 7px 10px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--app-text); font: inherit; font-size: 13.5px; text-align: start; text-decoration: none; cursor: pointer;
+}
+html .app-shell.role-preview-workspace .rd-dialog :is(nav a, > button):hover { background: var(--mac-hover); }
+html .app-shell.role-preview-workspace .rd-dialog nav a[aria-current] { background: var(--app-accent); color: #fff; font-weight: 600; }
+html .app-shell.role-preview-workspace .rd-dialog > .gooey-search { margin: 0 0 6px; }
+html .app-shell.role-preview-workspace .rd-dialog form { display: grid; gap: 14px; }
+html .app-shell.role-preview-workspace .rd-dialog form > p { padding: 0; border: 0; color: var(--app-muted); font-size: 13px; }
+html .app-shell.role-preview-workspace .rd-dialog form label { display: grid; gap: 6px; color: var(--app-text); font-size: 12.5px; font-weight: 550; }
+html .app-shell.role-preview-workspace .rd-dialog form input { width: 100%; font-weight: 400; }
+html .app-shell.role-preview-workspace .rd-dialog .rd-form-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 14px; border-top: 1px solid var(--app-line); }
+html .app-shell.role-preview-workspace .rd-dialog > .rd-primary { justify-self: end; margin-top: 12px; }
+html .app-shell.role-preview-workspace .rd-dialog > .rd-empty { padding: 18px 0; border: 0; color: var(--app-muted); text-align: center; }
+
+/* HUD toast in the top layer. */
+html .app-shell.role-preview-workspace .rd-toast {
+  position: fixed; inset: auto auto 24px 50%; z-index: 60; display: none; align-items: center; gap: 8px;
+  width: max-content; max-width: min(520px, calc(100vw - 32px)); margin: 0; padding: 10px 16px; overflow: visible;
+  border: 0; border-radius: 12px; background: color-mix(in srgb, #1d1d1f 90%, transparent); color: #fff; font-size: 13px; line-height: 1.4;
+  box-shadow: 0 0 0 .5px rgb(255 255 255 / 10%), 0 10px 30px rgb(0 0 0 / 28%); translate: -50% 0;
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+}
+html .app-shell.role-preview-workspace .rd-toast.is-visible { display: flex; animation: rd-toast-in 260ms var(--mac-ease) both; }
+html .app-shell.role-preview-workspace .rd-toast > svg { flex: none; color: #6ee08b; }
+html .app-shell.role-preview-workspace .rd-flash { animation: rd-flash 1.2s ease; }
+
+@media (max-width: 1150px) {
+  html .app-shell.role-preview-workspace .rd-collections { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
+@media (max-width: 767.98px) {
+  html .app-shell.role-preview-workspace .app-preview-label { margin-top: -4px; }
+  html .app-shell.role-preview-workspace .app-page-header .app-page-actions { width: 100%; }
+  html .app-shell.role-preview-workspace .app-page-header .app-page-actions > .button { flex: 1; justify-content: center; }
+  html .app-shell.role-preview-workspace .rd-tools > .gooey-search { flex-basis: 100%; margin: 0; }
+  html .app-shell.role-preview-workspace .rd-lanes { grid-auto-flow: row; }
+  html .app-shell.role-preview-workspace .rd-schedule > button { flex-wrap: wrap; gap: 6px 12px; }
+  html .app-shell.role-preview-workspace .rd-schedule > button > span:not(.rd-time, .rd-stops) { flex-basis: calc(100% - 140px); }
+  html .app-shell.role-preview-workspace .rd-time { flex-basis: 48px; }
+  html .app-shell.role-preview-workspace .rd-stops { order: 3; flex-basis: 100%; max-width: none; margin-block: 6px; }
+  html .app-shell.role-preview-workspace .rd-related > div { grid-template-columns: minmax(0, 1fr); }
+  html .app-shell.role-preview-workspace .rd-related article { border-inline-start: 0; border-top: 1px solid var(--app-line); }
+  html .app-shell.role-preview-workspace .rd-related article:first-child { border-top: 0; }
+  html .app-shell.role-preview-workspace dialog.modal:has(.rd-dialog) { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 14px 14px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+  html .app-shell.role-preview-workspace .rd-dialog { padding: 14px 16px 18px; }
+  html .app-shell.role-preview-workspace .rd-toast { bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+@keyframes rd-toast-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+@keyframes rd-flash { 0%, 60% { box-shadow: 0 0 0 3px var(--mac-focus-ring), var(--app-card-shadow); } }
+@media (prefers-reduced-motion: reduce) {
+  html .app-shell.role-preview-workspace :is(.rd-toast.is-visible, .rd-flash) { animation: none; }
+}
+
+/* UI audit: dark-mode accent text on raised panels measured 4.2:1; lift to AA. */
+html .app-shell.role-preview-workspace[data-theme="dark"] :is(.rd-link.rd-link, .rd-lanes[data-kind="cards"] h3) { color: #9a98ff; }
+/* Phones: preview controls are 40px touch targets. */
+@media (max-width: 767.98px) {
+  html .app-shell.role-preview-workspace :is(.app-content .button, .rd-table-scroll td button, .rd-tools .button) { min-height: 40px; }
+  html .app-shell.role-preview-workspace .rd-link.rd-link { display: inline-flex; align-items: center; min-height: 40px; }
+}

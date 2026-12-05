@@ -1,17 +1,15 @@
 import type {NextRequest} from 'next/server';
-import {academicToday} from '@/lib/academic-timetable';
-import {isSameOrigin} from '@/lib/request-origin';
-import {fitnessStatuses,fitnessUnits,validFitnessValue,type FitnessResult} from '@/lib/sports-fitness';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday} from '@/features/academics/lib/academic-timetable';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {fitnessStatuses,fitnessUnits,validFitnessValue,type FitnessResult} from '@/features/sports/lib/sports-fitness';
+import {validTaskDate} from '@/shared/lib/dates';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 type Action = 'create'|'edit'|'save_results';
 
-function uuid(value:unknown):value is string {
-  return typeof value==='string' && workspaceIdPattern.test(value);
-}
 
 function text(value:unknown,max:number) {
   if (typeof value!=='string') return null;
@@ -36,8 +34,8 @@ export async function GET(request:NextRequest) {
   const test=params.get('testId');
   const campus=params.get('campus');
   const page=Number(params.get('page')??0);
-  if (!uuid(workspaceId) || !['tests','sheet','summary'].includes(view) || (view==='sheet' && !uuid(test)) ||
-    (test!==null && !uuid(test)) || (campus!==null && !text(campus,64)) || !Number.isInteger(page) || page<0 || page>10000)
+  if (!isUuid(workspaceId) || !['tests','sheet','summary'].includes(view) || (view==='sheet' && !isUuid(test)) ||
+    (test!==null && !isUuid(test)) || (campus!==null && !text(campus,64)) || !Number.isInteger(page) || page<0 || page>10000)
     return academicReply({error:'Choose a valid fitness test view.'},400);
   try {
     const scope=await academicScope(workspaceId,view==='summary'?'director':'sports');
@@ -86,7 +84,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,testId,action}=body??{};
-  if (!uuid(workspaceId) || !uuid(testId) || (action!=='create' && action!=='edit' && action!=='save_results'))
+  if (!isUuid(workspaceId) || !isUuid(testId) || (action!=='create' && action!=='edit' && action!=='save_results'))
     return academicReply({error:'Choose a valid fitness test action.'},400);
   try {
     const scope=await academicScope(workspaceId,'sports');

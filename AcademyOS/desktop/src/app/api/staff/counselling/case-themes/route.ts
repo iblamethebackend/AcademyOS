@@ -1,10 +1,11 @@
 import type {NextRequest} from 'next/server';
-import {isCounsellingTheme} from '@/lib/counselling-leadership';
-import {medicalPage,medicalRecordKey} from '@/lib/medical-room';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {counsellingBody,counsellingError} from '@/lib/supabase/counselling';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {isCounsellingTheme} from '@/features/counselling/lib/counselling-leadership';
+import {medicalPage,medicalRecordKey} from '@/features/medical/lib/medical-room';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {counsellingBody,counsellingError} from '@/features/counselling/server/counselling';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 export async function GET(request:NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -28,7 +29,7 @@ export async function GET(request:NextRequest) {
 export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,studentId,theme,expected} = await counsellingBody(request);
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) || !medicalRecordKey(studentId)
+  if (!isUuid(workspaceId) || !medicalRecordKey(studentId)
     || (theme!==null && !isCounsellingTheme(theme)) || (expected!==null && !isCounsellingTheme(expected))) {
     return academicReply({error:'Choose a reporting theme for an assigned student.'},400);
   }

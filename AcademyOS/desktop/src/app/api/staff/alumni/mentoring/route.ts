@@ -1,21 +1,19 @@
 import type {NextRequest} from 'next/server';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {alumniCampus,alumniText} from '@/lib/alumni-outreach';
-import {isMentoringStatus} from '@/lib/alumni-mentoring';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {alumniCampus,alumniText} from '@/features/alumni/lib/alumni-outreach';
+import {isMentoringStatus} from '@/features/alumni/lib/alumni-mentoring';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
-const uuid = (value:unknown):value is string => typeof value==='string' && workspaceIdPattern.test(value);
 
 function failure(error:unknown) {
-  const {code,message}=(error??{}) as {code?:string;message?:string};
-  if(code==='42501') return academicReply({error:'An active Alumni & Outreach assignment for this campus is required.'},403);
-  if(code==='40001') return academicReply({error:message||'The request changed. Refresh and try again.'},409);
-  if(code==='22023') return academicReply({error:message||'Check the mentoring details.'},400);
-  return academicReply({error:familyStorageMissing(error)
-    ?'Mentoring requests will be available after the database update.'
-    :'Mentoring records could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'42501',status:403,error:'An active Alumni & Outreach assignment for this campus is required.'},
+    {code:'40001',status:409,error:'The request changed. Refresh and try again.',db:'prefer'},
+    {code:'22023',status:400,error:'Check the mentoring details.',db:'prefer'},
+  ],{missing:'Mentoring requests will be available after the database update.',unreachable:'Mentoring records could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {
@@ -23,7 +21,7 @@ export async function GET(request:NextRequest) {
   const workspaceId=params.get('workspaceId'),campus=params.get('campus');
   const page=params.get('page')??'0',view=params.get('view')??'requests';
   const status=params.get('status')??'all',query=alumniText(params.get('query')??'',100);
-  if(!uuid(workspaceId)||!alumniCampus(campus)||!/^\d{1,6}$/.test(page)||Number(page)>100000
+  if(!isUuid(workspaceId)||!alumniCampus(campus)||!/^\d{1,6}$/.test(page)||Number(page)>100000
     ||(view!=='requests'&&view!=='mentors')||(status!=='all'&&!isMentoringStatus(status))||query===null) {
     return academicReply({error:'Choose a valid campus, status and page.'},400);
   }
@@ -49,11 +47,11 @@ export async function POST(request:NextRequest) {
   const body=await request.json().catch(()=>null);
   const {workspaceId,campusId,id,revision,status,mentorId,details}=body??{};
   const requester=alumniText(body?.requester,120,true),topic=alumniText(body?.topic,160,true);
-  if(!uuid(workspaceId)||!alumniCampus(campusId)||!uuid(id)
+  if(!isUuid(workspaceId)||!alumniCampus(campusId)||!isUuid(id)
     ||!Number.isInteger(revision)||revision<0||revision>=2147483647
     ||!requester||!topic||typeof details!=='string'||details.length>1000
     ||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(details)
-    ||!isMentoringStatus(status)||(mentorId!==null&&!uuid(mentorId))) {
+    ||!isMentoringStatus(status)||(mentorId!==null&&!isUuid(mentorId))) {
     return academicReply({error:'Check the campus, requester, topic and status.'},400);
   }
   if((status==='requested'&&mentorId!==null)||(['matched','in_progress','completed'].includes(status)&&mentorId===null)) {

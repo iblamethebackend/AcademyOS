@@ -1,10 +1,10 @@
 import type {NextRequest} from 'next/server';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
-const uuid=(value:unknown):value is string=>typeof value==='string' && workspaceIdPattern.test(value);
 
 function participationError(error:unknown) {
   const {code,message}=(error ?? {}) as {code?:string;message?:string};
@@ -18,7 +18,7 @@ function participationError(error:unknown) {
 export async function GET(request:NextRequest) {
   const workspaceId=request.nextUrl.searchParams.get('workspaceId');
   const performanceId=request.nextUrl.searchParams.get('performance');
-  if (!uuid(workspaceId) || !uuid(performanceId)) return academicReply({error:'Choose a school and performance.'},400);
+  if (!isUuid(workspaceId) || !isUuid(performanceId)) return academicReply({error:'Choose a school and performance.'},400);
   try {
     const scope=await academicScope(workspaceId,'performing_arts');
     if (scope.failure) return scope.failure;
@@ -35,7 +35,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,performanceId,action,revision,token}=body ?? {};
-  if (!uuid(workspaceId) || !uuid(performanceId) || (action!=='publish'&&action!=='withdraw') ||
+  if (!isUuid(workspaceId) || !isUuid(performanceId) || (action!=='publish'&&action!=='withdraw') ||
     !Number.isInteger(revision) || revision<0 || revision>=2147483647 ||
     (action==='publish' && (typeof token!=='string' || !/^[a-f0-9]{32}$/.test(token))))
     return academicReply({error:'Refresh the participation list before changing its sharing status.'},400);

@@ -1,21 +1,21 @@
 import type {NextRequest} from 'next/server';
-import {familyEmail} from '@/lib/family-portals';
-import {isSameOrigin} from '@/lib/request-origin';
-import {verifiedAccountEmail} from '@/lib/supabase/account-onboarding';
-import {academicReply} from '@/lib/supabase/academic-timetable';
-import {adminSupabase} from '@/lib/supabase/admin';
-import {familyStorageMissing,readFamilyLinks} from '@/lib/supabase/family-access';
-import {serverSupabase} from '@/lib/supabase/server';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {familyEmail} from '@/features/family-portal/lib/family-portals';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {verifiedAccountEmail} from '@/features/account/server/account-onboarding';
+import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
+import {adminSupabase} from '@/server/supabase/admin';
+import {readFamilyLinks} from '@/server/tenancy/family-access';
+import {serverSupabase} from '@/server/supabase/server';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 const unavailable = () => academicReply({error:'This student access request is unavailable.'},404);
 
 function failure(error:unknown) {
-  const {code,message} = (error ?? {}) as {code?:string;message?:string};
-  if (code==='42501') return unavailable();
-  if (code==='40001' && message) return academicReply({error:message},409);
-  if (familyStorageMissing(error)) return academicReply({error:'Student access is waiting for the school database update.'},503);
-  return academicReply({error:'Student access could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'42501',reply:unavailable},
+    {code:'40001',status:409,db:'only'},
+  ],{missing:'Student access is waiting for the school database update.',unreachable:'Student access could not be reached. Try again shortly.'});
 }
 
 async function consentRequest(link:string,invite?:string) {
@@ -48,8 +48,7 @@ export async function GET(request:NextRequest) {
 export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {link,invite,consent} = (await request.json().catch(()=>null)) ?? {};
-  if (typeof link!=='string' || !workspaceIdPattern.test(link) || typeof invite!=='string' ||
-      !workspaceIdPattern.test(invite) || consent!==true)
+  if (!isUuid(link) || !isUuid(invite) || consent!==true)
     return academicReply({error:'Confirm consent for this student email.'},400);
   return consentRequest(link,invite);
 }

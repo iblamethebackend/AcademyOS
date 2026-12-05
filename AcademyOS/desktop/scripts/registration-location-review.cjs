@@ -10,9 +10,9 @@ require.extensions['.ts'] = (module, filename) => {
   }).outputText, filename);
 };
 
-const {validSchoolTimezone, validSchoolAddress, schoolTimezones} = require('../src/lib/school-timezones.ts');
-const {makeRegisteredState, createSchoolPreview, registeredSetupKey} = require('../src/lib/school-registration.ts');
-const {initialState} = require('../src/lib/model.ts');
+const {validSchoolTimezone, validSchoolAddress, schoolTimezones} = require('../src/shared/lib/school-timezones.ts');
+const {makeRegisteredState, createSchoolPreview, registeredSetupKey} = require('../src/features/account/lib/school-registration.ts');
+const {initialState} = require('../src/features/school-setup/lib/model.ts');
 const storage = new Map();
 global.localStorage = {
   getItem: key => storage.get(key) ?? null,

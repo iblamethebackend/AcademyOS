@@ -1,16 +1,16 @@
 import type {NextRequest} from 'next/server';
-import {isSameOrigin} from '@/lib/request-origin';
-import {parseCalendarEvent,validCalendarMonth} from '@/lib/school-calendar';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {calendarContext,schoolCalendarError,schoolCalendarReply} from '@/lib/supabase/school-calendar';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {parseCalendarEvent,validCalendarMonth} from '@/features/academics/lib/school-calendar';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {calendarContext,schoolCalendarError,schoolCalendarReply} from '@/features/academics/server/school-calendar';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
-const isId=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),month=params.get('month'),view=params.get('view')??'staff';
-  if (!isId(workspaceId) || (view!=='staff'&&view!=='director') || (month!==null&&!validCalendarMonth(month)))
+  if (!isUuid(workspaceId) || (view!=='staff'&&view!=='director') || (month!==null&&!validCalendarMonth(month)))
     return academicReply({error:'Choose a valid school and calendar month.'},400);
   try {
     const scope=await academicScope(workspaceId,view);
@@ -30,7 +30,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const payload=await request.json().catch(()=>null);
   const {workspaceId,id,action,expectedRevision}=payload??{};
-  if (!isId(workspaceId)||!isId(id)||(action!=='save'&&action!=='cancel')||
+  if (!isUuid(workspaceId)||!isUuid(id)||(action!=='save'&&action!=='cancel')||
       !Number.isInteger(expectedRevision)||expectedRevision<0||expectedRevision>2147483646||
       (action==='cancel'&&expectedRevision===0))
     return academicReply({error:'Choose a valid event to save or cancel.'},400);

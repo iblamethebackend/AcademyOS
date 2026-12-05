@@ -1,7 +1,7 @@
 import {redirect} from 'next/navigation';
-import {invitationTokenValid} from '@/lib/invite-code-format';
-import {liveSupabase} from '@/lib/supabase/config';
-import {LoginScreen} from '@/components/login-screen';
+import {invitationTokenValid} from '@/features/people/lib/invite-code-format';
+import {liveSupabase} from '@/shared/lib/supabase/config';
+import {LoginScreen} from '@/features/account/components/login-screen';
 
 export const metadata={title:'Join your school · AcademyOS',description:'Join your school on AcademyOS with the invitation your school sent you.'};
 

@@ -1,13 +1,13 @@
 import type {NextRequest} from 'next/server';
-import {academicToday} from '@/lib/academic-timetable';
-import {storesActions,storesCategories,storesQuantityLimit,type StoresAction} from '@/lib/facilities-stores';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday} from '@/features/academics/lib/academic-timetable';
+import {storesActions,storesCategories,storesQuantityLimit,type StoresAction} from '@/features/facilities/lib/facilities-stores';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate} from '@/shared/lib/dates';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 function text(value:unknown,max:number,min=1) {
   if (typeof value!=='string') return undefined;
   const clean=value.trim();
@@ -30,8 +30,8 @@ export async function GET(request:NextRequest) {
   const p=request.nextUrl.searchParams;
   const workspaceId=p.get('workspaceId'),view=p.get('view')??'stock',campus=p.get('campus'),item=p.get('item');
   const filter=p.get('filter')??'all',query=text(p.get('q')??'',100,0),page=Number(p.get('page')??0);
-  if (!uuid(workspaceId)||!['stock','history','summary'].includes(view)||!['all','low','out'].includes(filter)||
-    (campus!==null&&!text(campus,64))||(item!==null&&(!uuid(item)||view==='summary'))||query===undefined||
+  if (!isUuid(workspaceId)||!['stock','history','summary'].includes(view)||!['all','low','out'].includes(filter)||
+    (campus!==null&&!text(campus,64))||(item!==null&&(!isUuid(item)||view==='summary'))||query===undefined||
     !Number.isInteger(page)||page<0||page>10000)
     return academicReply({error:'Choose a valid stock ledger view.'},400);
   try {
@@ -59,7 +59,7 @@ function valuesFor(action:StoresAction,body:Record<string,unknown>) {
     return {name,minimum,code,unit,campusId,category};
   }
   const note=text(body.note,240);
-  if (!uuid(body.itemId)||!quantity(body.quantity,action==='count'?0:1)||!validTaskDate(body.occurredOn)||!note)
+  if (!isUuid(body.itemId)||!quantity(body.quantity,action==='count'?0:1)||!validTaskDate(body.occurredOn)||!note)
     throw new Error('Choose an item and enter a whole-unit quantity, date, and reason.');
   return {revision,itemId:body.itemId,quantity:body.quantity,occurredOn:body.occurredOn,note};
 }
@@ -69,7 +69,7 @@ export async function POST(request:NextRequest) {
   const body=await request.json().catch(()=>null);
   const {workspaceId,id,action}=body??{};
   const selected=storesActions.find(value=>value===action);
-  if (!uuid(workspaceId)||!uuid(id)||!selected) return academicReply({error:'Choose a valid stock action.'},400);
+  if (!isUuid(workspaceId)||!isUuid(id)||!selected) return academicReply({error:'Choose a valid stock action.'},400);
   try {
     const scope=await academicScope(workspaceId,'facilities');
     if (scope.failure) return scope.failure;

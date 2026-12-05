@@ -1,15 +1,15 @@
 import type {NextRequest} from 'next/server';
-import {academicTimezone} from '@/lib/academic-timetable';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {uniformBookStoreOrderError} from '@/lib/supabase/uniform-book-store-orders';
-import {cleanUniformBookStoreLabel,isUniformBookStoreCampusId} from '@/lib/uniform-book-store';
-import {maxStoreOrderReference} from '@/lib/uniform-book-store-orders';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicTimezone} from '@/features/academics/lib/academic-timetable';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {uniformBookStoreOrderError} from '@/features/store/server/uniform-book-store-orders';
+import {cleanUniformBookStoreLabel,isUniformBookStoreCampusId} from '@/features/store/lib/uniform-book-store';
+import {maxStoreOrderReference} from '@/features/store/lib/uniform-book-store-orders';
+import {isUuid} from '@/shared/lib/ids';
 
-import {parseUniformBookStoreOrderLines} from '@/lib/uniform-book-store-order-input';
+import {parseUniformBookStoreOrderLines} from '@/features/store/lib/uniform-book-store-order-input';
+import {academicReply} from '@/server/http/reply';
 
-const isUuid=(value:unknown):value is string=>typeof value==='string' && workspaceIdPattern.test(value);
 
 
 export async function GET(request:NextRequest) {

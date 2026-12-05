@@ -1,8 +1,9 @@
 import type { NextRequest } from 'next/server';
-import { academicToday, schoolWeek } from '@/lib/academic-timetable';
-import { validTaskDate } from '@/lib/staff-tasks';
-import { academicDatabaseError, academicReply, academicScope, readPeriods } from '@/lib/supabase/academic-timetable';
-import { workspaceIdPattern } from '@/lib/workspace-roles';
+import { academicToday, schoolWeek } from '@/features/academics/lib/academic-timetable';
+import { validTaskDate } from '@/shared/lib/dates';
+import { academicDatabaseError, academicScope, readPeriods } from '@/server/tenancy/academic-scope';
+import { workspaceIdPattern } from '@/shared/lib/ids';
+import { academicReply } from '@/server/http/reply';
 
 export async function GET(request: NextRequest) {
   const workspaceId = request.nextUrl.searchParams.get('workspaceId') ?? '';

@@ -8,13 +8,13 @@ require.extensions['.ts'] = (module, filename) => {
   }).outputText, filename);
 };
 
-const {initialState} = require('../src/lib/model.ts');
-const {isSameOrigin} = require('../src/lib/request-origin.ts');
-const {readParentTeacherReplyHours,replyHoursLabel} = require('../src/lib/parent-teacher-messages.ts');
+const {initialState} = require('../src/features/school-setup/lib/model.ts');
+const {isSameOrigin} = require('../src/server/http/request-origin.ts');
+const {readParentTeacherReplyHours,replyHoursLabel} = require('../src/features/communications/lib/parent-teacher-messages.ts');
 const {
   schoolAdminWorkspace, schoolAdminConfiguration, hasOperationalChanges, preservesDepartmentRecords,
   setupFileFolder, hasSetupFile, validSetupFileChanges, validSetupUpload,
-} = require('../src/lib/school-admin.ts');
+} = require('../src/features/school-setup/lib/school-admin.ts');
 
 const workspaceId = '01234567-1000-4000-8000-000000000001';
 const filename = '01234567-1000-4000-8000-000000000002.png';

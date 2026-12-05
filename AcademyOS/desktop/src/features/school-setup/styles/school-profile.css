@@ -1,0 +1,40 @@
+/* School profile: grouped read-only details that switch to an inline editor. */
+.school-profile-form > .section-title { align-items: flex-start; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--app-line); }
+.school-profile-controls { flex-shrink: 0; }
+.school-profile-details { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; margin-top: 20px; }
+.owner-workspace .school-detail-section { min-width: 0; padding: 16px; border: 1px solid var(--app-line); border-radius: 10px; background: var(--app-subtle); }
+.school-detail-section.school-identity, .school-detail-section.school-detail-location { grid-column: 1 / -1; }
+.school-detail-section h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; color: var(--app-text); font-size: 13px; font-weight: 600; line-height: 1.4; }
+.owner-workspace .school-detail-section h3 > svg { flex-shrink: 0; color: var(--app-accent); }
+.school-detail-section dl { display: grid; gap: 16px; margin: 0; }
+.school-identity dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+.school-detail-section dl > div { min-width: 0; }
+.school-detail-section dt { margin-bottom: 4px; color: var(--app-muted); font-size: 12px; line-height: 1.4; }
+.school-detail-section dd { margin: 0; color: var(--app-text); font-size: 13.5px; font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
+.school-detail-url span { color: var(--app-muted); font-weight: 400; }
+.school-detail-section a { color: inherit; text-underline-offset: 3px; }
+.school-detail-section a:hover { text-decoration: underline; }
+.school-detail-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.school-detail-heading h3 { margin-bottom: 16px; }
+.school-detail-heading .text-button { gap: 4px; min-height: 22px; padding: 0; font-size: 12px; }
+.school-detail-location p { margin: 0; color: var(--app-text); font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.workspace-ui .school-profile-form .input-affix { border-color: var(--app-control-line); border-radius: 7px; background: var(--app-surface-raised); }
+.workspace-ui .school-profile-form .input-affix:focus-within { border-color: var(--app-accent); outline: 0; box-shadow: 0 0 0 3px var(--mac-focus-ring); }
+.workspace-ui .school-profile-form .input-affix > input { padding-inline-start: 10px; }
+.workspace-ui .school-profile-form .input-affix > span { color: var(--app-muted); }
+.school-profile-form.is-readonly .school-profile-view-footer { margin-top: 20px; padding: 12px 0 0; background: transparent; color: var(--app-muted); font-size: 12px; }
+.school-profile-form.is-editing .school-profile-fields { margin-top: 20px; }
+.school-preview .school-preview-add-campus { justify-content: center; gap: 6px; width: 100%; margin: 12px 0 16px; }
+@media (max-width: 600px) {
+  .school-profile-form > .section-title { flex-wrap: wrap; gap: 12px; }
+  .school-profile-controls { width: 100%; justify-content: space-between; }
+  .school-profile-details { grid-template-columns: minmax(0, 1fr); margin-top: 16px; }
+  .owner-workspace .school-detail-section { padding: 14px; }
+  .school-identity dl { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}
+
+/* Sentence-case eyebrows (the legacy .eyebrow is 10px with 1.9px tracking for ALL-CAPS labels). */
+.owner-workspace :is(.school-preview, .preview-card, .paper, .right-rail) .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.owner-workspace .paper .eyebrow { font-size: 10.5px; }
+/* Logo upload hint ran straight into the monogram label. */
+.owner-workspace .form-card .subsection + .field { margin-block-start: 18px; }

@@ -1,14 +1,14 @@
 import type {NextRequest} from 'next/server';
-import {academicToday,academicTimezone,shiftSchoolDate} from '@/lib/academic-timetable';
-import {familyEmail,familyNoticeArchiveFilters,type FamilyDay,type FamilyNoticeArchiveRows,type FamilyPeriod,type FamilyPortalNotice} from '@/lib/family-portals';
-import {isSameOrigin} from '@/lib/request-origin';
-import {schoolDate,validTaskDate} from '@/lib/staff-tasks';
-import {academicReply} from '@/lib/supabase/academic-timetable';
-import {adminSupabase} from '@/lib/supabase/admin';
-import {familyStorageMissing,readFamilyLinks} from '@/lib/supabase/family-access';
-import {verifiedAccountEmail} from '@/lib/supabase/account-onboarding';
-import {serverSupabase} from '@/lib/supabase/server';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday,academicTimezone,shiftSchoolDate} from '@/features/academics/lib/academic-timetable';
+import {familyEmail,familyNoticeArchiveFilters,type FamilyDay,type FamilyNoticeArchiveRows,type FamilyPeriod,type FamilyPortalNotice} from '@/features/family-portal/lib/family-portals';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {schoolDate,validTaskDate} from '@/shared/lib/dates';
+import {academicReply} from '@/server/http/reply';
+import {adminSupabase} from '@/server/supabase/admin';
+import {familyStorageMissing,readFamilyLinks} from '@/server/tenancy/family-access';
+import {verifiedAccountEmail} from '@/features/account/server/account-onboarding';
+import {serverSupabase} from '@/server/supabase/server';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
 
 function familyError(error:unknown) {
   const {code,message} = (error ?? {}) as {code?:string;message?:string};
@@ -74,8 +74,8 @@ export async function GET(request:NextRequest) {
 }
 
 async function recordNoticeReceipt(link:unknown,notice:unknown,action:'read'|'acknowledge') {
-  if (typeof link!=='string' || !workspaceIdPattern.test(link) ||
-      typeof notice!=='string' || !workspaceIdPattern.test(notice))
+  if (!isUuid(link) ||
+      !isUuid(notice))
     return academicReply({error:'Choose a valid student link and notice.'},400);
   const unavailable=()=>academicReply({error:'This notice is unavailable for this student link.'},404);
   try {
@@ -99,7 +99,7 @@ export async function POST(request:NextRequest) {
   const body = await request.json().catch(()=>null);
   const id = body?.link;
   if (body?.action==='read' || body?.action==='acknowledge') return recordNoticeReceipt(id,body.notice,body.action);
-  if (typeof id!=='string' || !workspaceIdPattern.test(id) || body?.accepted!==true)
+  if (!isUuid(id) || body?.accepted!==true)
     return academicReply({error:'Confirm your use of the school portal.'},400);
   try {
     const user = await verifiedIdentity();

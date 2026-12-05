@@ -1,13 +1,13 @@
 import type {NextRequest} from 'next/server';
-import {academicToday} from '@/lib/academic-timetable';
-import {canteenMeals,cleanCanteenLabel,isCanteenCampusId,validCanteenAllergens} from '@/lib/canteen';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday} from '@/features/academics/lib/academic-timetable';
+import {canteenMeals,cleanCanteenLabel,isCanteenCampusId,validCanteenAllergens} from '@/features/canteen/lib/canteen';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate} from '@/shared/lib/dates';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
-const isUuid = (value: unknown): value is string => typeof value==='string' && workspaceIdPattern.test(value);
 const isDate = (value: unknown): value is string => validTaskDate(value) && !value.startsWith('0000-');
 const isQuantity = (value: unknown): value is number =>
   typeof value==='number' && value>=0 && value<1_000_000_000 && Number(value.toFixed(3))===value;

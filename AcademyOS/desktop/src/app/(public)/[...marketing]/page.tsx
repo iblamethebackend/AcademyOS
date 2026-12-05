@@ -1,8 +1,8 @@
 import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
-import {marketingPages} from '@/components/landing/marketing-catalog';
-import {MarketingDetail} from '@/components/landing/marketing-detail';
-import {WorkspaceDemoPage} from '@/components/landing/workspace-demo-page';
+import {marketingPages} from '@/features/site/components/landing/marketing-catalog';
+import {MarketingDetail} from '@/features/site/components/landing/marketing-detail';
+import {WorkspaceDemoPage} from '@/features/site/components/landing/workspace-demo-page';
 
 type PageProps={params:Promise<{marketing:string[]}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 export const dynamicParams=false;

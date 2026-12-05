@@ -1,11 +1,12 @@
 import type {NextRequest} from 'next/server';
-import {academicToday,academicTimezone,shiftSchoolDate} from '@/lib/academic-timetable';
-import {rosterStudents,schoolClassName} from '@/lib/classes';
-import type {DirectorAbsences,DirectorDay,DirectorRecords} from '@/lib/director-today';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday,academicTimezone,shiftSchoolDate} from '@/features/academics/lib/academic-timetable';
+import {rosterStudents,schoolClassName} from '@/features/school-setup/lib/classes';
+import type {DirectorAbsences,DirectorDay,DirectorRecords} from '@/features/director/lib/director-today';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate,dateFormat} from '@/shared/lib/dates';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 function directorError(error: unknown) {
   const {code,message} = (error ?? {}) as {code?:string;message?:string};
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest) {
     const now = new Date();
     const date = academicToday(state,now);
     const timezone = academicTimezone(state);
-    const time = new Intl.DateTimeFormat('en-GB',{timeZone:timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
+    const time = dateFormat('en-GB',{timeZone:timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
     const {data,error} = await access.admin.rpc('academyos_director_today',{p_workspace:workspaceId,p_date:date,p_timezone:timezone});
     if (error) throw error;
     if (!data) return directorError(undefined);
@@ -58,8 +59,8 @@ export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body = await request.json().catch(()=>null);
   const {workspaceId,periodId} = body ?? {};
-  if (typeof workspaceId !== 'string' || !workspaceIdPattern.test(workspaceId) ||
-      typeof periodId !== 'string' || !workspaceIdPattern.test(periodId)) return academicReply({error:'Choose a valid period.'},400);
+  if (!isUuid(workspaceId) ||
+      !isUuid(periodId)) return academicReply({error:'Choose a valid period.'},400);
   try {
     const access = await academicScope(workspaceId,'director');
     if (access.failure) return access.failure;

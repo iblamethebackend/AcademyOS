@@ -1,8 +1,10 @@
 import type {NextRequest} from 'next/server';
-import {medicalPage,medicalRecordKey} from '@/lib/medical-room';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {counsellingBody,counsellingError} from '@/lib/supabase/counselling';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {medicalPage,medicalRecordKey} from '@/features/medical/lib/medical-room';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {counsellingBody,counsellingError} from '@/features/counselling/server/counselling';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -29,9 +31,10 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,id,classId,studentId,counsellorId,reason} = await counsellingBody(request);
-  if (typeof workspaceId !== 'string' || !workspaceIdPattern.test(workspaceId)
-    || typeof id !== 'string' || !workspaceIdPattern.test(id)
+  if (!isUuid(workspaceId)
+    || !isUuid(id)
     || !medicalRecordKey(classId) || !medicalRecordKey(studentId) || !medicalRecordKey(counsellorId)
     || typeof reason !== 'string' || reason.trim().length<1 || reason.trim().length>1500) {
     return academicReply({error:'Choose a student and counsellor, and enter a reason of up to 1,500 characters.'},400);
