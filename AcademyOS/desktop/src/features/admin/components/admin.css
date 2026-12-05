@@ -472,6 +472,28 @@ html .workspace-ui .app-content .adm-diff td { padding: 6px 10px; vertical-align
   .adm-table td .adm-cell-person { text-align: right; justify-items: end; }
   .adm-table td[data-primary] .adm-cell-person { text-align: left; justify-items: start; }
 }
+/* Phone refinements for lists, people rows and the invoice paper. */
+.adm-paper-qty { display: none; }
+@media (max-width: 767px) {
+  .adm-paper > header { flex-direction: column; gap: 12px; }
+  .adm-paper > header dl { text-align: left; }
+  .adm-paper > header dl div { justify-content: flex-start; }
+  .adm-paper-lines [data-optional] { display: none; }
+  .adm-paper-qty { display: block; color: var(--app-muted); font-size: 12px; }
+  .adm-paper-totals { width: 100%; }
+  .adm-team li { flex-wrap: wrap; row-gap: 8px; }
+  .adm-team-who { flex: 1 1 calc(100% - 48px); }
+  .adm-team-who strong { overflow-wrap: anywhere; }
+  .adm-team li > :is(.adm-team-role, .adm-badge) { margin-left: 44px; }
+  .adm-team li > .text-button { margin-left: auto; }
+  .adm-table td > * { min-width: 0; }
+  .adm-table td { overflow-wrap: anywhere; }
+  .adm-table .adm-chips { justify-content: flex-end; }
+  .adm-user-search .button { width: 100%; }
+  .adm-menu-list { left: 0; right: auto; }
+  html .workspace-ui .app-content .adm-table td[data-primary] { justify-content: flex-start; text-align: left; }
+  .adm-shell .app-global-search { margin-left: 2px; }
+}
 @keyframes adm-sheet-up { from { opacity: 0; transform: translateY(32px); } }
 @media (forced-colors: active) {
   .adm-badge, .adm-plan, .adm-sheet-inner, .adm-palette-inner { border: 1px solid CanvasText; }

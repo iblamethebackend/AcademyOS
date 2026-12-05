@@ -5,9 +5,9 @@ import { useState } from 'react';
 import { WorkspaceHeader } from '@/components/ui/application-shell';
 import { AppEmpty, AppSection } from '@/components/ui/workspace-data';
 import { adminCan, roleDescriptions, roleLabels } from '../lib/permissions';
-import { formatDate, relativeTime } from '../lib/format';
+import { formatDate } from '../lib/format';
 import { adminRoles, type AdminIdentity, type PlatformAdmin } from '../lib/types';
-import { Badge, ConfirmSheet, Field, Monogram, ReadOnlyNote, useAdminAction } from './ui';
+import { Ago, Badge, ConfirmSheet, Field, Monogram, ReadOnlyNote, useAdminAction } from './ui';
 
 export function TeamView({ admins, self, startInviting }: { admins: PlatformAdmin[]; self: AdminIdentity; startInviting: boolean }) {
   const manage = adminCan(self.role, 'admin.invite');
@@ -31,7 +31,7 @@ export function TeamView({ admins, self, startInviting }: { admins: PlatformAdmi
           <ul className="adm-team">{group.rows.map(row => <li key={row.id}>
             <Monogram name={row.name || row.email}/>
             <span className="adm-team-who"><strong>{row.name || row.email}{row.id === self.id && <small> (you)</small>}</strong>
-              <small>{row.name ? row.email : ''}{row.status === 'active' ? (row.name ? ', ' : '') + 'seen ' + relativeTime(row.lastSeenAt) : row.status === 'pending' ? 'Invited ' + formatDate(row.createdAt) : 'Revoked ' + formatDate(row.revokedAt)}</small></span>
+              <small>{row.name ? row.email : ''}{row.status === 'active' ? <Ago value={row.lastSeenAt} prefix={(row.name ? ', ' : '') + 'seen '}/> : row.status === 'pending' ? 'Invited ' + formatDate(row.createdAt) : 'Revoked ' + formatDate(row.revokedAt)}</small></span>
             {manage && row.id !== self.id && row.status !== 'revoked'
               ? <label className="adm-team-role"><span className="app-sr-only">Role for {row.email}</span>
                 <select value={row.role} disabled={!!busy} onChange={event => void run('admin.set_role', { id: row.id, role: event.target.value }, { success: 'Role changed to ' + roleLabels[event.target.value as PlatformAdmin['role']] })}>

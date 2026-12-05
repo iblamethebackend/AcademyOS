@@ -1,7 +1,8 @@
 'use client';
 
 import { AppLoading } from './ui/workspace-data';
-import {useDeferredValue,useEffect,useState,type FormEvent} from 'react';
+import {useEffect,useState,type FormEvent} from 'react';
+import {useDebouncedValue} from './use-debounced-value';
 import {
   payrollCsvFilename,payrollExportEndpoint,payrollMonthValid,payrollPaise,payrollReviewEndpoint,payrollStatusLabels,
   payoutFilterLabels,payoutFilterValid,
@@ -32,7 +33,7 @@ export function HrPayroll({workspaceId}:{workspaceId:string}) {
   const [month,setMonth]=useState('');
   const [campus,setCampus]=useState('');
   const [query,setQuery]=useState('');
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const [page,setPage]=useState(0);
   const [payoutStatus,setPayoutStatus]=useState<PayoutFilter>('all');
   const [message,setMessage]=useState('');

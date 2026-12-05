@@ -11,7 +11,7 @@ export const workspacePages=[
  {id:'people',label:'People & invitations',icon:'people',title:'The people who make it possible.',description:'Your team, student records and invitations, together.'},
  {id:'staff-activity',label:'Staff activity',icon:'check',title:'Every task. Every contribution.',description:'Assigned work, recorded submissions and your team’s progress.'},
  {id:'departments',label:'Departments',icon:'grid',title:'Your teams. Your way.',description:'Create the departments that make sense for your school.'},
- {id:'branding',label:'School appearance & settings',icon:'palette',title:'School appearance & settings',description:'Choose your school colours, monogram and document formats.'},
+ {id:'branding',label:'Appearance & portals',icon:'palette',title:'Appearance & portals',description:'School colours and monogram, document formats, and what families and students can open.'},
  {id:'settings',label:'Workspace settings',icon:'settings',title:'Your workspace, on your terms.',description:'Approval routing, data exports and who can pause or close this workspace.'},
 ];
 export const workspaceHref=(id:string)=>'/workspace'+(id==='overview'?'':'/'+id);

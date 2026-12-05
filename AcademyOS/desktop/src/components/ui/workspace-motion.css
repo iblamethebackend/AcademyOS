@@ -148,3 +148,11 @@
    higher specificity (0,4,2) than its own select chevron rule (0,3,2), so the chevron sat on top of
    long labels ("All assigned classes"). Restore the chevron gutter. */
 html .workspace-ui .app-content select:not([multiple]):not([data-input-frame] *):not(.gooey-search *):not(.staff-filters *) { padding-inline-end: 30px; }
+/* Four-cell summary strips: auto-fit produced a 3 + 1 layout on tablets with an orphan cell. */
+.workspace-ui .app-summary-strip[data-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (width >= 1100px) { .workspace-ui .app-summary-strip[data-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Small laptops and tablets: the toolbar squeezed the page title to "Sum…" and search to "S…".
+   Drop the redundant workspace label and the shortcut hint first. */
+@media (width < 1180px) {
+  .workspace-ui .app-topbar .app-workspace-status, .workspace-ui .app-topbar .gooey-search__key { display: none; }
+}

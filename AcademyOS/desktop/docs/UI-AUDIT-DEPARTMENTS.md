@@ -20,9 +20,10 @@ Status key: Fixed = changed in this pass. Proposed = needs a shared file owned b
 | --- | --- | --- |
 | Admissions, front office: Enquiry pipeline | Rendered as a borderless "plain" section in a stack of cards; content sat on the pane edge and the description clipped at 375px | Fixed: uses the standard card surface (`AppSection` card) |
 | Every department: School calendar | 20px heading and 24px padding (every other panel is 17px / 20px); alternate weeks striped grey by the app-wide table zebra rule | Fixed (scoped in `department.css`): 17px heading, card padding, no striping inside the month grid |
-| Every department: School calendar at 375px | Event-day button narrower than its number ("24" spilled 5px) | Fixed: day buttons fill the cell with no inner padding |
+| Every department: School calendar | App-wide table cell padding shrank event-day buttons to a 43px box inside a 67px cell ("24" spilled at 375px) | Fixed: no table padding or borders inside the month grid; day buttons fill the cell |
 | Approvals inbox, announcement approvals | Empty-state line touched the segmented control | Fixed: 14px gap and muted state text after every segmented control |
 | Store purchases | Empty list element left a 40px blank band above the empty message | Fixed: list only renders when there are records |
+| Authorised pickup | No description of what the lookup is for | Fixed: one-line description |
 | Substitutions | No description; Refresh floated mid-row and misaligned with the fields at 375px | Fixed: description added; toolbar left-aligned with Refresh pinned right (full width on phones) |
 | HR: Staff register | Search field too narrow, placeholder cut to "Name, email, role or design" | Fixed: 24rem field |
 | Assigned work | Task status used a hard-coded light green pill (white box in dark mode) | Fixed: tinted token surface in both themes |
@@ -84,11 +85,52 @@ Status key: Fixed = changed in this pass. Proposed = needs a shared file owned b
 | Dark mode: text buttons and lilac badges on panels (front office Refresh, gate pass, library Edit title) | `#7d7aff` on the raised panel surface measured 4.2:1 | Fixed (scoped): `#9a98ff` inside department panels. Proposed shared fix below |
 | No light boxes found in dark mode on any department page after the assigned-work pill fix | | |
 
+## Dialogs, sheets and inline forms
+
+Every header action that opens a form was opened at 1440 and 375 (light) on every dashboard: check in visitor,
+log correspondence, new enquiry, request certificate, open vacancy, schedule exam, prepare report cards, add title,
+add lab, add rehearsal room, plan a performance, new ensemble, register asset, create team, register venue, create
+fitness test, record award, schedule audit, register hall or room, add stores item, add vehicle, log a visit, schedule
+camp, add medicine, schedule a private session, new ticket, report outage, add computer lab, add room, record leave
+request, log boarding incident, record order, add dish, add stock item. All fit the viewport at both sizes with no
+horizontal scroll, close on Escape and use 16px fields on phones.
+
+| Dialog | Bug | Fix |
+| --- | --- | --- |
+| New enquiry, Request certificate, Prepare report cards, Add title (and any dialog whose fields sit in one fieldset) | No space between fields: each label touched the input above it; enquiry inputs stopped short of the dialog width | Fixed: 14px field rhythm and full-width fields (per component plus a scoped rule for department dialogs) |
+| Schedule a private session (counsellor) | Form had no inner padding (content 18px left of the title), submit floated left, no way to cancel except the close button | Fixed: padded like other dialogs, action right-aligned |
+| Log correspondence | Only a primary button (no Cancel), left-aligned | Fixed: Cancel added |
+| 13 department dialogs (arts, sports, facilities, stores, labs, transport, house points, store purchases) | Dismiss button labelled "Back"; others said "Close" or "Cancel" | Fixed: "Cancel" everywhere a form can be dismissed (approvals, exams, report cards, library, medical camps, camp attendance, custom department requests too) |
+| Log boarding incident, hostel leave | Hint "School time (Asia/Kolkata)" | Fixed: "School time · India Standard Time" |
+| All dialogs on phones | 28px macOS close circle | Fixed (scoped): 40px hit area, same 28px look |
+| Medical Room, stores, assets | Forms open inline in the panel (not dialogs) | Checked: inline editors fit at 375 and use the shared editor layout |
+
+## Role previews (`/platform/preview/<slug>`, all 27)
+
+| Bug | Fix |
+| --- | --- |
+| Preview label, scope line, attention footnote and message labels in tertiary ink: 3.3 to 3.6:1 in light mode | Fixed: muted ink (AA) |
+| Status pills (`em`) at 4.2 to 4.4:1 | Fixed: text ink on the control track |
+| Dark mode: accent links, lane headings at 4.2:1 | Fixed: `#9a98ff` in dark |
+| Last table column always accent-coloured, so "Overdue" and "Due 25 Nov" looked like links | Fixed: plain text weight 550 (status colour only where it is real) |
+| Chart axis "01 NOV" in capitals | Fixed: "1 Nov" |
+| "Authorized view" (US spelling; the product uses en-IN "authorised") | Fixed in all 14 previews |
+| Phones: 32px primary action, Filters / Export, table row buttons and text links | Fixed: 40px targets |
+| Dialog eyebrow "ACADEMYOS · ILLUSTRATIVE DATA" | Fixed: sentence case |
+
+## Side effect to note
+
+The first dialog sweep clicked HR's "Create monthly draft" (it creates the draft directly, with no dialog). A
+December 2026 payroll draft for Main campus now exists in the QA staging data. The sweep was then limited to actions
+that open a form.
+
 ## Proposed shared-file changes (not made; owned by other agents)
 
-1. `ui/macos-controls.css`: exclude `.school-calendar-grid` from `html .workspace-ui .app-content table tbody tr:nth-child(even)` striping (the calendar is a grid, not a data table). Scoped override lives in `department.css`.
+1. `ui/macos-controls.css` / `ui/workspace-patterns.css`: exclude `.school-calendar-grid` from the app-wide table rules (zebra striping on `tbody tr:nth-child(even)`, cell padding and bottom borders). The calendar is a grid, not a data table; teacher and director calendars have the same striping and shrunken event-day buttons. Scoped override lives in `department.css`.
 2. `ui/application-shell.css`: add a dark-mode accent *text* token (about `#9a98ff`) for `.text-button` and accent-tinted labels on raised surfaces; `#7d7aff` passes on the canvas but not on panels.
 3. `ui.tsx` `Modal`: the default eyebrow is `'ACADEMYOS WORKSPACE'`; hidden inside workspaces today but visible elsewhere. Default should be sentence case.
 4. `ui/workspace-patterns.css`: the phone 40px target and 16px field rules in `department.css` would serve every workspace if moved into the shared `@media (max-width: 767.98px)` block.
 5. `department-workspace.css` (owner area): `.dw-table th` is uppercase with letter spacing.
-6. QA helper `scripts/qa/live-session.mjs` `signIn`: waits forever on `/dashboard` when an account belongs to more than one workspace (the perf seed added "Perf Scratch School" to several QA accounts). It should pick the QA Test School option on the chooser.
+6. Dark-mode primary buttons (`--app-primary-bg` with white text) measured 4.0:1 in one preview form button; worth checking the token pair.
+
+QA helper: `scripts/qa/live-session.mjs` `signIn` waited forever on `/dashboard` for accounts that now belong to two workspaces (a perf seed added "Perf Scratch School" to several QA accounts). It now picks the QA Test School option (and the role named in the email) on the chooser.

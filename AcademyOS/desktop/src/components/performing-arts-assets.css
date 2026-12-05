@@ -95,7 +95,7 @@
 }
 
 /* My leave: balances as one hairline strip (days left, then entitlement detail). */
-.leave-balance-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 0; margin: 10px 0 4px; padding: 0; overflow: hidden; border: 1px solid var(--app-line); border-radius: var(--app-radius); }
+.leave-balance-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 0; margin: 10px 0 4px; padding: 0; overflow: hidden; border: 1px solid var(--app-line); border-radius: var(--app-radius); }
 .leave-balance-strip > div { position: relative; min-width: 0; padding: 12px 16px 13px; }
 .leave-balance-strip > div::before { position: absolute; inset: 0 auto 0 -1px; width: 1px; background: var(--app-line); content: ""; }
 .leave-balance-strip > div::after { position: absolute; inset: -1px 0 auto 0; height: 1px; background: var(--app-line); content: ""; }

@@ -1,6 +1,7 @@
 'use client';
 
-import {useDeferredValue,useEffect,useRef,useState,type FormEvent} from 'react';
+import {useEffect,useRef,useState,type FormEvent} from 'react';
+import {useDebouncedValue} from './use-debounced-value';
 import {
   hostelBedFilters,type HostelBed,type HostelBedFilter,type HostelCampus,type HostelPage,type HostelRegister,type HostelRoom,type HostelStudent,
 } from '@/lib/hostel';
@@ -179,7 +180,7 @@ function HostelEditor({workspaceId,editor,campuses,onClose,onSaved}:{
   const [student,setStudent]=useState<HostelStudent>();
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const room='room' in editor?editor.room:undefined;
   const bed='bed' in editor?editor.bed:undefined;
   const students=useAcademicResource<{records:HostelStudent[]}>(

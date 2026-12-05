@@ -9,6 +9,7 @@ import type {MetricTone} from '@/components/ui/workspace-data';
 import type {WorkspaceRoleConfiguration} from '@/lib/workspace-roles';
 import {adminSupabase} from './admin';
 import {staffCampuses} from './staff';
+import {withConfiguration} from './workspace-config';
 
 /** One cell of the department summary strip (the `Metric` shape rendered by `SummaryStrip`). */
 export type DepartmentMetric = {label:string;value:string|number;note:string;href:string;tone?:MetricTone};
@@ -207,8 +208,10 @@ export async function departmentSummary(role:string,scope:DepartmentScope):Promi
   if (!reader || !scope.verified) return null;
   try {
     const admin = adminSupabase();
-    const {data,error} = await admin.from('academyos_workspaces').select('configuration,revision').eq('id',scope.workspaceId).maybeSingle();
-    if (error || !data) return null;
+    const {data:row,error} = await admin.from('academyos_workspaces').select('id,revision,configuration_hash').eq('id',scope.workspaceId).maybeSingle();
+    if (error || !row) return null;
+    const data = await withConfiguration(row as {id:string;revision:number;configuration_hash:string|null});
+    if (!data) return null;
     const state = data.configuration as WorkspaceRoleConfiguration;
     if (!state.members?.some(member=>member.id===scope.memberId)) return null;
     const campusIds = staffCampuses(state,scope.memberId).map(campus=>campus.id);

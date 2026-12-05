@@ -2,7 +2,8 @@
 
 import {timeZoneName} from '@/lib/time-zone-name';
 
-import {useDeferredValue,useEffect,useState,type FormEvent} from 'react';
+import {useEffect,useState,type FormEvent} from 'react';
+import {useDebouncedValue} from './use-debounced-value';
 import {hostelLeaveViews,type HostelLeaveAction,type HostelLeavePage,type HostelLeaveRecord,type HostelLeaveStudent,type HostelLeaveView} from '@/lib/hostel-leave';
 import {TransportPagination} from './transport-pagination';
 import {Badge,Field,Modal} from './ui';
@@ -134,7 +135,7 @@ function LeaveEditor({workspaceId,campus,editor,timezone,onClose,onSaved}:{
   const [student,setStudent]=useState<HostelLeaveStudent>();
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const request=editor.action==='request';
   const record='record' in editor?editor.record:undefined;
   const students=useAcademicResource<{records:HostelLeaveStudent[]}>(request && !student && search.length>=2

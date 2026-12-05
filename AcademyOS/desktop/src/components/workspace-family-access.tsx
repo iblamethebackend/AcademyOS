@@ -91,7 +91,7 @@ function StudentLinks({workspaceId,studentId}:{workspaceId:string;studentId:stri
     </div>}
     {resource.loading && <AppLoading label="Loading access links…"/>}
     {resource.error && <p className="error" role="alert">{resource.error} <button className="text-button" type="button" onClick={resource.reload}>Retry</button></p>}
-    {access && !access.guardian && !access.student && <p>Family access is disabled for this student under School appearance &amp; settings.</p>}
+    {access && !access.guardian && !access.student && <p>Family access is disabled for this student under Appearance &amp; portals.</p>}
     {adding && access && <form className="family-admin-form" onSubmit={(event:FormEvent)=>{event.preventDefault();if (approved) void write('add',adding)}}>
       <fieldset disabled={busy}>
         <Field label="Portal role"><select value={role} onChange={event=>{setRole(event.target.value as FamilyRole);setApproved(false)}}>

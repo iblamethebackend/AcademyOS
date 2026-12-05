@@ -116,3 +116,5 @@
   .people-review { align-items: start; }
 }
 @media (prefers-reduced-motion: reduce) { .owner-workspace .people-hub .people-views > button { transition: none; } }
+/* Phones: the team / invitations / students switch was 28px tall; keep 40px touch targets. */
+@media (max-width: 767.98px) { .owner-workspace .people-hub .people-views > button { min-height: 40px; } }

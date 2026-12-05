@@ -5,9 +5,9 @@ import {cookies,headers} from 'next/headers';
 import {supabaseConfig} from './config';
 import {sessionCookieDigest,validSessionProof,verifiedSessionHeader} from './verified-session';
 
-// Recently verified users by session-cookie digest. An entry is only reused for a request the proxy has just
-// verified (signature, expiry and an active session row) for these exact cookies, so a signed-out or revoked
-// session is still refused immediately. Profile changes rewrite the session cookie and so miss the cache.
+// Recently verified users by session-cookie digest. An entry is only reused for a request the proxy has verified
+// for these exact cookies (JWT signature and expiry, plus an active session row checked within the last 30 s; see
+// recentSessionActivity). Profile changes rewrite the session cookie and so miss the cache.
 const userTtl = 30_000;
 const users = new Map<string,{at:number;result:Promise<UserResponse>}>();
 

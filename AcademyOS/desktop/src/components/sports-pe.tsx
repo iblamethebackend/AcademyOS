@@ -1,6 +1,7 @@
 'use client';
 
-import {useDeferredValue,useId,useState,type FormEvent} from 'react';
+import {useId,useState,type FormEvent} from 'react';
+import {useDebouncedValue} from './use-debounced-value';
 import {dateLabel} from '@/lib/teacher/model';
 import {sportsCalendarChanged,type SportsAction,type SportsBookingAction,type SportsCalendar,
   type SportsCampusSummary,type SportsFixture,type SportsPage,type SportsRosterMember,type SportsStudent,type SportsTeam,
@@ -60,7 +61,7 @@ export function SportsBoard({workspaceId}:{workspaceId:string}) {
   const [campusName,setCampusName]=useState('');
   const [page,setPage]=useState(0);
   const [query,setQuery]=useState('');
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const [editor,setEditor]=useState<Editor>();
   const [roster,setRoster]=useState<SportsTeam>();
   const [message,setMessage]=useState('');
@@ -239,7 +240,7 @@ function SportsRoster({workspaceId,team,onChanged,onClose}:{
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const [message,setMessage]=useState('');
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const roster=useAcademicResource<SportsPage<SportsRosterMember>>(sportsUrl(workspaceId,'roster',{
     teamId:team.id,page:String(page),
   }),true);

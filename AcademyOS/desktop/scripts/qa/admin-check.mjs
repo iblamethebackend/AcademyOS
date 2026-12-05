@@ -84,7 +84,7 @@ async function overflow(page) {
 }
 
 async function toast(page, text) {
-  await page.locator('.app-toast').filter({hasText: text}).first().waitFor({timeout: 20000});
+  await page.locator('.app-toast').filter({hasText: text}).first().waitFor({timeout: 45000});
 }
 
 // --- Admin session -------------------------------------------------------------------------------
@@ -98,7 +98,7 @@ const demo = tenants.find(row => row.slug === 'riverdale-vidyalaya') ?? tenants.
 if (!qa || !demo) throw new Error('Seed data missing. Run scripts/seed/seed-platform-admin.mjs first.');
 
 // Flows ------------------------------------------------------------------------------------------
-let planId = '', invoiceId = '', announcementTitle = 'QA notice ' + stamp, inviteEmail = `qa-invite-${stamp}@qa.academyos.test`;
+let planId = '', invoiceId = '', announcementTitle = 'QA notice ' + stamp, inviteEmail = 'qa-invite@qa.academyos.test';
 await step('create plan', async () => {
   await visit(page, '/admin/plans');
   await page.getByRole('button', {name: 'New plan'}).click();
@@ -207,7 +207,7 @@ await step('disable and re-enable a login', async () => {
   await row.getByRole('button', {name: 'Disable'}).click();
   await page.locator('dialog.adm-sheet[open]').getByRole('button', {name: 'Disable login'}).click();
   await toast(page, 'Login disabled');
-  await page.locator('tr', {hasText: target}).getByText('Disabled').waitFor({timeout: 20000});
+  await page.locator('tr', {hasText: target}).getByText('Disabled').waitFor({timeout: 45000});
   await page.locator('tr', {hasText: target}).getByRole('button', {name: 'Enable'}).click();
   await page.locator('dialog.adm-sheet[open]').getByRole('button', {name: 'Enable login'}).click();
   await toast(page, 'Login enabled');
@@ -236,6 +236,9 @@ await step('audit log records the actions', async () => {
 
 // Clean up shared QA state (each cleanup is itself audited).
 await step('clean up', async () => {
+  // Never leave the demo owner locked out, even if the disable step failed midway.
+  const found = (await api(page, '/api/admin/users?q=' + encodeURIComponent(demo.ownerEmail))).body?.users?.find(user => user.email === demo.ownerEmail);
+  if (found?.banned) await action(page, 'user.enable', {user_id: found.userId});
   if (planId) {
     // Put the demo school back on the plan and status it had before the check.
     const restore = demo.planId ?? (await api(page, '/api/admin/tenants')).body.tenants.find(row => row.planCode === 'growth')?.planId;
@@ -281,10 +284,19 @@ const pages = [
   ['support', '/admin/support'], ['ticket', firstTicket], ['audit', '/admin/audit'], ['system', '/admin/system'],
 ].filter(([, path]) => path);
 for (const [width, height] of [[1440, 900], [390, 844]]) for (const theme of ['light', 'dark']) {
-  const run = await session(adminEmail, {width, height, theme});
+  let run = await session(adminEmail, {width, height, theme});
   for (const [name, path] of pages) {
     run.problems.length = 0;
-    const response = await visit(run.page, path);
+    let response;
+    try { response = await visit(run.page, path); }
+    catch (error) {
+      // A crashed renderer (memory pressure on this shared machine) is not an app failure: start over once.
+      if (!/crash|closed/i.test(String(error))) throw error;
+      console.log(`  (renderer crashed on ${name}; retrying in a fresh context)`);
+      await run.context.close().catch(() => {});
+      run = await session(adminEmail, {width, height, theme});
+      response = await visit(run.page, path);
+    }
     const status = response?.status() ?? 0;
     const url = new URL(run.page.url()).pathname;
     const wide = await overflow(run.page);

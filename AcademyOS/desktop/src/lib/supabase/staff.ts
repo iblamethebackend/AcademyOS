@@ -1,11 +1,14 @@
 import 'server-only';
 import { adminSupabase } from './admin';
+import { withConfiguration, withConfigurations } from './workspace-config';
 import { classesForMember, schoolClassName } from '@/lib/classes';
 import {hasCustomTools,departmentStaffRole} from '@/lib/custom-department';
 import type { Member } from '@/lib/model';
 import { assignedWorkspaceRoles, operationalRoles, type WorkspaceRoleConfiguration } from '@/lib/workspace-roles';
 
-const workspaceFields = 'id,owner_id,slug,school_name,configuration,revision';
+// The configuration itself comes from the hash-keyed cache in ./workspace-config.
+const workspaceFields = 'id,owner_id,slug,school_name,revision,configuration_hash';
+type WorkspaceRow = { id: string; owner_id: string; slug: string; school_name: string; revision: number; configuration_hash: string | null };
 
 export function ownedRosterMember(state: WorkspaceRoleConfiguration, email: string | undefined) {
   return email ? state.members.find(member => member.email.toLowerCase() === email.toLowerCase()) : undefined;
@@ -42,10 +45,15 @@ export async function staffMembership(userId: string, slug?: string, workspaceId
   }
 
   if (invitations?.length) {
-    for (const invite of invitations) {
+    const rows = invitations.flatMap(invite => {
       const embedded = invite.workspace as unknown;
-      const workspace = (Array.isArray(embedded) ? embedded[0] : embedded) as { id: string; owner_id: string; slug: string; school_name: string; configuration: unknown; revision: number } | null;
-      if (!workspace || workspace.id !== invite.workspace_id) continue;
+      const row = (Array.isArray(embedded) ? embedded[0] : embedded) as WorkspaceRow | null;
+      return row && row.id === invite.workspace_id ? [row] : [];
+    });
+    const schools = new Map((await withConfigurations([...new Map(rows.map(row => [row.id, row])).values()])).map(row => [row.id, row]));
+    for (const invite of invitations) {
+      const workspace = schools.get(invite.workspace_id);
+      if (!workspace) continue;
       const state = workspace.configuration as WorkspaceRoleConfiguration;
       const member = state.members.find(person => person.id === invite.member_id && person.email.toLowerCase() === invite.email);
       if (!member) continue;
@@ -58,8 +66,9 @@ export async function staffMembership(userId: string, slug?: string, workspaceId
   if (!selection.email || !workspaceId) return null;
   let owned = admin.from('academyos_workspaces').select(workspaceFields).eq('owner_id', userId).eq('id', workspaceId);
   if (slug) owned = owned.eq('slug', slug);
-  const { data: workspace, error: ownerError } = await owned.maybeSingle();
+  const { data: ownedRow, error: ownerError } = await owned.maybeSingle();
   if (ownerError) throw new Error('Unable to load your school assignment.');
+  const workspace = ownedRow && await withConfiguration(ownedRow as WorkspaceRow);
   if (!workspace) return null;
   const member = ownedRosterMember(workspace.configuration as WorkspaceRoleConfiguration, selection.email);
   return member ? membership(workspace, member, false) : null;

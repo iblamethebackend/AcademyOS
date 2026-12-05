@@ -161,7 +161,7 @@ export function FamilyPermissionSlips({link,child}:{link:string;child:string}) {
     data-ph-no-capture data-ph-no-record>
     <h2 id="family-permission-slips-title">Permission slips</h2>
     {notice&&<p role="status">{notice}</p>}
-    {resource.loading&&!data&&<p role="status">Loading permission slips…</p>}
+    {resource.loading&&!data&&<AppLoading label="Loading permission slips…"/>}
     {resource.error&&<p role="alert" className="error">{resource.error} <button className="text-button" type="button"
       onClick={resource.reload}>Retry</button></p>}
     {data&&(data.records.length?<ul className="permission-slip-list">

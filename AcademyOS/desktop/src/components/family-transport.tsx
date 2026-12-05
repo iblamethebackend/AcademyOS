@@ -3,6 +3,7 @@
 import type {FamilyTransportDay,FamilyTransportRun,FamilyTransportStop,TripDirection} from '@/lib/transport';
 import {dateLabel} from '@/lib/teacher/model';
 import {useAcademicResource} from './use-academic-resource';
+import {AppLoading} from './ui/workspace-data';
 
 const directions=['pickup','dropoff'] as const;
 const labels={pickup:'Pickup',dropoff:'Drop-off'} as const;
@@ -19,7 +20,7 @@ export function FamilyTransport({link}:{link:string}) {
         {loading&&data?'Refreshing…':error?'Retry':'Refresh status'}
       </button>
     </header>
-    {loading&&!data&&<p role="status">Loading your child’s transport…</p>}
+    {loading&&!data&&<AppLoading label="Loading your child’s transport…"/>}
     {error&&<p role="alert" className="error">{error}</p>}
     {data&&<div className="family-transport-body">
       {assignment?<div>

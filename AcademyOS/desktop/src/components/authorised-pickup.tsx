@@ -136,6 +136,7 @@ export function FrontOfficeAuthorisedPickup({workspaceId}:{workspaceId:string}) 
   return <section id="staff-authorised-pickup" className="staff-card authorised-pickup-panel" aria-labelledby="staff-pickup-title"
     data-ph-no-capture data-ph-no-record>
     <h2 id="staff-pickup-title">Authorised pickup</h2>
+    <p>Look up a student to see who their family has authorised to collect them before you release them.</p>
     <form className="pickup-search" onSubmit={search}>
       <Field label="Student name or admission number"><input type="search" name="query" required minLength={2} maxLength={100}
         autoComplete="off" disabled={busy}/></Field>

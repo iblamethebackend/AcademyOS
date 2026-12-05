@@ -2,7 +2,8 @@
 
 import {timeZoneName} from '@/lib/time-zone-name';
 
-import {useDeferredValue,useState,type FormEvent} from 'react';
+import {useState,type FormEvent} from 'react';
+import {useDebouncedValue} from './use-debounced-value';
 import type {HostelCampus} from '@/lib/hostel';
 import {
   hostelIncidentViews,maxHostelIncidentBoarders,
@@ -123,7 +124,7 @@ function ReportIncident({workspaceId,id,campuses,timezone,onClose,onSaved}:{
   const [initialTime]=useState(()=>schoolNow(timezone));
   const [query,setQuery]=useState('');
   const [boarders,setBoarders]=useState<HostelLeaveStudent[]>([]);
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const {busy,error,save,clearError}=useIncidentSave(workspaceId);
   const students=useAcademicResource<{records:HostelLeaveStudent[]}>(campus && search.length>=2
     ?'/api/staff/hostel/leave?'+new URLSearchParams({workspaceId,campus,view:'students',q:search}):undefined);

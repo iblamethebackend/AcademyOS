@@ -2,6 +2,7 @@ import {NextResponse,type NextRequest} from 'next/server';
 import type {Member,State} from '@/lib/model';
 import type {SchoolDirectoryProfile} from '@/lib/school-directory';
 import {adminSupabase} from '@/lib/supabase/admin';
+import {withConfiguration} from '@/lib/supabase/workspace-config';
 import {serverSupabase} from '@/lib/supabase/server';
 import {teacherPhotoBucket,teacherPhotoPath} from '@/lib/teacher/profile-photo';
 import {memberPhotoObjectPath} from '@/lib/member-photos';
@@ -18,9 +19,10 @@ export async function GET(request:NextRequest){
   if(authError||!user)return reply({error:'Sign in to view your school directory.'},401);
 
   const admin=adminSupabase();
-  const {data:workspace,error:workspaceError}=await admin.from('academyos_workspaces')
-   .select('id,owner_id,configuration').eq('slug',school).maybeSingle();
+  const {data:row,error:workspaceError}=await admin.from('academyos_workspaces')
+   .select('id,owner_id,revision,configuration_hash').eq('slug',school).maybeSingle();
   if(workspaceError)throw workspaceError;
+  const workspace=row&&await withConfiguration(row as {id:string;owner_id:string;revision:number;configuration_hash:string|null});
   if(!workspace)return reply({error:'School directory access is required.'},403);
   const state=workspace.configuration as State;
   const activeMembers=state.members.filter(member=>member.status==='Active');

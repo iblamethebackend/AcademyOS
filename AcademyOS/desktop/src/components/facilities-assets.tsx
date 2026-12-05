@@ -1,6 +1,7 @@
 'use client';
 
-import {useDeferredValue,useState,type FormEvent} from 'react';
+import {useState,type FormEvent} from 'react';
+import {useDebouncedValue} from './use-debounced-value';
 import type {FacilitiesCampus} from '@/lib/facilities';
 import {facilitiesAssetCategories,facilitiesAssetConditions,facilitiesServiceKinds,type FacilitiesAsset,
   type FacilitiesAssetAction,type FacilitiesAssetPage,type FacilitiesAssetSummary,type FacilitiesService,
@@ -41,7 +42,7 @@ export function FacilitiesAssets({workspaceId}:{workspaceId:string}) {
   const [campus,setCampus]=useState<FacilitiesCampus>();
   const [assetFilter,setAssetFilter]=useState<Pick<FacilitiesAsset,'id'|'name'>>();
   const [query,setQuery]=useState('');
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const [page,setPage]=useState(0);
   const [message,setMessage]=useState('');
   const [editor,setEditor]=useState<Editor>();

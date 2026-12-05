@@ -1,6 +1,7 @@
 'use client';
 
-import {useDeferredValue,useEffect,useState,type FormEvent} from 'react';
+import {useEffect,useState,type FormEvent} from 'react';
+import {useDebouncedValue} from './use-debounced-value';
 import {artsReservationChangeEvent} from '@/lib/arts-performances';
 import {sportsEquipmentCategories} from '@/lib/sports-pe';
 import {shiftSchoolDate} from '@/lib/academic-timetable';
@@ -44,7 +45,7 @@ export function DepartmentAssets({workspaceId,department='arts'}:{workspaceId:st
   const [campus,setCampus]=useState('');
   const [page,setPage]=useState(0);
   const [query,setQuery]=useState('');
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const [editor,setEditor]=useState<Editor>();
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
@@ -152,7 +153,7 @@ function BorrowerFields({endpoint,workspaceId,campus,today,reservedOn}:{endpoint
   const maxDue=reservedOn?shiftSchoolDate(reservedOn,-1):undefined;
   const [kind,setKind]=useState<BorrowerKind>('student');
   const [query,setQuery]=useState('');
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const [borrower,setBorrower]=useState('');
   const resource=useAcademicResource<AssetPage<AssetBorrower>>(endpoint+'?'+new URLSearchParams({
     workspaceId,view:'borrowers',campus,kind,q:search,

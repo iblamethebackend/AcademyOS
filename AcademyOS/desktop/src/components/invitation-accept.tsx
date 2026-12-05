@@ -51,7 +51,7 @@ export function InvitationAccept(){
       {error&&<p className="account-signup-alert" role="alert"><Icon name="warning" size={15}/><span>{error}</span></p>}
       <button className="account-signup-submit" type="submit" disabled={busy||!link?.invitation}>{busy?<><MacSpinner/>{account?'Opening your workspace…':'Checking invitation…'}</>:<>{account?(account.existingAccount?'Accept invitation':'Set password and open workspace'):'Continue with invitation'}<Icon name="arrow" size={15}/></>}</button>
      </form>}
-     <p className="invitation-signin">Already joined? <Link href="/login">Sign in</Link></p>
+     {missingLink&&!account?<p className="invitation-signin">Have an invite code instead? <Link href="/signup/join">Enter your code</Link></p>:<p className="invitation-signin">Already joined? <Link href="/login">Sign in</Link></p>}
      <p className="invitation-footer"><Icon name="shield" size={13}/>Your school manages your role and access.</p>
     </section>
    </EntryWindow>

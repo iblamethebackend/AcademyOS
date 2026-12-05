@@ -4,6 +4,7 @@ import {schoolClassName} from '@/lib/classes';
 import {familyEligible,familyEmail,type FamilyChoice,type FamilyRole} from '@/lib/family-portals';
 import type {WorkspaceRoleConfiguration} from '@/lib/workspace-roles';
 import {adminSupabase} from './admin';
+import {withConfigurations} from './workspace-config';
 
 type FamilyLinkRow = {
   id:string; workspace_id:string; student_id:string; role:FamilyRole; email:string; user_id:string | null; accepted_at:string | null;
@@ -31,12 +32,12 @@ export async function hasFamilyAccess(user:User) {
   return Boolean(data?.length);
 }
 
-type SchoolRow = {id:string;school_name:string;configuration:unknown;revision:number};
+type SchoolRow = {id:string;school_name:string;revision:number;configuration_hash:string|null;configuration?:unknown};
 
 export async function readFamilyLinks(user:User,id?:string) {
   // One round trip: the links with their school (the view keeps the workspace foreign key).
   const query = adminSupabase().from('academyos_visible_family_links')
-    .select(fields+',school:academyos_workspaces(id,school_name,configuration,revision)')
+    .select(fields+',school:academyos_workspaces(id,school_name,revision,configuration_hash)')
     .eq('email',familyEmail(user.email)).is('revoked_at',null)
     .or('accepted_at.is.null,user_id.eq.'+user.id);
   const {data,error} = await (id ? query.eq('id',id) : query.order('approved_at').order('id').limit(100));
@@ -51,6 +52,9 @@ export async function readFamilyLinks(user:User,id?:string) {
       return link;
     });
   if (!links.length) return [];
+  const schools = await withConfigurations([...byId.values()]);
+  byId.clear();
+  for (const school of schools) byId.set(school.id,school);
   return links.flatMap(link=>{
     const school = byId.get(link.workspace_id);
     if (!school) return [];

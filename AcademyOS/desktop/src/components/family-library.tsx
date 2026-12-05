@@ -5,6 +5,7 @@ import type {FamilyLibraryBook,FamilyLibraryLoan,LibraryPage} from '@/lib/librar
 import {dateLabel} from '@/lib/teacher/model';
 import {Badge} from './ui';
 import {useAcademicResource} from './use-academic-resource';
+import {AppLoading} from './ui/workspace-data';
 
 export function FamilyLibrary({link,guardian}:{link:string;guardian:boolean}) {
   const [view,setView] = useState<'loans'|'catalogue'>('loans');
@@ -43,7 +44,7 @@ function LibraryRecords({link,view}:{link:string;view:'loans'|'catalogue'}) {
       </label>
       <button className="button" type="submit">Search</button>
     </form>}
-    {resource.loading && <p role="status">{catalogue?'Loading catalogue…':'Loading books on loan…'}</p>}
+    {resource.loading && <AppLoading label={catalogue?'Loading catalogue…':'Loading books on loan…'}/>}
     {resource.error && <p className="error" role="alert">{resource.error} <button className="text-button" type="button" onClick={resource.reload}>Retry</button></p>}
     {data && (data.records.length ? <ul className="family-list">
       {data.records.map(book=><li className="family-library-row" key={book.id}>

@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { adminSupabase } from './admin';
 import { serverSupabase } from './server';
 import { staffMembership } from './staff';
+import { withConfiguration } from './workspace-config';
 import { periodLabels, periodTeacherSubjects, type TimetablePeriod } from '@/lib/academic-timetable';
 import type { WorkspaceRoleConfiguration } from '@/lib/workspace-roles';
 import {facilitiesRole} from '@/lib/facilities';
@@ -41,9 +42,10 @@ export async function academicScope(workspaceId: string, role: 'owner' | 'teache
     return {failure:academicReply({error:'Sign in with a verified school account.'},401)};
   const admin = adminSupabase();
   if (role === 'owner') {
-    const {data,error} = await admin.from('academyos_workspaces').select('configuration,revision')
+    const {data:row,error} = await admin.from('academyos_workspaces').select('id,revision,configuration_hash')
       .eq('id',workspaceId).eq('owner_id',user.id).maybeSingle();
     if (error) throw error;
+    const data = row && await withConfiguration(row as {id:string;revision:number;configuration_hash:string|null});
     if (!data) return {failure:academicReply({error:'School Admin access is required.'},403)};
     return {admin,userId:user.id,ownerId:user.id,revision:data.revision as number,state:data.configuration as WorkspaceRoleConfiguration,memberId:undefined,teacherId:undefined};
   }

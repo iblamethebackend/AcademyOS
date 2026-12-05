@@ -284,3 +284,10 @@
 @media (prefers-reduced-motion: reduce) { .academic-save-actions .button:hover { translate: none; } }
 @keyframes academic-enter { from { opacity: .3; translate: 0 7px; } to { opacity: 1; translate: none; } }
 @keyframes academic-check { from { opacity: 0; scale: .65; } to { opacity: 1; scale: 1; } }
+/* The year line had unlabeled dots; say what they are. */
+.academic-timeline-caption { margin: 8px 3px 0; color: var(--app-muted); font-size: 12px; line-height: 1.4; }
+@media (width < 1024px) { .academic-timeline-caption { display: none; } }
+/* The year-name field lost to the shared .app-content field rule (higher specificity) and rendered
+   32px tall with 7px corners beside the 44px date controls. */
+html .workspace-ui .app-content .academic-form .field > input:not([type="checkbox"]):not([type="radio"]) { min-height: 44px; padding: 0 12px; border-radius: 12px; background: var(--app-surface); font-size: 14px; }
+@media (max-width: 767.98px) { html .workspace-ui .app-content .academic-form .field > input:not([type="checkbox"]):not([type="radio"]) { font-size: 16px; } }

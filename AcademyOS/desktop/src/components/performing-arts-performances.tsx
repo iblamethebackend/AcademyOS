@@ -1,6 +1,7 @@
 'use client';
 
-import {useDeferredValue,useState,type FormEvent} from 'react';
+import {useState,type FormEvent} from 'react';
+import {useDebouncedValue} from './use-debounced-value';
 import {artsReservationChangeEvent,performanceKinds,performanceStatuses,type Performance,type PerformanceAction,type PerformanceChoice,
   type PerformanceKind,type PerformancePage,type PerformanceResource} from '@/lib/arts-performances';
 import type {AssetCampus} from '@/lib/performing-arts';
@@ -239,7 +240,7 @@ function ResourcePicker({workspaceId,performance,kind}:{workspaceId:string;perfo
   const [query,setQuery]=useState('');
   const [page,setPage]=useState(0);
   const [selected,setSelected]=useState('');
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const choices=useAcademicResource<PerformancePage<PerformanceChoice>>(endpoint+'?'+new URLSearchParams({
     workspaceId,view:'choices',performance:performance.id,kind,q:search,page:String(page),
   }));

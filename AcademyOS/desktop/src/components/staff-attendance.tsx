@@ -1,7 +1,8 @@
 'use client';
 
 import { AppLoading } from './ui/workspace-data';
-import {useDeferredValue,useState,type FormEvent} from 'react';
+import {useState,type FormEvent} from 'react';
+import {useDebouncedValue} from './use-debounced-value';
 import {staffAttendanceMarks,staffAttendanceStatuses,type StaffAttendanceDay,type StaffAttendanceRow} from '@/lib/hr';
 import {validTaskDate} from '@/lib/staff-tasks';
 import {SportsPagination} from './sports-pe';
@@ -20,7 +21,7 @@ export function StaffAttendance({workspaceId,view}:{workspaceId:string;view:View
   const [page,setPage]=useState(0);
   const [message,setMessage]=useState('');
   const [editing,setEditing]=useState<StaffAttendanceRow>();
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const params=new URLSearchParams({workspaceId,view,q:search,page:String(page)});
   if(campus)params.set('campus',campus);
   if(date)params.set('date',date);

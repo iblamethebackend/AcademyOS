@@ -471,37 +471,48 @@ begin
 end $$;
 
 -- Tenant directory with usage, plan, billing and activity in one pass.
-create or replace function public.academyos_platform_tenants() returns table(
+drop function if exists public.academyos_platform_tenants();
+create or replace function public.academyos_platform_tenants(p_workspace uuid default null) returns table(
  id uuid, slug text, school_name text, created_at timestamptz, updated_at timestamptz, owner_id uuid, owner_email text, owner_name text,
  campuses integer, staff integer, students integer, plan_id uuid, plan_name text, plan_code text, status text, billing_cycle text,
  trial_ends_at timestamptz, current_period_end date, deletion_scheduled_for date, discount_percent numeric, monthly_value numeric,
  last_active_at timestamptz, active_users_30d integer, users integer, overdue_invoices integer, outstanding numeric)
 language sql stable security definer set search_path='' as $$
  with members as (
-  select w.id workspace_id, w.owner_id user_id from public.academyos_workspaces w
-  union select i.workspace_id, i.user_id from public.academyos_invitations i where i.status = 'accepted' and i.user_id is not null
-  union select f.workspace_id, f.user_id from public.academyos_family_links f where f.user_id is not null and f.accepted_at is not null and f.revoked_at is null
+  select w.id workspace_id, w.owner_id user_id from public.academyos_workspaces w where p_workspace is null or w.id = p_workspace
+  union select i.workspace_id, i.user_id from public.academyos_invitations i
+   where i.status = 'accepted' and i.user_id is not null and (p_workspace is null or i.workspace_id = p_workspace)
+  union select f.workspace_id, f.user_id from public.academyos_family_links f
+   where f.user_id is not null and f.accepted_at is not null and f.revoked_at is null and (p_workspace is null or f.workspace_id = p_workspace)
+ ), seen as (
+  select s.user_id, max(s.last_activity_at) last_activity_at from public.academyos_session_activity s
+  where s.user_id in (select user_id from members) group by s.user_id
  ), activity as (
   select m.workspace_id, max(s.last_activity_at) last_active_at, count(distinct m.user_id) users,
    count(distinct s.user_id) filter (where s.last_activity_at > now() - interval '30 days') active30
-  from members m left join public.academyos_session_activity s on s.user_id = m.user_id group by m.workspace_id
+  from members m left join seen s on s.user_id = m.user_id group by m.workspace_id
  ), billing as (
   select workspace_id, count(*) filter (where status = 'issued' and due_date < current_date) overdue,
    coalesce(sum(total - amount_paid) filter (where status = 'issued'), 0) outstanding
-  from public.academyos_platform_invoices group by workspace_id
+  from public.academyos_platform_invoices where p_workspace is null or workspace_id = p_workspace group by workspace_id
+ ), shape as materialized (
+  select w.id, w.slug, w.school_name, w.created_at, w.updated_at, w.owner_id,
+   w.configuration->'campuses' campuses, w.configuration->'members' members, w.configuration->'students' students,
+   w.configuration->'school'->>'ownerName' owner_name
+  from public.academyos_workspaces w where p_workspace is null or w.id = p_workspace
  )
  select w.id, w.slug, w.school_name, w.created_at, w.updated_at, w.owner_id, u.email::text,
-  coalesce(nullif(u.raw_user_meta_data->>'full_name',''), nullif(u.raw_user_meta_data->>'name',''), w.configuration->'school'->>'ownerName', '')::text,
-  coalesce(jsonb_array_length(case when jsonb_typeof(w.configuration->'campuses') = 'array' then w.configuration->'campuses' end), 0),
-  coalesce(jsonb_array_length(case when jsonb_typeof(w.configuration->'members') = 'array' then w.configuration->'members' end), 0),
-  coalesce(jsonb_array_length(case when jsonb_typeof(w.configuration->'students') = 'array' then w.configuration->'students' end), 0),
+  coalesce(nullif(u.raw_user_meta_data->>'full_name',''), nullif(u.raw_user_meta_data->>'name',''), w.owner_name, '')::text,
+  coalesce(jsonb_array_length(case when jsonb_typeof(w.campuses) = 'array' then w.campuses end), 0),
+  coalesce(jsonb_array_length(case when jsonb_typeof(w.members) = 'array' then w.members end), 0),
+  coalesce(jsonb_array_length(case when jsonb_typeof(w.students) = 'array' then w.students end), 0),
   p.id, p.name, p.code, coalesce(s.status, 'none'), s.billing_cycle, s.trial_ends_at, s.current_period_end, s.deletion_scheduled_for,
   s.discount_percent,
   case when s.status in ('active','past_due') and p.id is not null then round(
    (case when s.billing_cycle = 'yearly' then p.price_yearly_inr / 12 else p.price_monthly_inr end) * (1 - coalesce(s.discount_percent,0) / 100), 2)
    else 0 end,
   a.last_active_at, coalesce(a.active30, 0)::int, coalesce(a.users, 0)::int, coalesce(b.overdue, 0)::int, coalesce(b.outstanding, 0)
- from public.academyos_workspaces w
+ from shape w
  left join auth.users u on u.id = w.owner_id
  left join public.academyos_tenant_subscriptions s on s.workspace_id = w.id
  left join public.academyos_platform_plans p on p.id = s.plan_id
@@ -682,7 +693,7 @@ begin
  foreach f in array array[
   'academyos_platform_can(text,text)', 'academyos_platform_admin_session(uuid,text)', 'academyos_platform_money(numeric)',
   'academyos_platform_invoice_totals(jsonb,numeric,numeric)', 'academyos_platform_admin_apply(uuid,text,jsonb,text,text)',
-  'academyos_platform_tenants()', 'academyos_platform_activity_stats()', 'academyos_platform_tenant_members(uuid)',
+  'academyos_platform_tenants(uuid)', 'academyos_platform_activity_stats()', 'academyos_platform_tenant_members(uuid)',
   'academyos_platform_user_search(text,integer)', 'academyos_platform_tenant_security(uuid)', 'academyos_platform_system_stats()',
   'academyos_tenant_features(uuid)', 'academyos_tenant_access(uuid)', 'academyos_platform_start_trial()'] loop
   execute format('revoke all on function public.%s from public, anon, authenticated', f);

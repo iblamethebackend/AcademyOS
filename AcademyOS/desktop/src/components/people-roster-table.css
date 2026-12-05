@@ -60,7 +60,7 @@ button.roster-person:hover strong { color: var(--app-accent); }
   .people-roster .roster-grid tbody tr { display: grid; gap: 8px; padding: 16px; border-top: 1px solid var(--roster-rule); }
   .workspace-ui .app-content .people-roster .roster-grid tbody td,
   .workspace-ui .app-content .people-roster .roster-grid tbody td:first-child { padding: 0; border: 0; }
-  .people-roster .roster-grid td[data-label] { display: grid; grid-template-columns: minmax(72px, 28%) minmax(0, 1fr); align-items: center; gap: 8px; }
+  .people-roster .roster-grid td[data-label] { display: grid; grid-template-columns: minmax(72px, 28%) minmax(0, 1fr); align-items: baseline; gap: 8px; }
   .roster-grid td[data-label]::before { content: attr(data-label); color: var(--roster-muted); font-size: 12px; }
   .roster-select { max-width: none; }
   .roster-status { justify-self: start; }

@@ -38,7 +38,7 @@ function familyNavigation(role: FamilyFrameRole): {id: string; label: string; ic
       link('ride-alerts', 'Ride alerts', 'bell'),
       link('transport', 'Transport', 'globe'),
       link('hostel-boarding', 'Hostel and boarding', 'building'),
-      link('medical-visits', 'Medical Room', 'shield'),
+      link('medical-visits', 'Medical room visits', 'shield'),
       link('camp-consent', 'Vaccination consent', 'check'),
       link('camp-history', 'Camp history', 'clock'),
       link('health-profile', 'Health profile', 'leaf'),

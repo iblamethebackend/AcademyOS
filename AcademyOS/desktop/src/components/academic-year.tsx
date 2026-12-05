@@ -78,6 +78,7 @@ function YearSummary({ draft }: { draft: Academic }) {
           return position >= 0 && position <= 1 ? <span key={holiday.id} title={holiday.name} style={{ left: `${position * 100}%` }}/> : null;
         })}
       </div>
+      {duration > 0 && <p className="academic-timeline-caption">{draft.holidays.length ? 'Dots mark school holidays across the year.' : 'Holidays you add appear on this year line.'}</p>}
       <dl>{stats.map(({ label, count }) => <div key={label}><dt>{label}</dt><dd><AnimatedCount value={count}/></dd></div>)}</dl>
     </div>
     {!dismissed && <div className="academic-tip">

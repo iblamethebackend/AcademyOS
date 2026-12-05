@@ -6,9 +6,9 @@ import { useState } from 'react';
 import { WorkspaceHeader } from '@/components/ui/application-shell';
 import { AppEmpty, SummaryStrip } from '@/components/ui/workspace-data';
 import { adminCan } from '../lib/permissions';
-import { priorityMeta, relativeTime, ticketStatusMeta } from '../lib/format';
+import { priorityMeta, ticketStatusMeta } from '../lib/format';
 import { ticketPriorities, ticketStatuses, type AdminIdentity, type PlatformAdmin, type Ticket } from '../lib/types';
-import { Badge, ConfirmSheet, DataTable, Field, useAdminAction } from './ui';
+import { Ago, Badge, ConfirmSheet, DataTable, Field, useAdminAction } from './ui';
 
 export function SupportView({ tickets, admins, self, tenants, startCreating, initialSchool }: {
   tickets: Ticket[]; admins: PlatformAdmin[]; self: AdminIdentity; tenants: { id: string; name: string; owner: string }[]; startCreating: boolean; initialSchool: string;
@@ -42,7 +42,7 @@ export function SupportView({ tickets, admins, self, tenants, startCreating, ini
         { key: 'status', label: 'Status', sort: row => row.status, render: row => <Badge tone={ticketStatusMeta[row.status].tone}>{ticketStatusMeta[row.status].label}</Badge> },
         { key: 'priority', label: 'Priority', sort: row => ticketPriorities.indexOf(row.priority), render: row => <Badge tone={priorityMeta[row.priority].tone}>{priorityMeta[row.priority].label}</Badge> },
         { key: 'assignee', label: 'Assignee', sort: row => row.assigneeEmail ?? '', render: row => row.assigneeEmail ?? <span className="adm-muted">Unassigned</span> },
-        { key: 'updated', label: 'Updated', sort: row => row.updatedAt, render: row => relativeTime(row.updatedAt) },
+        { key: 'updated', label: 'Updated', sort: row => row.updatedAt, render: row => <Ago value={row.updatedAt}/> },
       ]}
       empty={<AppEmpty icon={LifeBuoy} title="No tickets">Open a ticket to track a conversation with a school.</AppEmpty>}/>
     <ConfirmSheet open={creating} onClose={() => setCreating(false)} title="New support ticket" confirmLabel="Open ticket" busy={!!busy} error={error}

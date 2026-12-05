@@ -158,7 +158,19 @@ await scenario('attendance', [
   {role: 'parent', path: '/family', label: 'family day view', selector: '.family-heading', endpoints: ['/api/family?link', '/api/family/'], expectText: false},
 ], async () => {
   const writer = await session('teacher', '/teacher');
-  const timetable = (await api(writer.page, '/api/teacher/timetable?' + new URLSearchParams({workspaceId}))).body;
+  let timetable = (await api(writer.page, '/api/teacher/timetable?' + new URLSearchParams({workspaceId}))).body;
+  if (!(timetable.periods ?? []).some(period => period.date <= timetable.today)) {
+    // The QA timetable can be empty: the owner schedules one Mathematics period for Priya Sharma on a recent school day.
+    const owner = await session('owner', '/workspace');
+    await api(owner.page, '/api/workspace', 'POST', {action: 'select', slug: 'qa-test-school'});
+    for (let back = 0; back < 7; back++) {
+      const day = new Date(Date.parse(timetable.today + 'T00:00:00Z') - back * 86400000).toISOString().slice(0, 10);
+      const created = await api(owner.page, '/api/workspace/timetable', 'POST', {workspaceId, operation: 'save', periodId: null, revision: 0,
+        details: {classId: 'qa-6a', teacherId: 'qa-teacher', subject: 'Mathematics', room: 'QA live sync', date: day, startsAt: '07:00', endsAt: '07:40'}});
+      if (created.status === 200 || created.status === 201) break;
+    }
+    timetable = (await api(writer.page, '/api/teacher/timetable?' + new URLSearchParams({workspaceId, date: timetable.today}))).body;
+  }
   const periods = (timetable.periods ?? []).filter(period => period.date <= timetable.today).sort((a, b) => b.date.localeCompare(a.date));
   for (const period of periods) {
     const current = await api(writer.page, '/api/teacher/attendance?' + new URLSearchParams({workspaceId, periodId: period.id}));

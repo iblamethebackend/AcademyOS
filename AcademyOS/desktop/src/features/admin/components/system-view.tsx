@@ -20,7 +20,7 @@ export function SystemView({ health }: { health: Health }) {
   const { stats } = health;
   const largest = Math.max(1, ...stats.tables.map(table => table.bytes));
   return <div className="adm-page">
-    <WorkspaceHeader title="System health" description={'Database, sign-up protection and background work, checked ' + formatDate(new Date().toISOString(), true) + '.'}/>
+    <WorkspaceHeader title="System health" description="Database size, sign-up protection, background work and the running build."/>
     <SummaryStrip label="System" entries={[
       { label: 'Database', value: bytes(stats.database_bytes), note: formatCount(stats.table_count) + ' tables' },
       { label: 'Query latency', value: health.latency + ' ms', tone: health.latency > 800 ? 'warning' : 'good', note: 'Stats round trip' },

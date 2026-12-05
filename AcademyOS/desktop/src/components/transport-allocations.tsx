@@ -1,6 +1,7 @@
 'use client';
 
-import {useDeferredValue,useState,type FormEvent} from 'react';
+import {useState,type FormEvent} from 'react';
+import {useDebouncedValue} from './use-debounced-value';
 import type {TransportAllocation,TransportRoster,TransportRoute,TransportStop,TransportStudent} from '@/lib/transport';
 import {TransportPagination} from './transport-pagination';
 import {Field,Modal} from './ui';
@@ -78,7 +79,7 @@ function AllocationEditor({workspaceId,routeId,editor,stops,busy,setBusy,onBack,
   onBack:()=>void;onSaved:()=>void;
 }) {
   const [query,setQuery]=useState('');
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const [student,setStudent]=useState<TransportStudent>();
   const [error,setError]=useState('');
   const students=useAcademicResource<{records:TransportStudent[]}>(editor.action==='assign'&&!student&&search.length>=2

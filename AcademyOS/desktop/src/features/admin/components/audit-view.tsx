@@ -6,9 +6,10 @@ import { ChevronLeft, ChevronRight, History } from 'lucide-react';
 import { WorkspaceHeader } from '@/components/ui/application-shell';
 import { AppEmpty } from '@/components/ui/workspace-data';
 import type { listAudit } from '../server/data';
-import { actionLabel, formatDate, relativeTime } from '../lib/format';
+import { actionLabel, formatDate } from '../lib/format';
 import { roleLabels } from '../lib/permissions';
 import type { AdminRole, AuditEntry } from '../lib/types';
+import { Ago } from './ui';
 
 type Log = Awaited<ReturnType<typeof listAudit>>;
 type Filter = { action: string; actor: string; workspace: string; from: string; to: string };
@@ -64,7 +65,7 @@ export function AuditView({ log, filter, tenants }: { log: Log; filter: Filter; 
             <span className="adm-audit-what"><strong>{actionLabel(entry.action)}</strong>
               <small>{entry.workspaceId && log.schools[entry.workspaceId] ? log.schools[entry.workspaceId] : entry.targetType ? entry.targetType + ' ' + entry.targetId.slice(0, 8) : ''}</small></span>
             <span className="adm-audit-who">{entry.actorEmail}<small>{roleLabels[entry.actorRole as AdminRole] ?? entry.actorRole}</small></span>
-            <time dateTime={entry.createdAt} title={formatDate(entry.createdAt, true)}>{relativeTime(entry.createdAt)}</time>
+            <Ago value={entry.createdAt}/>
           </summary>
           <div className="adm-audit-body">
             <dl className="adm-kv adm-kv-compact">

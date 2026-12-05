@@ -6,7 +6,8 @@ import {marksDateRange} from '@/lib/teacher/model';
 import {Field,Modal} from './ui';
 import {academicRequest,useAcademicResource} from './use-academic-resource';
 import './gradebook.css';
-import {AppLoading} from './ui/workspace-data';
+import {AppEmpty,AppLoading} from './ui/workspace-data';
+import {CalendarRange} from 'lucide-react';
 
 const endpoint = '/api/staff/marks';
 type TargetOptions = {targets: MarksTarget[]; today: string};
@@ -67,7 +68,7 @@ export function DirectorMarks({workspaceId}:{workspaceId:string}) {
         <div className="gradebook-progress"><span>{window.status}</span><strong>{window.completed} of {window.total} recorded</strong></div>
         {(window.status==='Open' || window.status==='Scheduled') && <button className="button" type="button"
           aria-label={'Close marks window for '+window.title} onClick={()=>{setError('');setClosing(window)}}>Close entry</button>}
-      </li>)}</ul> : <p>No marks windows scheduled.</p>)}
+      </li>)}</ul> : <AppEmpty compact icon={CalendarRange} title="No marks windows scheduled">Schedule a window to let teachers enter marks for an assessment between two dates.</AppEmpty>)}
       {list.data && (page>0 || list.data.hasMore) && <div className="gradebook-actions gradebook-footer">
         <button className="button" type="button" onClick={()=>setPage(page-1)} disabled={!page}>Previous</button><span>Page {page+1}</span>
         <button className="button" type="button" onClick={()=>setPage(page+1)} disabled={!list.data.hasMore}>Next</button>

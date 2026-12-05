@@ -1,6 +1,7 @@
 'use client';
 
-import {useDeferredValue,useState,type FormEvent} from 'react';
+import {useState,type FormEvent} from 'react';
+import {useDebouncedValue} from './use-debounced-value';
 import {awardKinds,type AwardFixture,type AwardKind,type AwardPage,type AwardRecipient,
   type AwardRecipientKind,type AwardTally,type SportsAward,
 } from '@/lib/sports-awards';
@@ -26,7 +27,7 @@ export function SportsAwards({workspaceId}:{workspaceId:string}) {
   const [campus,setCampus]=useState<Campus>();
   const [kind,setKind]=useState('');
   const [query,setQuery]=useState('');
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const [page,setPage]=useState(0);
   const [message,setMessage]=useState('');
   const [editor,setEditor]=useState<Editor>();
@@ -101,7 +102,7 @@ function AwardEditor({editor,workspaceId,data,campusId,onSaved,onClose}:{
   const [sport,setSport]=useState(award?.sport??'');
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const creating=action==='create';
   const voiding=action==='void';
   const lookup=useAcademicResource<AwardPage<AwardRecipient>>(creating&&campus&&(recipientKind==='team'||search)

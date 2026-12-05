@@ -7,9 +7,9 @@ import { useState } from 'react';
 import { WorkspaceHeader } from '@/components/ui/application-shell';
 import { AppEmpty } from '@/components/ui/workspace-data';
 import { adminCan, roleLabels } from '../lib/permissions';
-import { formatDate, relativeTime } from '../lib/format';
+
 import type { AdminRole, UserResult } from '../lib/types';
-import { Badge, ConfirmSheet, DataTable, useAdminAction } from './ui';
+import { Ago, Badge, ConfirmSheet, DataTable, useAdminAction } from './ui';
 
 type Pending = { user: UserResult; action: 'user.sign_out' | 'user.disable' | 'user.enable' } | null;
 
@@ -41,7 +41,7 @@ export function UsersView({ users, query, role, selfId }: { users: UserResult[];
           {row.platformRole && <Badge tone="accent">{roleLabels[row.platformRole]}</Badge>}
           {row.memberships.map((m, index) => <Link key={index} className="adm-chip" href={'/admin/tenants/' + m.workspace_id}>{m.school}<small>{m.role}</small></Link>)}
         </span> : <span className="adm-muted">No school</span> },
-        { key: 'active', label: 'Last active', sort: row => row.lastActiveAt ?? row.lastSignInAt ?? '', render: row => <span title={formatDate(row.lastSignInAt, true)}>{relativeTime(row.lastActiveAt ?? row.lastSignInAt)}</span> },
+        { key: 'active', label: 'Last active', sort: row => row.lastActiveAt ?? row.lastSignInAt ?? '', render: row => <Ago value={row.lastActiveAt ?? row.lastSignInAt}/> },
         { key: 'sessions', label: 'Sessions', align: 'end', sort: row => row.activeSessions, render: row => row.activeSessions },
         { key: 'status', label: 'Login', render: row => row.banned ? <Badge tone="critical">Disabled</Badge> : <Badge tone="good">Allowed</Badge> },
         { key: 'actions', label: '', align: 'end', render: row => row.userId === selfId ? <span className="adm-muted">You</span> : <span className="adm-row-actions">

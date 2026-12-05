@@ -6,9 +6,9 @@ import { useState } from 'react';
 import { AppEmpty, AppSection } from '@/components/ui/workspace-data';
 import type { ticketDetail } from '../server/data';
 import { adminCan } from '../lib/permissions';
-import { formatDate, priorityMeta, relativeTime, ticketStatusMeta } from '../lib/format';
+import { formatDate, priorityMeta, ticketStatusMeta } from '../lib/format';
 import { ticketPriorities, ticketStatuses, type AdminRole } from '../lib/types';
-import { Badge, Field, KeyValues, ReadOnlyNote, useAdminAction } from './ui';
+import { Ago, Badge, Field, KeyValues, ReadOnlyNote, useAdminAction } from './ui';
 
 type Detail = NonNullable<Awaited<ReturnType<typeof ticketDetail>>>;
 
@@ -25,7 +25,7 @@ export function TicketView({ detail, role }: { detail: Detail; role: AdminRole }
     <header className="adm-entity-head">
       <div className="adm-entity-title"><h1>{ticket.subject}</h1>
         <p><Badge tone={ticketStatusMeta[ticket.status].tone}>{ticketStatusMeta[ticket.status].label}</Badge><span>#{ticket.number}</span>
-          {ticket.workspaceId && <Link href={'/admin/tenants/' + ticket.workspaceId}>{ticket.schoolName}</Link>}<span>Opened {relativeTime(ticket.createdAt)}</span></p></div>
+          {ticket.workspaceId && <Link href={'/admin/tenants/' + ticket.workspaceId}>{ticket.schoolName}</Link>}<span><Ago value={ticket.createdAt} prefix="Opened "/></span></p></div>
       {editable && <div className="app-page-actions">
         {ticket.status !== 'resolved' && ticket.status !== 'closed'
           ? <button type="button" className="button primary" disabled={!!busy} onClick={() => update({ status: 'resolved' }, 'Ticket resolved')}>Mark resolved</button>
@@ -36,7 +36,7 @@ export function TicketView({ detail, role }: { detail: Detail; role: AdminRole }
       <AppSection title="Conversation" description={messages.length + (messages.length === 1 ? ' message' : ' messages')}>
         {messages.length ? <ol className="adm-thread">{messages.map(message => <li key={message.id} data-internal={message.internal || undefined}>
           <header><strong>{message.authorEmail}</strong>{message.internal && <Badge tone="warning"><Lock size={11}/> Internal</Badge>}
-            <time dateTime={message.createdAt} title={formatDate(message.createdAt, true)}>{relativeTime(message.createdAt)}</time></header>
+            <Ago value={message.createdAt}/></header>
           <p>{message.body}</p>
         </li>)}</ol> : <AppEmpty compact title="No messages yet">Add the first reply below.</AppEmpty>}
         {adminCan(role, 'ticket.reply') ? <form className="adm-composer" onSubmit={async event => {
@@ -59,7 +59,7 @@ export function TicketView({ detail, role }: { detail: Detail; role: AdminRole }
           <Field label="Assignee"><select value={ticket.assigneeId ?? ''} disabled={!!busy} onChange={event => update({ assignee_id: event.target.value || null }, 'Assignee updated')}>
             <option value="">Unassigned</option>{admins.map(item => <option key={item.id} value={item.id}>{item.name || item.email}</option>)}</select></Field>
         </div> : null}
-        <KeyValues items={[['Requester', ticket.requesterEmail || '-'], ['School', ticket.schoolName ?? 'None'], ['Created', formatDate(ticket.createdAt, true)], ['Updated', relativeTime(ticket.updatedAt)]]}/>
+        <KeyValues items={[['Requester', ticket.requesterEmail || '-'], ['School', ticket.schoolName ?? 'None'], ['Created', formatDate(ticket.createdAt, true)], ['Updated', <Ago key="u" value={ticket.updatedAt}/>]]}/>
       </AppSection>
     </div>
   </div>;

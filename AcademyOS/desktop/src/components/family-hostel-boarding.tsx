@@ -3,6 +3,7 @@
 import type {FamilyHostelBoarding,FamilyHostelLeave,FamilyHostelRollCall} from '@/lib/family-hostel';
 import {dateLabel} from '@/lib/teacher/model';
 import {useAcademicResource} from './use-academic-resource';
+import {AppLoading} from './ui/workspace-data';
 
 const leaveLabels:Record<FamilyHostelLeave['status'],string>={
   pending:'Awaiting approval',approved:'Approved',declined:'Declined',expired:'Leave window passed',
@@ -19,12 +20,12 @@ export function FamilyHostelBoarding({link}:{link:string}) {
 
   return <section className="family-panel" id="family-hostel-boarding" aria-labelledby="family-hostel-boarding-title">
     <header className="family-boarding-heading">
-      <h2 id="family-hostel-boarding-title">Hostel and Boarding</h2>
+      <h2 id="family-hostel-boarding-title">Hostel and boarding</h2>
       <button type="button" className="button" disabled={loading} onClick={reload}>
         {loading && data?'Refreshing…':error?'Retry':'Refresh status'}
       </button>
     </header>
-    {loading && !data && <p role="status">Loading boarding details…</p>}
+    {loading && !data && <AppLoading label="Loading boarding details…"/>}
     {error && <p role="alert" className="error">{error}</p>}
     {data && (assignment?<dl className="family-boarding-summary" aria-live="polite">
       <div>

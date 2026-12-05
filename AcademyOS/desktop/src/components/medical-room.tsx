@@ -318,7 +318,7 @@ export function FamilyMedicalVisits({link}:{link:string}) {
   const [page,setPage]=useState(0);
   const resource=useAcademicResource<GuardianMedicalPage>(open?'/api/family/medical-room?'+new URLSearchParams({link,page:String(page)}):undefined);
   return <section className="family-panel medical-room" id="family-medical-visits" aria-labelledby="family-medical-title" data-ph-no-capture>
-    <header className="arts-assets-heading"><h2 id="family-medical-title">Medical Room visits</h2>
+    <header className="arts-assets-heading"><h2 id="family-medical-title">Medical room visits</h2>
       <button className="button" type="button" aria-expanded={open} aria-controls="family-medical-history" onClick={()=>{
         setOpen(!open);setPage(0);if(!open)resource.reload();
       }}>{open?'Hide visit history':'View visit history'}</button>

@@ -720,3 +720,8 @@ html .app-shell.teacher-workspace .academic-loop-panel .academic-week-range { co
 /* Certificate requests on the class teacher desk had no inner padding (same .tr-panel reset). */
 html .app-shell.teacher-workspace .class-certificate-panel.tr-panel { padding: 16px var(--tr-row-x) 18px; }
 html .app-shell.teacher-workspace .class-certificate-panel h2 { font-size: 17px; font-weight: 650; letter-spacing: -.014em; }
+/* Shared feature panels (leave requests, parent messages, meetings) used 24px padding and 14px
+   corners; in the teacher window they now match .tr-panel (16px gutter, app radius). */
+html .app-shell.teacher-workspace :is(.student-leave-panel, .ptm-messages, .ptm-panel) { padding: 16px var(--tr-row-x) 18px; border-radius: var(--app-radius); }
+html .app-shell.teacher-workspace :is(.student-leave-panel, .ptm-messages, .ptm-panel) h2 { font-size: 17px; font-weight: 650; letter-spacing: -.014em; }
+html .app-shell.teacher-workspace .tr-class-roster li { display: grid; justify-content: stretch; }

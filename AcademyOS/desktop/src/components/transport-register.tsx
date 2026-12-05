@@ -1,6 +1,7 @@
 'use client';
 
-import {useDeferredValue,useState,type FormEvent} from 'react';
+import {useState,type FormEvent} from 'react';
+import {useDebouncedValue} from './use-debounced-value';
 import {
   stopLimit,transportViews,vehicleDates,vehicleTypes,type TransportDriver,type TransportOptions,
   type TransportExpiry,type TransportPage,type TransportRecord,type TransportRoute,type TransportStop,type TransportVehicle,type TransportView,
@@ -34,7 +35,7 @@ export function TransportRegister({workspaceId}:{workspaceId:string}) {
   const [campus,setCampus]=useState('');
   const [page,setPage]=useState(0);
   const [query,setQuery]=useState('');
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const [editor,setEditor]=useState<{id:string;record?:TransportRecord}>();
   const [allocationRoute,setAllocationRoute]=useState<TransportRoute>();
   const [tripRoute,setTripRoute]=useState<TransportRoute>();

@@ -5,9 +5,9 @@ import { AlertTriangle, Building2, CheckCircle2 } from 'lucide-react';
 import { WorkspaceHeader } from '@/components/ui/application-shell';
 import { AppEmpty, AppSection, InsetList, InsetRow, SummaryStrip } from '@/components/ui/workspace-data';
 import type { overview } from '../server/data';
-import { formatCount, formatINR, formatINRCompact, relativeTime, tenantStatusMeta } from '../lib/format';
+import { formatCount, formatINR, formatINRCompact, tenantStatusMeta } from '../lib/format';
 import { ColumnChart, TrendChart } from './charts';
-import { Badge, Monogram } from './ui';
+import { Ago, Badge, Monogram } from './ui';
 
 type Data = Awaited<ReturnType<typeof overview>>;
 
@@ -67,7 +67,7 @@ export function OverviewView({ data }: { data: Data }) {
           <Monogram name={tenant.schoolName}/>
           <span className="adm-signup-name"><strong>{tenant.schoolName}</strong><small>{tenant.ownerEmail}</small></span>
           <span className="adm-signup-meta"><Badge tone={tenantStatusMeta[tenant.status].tone}>{tenantStatusMeta[tenant.status].label}</Badge>
-            <small>Joined {relativeTime(tenant.createdAt)}</small></span>
+            <small><Ago value={tenant.createdAt} prefix="Joined "/></small></span>
         </Link>
       </li>)}</ul> : <AppEmpty title="No schools yet" compact>New schools appear here as soon as they register.</AppEmpty>}
     </AppSection>

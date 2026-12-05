@@ -1,6 +1,7 @@
 'use client';
 
-import {useDeferredValue,useState,type FormEvent} from 'react';
+import {useState,type FormEvent} from 'react';
+import {useDebouncedValue} from './use-debounced-value';
 import {ensembleKinds,type AssetCampus,type Ensemble,type EnsembleAction,type EnsembleMember,type EnsemblePage} from '@/lib/performing-arts';
 import {Badge,Field,Modal} from './ui';
 import {AppError,AppLoading,AppToast} from './ui/workspace-data';
@@ -25,7 +26,7 @@ export function PerformingArtsEnsembles({workspaceId}:{workspaceId:string}) {
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const [message,setMessage]=useState('');
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const groups=useAcademicResource<EnsemblePage<Ensemble>>(endpoint+'?'+new URLSearchParams({
     workspaceId,q:search,page:String(page),
   }),true);
@@ -165,7 +166,7 @@ function EnsembleEditor({workspaceId,editor,campuses,campusName,busy,error,onSav
 function StudentPicker({workspaceId,ensemble}:{workspaceId:string;ensemble:Ensemble}) {
   const [query,setQuery]=useState('');
   const [studentId,setStudentId]=useState('');
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const students=useAcademicResource<EnsemblePage<EnsembleMember>>(search?endpoint+'?'+new URLSearchParams({
     workspaceId,view:'students',ensemble:ensemble.id,q:search,
   }):undefined);
@@ -185,7 +186,7 @@ export function RehearsalEnsembleFields({workspaceId,campusId,current,groupLabel
   workspaceId:string;campusId?:string;current?:{id:string;name:string};groupLabel:string;setGroupLabel:(value:string)=>void;
 }) {
   const [query,setQuery]=useState('');
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const [selected,setSelected]=useState(current);
   const resource=useAcademicResource<EnsemblePage<Ensemble>>(campusId?endpoint+'?'+new URLSearchParams({
     workspaceId,campus:campusId,active:'1',q:search,

@@ -1,7 +1,8 @@
 
 'use client';
 
-import {useDeferredValue,useRef,useState,type FormEvent} from 'react';
+import {useRef,useState,type FormEvent} from 'react';
+import {useDebouncedValue} from './use-debounced-value';
 import type {MedicalCampus} from '@/lib/medical-room';
 import {
   medicineQuantityLimit,medicineStockFilters,type MedicineBatch,type MedicineRegisterPage,type MedicineStockFilter,
@@ -51,7 +52,7 @@ export function MedicineStock({workspaceId,campuses,loading,error,onRetry}:{
   const [message,setMessage]=useState('');
   const addButton=useRef<HTMLButtonElement>(null);
   const editButton=useRef<HTMLButtonElement|null>(null);
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const resource=useAcademicResource<MedicineRegisterPage>(campuses.length?endpoint+'?'+new URLSearchParams({
     workspaceId,filter,q:search,page:String(page),...(campus?{campus}:{}),
   }):undefined,true);

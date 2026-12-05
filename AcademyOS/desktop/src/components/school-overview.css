@@ -176,3 +176,5 @@
 /* Section actions stay on the heading row (a wrapped text link looked indented under the title). */
 .summary-layout .app-section-head > div:first-child { flex-basis: 0; }
 .summary-layout .app-section-actions { flex: none; }
+/* Phones: Summary / Administration segmented tabs were 28px tall. */
+@media (max-width: 767.98px) { .owner-workspace .app-page-tabs .workspace-highlight-item { min-height: 40px; } }

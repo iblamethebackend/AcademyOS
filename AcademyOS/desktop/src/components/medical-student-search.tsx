@@ -1,7 +1,8 @@
 
 'use client';
 
-import {useDeferredValue,useState,type RefObject} from 'react';
+import {useState,type RefObject} from 'react';
+import {useDebouncedValue} from './use-debounced-value';
 import type {MedicalStudent} from '@/lib/medical-room';
 import {Field} from './ui';
 import {useAcademicResource} from './use-academic-resource';
@@ -12,7 +13,7 @@ export function MedicalStudentSearch({workspaceId,campus,inputRef,onSelect,viewP
   onSelect:(student:MedicalStudent)=>void;viewProfile?:boolean;campId?:string;
 }) {
   const [query,setQuery]=useState('');
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const endpoint=campId?'/api/staff/medical-room/camps/attendance':'/api/staff/medical-room';
   const results=useAcademicResource<{records:MedicalStudent[]}>(campus&&search.length>=2
     ? endpoint+'?'+new URLSearchParams({workspaceId,view:'students',campus,q:search,...(campId?{camp:campId}:{})}):undefined);

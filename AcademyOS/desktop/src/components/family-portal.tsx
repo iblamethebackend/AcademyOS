@@ -47,7 +47,7 @@ export function FamilyPortal({account}:{account:{name:string;email:string}}) {
     {current && <ChangeFeedProvider key={current.id} link={current.id} refreshOn={[]}/>}
     <div className="family-heading">
       <div>
-        <h1>{current?.role==='student' ? 'Student Today' : current ? 'Parent Home' : 'Family portal'}</h1>
+        <h1>{current?.role==='student' ? 'My school day' : current ? 'Parent home' : 'Family portal'}</h1>
         {current?.student && <p>{[current.student.name,current.student.className || current.student.grade,current.student.campus,current.school].filter(Boolean).join(' · ')}</p>}
       </div>
       {active.length>1 && <label className="family-switch">Switch student

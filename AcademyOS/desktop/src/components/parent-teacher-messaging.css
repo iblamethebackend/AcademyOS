@@ -163,3 +163,4 @@
 .ptm-message-contact small[data-new] { color: var(--app-accent, var(--action)); font-weight: 550; }
 .ptm-message-contact { cursor: pointer; }
 .ptm-message-search input::placeholder { color: var(--app-tertiary, var(--muted)); }
+.ptm-message-search input { font-weight: 400; }

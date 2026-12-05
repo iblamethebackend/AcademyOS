@@ -3,9 +3,9 @@
 import { Building2 } from 'lucide-react';
 import { WorkspaceHeader } from '@/components/ui/application-shell';
 import { AppEmpty } from '@/components/ui/workspace-data';
-import { formatCount, formatDate, relativeTime, tenantStatusMeta } from '../lib/format';
+import { formatCount, formatDate, tenantStatusMeta } from '../lib/format';
 import type { Plan, TenantRow } from '../lib/types';
-import { Badge, DataTable, Monogram, type Column } from './ui';
+import { Ago, Badge, DataTable, Monogram, type Column } from './ui';
 
 export function TenantsView({ tenants, plans, initial }: { tenants: TenantRow[]; plans: Plan[]; initial: { status: string; plan: string; q: string } }) {
   const columns: Column<TenantRow>[] = [
@@ -16,7 +16,7 @@ export function TenantsView({ tenants, plans, initial }: { tenants: TenantRow[];
     { key: 'campuses', label: 'Campuses', align: 'end', sort: row => row.campuses, render: row => formatCount(row.campuses) },
     { key: 'staff', label: 'Staff', align: 'end', sort: row => row.staff, render: row => formatCount(row.staff) },
     { key: 'students', label: 'Students', align: 'end', sort: row => row.students, render: row => formatCount(row.students) },
-    { key: 'active', label: 'Last active', sort: row => row.lastActiveAt ? new Date(row.lastActiveAt).getTime() : null, render: row => <span title={formatDate(row.lastActiveAt, true)}>{relativeTime(row.lastActiveAt)}</span> },
+    { key: 'active', label: 'Last active', sort: row => row.lastActiveAt ? new Date(row.lastActiveAt).getTime() : null, render: row => <Ago value={row.lastActiveAt}/> },
     { key: 'created', label: 'Created', sort: row => new Date(row.createdAt).getTime(), render: row => formatDate(row.createdAt) },
   ];
   return <div className="adm-page">

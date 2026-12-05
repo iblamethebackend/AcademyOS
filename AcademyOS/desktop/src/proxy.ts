@@ -7,7 +7,7 @@ import {clerkAccount,clerkAccountConfigured,clerkAccountMode} from '@/lib/clerk-
 import {clerkSessionEndedStatus} from '@/lib/clerk-account-routes';
 import {clerkWorkspaceCookie,revokeClerkWorkspaceSession,validClerkWorkspaceSession} from '@/lib/supabase/clerk-session';
 import {signupsPaused} from '@/lib/signup-availability';
-import {checkSessionActivity} from '@/lib/supabase/session-activity';
+import {checkSessionActivity,recentSessionActivity} from '@/lib/supabase/session-activity';
 import {sessionCookieDigest,sessionProof,verifiedSessionHeader} from '@/lib/supabase/verified-session';
 import {liveSupabase,supabaseConfig} from '@/lib/supabase/config';
 import {CLERK_ENABLED} from '@/lib/auth-providers';
@@ -115,7 +115,7 @@ async function supabaseProxy(request:NextRequest,clerk?:{userId:string|null;sess
  if(authenticated&&user&&(clerk||request.nextUrl.pathname!=='/api/account/activity')){
   try{
    const touch=request.headers.get('sec-fetch-dest')==='document'&&!request.headers.has('next-router-prefetch')&&request.headers.get('purpose')!=='prefetch';
-   const activity=await checkSessionActivity(client,user,touch);
+   const activity=clerk?await checkSessionActivity(client,user,touch):await recentSessionActivity(client,user,touch);
    if(!activity.active){
     inactive=true;authenticated=false;
     if(clerk)await revokeClerkWorkspaceSession(clerk.sessionId);

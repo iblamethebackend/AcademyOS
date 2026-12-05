@@ -1,6 +1,7 @@
 'use client';
 
-import {useDeferredValue,useState,type FormEvent} from 'react';
+import {useState,type FormEvent} from 'react';
+import {useDebouncedValue} from './use-debounced-value';
 import {
   deviceStatuses,ticketPriorities,ticketStatuses,type ItCampus,type ItDashboard,type ItDevice,type ItTicket,type ItView,
 } from '@/lib/school-it';
@@ -37,7 +38,7 @@ export function SchoolIt({workspaceId}:{workspaceId:string}) {
   const [page,setPage]=useState(0);
   const [editor,setEditor]=useState<Editor>();
   const [notice,setNotice]=useState('');
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const params=new URLSearchParams({workspaceId,view,status,q:search,page:String(page)});
   if (campus) params.set('campus',campus.id);
   const {data,error,loading,reload}=useAcademicResource<ItDashboard>(endpoint+'?'+params);

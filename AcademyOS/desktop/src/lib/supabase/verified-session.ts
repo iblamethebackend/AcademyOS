@@ -1,7 +1,8 @@
 import 'server-only';
 import {createHash,createHmac,timingSafeEqual} from 'node:crypto';
 
-// The proxy verifies every protected request (JWT signature + an active, unrevoked session row). It then stamps the
+// The proxy verifies every protected request (JWT signature + an active, unrevoked session row, re-checked at least
+// every 30 s per session). It then stamps the
 // forwarded request with an HMAC over the exact session cookies it verified, so server code handling that same
 // request can reuse a recently fetched Supabase user instead of calling Supabase Auth again.
 // The header is stripped from incoming requests by the proxy and cannot be forged without the service key.

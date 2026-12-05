@@ -12,7 +12,7 @@
   --mh-bg-raised: #fbfbfd;
   --mh-text: #1d1d1f;
   --mh-muted: #5f5f66;
-  --mh-faint: #86868b;
+  --mh-faint: #6e6e73; /* was #86868b: 3.3:1 on the canvas, below AA for 13px footnotes */
   --mh-accent: #5856d6;
   --mh-accent-text: #5149d0;
   --mh-btn: #5856d6;

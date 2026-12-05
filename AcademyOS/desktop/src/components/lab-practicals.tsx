@@ -1,6 +1,7 @@
 'use client';
 
-import {useDeferredValue,useState} from 'react';
+import {useState} from 'react';
+import {useDebouncedValue} from './use-debounced-value';
 import type {LabPage,LabPractical,LabRequirement} from '@/lib/science-labs';
 import {Field} from './ui';
 import {useAcademicResource} from './use-academic-resource';
@@ -25,7 +26,7 @@ export function LabPracticalChoice({endpoint,workspaceId,roomId,classId,title,se
   endpoint:string;workspaceId:string;roomId:string;classId:string;title:string;setTitle:(value:string)=>void;
 }) {
   const [query,setQuery]=useState('');
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const [page,setPage]=useState(0);
   const [selected,setSelected]=useState<LabPractical>();
   const resource=useAcademicResource<LabPage>(endpoint+'?'+new URLSearchParams({
@@ -103,7 +104,7 @@ function PracticalEquipmentPicker({endpoint,workspaceId,roomId,entries,onAdd}:{
   endpoint:string;workspaceId:string;roomId:string;entries:LabRequirement[];onAdd:(item:LabRequirement)=>void;
 }) {
   const [query,setQuery]=useState('');
-  const search=useDeferredValue(query.trim());
+  const search=useDebouncedValue(query.trim());
   const [page,setPage]=useState(0);
   const [selected,setSelected]=useState('');
   const resource=useAcademicResource<LabPage>(endpoint+'?'+new URLSearchParams({

@@ -1,6 +1,7 @@
 'use client';
 
-import {useDeferredValue,useState,type FormEvent} from 'react';
+import {useState,type FormEvent} from 'react';
+import {useDebouncedValue} from './use-debounced-value';
 import {BookOpen,CheckCircle2,Inbox,Search} from 'lucide-react';
 import {AppEmpty,AppError,AppLoading,AppToast} from './ui/workspace-data';
 import {shiftSchoolDate} from '@/lib/academic-timetable';
@@ -183,7 +184,7 @@ function LibraryPaging({page,hasMore,busy,change}:{page:number;hasMore:boolean;b
 function BorrowerFields({workspaceId,today}:{workspaceId:string;today?:string}) {
   const [query,setQuery] = useState('');
   const [student,setStudent] = useState('');
-  const deferredQuery = useDeferredValue(query.trim());
+  const deferredQuery = useDebouncedValue(query.trim());
   const resource = useAcademicResource<{students:LibraryStudent[]}>(endpoint+'?'+new URLSearchParams({workspaceId,view:'students',q:deferredQuery}));
   return <>
     <Field label="Find a student" hint="Search by name or admission number."><input type="search" maxLength={100} value={query}

@@ -8,10 +8,10 @@ import { AppEmpty, AppSection, InsetList, InsetRow, SummaryStrip } from '@/compo
 import type { TenantDetail } from '../server/data';
 import { adminCan } from '../lib/permissions';
 import {
-  actionLabel, daysUntil, formatCount, formatDate, formatINR, invoiceStatusMeta, relativeTime, tenantStatusMeta, ticketStatusMeta,
+  actionLabel, daysUntil, formatCount, formatDate, formatINR, invoiceStatusMeta, tenantStatusMeta, ticketStatusMeta,
 } from '../lib/format';
 import { type AdminRole, type Invoice, type TenantMember } from '../lib/types';
-import { Badge, ConfirmSheet, DataTable, Field, KeyValues, Meter, Monogram, ReadOnlyNote, Segmented, useAdminAction } from './ui';
+import { Ago, Badge, ConfirmSheet, DataTable, Field, KeyValues, Meter, Monogram, ReadOnlyNote, Segmented, useAdminAction } from './ui';
 import { SubscriptionSheet } from './subscription-sheet';
 
 type Tab = 'overview' | 'people' | 'billing' | 'features' | 'notes' | 'activity';
@@ -85,13 +85,13 @@ export function TenantDetailView({ detail, tab, role }: { detail: TenantDetail; 
     </header>
 
     {blocked && <div className="adm-callout" data-tone="critical" role="status"><ShieldAlert size={18}/>
-      <div><strong>{tenant.status === 'cancelled' ? 'Cancelled' : 'Suspended'}{subscription?.suspendedAt ? ' ' + relativeTime(subscription.suspendedAt) : ''}</strong>
+      <div><strong>{tenant.status === 'cancelled' ? 'Cancelled' : 'Suspended'}{subscription?.suspendedAt ? <Ago value={subscription.suspendedAt} prefix=" "/> : null}</strong>
         <p>{subscription?.suspendedReason ?? 'No reason recorded.'}{tenant.deletionScheduledFor ? ' Data is scheduled for deletion on ' + formatDate(tenant.deletionScheduledFor) + '.' : ''} Staff, families and the owner see a suspended screen.</p></div>
       {can('tenant.reactivate') && !tenant.deletionScheduledFor && <button type="button" className="button" onClick={() => setSheet('reactivate')}>Reactivate</button>}
       {can('tenant.cancel_deletion') && tenant.deletionScheduledFor && <button type="button" className="button" onClick={() => setSheet('cancel-deletion')}>Cancel deletion</button>}
     </div>}
     {!blocked && tenant.status === 'trialing' && trialDays !== null && trialDays <= 7 && <div className="adm-callout" data-tone="warning" role="status"><Lock size={18}/>
-      <div><strong>{trialDays < 0 ? 'Trial ended ' + relativeTime(tenant.trialEndsAt) : 'Trial ends ' + relativeTime(tenant.trialEndsAt)}</strong>
+      <div><strong><Ago value={tenant.trialEndsAt} prefix={trialDays < 0 ? 'Trial ended ' : 'Trial ends '}/></strong>
         <p>{trialDays < 0 ? 'The school is read-only until a plan is active.' : 'The workspace becomes read-only when the trial ends.'}</p></div>
       {can('tenant.extend_trial') && <button type="button" className="button" onClick={() => setSheet('trial')}>Extend trial</button>}
     </div>}
@@ -111,7 +111,7 @@ export function TenantDetailView({ detail, tab, role }: { detail: TenantDetail; 
         { label: 'Staff', value: formatCount(tenant.staff) },
         { label: 'Campuses', value: formatCount(tenant.campuses) },
         { label: 'Accounts', value: formatCount(tenant.users), note: tenant.activeUsers30d + ' active in 30 days' },
-        { label: 'Last active', value: relativeTime(tenant.lastActiveAt) },
+        { label: 'Last active', value: <Ago value={tenant.lastActiveAt}/> },
         { label: 'Monthly value', value: formatINR(tenant.monthlyValue), note: tenant.billingCycle === 'yearly' ? 'Billed yearly' : 'Billed monthly' },
       ]}/>
       <div className="adm-grid-detail">
@@ -150,7 +150,7 @@ export function TenantDetailView({ detail, tab, role }: { detail: TenantDetail; 
             ]}/>
           </AppSection>
           <AppSection title="Owner" actions={can('tenant.resend_owner_invite') && <button type="button" className="text-button" onClick={() => setSheet('invite')}>Resend sign-in</button>}>
-            <KeyValues items={[['Name', tenant.ownerName || '-'], ['Email', tenant.ownerEmail], ['Last active', relativeTime(detail.members.find(m => m.kind === 'owner')?.lastActiveAt ?? null)]]}/>
+            <KeyValues items={[['Name', tenant.ownerName || '-'], ['Email', tenant.ownerEmail], ['Last active', <Ago key="a" value={detail.members.find(m => m.kind === 'owner')?.lastActiveAt ?? null}/>]]}/>
           </AppSection>
           <AppSection title="Recent setup activity">
             {detail.recentSetup.length ? <ul className="adm-timeline">{detail.recentSetup.map(item => <li key={item.id}>{item.text}</li>)}</ul>
@@ -169,7 +169,7 @@ export function TenantDetailView({ detail, tab, role }: { detail: TenantDetail; 
           { key: 'name', label: 'Person', sort: row => row.name.toLowerCase(), render: row => <span className="adm-cell-person"><strong>{row.name || row.email}</strong><small>{row.email}</small></span> },
           { key: 'role', label: 'Role', sort: row => row.role, render: row => row.role },
           { key: 'status', label: 'Status', render: row => row.banned ? <Badge tone="critical">Login disabled</Badge> : !row.userId ? <Badge>Not joined</Badge> : <Badge tone="good">{row.status || 'Active'}</Badge> },
-          { key: 'active', label: 'Last active', sort: row => row.lastActiveAt ? new Date(row.lastActiveAt).getTime() : null, render: row => relativeTime(row.lastActiveAt) },
+          { key: 'active', label: 'Last active', sort: row => row.lastActiveAt ? new Date(row.lastActiveAt).getTime() : null, render: row => <Ago value={row.lastActiveAt}/> },
           { key: 'open', label: '', align: 'end', render: row => row.userId ? <Link className="text-button" href={'/admin/users?q=' + encodeURIComponent(row.email)}>Account</Link> : null },
         ]}
         empty={<AppEmpty compact title="No members">Nobody has been added to this school yet.</AppEmpty>}/>
@@ -216,19 +216,19 @@ export function TenantDetailView({ detail, tab, role }: { detail: TenantDetail; 
     {tab === 'activity' && <div className="adm-grid-detail">
       <AppSection title="Admin activity" actions={<Link className="text-button" href={'/admin/audit?workspace=' + tenant.id}>Full log</Link>}>
         {detail.audit.length ? <ul className="adm-feed">{detail.audit.map(entry => <li key={entry.id}>
-          <strong>{actionLabel(entry.action)}</strong><span>{entry.actorEmail}</span><time dateTime={entry.createdAt} title={formatDate(entry.createdAt, true)}>{relativeTime(entry.createdAt)}</time>
+          <strong>{actionLabel(entry.action)}</strong><span>{entry.actorEmail}</span><Ago value={entry.createdAt}/>
         </li>)}</ul> : <AppEmpty compact title="No admin activity">Changes made from the console appear here.</AppEmpty>}
       </AppSection>
       <div className="adm-stack">
         <AppSection title="Security events" description={detail.security.disabled_accounts ? detail.security.disabled_accounts + ' account(s) have login disabled.' : 'Sign-ins and inactivity sign-outs for this school.'}>
           {[...detail.security.recent_sign_ins, ...detail.security.expired_sessions].length ? <ul className="adm-feed">
             {[...detail.security.recent_sign_ins, ...detail.security.expired_sessions].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 14).map((event, index) =>
-              <li key={index}><strong>{event.kind}</strong><span>{event.email}</span><time dateTime={event.at}>{relativeTime(event.at)}</time></li>)}
+              <li key={index}><strong>{event.kind}</strong><span>{event.email}</span><Ago value={event.at}/></li>)}
           </ul> : <AppEmpty compact title="No security events">Nothing recorded yet.</AppEmpty>}
         </AppSection>
         <AppSection title="Support tickets" actions={<Link className="text-button" href="/admin/support">All tickets</Link>}>
           {detail.tickets.length ? <InsetList label="Tickets">{detail.tickets.map(ticket => <InsetRow key={ticket.id} href={'/admin/support/' + ticket.id}
-            title={'#' + ticket.number + ' ' + ticket.subject} detail={ticketStatusMeta[ticket.status].label + ', updated ' + relativeTime(ticket.updatedAt)}/>)}</InsetList>
+            title={'#' + ticket.number + ' ' + ticket.subject} detail={<Ago value={ticket.updatedAt} prefix={ticketStatusMeta[ticket.status].label + ', updated '}/>}/>)}</InsetList>
             : <AppEmpty compact title="No tickets">No support conversations for this school.</AppEmpty>}
         </AppSection>
       </div>

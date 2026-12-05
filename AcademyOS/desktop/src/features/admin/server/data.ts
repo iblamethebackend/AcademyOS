@@ -132,7 +132,7 @@ export async function tenantDetail(admin: AdminIdentity, workspaceId: string) {
     .eq('id', workspaceId).maybeSingle()) as Row | null;
   if (!workspace) return null;
   const [tenants, subscription, members, notes, overrides, flags, plans, invoices, audit, security, tickets, features, storage] = await Promise.all([
-    listTenants(admin),
+    db().rpc('academyos_platform_tenants', { p_workspace: workspaceId }).then(result => (must(result) as Row[]).map(tenantRow)),
     db().from('academyos_tenant_subscriptions').select('*').eq('workspace_id', workspaceId).maybeSingle(),
     db().rpc('academyos_platform_tenant_members', { p_workspace: workspaceId }),
     db().from('academyos_tenant_notes').select('*').eq('workspace_id', workspaceId).order('created_at', { ascending: false }).limit(50),
@@ -422,7 +422,14 @@ export async function systemHealth(_admin: AdminIdentity) {
 }
 
 /** Lightweight index for the command palette. */
-export async function paletteIndex(admin: AdminIdentity) {
-  const tenants = await listTenants(admin);
-  return tenants.map(row => ({ id: row.id, name: row.schoolName, slug: row.slug, status: row.status, owner: row.ownerEmail }));
+export async function paletteIndex(_admin: AdminIdentity) {
+  // Plain table reads (no usage aggregates) so typing in the palette stays fast.
+  const [schools, subs] = await Promise.all([
+    db().from('academyos_workspaces').select('id,slug,school_name').order('school_name').limit(2000),
+    db().from('academyos_tenant_subscriptions').select('workspace_id,status'),
+  ]);
+  const status = new Map((must(subs) as Row[]).map(row => [str(row.workspace_id), str(row.status)]));
+  return (must(schools) as Row[]).map(row => ({
+    id: str(row.id), name: str(row.school_name), slug: str(row.slug), status: (status.get(str(row.id)) ?? 'none') as TenantRow['status'], owner: '',
+  }));
 }

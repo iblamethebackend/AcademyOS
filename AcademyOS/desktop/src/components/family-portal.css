@@ -249,3 +249,5 @@
 .family-today { display: grid; gap: 8px; min-width: 0; }
 .family-today .family-footnote { margin: 0; color: var(--app-muted); font-size: 12px; }
 .family-day-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* Library view switch sat flush under the heading. */
+.family-panel .family-library-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px 4px; }

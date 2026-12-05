@@ -51,9 +51,9 @@ export function InvoiceDetailView({ detail, role }: { detail: InvoiceDetail; rol
             {invoice.periodStart && <p>{formatDate(invoice.periodStart)} to {formatDate(invoice.periodEnd)}</p>}<p>INR</p></div>
         </section>
         <table className="adm-paper-lines">
-          <thead><tr><th>Description</th><th data-align="end">Qty</th><th data-align="end">Rate</th><th data-align="end">Amount</th></tr></thead>
-          <tbody>{invoice.lineItems.map((line, index) => <tr key={index}><td>{line.description}</td><td data-align="end">{line.quantity}</td>
-            <td data-align="end">{formatINR(line.unit_amount, true)}</td><td data-align="end">{formatINR(line.quantity * line.unit_amount, true)}</td></tr>)}</tbody>
+          <thead><tr><th>Description</th><th data-align="end" data-optional>Qty</th><th data-align="end" data-optional>Rate</th><th data-align="end">Amount</th></tr></thead>
+          <tbody>{invoice.lineItems.map((line, index) => <tr key={index}><td>{line.description}<small className="adm-paper-qty">{line.quantity} × {formatINR(line.unit_amount, true)}</small></td><td data-align="end" data-optional>{line.quantity}</td>
+            <td data-align="end" data-optional>{formatINR(line.unit_amount, true)}</td><td data-align="end">{formatINR(line.quantity * line.unit_amount, true)}</td></tr>)}</tbody>
         </table>
         <dl className="adm-paper-totals">
           <div><dt>Subtotal</dt><dd>{formatINR(invoice.subtotal, true)}</dd></div>

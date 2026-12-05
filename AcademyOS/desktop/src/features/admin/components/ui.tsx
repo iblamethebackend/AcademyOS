@@ -8,7 +8,7 @@ import {
   type FormEvent, type ReactElement, type ReactNode,
 } from 'react';
 import { AppEmpty, AppToast } from '@/components/ui/workspace-data';
-import type { Tone } from '../lib/format';
+import { formatDate, relativeTime, type Tone } from '../lib/format';
 import type { AdminAction } from '../lib/permissions';
 
 /* Toasts ---------------------------------------------------------------------------------- */
@@ -64,6 +64,11 @@ export function Monogram({ name, color }: { name: string; color?: string }) {
   const words = name.trim().split(/\s+/).filter(Boolean);
   const initials = (words.length > 1 ? words[0][0] + words[1][0] : name.trim().slice(0, 2)).toUpperCase();
   return <span className="adm-monogram" aria-hidden="true" style={color && /^#[0-9a-f]{6}$/i.test(color) ? { ['--mono' as string]: color } : undefined}>{initials}</span>;
+}
+
+/** Relative time ("3 min ago"). The text can differ by a minute between server and browser, so it is hydration-tolerant. */
+export function Ago({ value, prefix = '' }: { value: string | null | undefined; prefix?: string }) {
+  return <time dateTime={value ?? undefined} title={formatDate(value, true) || undefined} suppressHydrationWarning>{prefix + relativeTime(value)}</time>;
 }
 
 export function KeyValues({ items }: { items: [ReactNode, ReactNode][] }) {
