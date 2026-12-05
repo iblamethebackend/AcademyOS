@@ -26,10 +26,10 @@ const payroll={
 const calls=[];
 let verified=false,role='teacher',dbError;
 const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
-const exportLib=load('src/lib/hr-payroll-export.ts',{'server-only':{},'./csv':load('src/lib/csv.ts')});
+const exportLib=load('src/features/hr/server/hr-payroll-export.ts',{'server-only':{},'./csv':load('src/shared/lib/csv.ts')});
 const {GET}=load('src/app/api/staff/hr/payroll/export/route.ts',{
   '@/lib/academic-timetable':{academicToday:()=>today},
-  '@/lib/hr-payroll':load('src/lib/hr-payroll.ts'),
+  '@/lib/hr-payroll':load('src/features/hr/lib/hr-payroll.ts'),
   '@/lib/hr-payroll-export':exportLib,
   '@/lib/supabase/academic-timetable':{
     academicReply:reply,

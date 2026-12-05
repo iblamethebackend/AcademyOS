@@ -1,8 +1,9 @@
 import type {NextRequest} from 'next/server';
-import {consentLabels} from '@/lib/medical-camps';
-import {medicalPage,medicalRecordKey} from '@/lib/medical-room';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {consentLabels} from '@/features/medical/lib/medical-camps';
+import {medicalPage,medicalRecordKey} from '@/features/medical/lib/medical-room';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {workspaceIdPattern} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;

@@ -15,8 +15,6 @@ html .workspace-navigation-shell.workspace-ui .app-content label.director-filter
 .director-button:hover { background: var(--app-subtle); }
 .director-button:disabled { cursor: wait; opacity: .7; }
 
-.director-kpis { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; }
-
 .director-summary-row { display: grid; grid-template-columns: minmax(0,1.48fr) minmax(0,1fr); gap: var(--app-gap); align-items: start; }
 .director-alerts, .director-periods, .director-holidays, .director-absence-list { margin: 0; padding: 0; list-style: none; }
 .director-alerts li + li, .director-periods li + li, .director-holidays li + li, .director-absence-list li + li { border-block-start: 1px solid var(--app-line); }
@@ -103,16 +101,11 @@ button.director-text-link { border: 0; padding: 0; background: transparent; curs
   box-shadow: var(--app-card-shadow);
 }
 .workspace-navigation-shell .director-page > .staff-card > h2 { padding-block-end: 12px; border-block-end: 1px solid var(--app-line); }
-
-@media (width < 1280px) {
-  .director-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); }
-}
 @media (width < 1024px) {
   .director-summary-row { grid-template-columns: minmax(0,1fr); }
 }
 @media (width < 768px) {
   .workspace-navigation-shell.workspace-ui { --app-gap: 16px; --app-card-padding: 20px; }
-  .director-kpis { grid-template-columns: minmax(0,1fr); gap: 10px; }
   .director-periods li { grid-template-columns: 1fr; gap: 5px; }
   .director-period-status { justify-self: start; }
   .director-activity-counts { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -127,3 +120,15 @@ button.director-text-link { border: 0; padding: 0; background: transparent; curs
   .director-page .director-mobile-distribution td { padding-block: 4px 10px; }
   .director-stacked { width: 100%; }
 }
+
+/* Director pages use the app title scale (26px / 23px phone) like every other workspace. */
+.workspace-navigation-shell .director-page .surface-page-header h1 { font-size: clamp(23px, 2.2vw, 26px); font-weight: 700; letter-spacing: -.025em; text-wrap: balance; }
+.workspace-navigation-shell .director-page .surface-page-header p { max-width: 68ch; font-size: 14px; text-wrap: pretty; }
+/* Selected period filter: accent ink on the accent tint fell to 3.8:1 in dark mode. */
+.workspace-ui[data-theme="dark"] .director-filters button[aria-pressed="true"] { color: var(--app-text); }
+/* Chevron gutter: the shared field rule (0,4,2) overrode this select's right padding and the
+   chevron sat on "All campuses". */
+html .workspace-ui .app-content .director-filter select:not([multiple]) { padding-inline: 10px 30px; }
+/* Same four-cell strip rule for the director window (workspace-motion.css is not loaded here). */
+.workspace-ui .director-page .app-summary-strip[data-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (width >= 1100px) { .workspace-ui .director-page .app-summary-strip[data-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

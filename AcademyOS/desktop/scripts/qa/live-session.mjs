@@ -23,6 +23,17 @@ export async function signIn(page, email, {password = qaPassword, base = liveBas
       }, {email, password});
       if (result.status !== 200) throw new Error(`sign-in ${email} -> ${result.status} ${result.body.error || ''}`);
       await page.goto(base + '/dashboard', {waitUntil: 'commit', timeout: 120000});
+      // Accounts that belong to more than one workspace land on the workspace chooser: pick the QA school
+      // (and the role named in the email, e.g. safeguarding@ -> Safeguarding lead).
+      await page.waitForLoadState('load', {timeout: 120000}).catch(() => {});
+      const chooser = page.locator('.account-workspace-list button');
+      if (new URL(page.url()).pathname.startsWith('/dashboard') && await chooser.first().isVisible({timeout: 3000}).catch(() => false)) {
+        const local = email.split('@')[0].replace(/-/g, ' ');
+        let option = chooser.filter({hasText: 'QA Test School'});
+        const byRole = option.filter({hasText: new RegExp(local, 'i')});
+        if (await byRole.count()) option = byRole;
+        await option.first().click({timeout: 20000});
+      }
       await page.waitForURL(url => !url.pathname.startsWith('/dashboard') && !url.pathname.startsWith('/login'), {timeout: 120000});
       await page.waitForLoadState('load', {timeout: 120000});
       return new URL(page.url()).pathname;

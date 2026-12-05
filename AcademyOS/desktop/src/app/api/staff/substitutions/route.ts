@@ -1,11 +1,12 @@
 import type {NextRequest} from 'next/server';
-import {academicToday} from '@/lib/academic-timetable';
-import {activeAcademicTeachers} from '@/lib/supabase/academic-teachers';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicDatabaseError,academicReply,academicScope,readPeriods} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday} from '@/features/academics/lib/academic-timetable';
+import {activeAcademicTeachers} from '@/features/academics/server/academic-teachers';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate} from '@/shared/lib/dates';
+import {academicDatabaseError,academicScope,readPeriods} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 export async function GET(request:NextRequest){
   const workspaceId = request.nextUrl.searchParams.get('workspaceId')??'';
@@ -37,7 +38,7 @@ export async function POST(request:NextRequest){
   if(!isSameOrigin(request))return academicReply({error:'Invalid request origin.'},403);
   const body = await request.json().catch(()=>null);
   if(typeof body?.workspaceId!=='string'||!workspaceIdPattern.test(body.workspaceId)||
-    typeof body.periodId!=='string'||!workspaceIdPattern.test(body.periodId)||
+    !isUuid(body.periodId)||
     !Number.isSafeInteger(body.revision)||body.revision<1||
     (body.teacherId!==null&&(typeof body.teacherId!=='string'||!body.teacherId||body.teacherId.length>64)))
     return academicReply({error:'Choose a scheduled period and cover teacher.'},400);

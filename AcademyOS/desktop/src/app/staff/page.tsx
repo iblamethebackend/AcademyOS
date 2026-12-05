@@ -1,76 +1,80 @@
-import {StorePurchases} from '@/components/store-purchases';
-import {FacilitiesStores} from '@/components/facilities-stores';
+import {StorePurchases} from '@/features/facilities/components/store-purchases';
+import {TenantGate} from '@/features/admin/components/tenant-gate';
+import {FacilitiesStores} from '@/features/facilities/components/facilities-stores';
 import {redirect} from 'next/navigation';
-import {serverSupabase} from '@/lib/supabase/server';
-import {staffAccount} from '@/lib/supabase/staff';
-import {accountAccess,selectedStaffWorkspace} from '@/lib/supabase/account-access';
-import {SchoolDirectory} from '@/components/school-directory';
-import {WorkspaceSummary} from '@/components/role-dashboard/workspace-summary';
-import {Brand} from '@/components/brand';
-import {DemoSignOut} from '@/components/demo-session-gate';
-import {StaffWorkspaceFrame} from '@/components/staff-workspace-frame';
-import {PeriodSubstitutions} from '@/components/period-substitutions';
-import {FrontOfficeAuthorisedPickup} from '@/components/authorised-pickup';
-import {OfficeVisitorLog} from '@/components/office-visitor-log';
-import {FrontOfficeMailRegister} from '@/components/front-office-mail-register';
-import {AdmissionsBoard} from '@/components/admissions-board';
-import {AdmissionsConversion} from '@/components/admissions-conversion';
-import {StudentMasterRegister} from '@/components/student-master-register';
-import {FinanceLedger} from '@/components/fee-ledger';
-import {StaffCertificates} from '@/components/certificate-requests';
-import {StaffReportCards} from '@/components/report-cards';
-import {ApprovalsInbox} from '@/components/approvals-inbox';
-import {FamilyNoticeApprovalPanel} from '@/components/family-notice-approval-panel';
-import {DepartmentNoticeInbox} from '@/components/department-notice-inbox';
-import {SchoolCalendar} from '@/components/school-calendar';
-import {ExamDatesheets} from '@/components/exam-datesheets';
-import {LibraryCirculation} from '@/components/library-circulation';
-import {ScienceLabs} from '@/components/science-labs';
-import {DepartmentAssets} from '@/components/performing-arts-assets';
-import {PerformingArtsRehearsals} from '@/components/performing-arts-rehearsals';
-import {PerformingArtsEnsembles} from '@/components/performing-arts-ensembles';
-import {PerformingArtsPerformances} from '@/components/performing-arts-performances';
-import {performingArtsRole} from '@/lib/performing-arts';
-import {FacilitiesSafetyAudits} from '@/components/facilities-safety';
-import {FacilitiesAssets} from '@/components/facilities-assets';
-import {FacilitiesOrders} from '@/components/facilities';
-import {facilitiesRole} from '@/lib/facilities';
-import {HousePointsPanel} from '@/components/house-points';
-import {SportsAwards} from '@/components/sports-awards';
-import {SportsFitness} from '@/components/sports-fitness';
-import {SportsBookings} from '@/components/sports-bookings';
-import {SportsBoard} from '@/components/sports-pe';
-import {sportsRole} from '@/lib/sports-pe';
-import {TransportRegister} from '@/components/transport-register';
-import {TransportIncidentAlerts,TransportIncidentInbox} from '@/components/transport-incidents';
-import {transportRole} from '@/lib/transport';
-import {HrRegister,StaffLeave} from '@/components/staff-hr';
-import {StaffPayslips} from '@/components/staff-payslips';
-import {HrRecruitmentAndOnboarding} from '@/components/hr-onboarding';
-import {StaffAttendance} from '@/components/staff-attendance';
-import {HrPayroll} from '@/components/hr-payroll';
-import {hrRole} from '@/lib/hr';
-import {MedicalRoom,MedicalRoomSummary} from '@/components/medical-room';
-import {CounsellingLeadershipTrends} from '@/components/counselling-leadership-trends';
-import {medicalRole} from '@/lib/medical-room';
-import {CounsellingDashboard} from '@/components/counselling-dashboard';
-import {counsellorRole} from '@/lib/counselling';
-import {CounsellingSafeguarding} from '@/components/counselling-safeguarding';
-import {safeguardingLeadRole} from '@/lib/safeguarding';
-import {SchoolIt} from '@/components/school-it';
-import {schoolItRole} from '@/lib/school-it';
-import {HostelBoard} from '@/components/hostel-register';
-import {hostelRole} from '@/lib/hostel';
-import {Canteen} from '@/components/canteen';
-import {canteenRole} from '@/lib/canteen';
-import {CustomDepartmentWorkspace} from '@/components/custom-department-workspace';
-import {AlumniOutreach} from '@/components/alumni-outreach';
-import {alumniRole} from '@/lib/alumni-outreach';
-import {UniformBookStore} from '@/components/uniform-book-store';
-import {uniformBookStoreRole} from '@/lib/uniform-book-store';
-import {AppEmpty,AppSection} from '@/components/ui/workspace-data';
+import {serverSupabase} from '@/server/supabase/server';
+import {staffAccount} from '@/server/tenancy/staff';
+import {accountAccess,selectedStaffWorkspace} from '@/server/auth/account-access';
+import {SchoolDirectory} from '@/features/people/components/school-directory';
+import {WorkspaceSummary} from '@/features/staff-shell/components/role-dashboard/workspace-summary';
+import {Brand} from '@/shared/ui/brand';
+import {DemoSignOut} from '@/features/account/components/demo-session-gate';
+import {StaffWorkspaceFrame} from '@/features/staff-shell/components/staff-workspace-frame';
+import {PeriodSubstitutions} from '@/features/front-office/components/period-substitutions';
+import {FrontOfficeAuthorisedPickup} from '@/features/front-office/components/authorised-pickup';
+import {OfficeVisitorLog} from '@/features/front-office/components/office-visitor-log';
+import {FrontOfficeMailRegister} from '@/features/front-office/components/front-office-mail-register';
+import {AdmissionsBoard} from '@/features/admissions/components/admissions-board';
+import {AdmissionsConversion} from '@/features/admissions/components/admissions-conversion';
+import {StudentMasterRegister} from '@/features/people/components/student-master-register';
+import {FinanceLedger} from '@/features/finance/components/fee-ledger';
+import {StaffCertificates} from '@/features/front-office/components/certificate-requests';
+import {StaffReportCards} from '@/features/exams/components/report-cards';
+import {ApprovalsInbox} from '@/features/communications/components/approvals-inbox';
+import {FamilyNoticeApprovalPanel} from '@/features/communications/components/family-notice-approval-panel';
+import {DepartmentNoticeInbox} from '@/features/communications/components/department-notice-inbox';
+import {SchoolCalendar} from '@/features/academics/components/school-calendar';
+import {ExamDatesheets} from '@/features/exams/components/exam-datesheets';
+import {LibraryCirculation} from '@/features/library/components/library-circulation';
+import {ScienceLabs} from '@/features/labs/components/science-labs';
+import {DepartmentAssets} from '@/features/arts/components/performing-arts-assets';
+import {PerformingArtsRehearsals} from '@/features/arts/components/performing-arts-rehearsals';
+import {PerformingArtsEnsembles} from '@/features/arts/components/performing-arts-ensembles';
+import {PerformingArtsPerformances} from '@/features/arts/components/performing-arts-performances';
+import {performingArtsRole} from '@/features/arts/lib/performing-arts';
+import {FacilitiesSafetyAudits} from '@/features/facilities/components/facilities-safety';
+import {FacilitiesAssets} from '@/features/facilities/components/facilities-assets';
+import {FacilitiesOrders} from '@/features/facilities/components/facilities';
+import {facilitiesRole} from '@/features/facilities/lib/facilities';
+import {HousePointsPanel} from '@/features/school-setup/components/house-points';
+import {SportsAwards} from '@/features/sports/components/sports-awards';
+import {SportsFitness} from '@/features/sports/components/sports-fitness';
+import {SportsBookings} from '@/features/sports/components/sports-bookings';
+import {SportsBoard} from '@/features/sports/components/sports-pe';
+import {sportsRole} from '@/features/sports/lib/sports-pe';
+import {TransportRegister} from '@/features/transport/components/transport-register';
+import {TransportIncidentAlerts,TransportIncidentInbox} from '@/features/transport/components/transport-incidents';
+import {transportRole} from '@/features/transport/lib/transport';
+import {HrRegister,StaffLeave} from '@/features/hr/components/staff-hr';
+import {StaffPayslips} from '@/features/hr/components/staff-payslips';
+import {HrRecruitmentAndOnboarding} from '@/features/hr/components/hr-onboarding';
+import {StaffAttendance} from '@/features/hr/components/staff-attendance';
+import {HrPayroll} from '@/features/hr/components/hr-payroll';
+import {hrRole} from '@/features/hr/lib/hr';
+import {MedicalRoom,MedicalRoomSummary} from '@/features/medical/components/medical-room';
+import {CounsellingLeadershipTrends} from '@/features/counselling/components/counselling-leadership-trends';
+import {medicalRole} from '@/features/medical/lib/medical-room';
+import {CounsellingDashboard} from '@/features/counselling/components/counselling-dashboard';
+import {counsellorRole} from '@/features/counselling/lib/counselling';
+import {CounsellingSafeguarding} from '@/features/counselling/components/counselling-safeguarding';
+import {safeguardingLeadRole} from '@/features/counselling/lib/safeguarding';
+import {SchoolIt} from '@/features/it/components/school-it';
+import {schoolItRole} from '@/features/it/lib/school-it';
+import {HostelBoard} from '@/features/hostel/components/hostel-register';
+import {hostelRole} from '@/features/hostel/lib/hostel';
+import {Canteen} from '@/features/canteen/components/canteen';
+import {canteenRole} from '@/features/canteen/lib/canteen';
+import {CustomDepartmentWorkspace} from '@/features/custom-department/components/custom-department-workspace';
+import {AlumniOutreach} from '@/features/alumni/components/alumni-outreach';
+import {alumniRole} from '@/features/alumni/lib/alumni-outreach';
+import {UniformBookStore} from '@/features/store/components/uniform-book-store';
+import {uniformBookStoreRole} from '@/features/store/lib/uniform-book-store';
+import {AppEmpty,AppSection} from '@/shared/ui/workspace-data';
+import {WorkspaceHeader} from '@/shared/ui/application-shell';
+import {departmentSummary} from '@/features/staff-shell/server/department-summary';
 import './staff.css';
 import './department.css';
+import {dateFormat} from '@/shared/lib/dates';
 export const metadata={title:'Your school dashboard · AcademyOS'};
 // Each department opens on its own name and purpose rather than a generic "Staff overview".
 const departmentHeadings:Record<string,{title:string;description:string}>={
@@ -88,6 +92,10 @@ const departmentHeadings:Record<string,{title:string;description:string}>={
  Principal:{title:'Principal',description:'Approvals, campus activity and staff across your school.'},
  Communications:{title:'Communications',description:'Department notices and the school calendar.'},
 };
+// Summary notes arrive with ISO dates ("Due back 2026-12-05"); show them the way people read dates.
+const isoDate=/\b(\d{4})-(\d{2})-(\d{2})\b/g;
+const readableNote=(note:string)=>note.replace(isoDate,(_,y,m,d)=>dateFormat('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
+ .format(new Date(Date.UTC(+y,+m-1,+d))));
 export default async function Page(){
  const client=await serverSupabase(),{data:{user}}=await client.auth.getUser();if(!user)redirect('/login?next=/staff');
  const {workspaceId,role}=await selectedStaffWorkspace();
@@ -118,10 +126,13 @@ export default async function Page(){
  const alumni=account.member.role===alumniRole;
  const uniformBookStore=account.member.role===uniformBookStoreRole;
  const reports=account.member.role==='Examinations'?'exams':account.member.role==='Principal'?'principal':null;
- const heading=departmentHeadings[account.member.role]??{title:account.department&&account.department!=='Not assigned'?account.department:'Staff overview',description:account.member.role};
+ const heading=departmentHeadings[account.member.role]??{title:account.department&&account.department!=='Not assigned'?account.department:'Staff overview',description:'Your department notices, the school calendar, your leave and pay, and work assigned to you.'};
  const certificates=office?'office':finance?'finance':library?'library':account.member.role==='Principal'?'principal':null;
+ // Department numbers replace the generic strip for department roles; null keeps the generic strip.
+ const departmentStats=await departmentSummary(account.member.role,{workspaceId:account.workspaceId,memberId:account.member.id,
+  userId:user.id,verified:!!user.email_confirmed_at});
  const ownPanels=office||admissions||finance||library||labs||arts||sports||facilities||transport||principal||medical||counsellor||safeguardingLead||it||hostel||canteen||alumni||uniformBookStore||account.member.role===hrRole||!!reports||!!certificates||account.hasCustomDepartment;
- return <StaffWorkspaceFrame workspaceId={account.workspaceId} school={account.school} session={account.academicYear} name={account.member.name} role={account.member.role} anchors={[
+ return <TenantGate workspaceId={account.workspaceId} audience="staff"><StaffWorkspaceFrame workspaceId={account.workspaceId} school={account.school} session={account.academicYear} name={account.member.name} role={account.member.role} anchors={[
   ...(reports==='exams'?[{id:'exam-datesheets',label:'Exam datesheets',href:'#exam-datesheets',icon:'calendar'}]:[]),
   ...(principal?[{id:'approvals',label:'Approvals inbox',href:'#approvals-inbox',icon:'check'},
     {id:'transport-incidents',label:'Transport incidents',href:'#transport-incident-inbox',icon:'shield'},
@@ -165,7 +176,7 @@ export default async function Page(){
   ...(arts?[{id:'performing-arts-rehearsals',label:'Rehearsal schedule',href:'#performing-arts-rehearsals',icon:'calendar'},
     {id:'performing-arts-performances',label:'Performances',href:'#performing-arts-performances',icon:'calendar'},
     {id:'performing-arts-ensembles',label:'Ensembles',href:'#performing-arts-ensembles',icon:'people'},
-    {id:'performing-arts',label:'Performing Arts assets',href:'#performing-arts-assets',icon:'palette'}]:[]),
+    {id:'performing-arts',label:'Performing arts assets',href:'#performing-arts-assets',icon:'palette'}]:[]),
   ...(sports?[{id:'sports',label:'Teams & fixtures',href:'#sports-pe',icon:'cap'},
     {id:'sports-bookings',label:'Venue bookings',href:'#sports-bookings',icon:'calendar'},
     {id:'sports-fitness',label:'Fitness tests',href:'#sports-fitness',icon:'chart'},
@@ -199,10 +210,12 @@ export default async function Page(){
   {id:'staff-payslips',label:'My payslips',href:'#staff-payslips',icon:'file'},
   {id:'work',label:'Assigned work',href:'#assigned-work',icon:'file'},
   {id:'directory',label:'School directory',href:'#school-directory',icon:'people'},
- ]}>{alumni?<AlumniOutreach key={account.workspaceId} workspaceId={account.workspaceId}/>:uniformBookStore?<UniformBookStore key={account.workspaceId} workspaceId={account.workspaceId}/>:canteen?<Canteen key={account.workspaceId} workspaceId={account.workspaceId}/>:hostel?<HostelBoard key={account.workspaceId} workspaceId={account.workspaceId}/>:it?<SchoolIt key={account.workspaceId} workspaceId={account.workspaceId}/>:medical?<MedicalRoom key={account.workspaceId} workspaceId={account.workspaceId}/>:counsellor?<CounsellingDashboard key={account.workspaceId} workspaceId={account.workspaceId}/>:safeguardingLead?<CounsellingSafeguarding key={account.workspaceId} workspaceId={account.workspaceId} audience="lead"/>:<WorkspaceSummary context={account.school+' · '+account.academicYear} title={heading.title} description={heading.description} action={<a className="button" href="#assigned-work">View assigned work</a>} stats={[
+ ]}>{alumni?<AlumniOutreach key={account.workspaceId} workspaceId={account.workspaceId}/>:uniformBookStore?<UniformBookStore key={account.workspaceId} workspaceId={account.workspaceId}/>:canteen?<Canteen key={account.workspaceId} workspaceId={account.workspaceId}/>:hostel?<HostelBoard key={account.workspaceId} workspaceId={account.workspaceId}/>:it?<SchoolIt key={account.workspaceId} workspaceId={account.workspaceId}/>:medical?<MedicalRoom key={account.workspaceId} workspaceId={account.workspaceId}/>:counsellor?<CounsellingDashboard key={account.workspaceId} workspaceId={account.workspaceId}/>:safeguardingLead?<><WorkspaceHeader title="Safeguarding" description="Escalated wellbeing and safety concerns that need a designated lead’s attention."/><CounsellingSafeguarding key={account.workspaceId} workspaceId={account.workspaceId} audience="lead"/></>:<WorkspaceSummary context={account.school+' · '+account.academicYear} title={heading.title} description={heading.description} action={<a className="button" href="#assigned-work">View assigned work</a>} stats={departmentStats?.map(stat=>({...stat,note:readableNote(stat.note)}))??[
  {label:'Assigned campuses',value:account.campuses.length,note:account.campuses.map(c=>c.name).join(', ')||'No campus assigned'},
- {label:'Assigned classes',value:account.classes.length,note:account.department},
- {label:'Open tasks',value:account.tasks.filter(t=>t.status!=='Completed').length,note:'Work awaiting completion'},
+ ...(account.classes.length?[{label:'Assigned classes',value:account.classes.length,note:account.department}]:[]),
+ {label:'Open tasks',value:account.tasks.filter(t=>t.status!=='Completed').length,note:'Work awaiting completion',href:'#assigned-work'},
+ {label:'Overdue tasks',value:account.tasks.filter(t=>t.status!=='Completed'&&t.dueDate&&t.dueDate<new Date().toISOString().slice(0,10)).length,
+  note:'Past their due date',href:'#assigned-work'},
  ]}/>}
   {reports==='exams'&&<ExamDatesheets key={account.workspaceId} workspaceId={account.workspaceId}/>}
   {account.hasCustomDepartment&&<CustomDepartmentWorkspace key={account.workspaceId} workspaceId={account.workspaceId}/>}
@@ -260,11 +273,11 @@ export default async function Page(){
    <AppSection id="assigned-work" className="staff-tasks" title="Your assigned work"
     description={account.tasks.length ? `${account.tasks.filter(t=>t.status!=='Completed').length} open of ${account.tasks.length}` : undefined}>
     {account.tasks.length ? account.tasks.map(task => <article key={task.id}>
-     <div><h3>{task.title}</h3>{task.description && <p>{task.description}</p>}<small>Due {task.dueDate}</small></div>
+     <div><h3>{task.title}</h3>{task.description && <p>{task.description}</p>}{task.dueDate&&<small>Due {readableNote(task.dueDate)}</small>}</div>
      <span data-task-status={task.status}>{task.status}</span>
     </article>) : <AppEmpty compact title="No tasks assigned yet">Work from your school will appear here.</AppEmpty>}
    </AppSection>
    <aside id="school-directory" aria-label="School directory"><SchoolDirectory school={account.slug}/></aside>
   </div>
- </StaffWorkspaceFrame>;
+ </StaffWorkspaceFrame></TenantGate>;
 }

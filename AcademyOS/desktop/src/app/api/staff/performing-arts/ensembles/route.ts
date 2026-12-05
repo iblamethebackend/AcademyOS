@@ -1,9 +1,10 @@
 import type {NextRequest} from 'next/server';
-import {cleanArtsText,ensembleActions,ensembleKinds,type EnsembleAction} from '@/lib/performing-arts';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {cleanArtsText,ensembleActions,ensembleKinds,type EnsembleAction} from '@/features/arts/lib/performing-arts';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 function ensembleError(error:unknown) {
   const {code,message}=(error ?? {}) as {code?:string;message?:string};
@@ -15,9 +16,6 @@ function ensembleError(error:unknown) {
   return academicReply({error:'Ensembles could not be reached. Try again shortly.'},503);
 }
 
-function uuid(value:unknown):value is string {
-  return typeof value==='string' && workspaceIdPattern.test(value);
-}
 
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
@@ -28,8 +26,8 @@ export async function GET(request:NextRequest) {
   const campus=params.get('campus');
   const ensemble=params.get('ensemble');
   const activeOnly=params.get('active')==='1';
-  if (!uuid(workspaceId) || !['ensembles','roster','students'].includes(view) || query===undefined ||
-      (view!=='ensembles' && !uuid(ensemble)) || (campus!==null && !cleanArtsText(campus,64)) ||
+  if (!isUuid(workspaceId) || !['ensembles','roster','students'].includes(view) || query===undefined ||
+      (view!=='ensembles' && !isUuid(ensemble)) || (campus!==null && !cleanArtsText(campus,64)) ||
       !Number.isInteger(page) || page<0 || page>10000)
     return academicReply({error:'Choose a valid ensemble view.'},400);
   try {
@@ -58,7 +56,7 @@ function actionValues(action:EnsembleAction,body:Record<string,unknown>) {
   }
   const {ensembleId}=body;
   const studentId=cleanArtsText(body.studentId,64);
-  if (!uuid(ensembleId) || (action==='add_member' && !studentId)) throw new Error('Choose a student and ensemble.');
+  if (!isUuid(ensembleId) || (action==='add_member' && !studentId)) throw new Error('Choose a student and ensemble.');
   return {ensembleId,studentId};
 }
 
@@ -66,7 +64,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,id,action}=body ?? {};
-  if (!uuid(workspaceId) || !uuid(id) || !ensembleActions.includes(action))
+  if (!isUuid(workspaceId) || !isUuid(id) || !ensembleActions.includes(action))
     return academicReply({error:'Choose a valid ensemble action.'},400);
   try {
     const scope=await academicScope(workspaceId,'performing_arts');

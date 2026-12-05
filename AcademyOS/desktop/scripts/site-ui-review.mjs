@@ -15,9 +15,9 @@ assert(['http:','https:'].includes(base.protocol)&&base.pathname==='/'&&!base.se
 require.extensions['.ts']=(module,filename)=>module._compile(ts.transpileModule(fs.readFileSync(filename,'utf8'),{
   compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020},
 }).outputText,filename);
-const {initialState}=require('../src/lib/model.ts');
-const {workspacePages,workspaceHref}=require('../src/lib/workspace.ts');
-const {featureGroups}=require('../src/components/landing/feature-catalog.ts');
+const {initialState}=require('../src/features/school-setup/lib/model.ts');
+const {workspacePages,workspaceHref}=require('../src/features/school-setup/lib/workspace.ts');
+const {featureGroups}=require('../src/features/site/components/landing/feature-catalog.ts');
 const out=new URL('../test-results/',import.meta.url);
 fs.mkdirSync(out,{recursive:true});
 const artifact=name=>fileURLToPath(new URL(name,out));

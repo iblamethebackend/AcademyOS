@@ -16,8 +16,8 @@ function source(file, local = {}) {
   return output.exports;
 }
 
-const routing = source('src/lib/account-routing.ts');
-const onboarding = source('src/lib/supabase/account-onboarding.ts', {
+const routing = source('src/features/account/lib/account-routing.ts');
+const onboarding = source('src/features/account/server/account-onboarding.ts', {
   'server-only': {}, '@/lib/account-routing': routing, '@/lib/workspace-roles': {schoolAdminRole:'School Admin'},
   './account-access': {}, './admin': {}, './family-access': {}, '@/lib/invite-code-format':{}, './invite-codes':{},
 });
@@ -55,7 +55,7 @@ test('paused signup still admits a valid invite without creating an account or r
   const invited = '7'.repeat(24);
   const cookie = {get:()=>({value:invited})};
   const names = [];
-  const helpers = source('src/lib/supabase/invite-codes.ts', {
+  const helpers = source('src/features/people/server/invite-codes.ts', {
     'server-only':{}, 'next/headers':{cookies:async()=>cookie}, './signup-source':{},
     '@/lib/invite-code-format':{inviteCodeValid:s=>s===invited,invitationTokenValid:s=>typeof s==='string'&&/^\d{24}$/.test(s)},
     '@/lib/invitations':{invitationIdValid:()=>false},

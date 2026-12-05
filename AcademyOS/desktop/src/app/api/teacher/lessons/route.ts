@@ -1,11 +1,12 @@
 import type {NextRequest} from 'next/server';
-import {academicToday} from '@/lib/academic-timetable';
-import {homeworkScopes} from '@/lib/homework';
-import {lessonActions,lessonPageSize,lessonYear,readLessonChange,type LessonAction,type LessonPlanner} from '@/lib/lesson-planner';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {lessonDatabaseError} from '@/lib/supabase/lesson-planner';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday} from '@/features/academics/lib/academic-timetable';
+import {homeworkScopes} from '@/features/academics/lib/homework';
+import {lessonActions,lessonPageSize,lessonYear,readLessonChange,type LessonAction,type LessonPlanner} from '@/features/academics/lib/lesson-planner';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {lessonDatabaseError} from '@/features/academics/server/lesson-planner';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 export async function GET(request:NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -47,8 +48,8 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body = await request.json().catch(()=>null);
   const {workspaceId,id,action,revision,classId,subject} = body??{};
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) ||
-      typeof id!=='string' || !workspaceIdPattern.test(id) ||
+  if (!isUuid(workspaceId) ||
+      !isUuid(id) ||
       !Number.isInteger(revision) || revision<0 || revision>2147483646 ||
       !lessonActions.includes(action) || (revision===0 && action!=='save_topic' && action!=='save_plan')) {
     return academicReply({error:'Choose a valid record and action.'},400);

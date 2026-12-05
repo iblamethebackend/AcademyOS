@@ -21,7 +21,7 @@ function load(path, dependencies = {}) {
   return exports;
 }
 
-const routeConstants = load('src/lib/clerk-account-routes.ts');
+const routeConstants = load('src/features/account/lib/clerk-account-routes.ts');
 const {clerkAccount} = routeConstants;
 const origin = 'https://academy.example.test';
 let mode = 'connected';

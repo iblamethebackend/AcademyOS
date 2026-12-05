@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript');
-const source=ts.transpileModule(fs.readFileSync('src/lib/staff-task-files.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
+const source=ts.transpileModule(fs.readFileSync('src/features/school-setup/lib/staff-task-files.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
 const calls=[];let failure=null,thrown=false;
 const exportsObject={};
 vm.runInNewContext(source,{exports:exportsObject,crypto:require('node:crypto').webcrypto,require(name){

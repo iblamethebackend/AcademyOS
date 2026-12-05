@@ -1,11 +1,11 @@
 import type {NextRequest} from 'next/server';
-import {academicToday} from '@/lib/academic-timetable';
-import {familyEmail} from '@/lib/family-portals';
-import {academicReply} from '@/lib/supabase/academic-timetable';
-import {adminSupabase} from '@/lib/supabase/admin';
-import {familyStorageMissing,readFamilyLinks} from '@/lib/supabase/family-access';
-import {serverSupabase} from '@/lib/supabase/server';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday} from '@/features/academics/lib/academic-timetable';
+import {familyEmail} from '@/features/family-portal/lib/family-portals';
+import {academicReply} from '@/server/http/reply';
+import {adminSupabase} from '@/server/supabase/admin';
+import {familyStorageMissing,readFamilyLinks} from '@/server/tenancy/family-access';
+import {serverSupabase} from '@/server/supabase/server';
+import {workspaceIdPattern} from '@/shared/lib/ids';
 
 export async function GET(request:NextRequest) {
   const {searchParams} = request.nextUrl;

@@ -1,12 +1,12 @@
 import type {NextRequest} from 'next/server';
-import {academicToday} from '@/lib/academic-timetable';
-import {payrollIdentifier,payrollMaxPaise,payrollMonthValid,payoutFilterValid} from '@/lib/hr-payroll';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday} from '@/features/academics/lib/academic-timetable';
+import {payrollIdentifier,payrollMaxPaise,payrollMonthValid,payoutFilterValid} from '@/features/hr/lib/hr-payroll';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const amount=(value:unknown):value is number=>typeof value==='number'&&Number.isInteger(value)&&value>=0&&value<=payrollMaxPaise;
 
 function payrollError(error:unknown) {
@@ -27,7 +27,7 @@ export async function GET(request:NextRequest) {
   const query=(params.get('q')??'').trim();
   const page=Number(params.get('page')??0);
   const payoutStatus=params.get('payout')??'all';
-  if(!uuid(workspaceId)||(campus!==null&&!payrollIdentifier(campus))||(month!==null&&!payrollMonthValid(month))
+  if(!isUuid(workspaceId)||(campus!==null&&!payrollIdentifier(campus))||(month!==null&&!payrollMonthValid(month))
      ||!payoutFilterValid(payoutStatus)||query.length>100||query.includes('\u0000')||!Number.isInteger(page)||page<0||page>10000)
     return academicReply({error:'Choose a valid payroll view.'},400);
 
@@ -46,7 +46,7 @@ export async function POST(request:NextRequest) {
   if(!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,campus,month,action,staff,revision,grossPaise,extrasPaise,deductionsPaise}
     =await request.json().catch(()=>null)??{};
-  if(!uuid(workspaceId)||!payrollIdentifier(campus)||!payrollMonthValid(month)
+  if(!isUuid(workspaceId)||!payrollIdentifier(campus)||!payrollMonthValid(month)
      ||(action!=='create'&&action!=='save'&&action!=='clear')
      ||(action!=='create'&&(!payrollIdentifier(staff)||!Number.isInteger(revision)||revision<0||revision>=2147483647))
      ||(action==='clear'&&revision===0)

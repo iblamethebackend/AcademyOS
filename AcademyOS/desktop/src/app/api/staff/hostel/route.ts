@@ -1,11 +1,11 @@
 import type {NextRequest} from 'next/server';
-import {hostelBedFilters} from '@/lib/hostel';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {hostelBedFilters} from '@/features/hostel/lib/hostel';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
-const uuid=(value:unknown):value is string=>typeof value==='string' && workspaceIdPattern.test(value);
 const clean=(value:string)=>!/[\u0000-\u001f\u007f]/.test(value);
 function textValue(value:unknown,max:number) {
   if (typeof value!=='string') return undefined;
@@ -14,13 +14,12 @@ function textValue(value:unknown,max:number) {
 }
 
 function failure(error:unknown) {
-  const {code,message}=(error??{}) as {code?:string;message?:string};
-  if (code==='42501') return academicReply({error:message||'Choose a hostel room at an assigned campus.'},403);
-  if (code==='40001' || code==='23505') return academicReply({error:message||'This bed or room changed. Refresh the register.'},409);
-  if (code==='22023') return academicReply({error:message||'Check the hostel details.'},400);
-  if (code==='23514' || code==='23502') return academicReply({error:'Check the hostel details.'},400);
-  if (familyStorageMissing(error)) return academicReply({error:'The hostel register will be available after the database update.'},503);
-  return academicReply({error:'The hostel register could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'42501',status:403,error:'Choose a hostel room at an assigned campus.',db:'prefer'},
+    {code:['40001','23505'],status:409,error:'This bed or room changed. Refresh the register.',db:'prefer'},
+    {code:'22023',status:400,error:'Check the hostel details.',db:'prefer'},
+    {code:['23514','23502'],status:400,error:'Check the hostel details.'},
+  ],{missing:'The hostel register will be available after the database update.',unreachable:'The hostel register could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {
@@ -28,8 +27,8 @@ export async function GET(request:NextRequest) {
   const workspaceId=params.get('workspaceId'),campus=params.get('campus'),roomId=params.get('roomId');
   const view=params.get('view')??'rooms',filter=params.get('filter')??'all';
   const query=(params.get('q')??'').trim(),page=Number(params.get('page')??0);
-  if (!uuid(workspaceId) || !['rooms','beds','students'].includes(view) ||
-    (view==='rooms'?roomId!==null:!uuid(roomId)) || (campus!==null && !textValue(campus,64)) ||
+  if (!isUuid(workspaceId) || !['rooms','beds','students'].includes(view) ||
+    (view==='rooms'?roomId!==null:!isUuid(roomId)) || (campus!==null && !textValue(campus,64)) ||
     !Object.hasOwn(hostelBedFilters,filter) || query.length>100 || !clean(query) ||
     !Number.isInteger(page) || page<0 || page>10000)
     return academicReply({error:'Choose a valid hostel register view.'},400);
@@ -49,8 +48,8 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,id,action,roomId,bedId}=body??{};
-  if (!uuid(workspaceId) || !uuid(id) || !['add_room','add_bed','assign','release'].includes(action) ||
-    (action!=='add_room' && !uuid(roomId)) || ((action==='assign'||action==='release') && !uuid(bedId)))
+  if (!isUuid(workspaceId) || !isUuid(id) || !['add_room','add_bed','assign','release'].includes(action) ||
+    (action!=='add_room' && !isUuid(roomId)) || ((action==='assign'||action==='release') && !isUuid(bedId)))
     return academicReply({error:'Choose a valid hostel register action.'},400);
 
   let values:Record<string,string>={};

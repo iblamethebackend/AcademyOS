@@ -1,4 +1,4 @@
-import {DirectorToday} from '@/components/director-today';
+import {DirectorToday} from '@/features/director/components/director-today';
 import {directorWorkspace} from './workspace';
 
 export default async function Page({searchParams}:{

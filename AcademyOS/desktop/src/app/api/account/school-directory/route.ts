@@ -1,27 +1,29 @@
-import {NextResponse,type NextRequest} from 'next/server';
-import type {Member,State} from '@/lib/model';
-import type {SchoolDirectoryProfile} from '@/lib/school-directory';
-import {adminSupabase} from '@/lib/supabase/admin';
-import {serverSupabase} from '@/lib/supabase/server';
-import {teacherPhotoBucket,teacherPhotoPath} from '@/lib/teacher/profile-photo';
-import {memberPhotoObjectPath} from '@/lib/member-photos';
-import {schoolFilesBucket} from '@/lib/staff-tasks';
+import type {NextRequest} from 'next/server';
+import type {Member,State} from '@/features/school-setup/lib/model';
+import type {SchoolDirectoryProfile} from '@/features/people/lib/school-directory';
+import {adminSupabase} from '@/server/supabase/admin';
+import {readConfigurationFields,withConfiguration} from '@/server/tenancy/workspace-config';
+import {serverSupabase} from '@/server/supabase/server';
+import {teacherPhotoBucket,teacherPhotoPath} from '@/features/teacher/lib/profile-photo';
+import {memberPhotoObjectPath} from '@/features/people/lib/member-photos';
+import {schoolFilesBucket} from '@/features/staff-shell/lib/staff-tasks';
+import {academicReply} from '@/server/http/reply';
 
-const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 
 export async function GET(request:NextRequest){
  const school=request.nextUrl.searchParams.get('school');
- if(!school)return reply({error:'Select your school to view the directory.'},400);
+ if(!school)return academicReply({error:'Select your school to view the directory.'},400);
  try{
   const client=await serverSupabase();
   const {data:{user},error:authError}=await client.auth.getUser();
-  if(authError||!user)return reply({error:'Sign in to view your school directory.'},401);
+  if(authError||!user)return academicReply({error:'Sign in to view your school directory.'},401);
 
   const admin=adminSupabase();
-  const {data:workspace,error:workspaceError}=await admin.from('academyos_workspaces')
-   .select('id,owner_id,configuration').eq('slug',school).maybeSingle();
+  const {data:row,error:workspaceError}=await readConfigurationFields(field=>admin.from('academyos_workspaces')
+   .select('id,owner_id,revision,' + field).eq('slug',school).maybeSingle());
   if(workspaceError)throw workspaceError;
-  if(!workspace)return reply({error:'School directory access is required.'},403);
+  const workspace=row&&await withConfiguration(row as {id:string;owner_id:string;revision:number;configuration_hash?:string|null;configuration?:unknown});
+  if(!workspace)return academicReply({error:'School directory access is required.'},403);
   const state=workspace.configuration as State;
   const activeMembers=state.members.filter(member=>member.status==='Active');
   const membersById=new Map(activeMembers.map(member=>[member.id,member]));
@@ -31,7 +33,7 @@ export async function GET(request:NextRequest){
    const {data:access,error}=await admin.from('academyos_invitations')
     .select('member_id,email').eq('workspace_id',workspace.id).eq('user_id',user.id).eq('status','accepted');
    if(error)throw error;
-   if(!access?.some(matches))return reply({error:'School directory access is required.'},403);
+   if(!access?.some(matches))return academicReply({error:'School directory access is required.'},403);
   }
 
   const linkedUsers=new Map<string,string>();
@@ -82,8 +84,8 @@ export async function GET(request:NextRequest){
    const signedUrls=new Map(data?.map(file=>[file.path,file.signedUrl]));
    for(const entry of rosterPhotos)entry.profile.photoUrl=signedUrls.get(entry.rosterPhotoPath)||undefined;
   }
-  return reply({profiles:entries.map(entry=>entry.profile)});
+  return academicReply({profiles:entries.map(entry=>entry.profile)});
  }catch{
-  return reply({error:'The school directory is unavailable. Try again shortly.'},503);
+  return academicReply({error:'The school directory is unavailable. Try again shortly.'},503);
  }
 }

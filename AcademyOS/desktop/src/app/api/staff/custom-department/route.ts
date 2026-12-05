@@ -1,12 +1,12 @@
 import type {NextRequest} from 'next/server';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {complianceKinds,customStatuses,inspectionResults,inventoryConditions,isCustomTool,loanRecipients,maxStockQuantity} from '@/lib/custom-department';
-import {ticketPriorities,ticketStatuses} from '@/lib/school-it';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {complianceKinds,customStatuses,inspectionResults,inventoryConditions,isCustomTool,loanRecipients,maxStockQuantity} from '@/features/custom-department/lib/custom-department';
+import {ticketPriorities,ticketStatuses} from '@/features/it/lib/school-it';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 function text(value:unknown,max:number,required=false){
   if(typeof value!=='string'||/[\u0000-\u001f\u007f]/.test(value))return null;
   const clean=value.trim();
@@ -21,14 +21,12 @@ function dateValid(value:unknown){
     value>='1900-01-01'&&value<='2100-12-31'&&Number.isFinite(Date.parse(value))&&
     new Date(value).toISOString().slice(0,10)===value;
 }
-function failure(error:unknown){
-  const {code,message}=(error??{}) as {code?:string;message?:string};
-  if(code==='42501')return academicReply({error:message||'An active department and campus assignment is required.'},403);
-  if(code==='40001'||code==='23P01')return academicReply({error:message||'This record changed. Refresh and try again.'},409);
-  if(code==='22023')return academicReply({error:message||'Check the record details.'},400);
-  return academicReply({error:familyStorageMissing(error)
-    ?'Custom department tools will be available after the database update.'
-    :'Department records could not be reached. Try again shortly.'},503);
+function failure(error:unknown) {
+  return routeFailure(error,[
+    {code:'42501',status:403,error:'An active department and campus assignment is required.',db:'prefer'},
+    {code:['40001','23P01'],status:409,error:'This record changed. Refresh and try again.',db:'prefer'},
+    {code:'22023',status:400,error:'Check the record details.',db:'prefer'},
+  ],{missing:'Custom department tools will be available after the database update.',unreachable:'Department records could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest){
@@ -38,9 +36,9 @@ export async function GET(request:NextRequest){
   const complianceId=params.get('complianceHistory'),groupId=params.get('group');
   const rosterView=params.get('rosterView')??'members';
   const page=params.get('page')??'0';
-  if(!uuid(workspaceId)||(campus!==null&&(!text(campus,64,true)||campus!==campus.trim()))||
-    (tool!==null&&!isCustomTool(tool))||(complianceId!==null&&(!uuid(complianceId)||!campus))||
-    (groupId!==null&&(!uuid(groupId)||!campus||complianceId!==null||(rosterView!=='members'&&rosterView!=='available')))||
+  if(!isUuid(workspaceId)||(campus!==null&&(!text(campus,64,true)||campus!==campus.trim()))||
+    (tool!==null&&!isCustomTool(tool))||(complianceId!==null&&(!isUuid(complianceId)||!campus))||
+    (groupId!==null&&(!isUuid(groupId)||!campus||complianceId!==null||(rosterView!=='members'&&rosterView!=='available')))||
     query===null||!/^\d{1,6}$/.test(page)||Number(page)>100000){
     return academicReply({error:'Choose a valid campus, tool and search.'},400);
   }
@@ -66,8 +64,8 @@ async function moveStock(body:Record<string,unknown>){
   const {workspaceId,campusId,action,id,itemId,recipientType,quantity,dueOn}=body;
   const issuing=action==='issue';
   const recipient=text(body.recipient,120,true);
-  if(!uuid(workspaceId)||!uuid(id)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||
-    (issuing&&(!uuid(itemId)||typeof recipientType!=='string'||!Object.hasOwn(loanRecipients,recipientType)||
+  if(!isUuid(workspaceId)||!isUuid(id)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||
+    (issuing&&(!isUuid(itemId)||typeof recipientType!=='string'||!Object.hasOwn(loanRecipients,recipientType)||
       !recipient||typeof quantity!=='number'||!stockQuantity(quantity)||quantity===0||!dateValid(dueOn)))){
     return academicReply({error:'Check the stock item, recipient, quantity and due date.'},400);
   }
@@ -90,8 +88,8 @@ async function changeBooking(body:Record<string,unknown>){
   const {workspaceId,campusId,action,id,resourceId,date,startsAt,endsAt}=body;
   const booking=action==='book';
   const title=text(body.title,120,true);
-  if(!uuid(workspaceId)||!uuid(id)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||
-    (booking&&(!uuid(resourceId)||!title||!dateValid(date)||!bookingTime(startsAt)||!bookingTime(endsAt)||startsAt>=endsAt))){
+  if(!isUuid(workspaceId)||!isUuid(id)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||
+    (booking&&(!isUuid(resourceId)||!title||!dateValid(date)||!bookingTime(startsAt)||!bookingTime(endsAt)||startsAt>=endsAt))){
     return academicReply({error:'Choose a resource, booking title, date and valid start and end times.'},400);
   }
   try{
@@ -111,7 +109,7 @@ async function changeCase(body:Record<string,unknown>){
   const adding=body.action==='add_case';
   const title=adding?text(body.title,120,true):null;
   const reference=adding?text(body.reference,80):null;
-  if(!uuid(workspaceId)||!uuid(id)||!uuid(stageId)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||
+  if(!isUuid(workspaceId)||!isUuid(id)||!isUuid(stageId)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||
     (adding?(!title||reference===null):(typeof revision!=='number'||!Number.isInteger(revision)||revision<1||revision>=2147483647))){
     return academicReply({error:'Check the case details and choose a valid stage.'},400);
   }
@@ -131,7 +129,7 @@ async function saveTicket(body:Record<string,unknown>){
   const title=text(body.title,120,true);
   const description=recordNotes(body.description);
   const resolution=status==='resolved'?recordNotes(body.resolution):null;
-  if(!uuid(workspaceId)||!uuid(id)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||
+  if(!isUuid(workspaceId)||!isUuid(id)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||
     typeof revision!=='number'||!Number.isInteger(revision)||revision<0||revision>=2147483647||
     typeof priority!=='string'||!Object.hasOwn(ticketPriorities,priority)||
     typeof status!=='string'||!Object.hasOwn(ticketStatuses,status)||
@@ -163,12 +161,12 @@ async function saveCompliance(body:Record<string,unknown>){
   const title=editing?text(body.title,120,true):null;
   const reference=editing?text(body.reference,80):null;
   const notes=recordNotes(body.notes);
-  if(!uuid(workspaceId)||!uuid(id)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||
+  if(!isUuid(workspaceId)||!isUuid(id)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||
     typeof revision!=='number'||!Number.isInteger(revision)||revision<0||revision>=2147483647||
     typeof kind!=='string'||!Object.hasOwn(complianceKinds,kind)||notes===null||
     (dueOn!==null&&!dateValid(dueOn))||
     (editing?(!title||reference===null||((!revision||kind==='expiry')&&dueOn===null)):
-      (!revision||!uuid(eventId)||!dateValid(recordedOn)||
+      (!revision||!isUuid(eventId)||!dateValid(recordedOn)||
         (kind==='expiry'?(dueOn===null||result!==null):
           (typeof result!=='string'||!Object.hasOwn(inspectionResults,result)||(result!=='passed'&&dueOn===null)))))){
     return academicReply({error:'Check the compliance item, dates and result.'},400);
@@ -190,7 +188,7 @@ async function changeGroup(body:Record<string,unknown>){
   const creating=action==='create_group';
   const title=creating?text(body.title,120,true):null;
   const notes=creating?recordNotes(body.notes??''):null;
-  if(!uuid(workspaceId)||!uuid(id)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||
+  if(!isUuid(workspaceId)||!isUuid(id)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||
     (creating?(!title||notes===null):(
       typeof studentId!=='string'||studentId!==text(studentId,64,true)||
       typeof revision!=='number'||!Number.isInteger(revision)||revision<1||revision>=2147483647
@@ -221,8 +219,8 @@ export async function POST(request:NextRequest){
   if(body?.action==='create_group'||body?.action==='add_group_student'||body?.action==='remove_group_student')return changeGroup(body);
   const {workspaceId,campusId,tool,id,revision,status,notes,dueOn}=body??{};
   const title=text(body?.title,120,true),reference=text(body?.reference,80);
-  if(!uuid(workspaceId)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||!isCustomTool(tool)||tool==='loans'||tool==='bookings'||tool==='pipeline'||tool==='approvals'||tool==='tickets'||tool==='compliance'||tool==='roster'||
-    !uuid(id)||!Number.isInteger(revision)||revision<0||revision>=2147483647||!title||reference===null||
+  if(!isUuid(workspaceId)||typeof campusId!=='string'||campusId!==text(campusId,64,true)||!isCustomTool(tool)||tool==='loans'||tool==='bookings'||tool==='pipeline'||tool==='approvals'||tool==='tickets'||tool==='compliance'||tool==='roster'||
+    !isUuid(id)||!Number.isInteger(revision)||revision<0||revision>=2147483647||!title||reference===null||
     typeof status!=='string'||!Object.hasOwn(customStatuses[tool],status)||
     typeof notes!=='string'||notes.length>1200||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(notes)||
     (dueOn!==null&&(tool!=='requests'||!dateValid(dueOn)))){

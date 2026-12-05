@@ -1,11 +1,12 @@
 
 import type {NextRequest} from 'next/server';
-import {isSameOrigin} from '@/lib/request-origin';
-import {emergencyContactLimit} from '@/lib/medical-health-profile';
-import {medicalRecordKey} from '@/lib/medical-room';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {emergencyContactLimit} from '@/features/medical/lib/medical-health-profile';
+import {medicalRecordKey} from '@/features/medical/lib/medical-room';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
@@ -25,7 +26,7 @@ export async function PATCH(request:NextRequest) {
 async function staffProfile(workspace:unknown,campus:unknown,student:unknown,verification?:{
   revision:number;contact:number;verified:boolean;
 }) {
-  if(typeof workspace!=='string'||!workspaceIdPattern.test(workspace)||!medicalRecordKey(campus)||!medicalRecordKey(student))
+  if(!isUuid(workspace)||!medicalRecordKey(campus)||!medicalRecordKey(student))
     return academicReply({error:'Choose a student at an assigned campus.'},400);
 
   try {

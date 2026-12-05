@@ -1,13 +1,13 @@
 import type {NextRequest} from 'next/server';
-import {medicalCampActions,medicalCampKinds,medicalCampViews} from '@/lib/medical-camps';
-import {medicalPage,medicalRecordKey} from '@/lib/medical-room';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {medicalCampActions,medicalCampKinds,medicalCampViews} from '@/features/medical/lib/medical-camps';
+import {medicalPage,medicalRecordKey} from '@/features/medical/lib/medical-room';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate} from '@/shared/lib/dates';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
-const uuid=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 const clockTime=(value:unknown):value is string=>typeof value==='string'&&/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(value);
 
 function campField(value:unknown,limit:number) {
@@ -32,7 +32,7 @@ export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),campus=params.get('campus');
   const view=params.get('view')??'upcoming',page=medicalPage(params.get('page'));
-  if(!uuid(workspaceId)||(campus!==null&&!medicalRecordKey(campus))||!Object.hasOwn(medicalCampViews,view)||page===null)
+  if(!isUuid(workspaceId)||(campus!==null&&!medicalRecordKey(campus))||!Object.hasOwn(medicalCampViews,view)||page===null)
     return academicReply({error:'Choose a valid camp schedule view.'},400);
 
   try {
@@ -50,7 +50,7 @@ export async function POST(request:NextRequest) {
   if(!isSameOrigin(request))return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,campus,id,action,revision}=body??{};
-  if(!uuid(workspaceId)||!medicalRecordKey(campus)||!uuid(id)||!medicalCampActions.some(option=>option===action))
+  if(!isUuid(workspaceId)||!medicalRecordKey(campus)||!isUuid(id)||!medicalCampActions.some(option=>option===action))
     return academicReply({error:'Choose a valid camp action.'},400);
   if(action!=='schedule'&&(!Number.isInteger(revision)||revision<1||revision>=2147483647))
     return academicReply({error:'Refresh the camp schedule before saving.'},400);

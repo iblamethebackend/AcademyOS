@@ -1,10 +1,10 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),ts=require('typescript');
 const cache=new Map();
 function load(file){file=path.resolve(file);if(cache.has(file))return cache.get(file);const exports={};cache.set(file,exports);const source=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;vm.runInNewContext(source,{exports,Date,require:name=>name.startsWith('.')?load(path.resolve(path.dirname(file),name+'.ts')):require(name)});return exports;}
-const {departmentTemplates,departmentTemplate,departmentHref}=load('src/lib/department-workspaces.ts');
-const {departmentInfo}=load('src/lib/workspace.ts');
-const {validDepartmentConfiguration:valid}=load('src/lib/departments.ts');
-const {initialState}=load('src/lib/model.ts');
+const {departmentTemplates,departmentTemplate,departmentHref}=load('src/features/school-setup/lib/department-workspaces.ts');
+const {departmentInfo}=load('src/features/school-setup/lib/workspace.ts');
+const {validDepartmentConfiguration:valid}=load('src/features/school-setup/lib/departments.ts');
+const {initialState}=load('src/features/school-setup/lib/model.ts');
 assert.equal(departmentTemplates.length,Object.keys(departmentInfo).length+1);
 for(const name of Object.keys(departmentInfo))assert.notEqual(departmentTemplate({name}).id,'custom',name+' needs a dedicated workspace');
 assert.equal(departmentTemplate({name:'Renamed accounts',templateId:'finance'}).id,'finance');

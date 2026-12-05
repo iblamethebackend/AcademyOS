@@ -1,6 +1,6 @@
 import {SignIn,SignUp} from '@clerk/nextjs';
 import {notFound} from 'next/navigation';
-import {clerkPreview,clerkPreviewEnabled} from '@/lib/clerk-preview';
+import {clerkPreview,clerkPreviewEnabled} from '@/features/account/lib/clerk-preview';
 
 export default async function Page({params}: {params: Promise<{entry: string[]}>}) {
  if (!clerkPreviewEnabled()) notFound();

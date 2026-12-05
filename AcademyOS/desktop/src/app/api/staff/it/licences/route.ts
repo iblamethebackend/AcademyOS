@@ -1,13 +1,13 @@
 import type {NextRequest} from 'next/server';
-import {academicToday} from '@/lib/academic-timetable';
-import {licenceFilters} from '@/lib/it-software-licences';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicToday} from '@/features/academics/lib/academic-timetable';
+import {licenceFilters} from '@/features/it/lib/it-software-licences';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate} from '@/shared/lib/dates';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
-const uuid = (value:unknown): value is string => typeof value==='string' && workspaceIdPattern.test(value);
 
 function cleanText(value:unknown,max:number) {
   if (typeof value!=='string') return undefined;
@@ -16,20 +16,19 @@ function cleanText(value:unknown,max:number) {
 }
 
 function failure(error:unknown) {
-  const {code,message}=(error??{}) as {code?:string;message?:string};
-  if (code==='42501') return academicReply({error:'You can only manage licences at your assigned campuses.'},403);
-  if (code==='40001') return academicReply({error:message||'This licence changed. Refresh and try again.'},409);
-  if (code==='23505') return academicReply({error:'This licence record already exists. Reload the register.'},409);
-  if (code==='22023' || code==='23502' || code==='23514') return academicReply({error:'Check the licence details.'},400);
-  if (familyStorageMissing(error)) return academicReply({error:'Software licences are waiting for the school database update.'},503);
-  return academicReply({error:'Software licences could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'42501',status:403,error:'You can only manage licences at your assigned campuses.'},
+    {code:'40001',status:409,error:'This licence changed. Refresh and try again.',db:'prefer'},
+    {code:'23505',status:409,error:'This licence record already exists. Reload the register.'},
+    {code:['22023','23502','23514'],status:400,error:'Check the licence details.'},
+  ],{missing:'Software licences are waiting for the school database update.',unreachable:'Software licences could not be reached. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),campus=params.get('campus');
   const filter=params.get('filter')??'active',page=Number(params.get('page')??0);
-  if (!uuid(workspaceId) || campus!==null && !cleanText(campus,64) ||
+  if (!isUuid(workspaceId) || campus!==null && !cleanText(campus,64) ||
     filter!=='summary' && !Object.hasOwn(licenceFilters,filter) || !Number.isInteger(page) || page<0 || page>10000)
     return academicReply({error:'Choose a valid licence view.'},400);
 
@@ -52,7 +51,7 @@ export async function POST(request:NextRequest) {
   const software=cleanText(body?.software,120);
   const rawVendor=body?.vendor;
   const vendor=rawVendor==null || typeof rawVendor==='string' && !rawVendor.trim()?null:cleanText(rawVendor,120);
-  if (!uuid(workspaceId) || !uuid(id) || !software || vendor===undefined ||
+  if (!isUuid(workspaceId) || !isUuid(id) || !software || vendor===undefined ||
     revision===undefined && (!campus || archived===true) ||
     revision!==undefined && (!Number.isInteger(revision) || revision<1 || revision>=2147483647) ||
     archived!==undefined && typeof archived!=='boolean' ||

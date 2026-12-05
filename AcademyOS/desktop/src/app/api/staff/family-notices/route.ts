@@ -1,20 +1,20 @@
 import type {NextRequest} from 'next/server';
-import {academicTimezone} from '@/lib/academic-timetable';
+import {academicTimezone} from '@/features/academics/lib/academic-timetable';
 import {familyNoticeArchiveFilters,familyNoticeAudienceLabels,type FamilyNoticeAdminView,type FamilyNoticeArchiveEntry,
-  type FamilyNoticeArchiveRows,type FamilyNoticeAudience} from '@/lib/family-portals';
-import {isSameOrigin} from '@/lib/request-origin';
-import {schoolDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+  type FamilyNoticeArchiveRows,type FamilyNoticeAudience} from '@/features/family-portal/lib/family-portals';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {schoolDate} from '@/shared/lib/dates';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
 function failure(error:unknown) {
-  const {code,message} = (error ?? {}) as {code?:string;message?:string};
-  if (code==='42501') return academicReply({error:message||'An active Director assignment is required.'},403);
-  if (code==='22023') return academicReply({error:message||'Check the notice and audience.'},400);
-  if (code==='40001') return academicReply({error:message||'The school setup changed. Refresh and try again.'},409);
-  if (familyStorageMissing(error)) return academicReply({error:'Family notices are waiting for the school database update.'},503);
-  return academicReply({error:'Family notices could not be reached. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'42501',status:403,error:'An active Director assignment is required.',db:'prefer'},
+    {code:'22023',status:400,error:'Check the notice and audience.',db:'prefer'},
+    {code:'40001',status:409,error:'The school setup changed. Refresh and try again.',db:'prefer'},
+  ],{missing:'Family notices are waiting for the school database update.',unreachable:'Family notices could not be reached. Try again shortly.'});
 }
 
 type NoticeRows = Omit<FamilyNoticeAdminView,'notices'> & {
@@ -76,7 +76,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const values = await request.json().catch(()=>null);
   const {workspaceId,id,action} = values ?? {};
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) || typeof id!=='string' || !workspaceIdPattern.test(id) ||
+  if (!isUuid(workspaceId) || !isUuid(id) ||
       (action!=='publish' && action!=='withdraw')) return academicReply({error:'Choose a valid school notice.'},400);
 
   const publishing = action==='publish';

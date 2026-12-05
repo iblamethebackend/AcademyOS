@@ -1,12 +1,12 @@
 import type {NextRequest} from 'next/server';
-import {deviceStatuses,ticketPriorities,ticketStatuses} from '@/lib/school-it';
-import {isSameOrigin} from '@/lib/request-origin';
-import {validTaskDate} from '@/lib/staff-tasks';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {deviceStatuses,ticketPriorities,ticketStatuses} from '@/features/it/lib/school-it';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {validTaskDate} from '@/shared/lib/dates';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {familyStorageMissing} from '@/server/tenancy/family-access';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
-const isId = (value:unknown): value is string => typeof value==='string' && workspaceIdPattern.test(value);
 const hasOption = (options:object,value:unknown): value is string => typeof value==='string' && Object.hasOwn(options,value);
 
 function field(value:unknown,max:number,label:string,options:{optional?:boolean;multiline?:boolean}={}) {
@@ -36,7 +36,7 @@ export async function GET(request:NextRequest) {
   const campus=params.get('campus');
   const query=params.get('q')?.trim()??'';
   const page=Number(params.get('page')??0);
-  if (!isId(workspaceId) || view!=='tickets' && view!=='devices' ||
+  if (!isUuid(workspaceId) || view!=='tickets' && view!=='devices' ||
     (view==='devices' ? status!=='all' && !hasOption(deviceStatuses,status)
       : status!=='active' && status!=='all' && !hasOption(ticketStatuses,status)) ||
     campus!==null && (!campus.trim() || campus.length>64 || /[\u0000-\u001f\u007f]/.test(campus)) ||
@@ -80,7 +80,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body=await request.json().catch(()=>null);
   const {workspaceId,id,kind,revision}=body??{};
-  if (!isId(workspaceId) || !isId(id) || kind!=='ticket' && kind!=='device' ||
+  if (!isUuid(workspaceId) || !isUuid(id) || kind!=='ticket' && kind!=='device' ||
     revision!==undefined && (!Number.isInteger(revision) || revision<1 || revision>=2147483647))
     return academicReply({error:'Choose a valid IT record.'},400);
   try {

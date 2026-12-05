@@ -6,9 +6,9 @@ const {NextRequest}=require('next/server');
 require.extensions['.ts']=(module,filename)=>module._compile(ts.transpileModule(fs.readFileSync(filename,'utf8'),{
  compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022},
 }).outputText,filename);
-const {initialState}=require('../src/lib/model.ts');
-const {passportPhotoCrop,passportPhotoSize,validMemberPhotoFile,validMemberPhoto,validMemberPhotos,memberPhotoObjectPath}=require('../src/lib/member-photos.ts');
-const {setupFileFolder,validSetupFileChanges,hasSetupFile}=require('../src/lib/school-admin.ts');
+const {initialState}=require('../src/features/school-setup/lib/model.ts');
+const {passportPhotoCrop,passportPhotoSize,validMemberPhotoFile,validMemberPhoto,validMemberPhotos,memberPhotoObjectPath}=require('../src/features/people/lib/member-photos.ts');
+const {setupFileFolder,validSetupFileChanges,hasSetupFile}=require('../src/features/school-setup/lib/school-admin.ts');
 const workspaceId='01234567-1000-4000-8000-000000000001';
 const memberId='01234567-1000-4000-8000-000000000002';
 const photo={id:'01234567-1000-4000-8000-000000000003',name:'portrait.jpg',type:'image/jpeg',size:1024,
@@ -82,7 +82,7 @@ const request=changes=>new NextRequest('http://localhost:3000/api/invitations',{
   URL.createObjectURL=()=> 'blob:fixture';URL.revokeObjectURL=()=>{revoked++};
   global.window={Image:class{naturalWidth=1200;naturalHeight=800;async decode(){}}};
   global.document={createElement:()=>({width:0,height:0,getContext:()=>({fillRect(){},drawImage(...args){drawn=args}}),toBlob:callback=>callback(new Blob(['portrait'],{type:'image/jpeg'}))})};
-  const {preparePassportPhoto}=require('../src/lib/prepare-passport-photo.ts');
+  const {preparePassportPhoto}=require('../src/shared/lib/prepare-passport-photo.ts');
   const portrait=await preparePassportPhoto(new File(['image'],'input.png',{type:'image/png'}));
   assert.equal(portrait.type,'image/jpeg');assert.equal(drawn[7],passportPhotoSize.width);assert.equal(drawn[8],passportPhotoSize.height);assert.equal(revoked,1);
   global.window.Image=class{async decode(){throw Object.assign(new Error('decode failed'),{name:'EncodingError'})}};

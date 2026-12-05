@@ -20,9 +20,9 @@ const calls=[];
 const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 const {GET,POST}=load('src/app/api/staff/hr/payroll/payouts/route.ts',{
   '@/lib/academic-timetable':{academicToday:()=>today,academicTimezone:()=>timeZone},
-  '@/lib/hr-payroll':load('src/lib/hr-payroll.ts'),
+  '@/lib/hr-payroll':load('src/features/hr/lib/hr-payroll.ts'),
   '@/lib/request-origin':{isSameOrigin:request=>request.headers.get('origin')===origin},
-  '@/lib/staff-tasks':load('src/lib/staff-tasks.ts',{'./staff-members':{},'./invitation-department':{}}),
+  '@/lib/staff-tasks':load('src/features/staff-shell/lib/staff-tasks.ts',{'./staff-members':{},'./invitation-department':{}}),
   '@/lib/supabase/academic-timetable':{
     academicReply:reply,
     academicScope:async(id,scope)=>{

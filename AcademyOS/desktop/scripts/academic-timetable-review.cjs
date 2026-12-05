@@ -9,8 +9,8 @@ require.extensions['.ts'] = (module, filename) => {
   }).outputText, filename);
 };
 
-const {initialState} = require('../src/lib/model.ts');
-const {periodTeacherSubjects,schoolWeek,validateAttendance,validatePeriod} = require('../src/lib/academic-timetable.ts');
+const {initialState} = require('../src/features/school-setup/lib/model.ts');
+const {periodTeacherSubjects,schoolWeek,validateAttendance,validatePeriod} = require('../src/features/academics/lib/academic-timetable.ts');
 
 const state = structuredClone(initialState);
 state.members.push({id:'teacher',name:'Riya Sharma',email:'teacher@example.com',role:'Teacher',status:'Active'});

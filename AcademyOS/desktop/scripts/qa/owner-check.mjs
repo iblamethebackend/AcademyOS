@@ -21,7 +21,7 @@ const passes = [];
 const ignored = [/Download the React DevTools/i, /\[HMR\]/, /\[Fast Refresh\]/i, /Failed to fetch RSC payload/i, /net::ERR_ABORTED/i, /webpack-hmr|turbopack-hmr|__nextjs/i,
   // Reported with its URL by the response listener below.
   /^Failed to load resource/,
-  // Known foundation issue (src/components/ui/mac-chrome.tsx HistoryControls): the Navigation API
+  // Known foundation issue (src/shared/ui/mac-chrome.tsx HistoryControls): the Navigation API
   // `currententrychange` listener calls setState synchronously while Next's router pushes history inside
   // useInsertionEffect. Reported to the coordinator; not caused by owner pages.
   /^useInsertionEffect must not schedule updates/];

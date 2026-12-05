@@ -1,6 +1,6 @@
 import {notFound} from 'next/navigation';
-import {RoleDashboard} from '@/components/role-dashboard/role-dashboard';
-import {dashboardScreens, findDashboard} from '@/components/role-dashboard/model';
+import {RoleDashboard} from '@/features/staff-shell/components/role-dashboard/role-dashboard';
+import {dashboardScreens, findDashboard} from '@/features/staff-shell/components/role-dashboard/model';
 
 export const dynamicParams = false;
 export function generateStaticParams() {

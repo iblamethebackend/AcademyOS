@@ -1,7 +1,7 @@
 import {SignOutButton} from '@clerk/nextjs';
 import {auth} from '@clerk/nextjs/server';
 import {notFound,redirect} from 'next/navigation';
-import {clerkPreview,clerkPreviewEnabled} from '@/lib/clerk-preview';
+import {clerkPreview,clerkPreviewEnabled} from '@/features/account/lib/clerk-preview';
 
 export default async function Page() {
  if (!clerkPreviewEnabled()) notFound();

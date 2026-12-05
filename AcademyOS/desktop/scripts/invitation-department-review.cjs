@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
 require.extensions['.ts']=(module,filename)=>module._compile(ts.transpileModule(fs.readFileSync(filename,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText,filename);
-const {invitationDepartment}=require('../src/lib/invitation-department.ts');
-const {validDepartmentConfiguration}=require('../src/lib/departments.ts');
+const {invitationDepartment}=require('../src/features/people/lib/invitation-department.ts');
+const {validDepartmentConfiguration}=require('../src/features/school-setup/lib/departments.ts');
 const source=[];
 const suggested=invitationDepartment(source,'suggested:Science');
 assert.equal(source.length,0,'Do not change school departments until the invitation is saved');

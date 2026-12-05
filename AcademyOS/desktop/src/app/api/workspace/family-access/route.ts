@@ -1,18 +1,18 @@
 import type {NextRequest} from 'next/server';
-import {familyEligible,familyEmail,familyRole,type FamilyAdminLink} from '@/lib/family-portals';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {hashInviteCode,newInviteCode} from '@/lib/supabase/invite-codes';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {familyEligible,familyEmail,familyRole,type FamilyAdminLink} from '@/features/family-portal/lib/family-portals';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {hashInviteCode,newInviteCode} from '@/features/people/server/invite-codes';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
 function failure(error:unknown) {
-  const {code,message} = (error ?? {}) as {code?:string;message?:string};
-  if (familyStorageMissing(error)) return academicReply({error:'Family access is waiting for the school database update.'},503);
-  if (code==='40001' && message) return academicReply({error:message},409);
-  if (code==='23505') return academicReply({error:'An active link already uses this email or student. Revoke an outdated link first.'},409);
-  if (code==='22023' && message) return academicReply({error:message},400);
-  return academicReply({error:'Family access could not be updated. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'40001',status:409,db:'only'},
+    {code:'23505',status:409,error:'An active link already uses this email or student. Revoke an outdated link first.'},
+    {code:'22023',status:400,db:'only'},
+  ],{missing:'Family access is waiting for the school database update.',missingFirst:true,unreachable:'Family access could not be updated. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {
@@ -41,7 +41,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const body = await request.json().catch(()=>null);
   const {workspaceId,id,studentId,action} = body ?? {};
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) || typeof id!=='string' || !workspaceIdPattern.test(id) ||
+  if (!isUuid(workspaceId) || !isUuid(id) ||
       typeof studentId!=='string' || !studentId || studentId.length>64 || (action!=='add' && action!=='revoke' && action!=='resend'))
     return academicReply({error:'Choose a valid student access record.'},400);
   try {

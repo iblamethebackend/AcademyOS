@@ -1,17 +1,17 @@
 import type {NextRequest} from 'next/server';
-import {academicTimezone} from '@/lib/academic-timetable';
-import {parseMeetingSlot} from '@/lib/parent-teacher-meetings';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {ptmError} from '@/lib/supabase/parent-teacher-meetings';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicTimezone} from '@/features/academics/lib/academic-timetable';
+import {parseMeetingSlot} from '@/features/communications/lib/parent-teacher-meetings';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {ptmError} from '@/features/communications/server/parent-teacher-meetings';
+import {isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
 
-const isId=(value:unknown):value is string=>typeof value==='string'&&workspaceIdPattern.test(value);
 
 export async function GET(request:NextRequest) {
   const params=request.nextUrl.searchParams;
   const workspaceId=params.get('workspaceId'),page=params.get('page')??'0';
-  if (!isId(workspaceId)||!/^\d{1,5}$/.test(page)||Number(page)>10000)
+  if (!isUuid(workspaceId)||!/^\d{1,5}$/.test(page)||Number(page)>10000)
     return academicReply({error:'Choose a valid school and meeting page.'},400);
   try {
     const scope=await academicScope(workspaceId,'teacher');
@@ -27,7 +27,7 @@ export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const payload=await request.json().catch(()=>null);
   const {workspaceId,id,action,expectedRevision}=payload??{};
-  if (!isId(workspaceId)||!isId(id)||(action!=='open'&&action!=='close')||
+  if (!isUuid(workspaceId)||!isUuid(id)||(action!=='open'&&action!=='close')||
       !Number.isInteger(expectedRevision)||expectedRevision<0||expectedRevision>2147483646||
       (action==='open')!==(expectedRevision===0))
     return academicReply({error:'Choose a valid meeting slot action.'},400);

@@ -1,19 +1,19 @@
 import type {NextRequest} from 'next/server';
-import {academicTimezone} from '@/lib/academic-timetable';
-import {familyEmail,familyRole} from '@/lib/family-portals';
-import {isSameOrigin} from '@/lib/request-origin';
-import {academicReply,academicScope} from '@/lib/supabase/academic-timetable';
-import {familyStorageMissing} from '@/lib/supabase/family-access';
-import {hashInviteCode,newInviteCode} from '@/lib/supabase/invite-codes';
-import {workspaceIdPattern} from '@/lib/workspace-roles';
+import {academicTimezone} from '@/features/academics/lib/academic-timetable';
+import {familyEmail,familyRole} from '@/features/family-portal/lib/family-portals';
+import {isSameOrigin} from '@/server/http/request-origin';
+import {academicScope} from '@/server/tenancy/academic-scope';
+import {hashInviteCode,newInviteCode} from '@/features/people/server/invite-codes';
+import {workspaceIdPattern,isUuid} from '@/shared/lib/ids';
+import {academicReply} from '@/server/http/reply';
+import {routeFailure} from '@/server/http/failure';
 
 function failure(error:unknown) {
-  const {code,message} = (error ?? {}) as {code?:string;message?:string};
-  if (code==='40001' && message) return academicReply({error:message},409);
-  if (code==='23505') return academicReply({error:'An active portal link already uses this email or student.'},409);
-  if (code==='22023' && message) return academicReply({error:message},400);
-  if (familyStorageMissing(error)) return academicReply({error:'Family onboarding is waiting for the school database update.'},503);
-  return academicReply({error:'Family onboarding could not be updated. Try again shortly.'},503);
+  return routeFailure(error,[
+    {code:'40001',status:409,db:'only'},
+    {code:'23505',status:409,error:'An active portal link already uses this email or student.'},
+    {code:'22023',status:400,db:'only'},
+  ],{missing:'Family onboarding is waiting for the school database update.',unreachable:'Family onboarding could not be updated. Try again shortly.'});
 }
 
 export async function GET(request:NextRequest) {
@@ -38,9 +38,8 @@ export async function GET(request:NextRequest) {
 export async function POST(request:NextRequest) {
   if (!isSameOrigin(request)) return academicReply({error:'Invalid request origin.'},403);
   const {workspaceId,admissionId,id,action,role,email,guardianConfirmed} = (await request.json().catch(()=>null)) ?? {};
-  if (typeof workspaceId!=='string' || !workspaceIdPattern.test(workspaceId) ||
-      typeof admissionId!=='string' || !workspaceIdPattern.test(admissionId) || typeof id!=='string' ||
-      !workspaceIdPattern.test(id) || !['create','send','cancel'].includes(action))
+  if (!isUuid(workspaceId) ||
+      !isUuid(admissionId) || !isUuid(id) || !['create','send','cancel'].includes(action))
     return academicReply({error:'Choose a valid family invitation.'},400);
   const address = familyEmail(email);
   if (action==='create' && (!familyRole(role) || !address || (role==='guardian' && guardianConfirmed!==true)))

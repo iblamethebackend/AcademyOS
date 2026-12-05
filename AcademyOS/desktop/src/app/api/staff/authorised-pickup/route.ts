@@ -1,4 +1,4 @@
-import {checkOfficePickup,searchOfficePickup} from '@/lib/supabase/authorised-pickup';
+import {checkOfficePickup,searchOfficePickup} from '@/features/front-office/server/authorised-pickup';
 
 export const GET=checkOfficePickup;
 export const POST=searchOfficePickup;

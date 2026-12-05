@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
 require.extensions['.ts']=(module,filename)=>module._compile(ts.transpileModule(fs.readFileSync(filename,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText,filename);
-const {initialState}=require('../src/lib/model.ts');
-const {campusPhotos,maxCampusPhotos,createCampusDraft,saveCampus,saveCampusWithInCharge,removeCampus,validCampusConfiguration,validCampusPhoto}=require('../src/lib/campuses.ts');
+const {initialState}=require('../src/features/school-setup/lib/model.ts');
+const {campusPhotos,maxCampusPhotos,createCampusDraft,saveCampus,saveCampusWithInCharge,removeCampus,validCampusConfiguration,validCampusPhoto}=require('../src/features/school-setup/lib/campuses.ts');
 const fixtureState=structuredClone(initialState);
 fixtureState.members.push({id:'m1',name:'Ananya Shah',email:'ananya@example.invalid',role:'Teacher',status:'Active'},{id:'m2',name:'Priya Menon',email:'priya@example.invalid',role:'Teacher',status:'Active'});
 let state=structuredClone(fixtureState);
